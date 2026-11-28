@@ -4,18 +4,19 @@ COMPASS is an Ubuntu desktop application for 3D confocal microscopy. It prepares
 
 ## Run from source
 
-Use Python 3.12 or newer. From the repository root, create an environment and install the desktop application:
+The desktop application has been tested on Ubuntu 26.04 amd64 with CPython 3.12. From the repository root, create an environment and install COMPASS.
 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install './route_rebuild[gui]'
-python route_rebuild/tools/build_ui_catalogs.py
-python -m pip install './route_rebuild[gui]'
-compass --help
+python -m pip check
+compass
 ```
 
-The translation build uses the PySide6 tools in the activated environment. CPU/GPU workers, model weights and optional annotation engines have their own requirements under `route_rebuild/`. The primary application source is in `route_rebuild/czi_route/`. Earlier components are in `src/`.
+Russian and English translations are built automatically during installation. For system packages, a synthetic demo and the test suite, see the [Ubuntu installation guide](route_rebuild/docs/INSTALL_UBUNTU.md).
+
+CPU/GPU workers, model weights and optional annotation engines have their own requirements under `route_rebuild/`. The primary application source is in `route_rebuild/czi_route/`. Earlier components are in `src/`.
 
 ## Methods and synthetic inputs
 

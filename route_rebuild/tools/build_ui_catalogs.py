@@ -151,8 +151,12 @@ def publish_catalog(compiled, destination):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Compare with the packaged .qm files")
+    parser.add_argument("--output-dir", type=Path, default=CATALOGS, help="Directory for compiled .qm files")
     args = parser.parse_args()
-    with TemporaryDirectory(prefix=".compass-translations-", dir=None if args.check else CATALOGS) as temporary:
+    destination_dir = args.output_dir.resolve()
+    if not args.check:
+        destination_dir.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".compass-translations-", dir=None if args.check else destination_dir) as temporary:
         work = Path(temporary)
         extracted = work / "source.ts"
         subprocess.run(
@@ -175,14 +179,14 @@ def main():
             if language == "ru":
                 options.append("-removeidentical")
             subprocess.run(["pyside6-lrelease", *options, str(catalog), "-qm", str(compiled)], check=True)
-            destination = CATALOGS / compiled.name
+            destination = destination_dir / compiled.name
             if args.check:
                 if not destination.is_file() or destination.read_bytes() != compiled.read_bytes():
                     raise ValueError(f"Packaged catalog differs from lrelease output: {destination}")
         if not args.check:
             for language in PLURALS:
                 compiled = work / f"compass_{language}.qm"
-                publish_catalog(compiled, CATALOGS / compiled.name)
+                publish_catalog(compiled, destination_dir / compiled.name)
         print(f"Checked {len(source)} source messages in Russian and English.")
 
 

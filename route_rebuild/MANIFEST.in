@@ -1,0 +1,2 @@
+include compass_build_backend.py
+include tools/build_ui_catalogs.py
