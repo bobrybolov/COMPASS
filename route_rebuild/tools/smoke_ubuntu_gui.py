@@ -1,5 +1,6 @@
 """Exercise the installed COMPASS entry point on an isolated Ubuntu X11 display."""
 
+from ctypes import CDLL
 from pathlib import Path
 import subprocess
 import sys
@@ -7,6 +8,7 @@ import sysconfig
 from tempfile import TemporaryDirectory
 import time
 
+from PySide6.QtCore import QLibraryInfo
 import czi_route
 from czi_route.core import TARGETS
 from czi_route.project import Project
@@ -64,6 +66,9 @@ def main():
     for language in ("ru", "en"):
         if not (package / "translations" / f"compass_{language}.qm").is_file():
             raise RuntimeError(f"The installed wheel lacks the {language} translation catalog")
+    # Report the native library name if Qt's X11 plugin cannot load.
+    plugins = Path(QLibraryInfo.path(QLibraryInfo.LibraryPath.PluginsPath))
+    CDLL(str(plugins / "platforms" / "libqxcb.so"))
 
     with TemporaryDirectory(prefix="compass-synthetic-") as work, subprocess.Popen(["openbox", "--sm-disable"]) as wm:
         try:

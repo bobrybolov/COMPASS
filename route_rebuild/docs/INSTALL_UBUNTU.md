@@ -29,7 +29,7 @@ sudo apt-get update
 sudo apt-get install ca-certificates fonts-dejavu-core libegl1 libgl1 \
   libfontconfig1 libglib2.0-0t64 libx11-xcb1 libxkbcommon-x11-0 \
   libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-image0 \
-  libxcb-render-util0 libxcb-xinerama0 libxdamage1 libxcomposite1 \
+  libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxdamage1 libxcomposite1 \
   libxtst6 libgbm1 libnss3 libnspr4 libasound2t64 libcups2t64
 ```
 
