@@ -4,7 +4,7 @@ The Software contains the operators used for the manuscript and a verifier for t
 
 ## Tables and panels
 
-Use the plotting environment separately from the desktop/GPU installation. From the root of this checkout, install the pinned analysis packages in Python 3.10 (reference interpreter 3.10.11). Original export figures use Matplotlib’s bundled DejaVu fonts. The approved manuscript layouts use Arial and DejaVu. The Dataset records the exact font checksums and font-engine version. Provide a licensed installation of those Arial faces for byte-exact rendering.
+Use the plotting environment separately from the desktop/GPU installation. From the root of this checkout, install the pinned analysis packages in Python 3.10 (reference interpreter 3.10.11). Original export figures use Matplotlib’s bundled DejaVu fonts. The approved manuscript layouts use Arial and DejaVu. The Dataset records the exact font checksums and font-engine version. Provide a licensed installation of those Arial faces for byte-exact rendering. The print exporter embeds the registered font families in a fixed order across installation directories.
 
 ```sh
 python3.10 -m venv .venv-paper
