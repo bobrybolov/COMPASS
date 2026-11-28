@@ -1,6 +1,8 @@
 name: Ubuntu desktop
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
 
@@ -43,6 +45,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Verify checkout ${{ github.sha }}
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD)" = "$EXPECTED_SHA"
 
       - name: Install COMPASS with GUI and test dependencies
         id: install
