@@ -75,13 +75,16 @@ def replay(dataset, output, target):
     if target == "figure5":
         names.append("four_th_in_neun_figure_20261128")
     else:
-        names.extend(("four_dominance_20261128", "four_measurement_synthesis_20261128", DAPI, *MAIN, *SUPPLEMENT))
+        names.extend(("reduce_exported", "four_dominance_20261128", "four_measurement_synthesis_20261128", DAPI, *MAIN, *SUPPLEMENT))
     for name in names:
         subprocess.run([sys.executable, str(tool_dir/(name+".py"))], cwd=output, env=env, check=True)
     if target != "figure5":
         subprocess.run([sys.executable, "-c",
                         "from pathlib import Path; from shape_brightness_publish import plot,verified_tables; "
                         "p=Path.cwd(); plot(p,verified_tables(p))"], cwd=output, env=env, check=True)
+    if "manuscript-layout.json" in inputs:
+        subprocess.run([sys.executable, str(tool_dir/"render_layout.py"), target],
+                       cwd=output, env=env, check=True)
     verify(output, expected)
     receipt = dict(schema="compass.paper-replay/1", target=target, manifest_sha256=sha(dataset/"tables-manifest.json"),
                    outputs=expected, operator_sha256={p.relative_to(tool_dir).as_posix():sha(p) for p in sorted(tool_dir.rglob("*.py"))})

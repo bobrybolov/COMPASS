@@ -16,7 +16,7 @@ from common_extra_measure import field
 from common_run import boundary
 
 SCOPE='ARTICLE_PASSPORT_EXTRA_1W_20261127'
-PROJECT='dc0ff90f-d1d9-4f20-bfa8-ff8100b4d720'
+PROJECT=study_value('common_extra_biology.l18c8')
 EXPECTED=study_value('common_extra_biology.l19c9')
 
 

@@ -81,8 +81,8 @@ def build(data):
     line(10,60,500,60)
 
     for domain, top, title, ticks in (
-        ("DONOR_FRAME",72,study_value('plot_group_donor_density.l83c26'),(0,20_000,40_000,60_000,80_000)),
-        ("DONOR_MASK",157,study_value('plot_group_donor_density.l84c26'),(0,250_000,500_000,750_000,1_000_000)),
+        ("DONOR_FRAME",72,study_value('plot_group_donor_density.l83c26'),(0,study_value('plot_group_donor_density.l83c89'),study_value('plot_group_donor_density.l83c96'),study_value('plot_group_donor_density.l83c103'),study_value('plot_group_donor_density.l83c110'))),
+        ("DONOR_MASK",157,study_value('plot_group_donor_density.l84c26'),(0,study_value('plot_group_donor_density.l84c100'),study_value('plot_group_donor_density.l84c108'),study_value('plot_group_donor_density.l84c116'),1_000_000)),
     ):
         text(10,top,title,10.7,bold=True)
         text(10,top+15,study_value('plot_group_donor_density.l87c23'),7.4,color=MUTED)

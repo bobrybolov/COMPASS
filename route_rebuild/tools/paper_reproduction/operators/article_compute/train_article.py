@@ -104,7 +104,7 @@ def train_one(run,slot,branch,target):
     initial=checked(Path(keydata['base'] if branch=='B' else keydata['parents'][target]),initial_sha)
     ids=sorted(s['id'] for s in sources)
     n=dose(sources,'XY',recipe=RECIPE)['updates_per_epoch']
-    end=7200 if branch=='B' else 3600
+    end=study_value('train_article.l106c8') if branch=='B' else study_value('train_article.l106c33')
     target_seed=seed(42,target,'FINAL')
     spec=dict(branch=branch,target=target,initial_sha256=initial_sha,intake_id=intake_id,TRAIN=ids,
         source=SOURCE,article_operator=file_hash(Path(__file__)),recipe_sha256=digest(RECIPE),updates=end,
@@ -133,7 +133,7 @@ def train_one(run,slot,branch,target):
                 raise ValueError('Unexpected resume step')
             try:
                 # A crash between state commit and model export must also recover the named B midpoint.
-                releases={3600,end}
+                releases={study_value('train_article.l135c26'),end}
                 if start in releases and not (dest/f'model-{start}.json').exists():
                     publish_model(backend,dest,start,spec)
                 for k in range(start,end):

@@ -44,7 +44,7 @@ def catalog(run,inputs):
     for t in TARGETS:
         card=read(PAIR/'run/targets'/t/'model-card.json')
         rows.append(dict(key='A',target=t,path=str(PAIR/'run/targets'/t/card['file']),sha256=card['sha256']))
-        for branch,step,label in [('B',3600,'B3600'),('B',7200,'B7200'),('C',3600,'C'),('D',3600,'D')]:
+        for branch,step,label in [('B',study_value('check_run.l46c39'),'B3600'),('B',study_value('check_run.l46c58'),'B7200'),('C',study_value('check_run.l46c77'),'C'),('D',study_value('check_run.l46c92'),'D')]:
             root=run/'training'/branch/t;manifest=root/f'model-{step}.json'
             if manifest.exists():
                 m=read(manifest);assert m['branch']==branch and m['target']==t and m['update']==step and m['CHECK_arrays_read']==0
