@@ -43,3 +43,9 @@ QT_QPA_PLATFORM=offscreen python -m pytest -q route_rebuild/tests
 ```
 
 To test a wheel installation, launch `compass` from the repository root or another directory outside `route_rebuild`. The `route_rebuild/run.sh` launcher also supports a package installed from that checkout. Research data and trained weights are supplied separately for their respective workflows.
+
+## Automatic checks on GitHub
+
+Each push to `main` starts the **Ubuntu desktop** workflow. It installs COMPASS in a fresh Python environment inside the official Ubuntu 26.04 amd64 image. It runs all published tests and reports failures and skips in the Actions summary.
+
+On a separate virtual X11 display, the workflow starts the installed `compass --demo`, waits for the project window, closes it and reopens the same project with `compass --project`. It checks the project identity and its six synthetic scenes and eighteen channel tasks. The test data are generated inside the job.

@@ -1,0 +1,104 @@
+name: Ubuntu desktop
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: Clean install, tests and synthetic GUI
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:26.04@sha256:0d5255be560e2d2ddcfbfda88549e9e815ef29e7cd7fc62183d5709e6e2963c6
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI_VENV: /home/compass-ci/venv
+      LANG: C.UTF-8
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_NO_CACHE_DIR: "1"
+      PYTHONNOUSERSITE: "1"
+
+    steps:
+      - name: Prepare clean Ubuntu and an unprivileged desktop user
+        run: |
+          apt-get update -q
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git python3-venv passwd util-linux \
+            dbus-x11 xvfb xauth openbox wmctrl xdotool fonts-dejavu-core \
+            libegl1 libgl1 libfontconfig1 libglib2.0-0t64 libx11-xcb1 libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-image0 libxcb-render-util0 \
+            libxcb-xinerama0 libxdamage1 libxcomposite1 libxtst6 libgbm1 libnss3 libnspr4 \
+            libasound2t64 libcups2t64
+          useradd --create-home --shell /bin/bash compass-ci
+          install -d -m 700 -o compass-ci -g compass-ci /home/compass-ci/runtime
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install COMPASS with GUI and test dependencies
+        id: install
+        run: |
+          chown -R compass-ci:compass-ci "$GITHUB_WORKSPACE"
+          runuser -u compass-ci -- bash -eu <<'SH'
+          cd "$HOME"
+          python3 -m venv bootstrap
+          bootstrap/bin/python -m pip install uv==0.13.10
+          bootstrap/bin/uv python install 3.12.16
+          python_bin=$(bootstrap/bin/uv python find --managed-python 3.12.16)
+          "$python_bin" -m venv "$CI_VENV"
+          . "$CI_VENV/bin/activate"
+          python -m pip install "$GITHUB_WORKSPACE/route_rebuild[gui,test]"
+          python -m pip check
+          compass --version
+          SH
+
+      - name: Run the full published test suite
+        id: tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          XDG_RUNTIME_DIR: /home/compass-ci/runtime
+        run: |
+          cd /home/compass-ci
+          runuser -u compass-ci -- env PATH="$CI_VENV/bin:$PATH" \
+            "$CI_VENV/bin/python" -P -m pytest -q -ra -p no:cacheprovider \
+            --junitxml=/home/compass-ci/tests.xml "$GITHUB_WORKSPACE"
+
+      - name: Report test counts and check for skips
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          result = ElementTree.parse("/home/compass-ci/tests.xml")
+          cases = len(result.findall(".//testcase"))
+          suites = result.findall(".//testsuite")
+          counts = {key: sum(int(suite.get(key, 0)) for suite in suites)
+                    for key in ("failures", "errors", "skipped")}
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
+              print(f"Collected **{cases}** test cases. Failures: {counts['failures']}, "
+                    f"errors: {counts['errors']}, skipped: {counts['skipped']}.", file=summary)
+          if not cases or any(counts.values()):
+              raise SystemExit("The published test suite did not pass in full.")
+          PY
+
+      - name: Create and reopen a synthetic project in the installed GUI
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          QT_QPA_PLATFORM: xcb
+          XDG_RUNTIME_DIR: /home/compass-ci/runtime
+        run: |
+          cd /home/compass-ci
+          runuser -u compass-ci -- xvfb-run -a -s "-screen 0 1440x960x24 -nolisten tcp" \
+            dbus-run-session -- "$CI_VENV/bin/python" -I "$GITHUB_WORKSPACE/route_rebuild/tools/smoke_ubuntu_gui.py"
+          echo "Synthetic project created and reopened in two visible COMPASS windows on X11." >> "$GITHUB_STEP_SUMMARY"
