@@ -3,10 +3,14 @@ import argparse
 import json
 import os
 from pathlib import Path
+from unittest.mock import patch
 
 import matplotlib as mpl
 from matplotlib import pyplot as plt
 from matplotlib.text import Text
+from matplotlib.backends.backend_pdf import PdfFile
+
+from paper_pdf import write_in_reference_order
 
 from style_a_manuscript import make
 
@@ -40,4 +44,6 @@ if __name__ == "__main__":
     parser.add_argument("target", choices=["article", "figure5"])
     args = parser.parse_args()
     dataset = Path(os.environ["COMPASS_PAPER_DATASET"])
-    draw(json.loads((dataset / "manuscript-layout.json").read_bytes()), Path.cwd(), args.target)
+    current_writer = PdfFile.writeFonts
+    with patch.object(PdfFile, "writeFonts", lambda doc: write_in_reference_order(current_writer, doc)):
+        draw(json.loads((dataset / "manuscript-layout.json").read_bytes()), Path.cwd(), args.target)

@@ -54,3 +54,19 @@ def test_pair_score_counts_ties_at_half(monkeypatch):
     module = load(TOOLS/'operators'/'four_th_in_neun_compare_20261128.py')
     assert module.pair_score([1, 4], [2, 4]) == (1, 1, 0.375)
     assert module.pair_score([2], [2]) == (0, 1, 0.5)
+
+def test_pdf_embedding_order_is_independent_of_font_directories():
+    from types import SimpleNamespace
+
+    helper = load(TOOLS / "operators" / "paper_pdf.py")
+    for dejavu, arial in (("/venv/DejaVuSans.ttf", "/os/Arial.ttf"),
+                          ("/app/DejaVuSans.ttf", "/system/Arial.ttf")):
+        original = {arial: "F1", dejavu: "F3"}
+        document = SimpleNamespace(fontNames=original)
+
+        def observed(doc):
+            ordered = sorted(doc.fontNames)
+            return [original[path] for path in ordered]
+
+        assert helper.write_in_reference_order(observed, document) == ["F3", "F1"]
+        assert document.fontNames is original
