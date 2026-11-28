@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COMPASS · Аналитическая сводка</title><link rel="stylesheet" href="report.css"></head>
+<body>
+<header><span class="kicker">COMPASS / ANALYSIS</span><h1>Сводка датасета после QC</h1>
+<p id="scope"></p><div id="cards" class="cards"></div>
+<nav aria-label="Отчёт и приложения"><a href="report.pdf">Печатный PDF</a>
+<a href="compass-numerical-tables.zip" download>Точные таблицы ZIP</a>
+<a href="publication.json">Манифест публикации</a><a href="../snapshot/snapshot.json">Численный снимок</a></nav></header>
+<main>
+<p class="limits">Биологическое n = 1. Объекты относятся к наблюдаемым полям. Сценарий 40 мкм использует постоянную XY-площадь и наблюдаемую плотность. Неподтверждённые источники показаны вместе с состоянием и причиной.</p>
+<div class="workbench">
+<aside><h2>Разделы</h2><div id="panels"></div><a href="#tables">Указатель таблиц</a></aside>
+<section class="work"><h2 id="panel-title"></h2><p id="panel-note" class="muted"></p>
+<div id="views" class="views"></div>
+<div class="exact"><h3>Точная строка</h3><p id="source-link">Выберите точку или строку графика.</p><pre id="exact-row" tabindex="0"></pre></div>
+<div class="exact" id="sensitivity" hidden><h3>Диапазоны ошибок счёта</h3>
+<p>Укажите нижнюю и верхнюю границы для каждого числа лишних и пропущенных обнаружений. Область и фильтр берутся из вида A.</p><div id="ranges"></div><button type="button" id="calculate">Применить диапазоны</button><button type="button" id="save-sensitivity" disabled>Сохранить сценарий JSON</button><output id="scenario-result"></output></div>
+</section></div>
+<section id="tables"><h2>Указатель точных таблиц</h2><p>Массовые таблицы разделены на порции. Архив содержит полный набор чисел, идентификаторов и контрольных сумм.</p><div id="index"></div></section>
+</main><footer>COMPASS · автономный отчёт · один биологический датасет</footer>
+<script src="catalog.js"></script><script src="report.js"></script></body></html>

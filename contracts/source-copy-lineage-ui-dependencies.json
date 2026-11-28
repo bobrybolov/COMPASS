@@ -1,0 +1,65 @@
+{
+  "schema_version": "exact-ui-backend-adoption-manifest/1",
+  "backend_commit": "302ad9f923e67f235bb57f9ea90bbf9d5e67ac83",
+  "API": "1.46.0",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "prerequisite_manifests": [
+    "198bfd11144c9198461a8472abcd0f623d8da478:contracts/cached-source-expectation-ui-dependencies.json"
+  ],
+  "files": [
+    {
+      "path": "src/compass_czi63x/source_copy_lineage.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "73e1854a568bc1a83b41a6777c9df8ea3cd7b216f515c856ca1436e94041d962"
+    },
+    {
+      "path": "src/compass_czi63x/api.py",
+      "expected_preimage_sha256": "1c9feca8336c560f61bd7d8e504d933268362b61f068f60b214392ce51729371",
+      "new_sha256": "1b8314144c94c691ae0df8fa38a9c61ae0a98e7176c2a16838d59bdae7b4c639"
+    },
+    {
+      "path": "contracts/foundation.openapi.json",
+      "expected_preimage_sha256": "4c49970ccb75c2a1c13c8285858f02f6591ae3df5f19a51c71a4b3e3926d2e43",
+      "new_sha256": "0bdc184d6fd274e510a96cb0a4ec20aa834e5cb274ce63c1137e10a4962201b1"
+    }
+  ],
+  "unchanged_dependencies": [
+    {
+      "path": "src/compass_czi63x/cached_source_declaration.py",
+      "sha256": "62ec99aeec096428aa4e5e061671489468faa9a677db63fbd0c99b0574ffbf24"
+    },
+    {
+      "path": "src/compass_czi63x/cached_source_expectation.py",
+      "sha256": "884219b3a8eadf1304db688ca77dc4698cc72744bffffa9fcbb6386a2495892c"
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_report.py",
+      "sha256": "dbf85b7f479f6a578c71fb37162fd31114137322af5bbd477d3f4fbf1de089ac"
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_report_contract.py",
+      "sha256": "1baee2825d12fad868d35086b2005ad5e6d6b18bee255129d197c1a2709af1b9"
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_location_contract.py",
+      "sha256": "7dbeffc6f253c0ec2acfed906a06fa74004975aa0e4cf230345d08c1be82820f"
+    },
+    {
+      "path": "src/compass_czi63x/source_registry.py",
+      "sha256": "84a97fc6b03605e3526349b689ad971905cc8d2473cd3d5063ba86b1c65f451f"
+    },
+    {
+      "path": "src/compass_czi63x/source_contract.py",
+      "sha256": "7df8c898af8104c0d416726a580314d90da6bffbb0ea4e25191887ff02cd4d67"
+    }
+  ],
+  "scope": "Read-only exact accepted source command/history/current-active-source to integral accepted copy REPORT lineage; no source/cache CZI IO",
+  "adoption": "Only after current144/145 boundary; host/guest exactpreimages+unchanged dependencies verified and backed up; no whole-main merge/sharedpaths staged.",
+  "limits": [
+    "Full independently saved source command +accepted source registration receipt/revision/current registry+manifest+workspace required",
+    "Do not derive originals from lineage response or filenames; ordinary/no-command/no-receipt remains NOT_CONNECTED/NOT_ESTABLISHED",
+    "Source PROVISIONAL/read NOT_VERIFIED; current source cache location process resources NOT_REVALIDATED, import NOT_GRANTED/native/science NOT_RUN",
+    "No source-submit/client connection automatically created; source-specific UI stays closed until exact independent lineage consumer implemented",
+    "SYN owned-copy REPORT/source declarations, HTTP200304/current manifest advanced/sourcecacheoffline evidence only; no real14copy/T09whole/T63/skillqualification"
+  ]
+}

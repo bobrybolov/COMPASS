@@ -1,0 +1,87 @@
+{
+  "schema": "compass.analysis-recipe/1",
+  "revision": "1.1",
+  "status": "ENGINEERING_PROFILE_NOT_SCIENTIFICALLY_QUALIFIED",
+  "markers": {
+    "488_soma": "TH",
+    "647_soma": "NeuN",
+    "DAPI_nucleus": "all nuclei"
+  },
+  "geometry": {
+    "components": 26,
+    "QC_components": 6,
+    "coordinate_convention": "VOXEL_EDGE_ORIGIN_CENTER_PLUS_HALF",
+    "axes": "ZYX",
+    "units": "um",
+    "max_unit_voxels": 134217728
+  },
+  "guard": {
+    "percentile": 95,
+    "quantile": "linear",
+    "reference_min_objects": 20,
+    "reference_min_scenes": 3,
+    "epsilon": "HALF_MAX_PITCH_PLUS_DECLARED_ERROR",
+    "no_reference": "NO_COMPLETE_GUARD_REFERENCE",
+    "irregular_support": "UNSUPPORTED"
+  },
+  "background": {
+    "inner_xy_pixels": 1,
+    "inner_Dbox_fraction": 0.1,
+    "width_xy_pixels": 2,
+    "width_Dbox_fraction": 0.25,
+    "coverage_min": 0.5,
+    "Neff_min": 100,
+    "source_Z_min": 3,
+    "voxel_convention": "NATIVE_CENTER_TO_LABEL_CUBOID_UNION_EUCLIDEAN; THEORETICAL_EXTENDED_NATIVE_LATTICE",
+    "sampling_qualification": "ENGINEERING_MIDPOINT_SHELL_NOT_CONTINUUM_VOLUME",
+    "requires_all_target_masks": true
+  },
+  "clusters": {
+    "features_max": 12,
+    "min_objects": 50,
+    "min_scenes": 3,
+    "correlation_max": 0.95,
+    "scale_MAD": 1.4826,
+    "seed": 42,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "K_max": 6,
+    "objects_per_component": 20,
+    "covariance_type": "diag",
+    "n_init": 5,
+    "max_iter": 500,
+    "tol": 0.0001,
+    "reg_covar": 1e-06,
+    "tie_rtol": 1e-08,
+    "optional_reference_features": [
+      "sphericity",
+      "background_contrast"
+    ]
+  },
+  "association": {
+    "nucleus_overlap_fraction": 0.5,
+    "qualification": "ENGINEERING_NOT_CELL_IDENTITY"
+  },
+  "extrapolation": {
+    "nominal_um": 40,
+    "default_representativeness": "UNSUPPORTED_REPRESENTATIVENESS",
+    "supported_transfer_binding_revision": 2
+  },
+  "budgets": {
+    "RAM_MiB": 1024,
+    "swap_MiB": 0,
+    "disk_MiB": 2048,
+    "wall_seconds": 7200,
+    "cache_MiB": 128,
+    "export_total_MiB": 128,
+    "export_file_MiB": 32,
+    "shard_rows": 1000
+  },
+  "scientific_qualification": false,
+  "review_scope": "PLAN_1.0_COMPLETENESS_AND_CORRECTNESS_20261106"
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": "exact-ui-backend-adoption-manifest/1",
+  "backend_commit": "be4ef17788d1598690e476e349b8fc220b19b44b",
+  "required_prior_manifest": "9de532847310c4ddf81ca6315f2c4a6ed338559c:contracts/input-copy-ui-dependencies.json",
+  "required_prior_manifest_sha256": "ee3cb18b5beb5a913538a066362b970e832fa0f6ddee10f1389e8b330a7d816f",
+  "required_prior_backend": "ec0008be7507322504feba3ad888cabac4dcdfec",
+  "API": "1.42.0",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "scope": "Metadata-only one-copy prepared command, stable unique artifact refs on equal registry/input-manifest hashes",
+  "files": [
+    {
+      "path": "src/compass_czi63x/input_copy_prepare.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "b9d8012a4e47ac5104baff42e3a515ddf8dca5cd8f9049eadf44bc9c54f30888"
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_profile.py",
+      "expected_preimage_sha256": "665b07155923cad572812c2c3d067827f554dd089fac80b643200c88e3a5dc55",
+      "new_sha256": "9d96b97fa5553036b16591715936cfd8a61c4734aad91ef259f072522fd5007d"
+    },
+    {
+      "path": "src/compass_czi63x/api.py",
+      "expected_preimage_sha256": "87a3ab7ac6ca71955719c9ea3729a468a74cfa58d6346a16a907f89299806dff",
+      "new_sha256": "cdc4472cd375ff6a70110b4cb40591383bf9f5352d4c47e632f620852ecc0c1e"
+    },
+    {
+      "path": "contracts/foundation.openapi.json",
+      "expected_preimage_sha256": "e7069c9675fb0aad3fac3bfcbfbd688213ecbac5e5c8acf8b74c891892abc4ba",
+      "new_sha256": "e33c0c5fe97210f995405919644913a80826304c130be92ef5b5e0fb0ed439e6"
+    }
+  ],
+  "unchanged_verification": "Reverify every prior31+15 target except these replaced4 exact paths; no source pin or scientific gate changes",
+  "adoption": "After current API141 UI boundary only; bothhostguest exactpreimages/backups, ownUIcommits only, no whole-main merge",
+  "limits": [
+    "Draft does not submit /v1/jobs, configure queue, probe capacity or run copy",
+    "Independent original plan/request/project/workspace/CAS required",
+    "Input manifest DECLARATION_ONLY/fullset capacity NOT_REVALIDATED",
+    "No implicit CopyRun or source/input-set assembly",
+    "Previously accepted noncolliding report hashes/spec unchanged and verified",
+    "No science/REAL-copy/GUI/T09whole/T63 qualification"
+  ]
+}

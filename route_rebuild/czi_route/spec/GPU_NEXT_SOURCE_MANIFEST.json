@@ -1,0 +1,14 @@
+{
+  "schema": "compass.gpu-next-sources/1",
+  "documents": [
+    {
+      "id": "SEGMENTATION_ROUTES",
+      "revision": "0.3",
+      "path": "revisions/2026-11-03/segmentation_routes_v0_3.json",
+      "source": "/Volumes/DEV/repos/COMPASS-CZI63x/docs/design/sources/CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+      "sha256": "68daf8fcae8c2b35363fbf2bcb992bde53e764b65793b33be33398053cafcd77"
+    }
+  ],
+  "runtime_qualification": "NOT_RUN",
+  "scientific_qualification": "NOT_RUN"
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "generalization_AP50",
+    "formula": "TP50/(TP50+FP50+FN50)",
+    "unit": "fraction",
+    "scope": "Frozen full acquired CHECK support under evaluation contract 0.5; matching is 3D one-to-one maximum-cardinality then total-IoU. Not confidence-ranked mAP."
+  },
+  {
+    "id": "generalization_AP75",
+    "formula": "TP75/(TP75+FP75+FN75)",
+    "unit": "fraction",
+    "scope": "Same support and rules at IoU>=0.75."
+  },
+  {
+    "id": "generalization_delta_AP50",
+    "formula": "100*(AP50_outer_FT−AP50_base_prepared)",
+    "unit": "percentage_points",
+    "scope": "Same excluded project, same prepared input and GT; AP of each model first pools that project TP/FP/FN."
+  },
+  {
+    "id": "generalization_delta_AP75",
+    "formula": "100*(AP75_outer_FT−AP75_base_prepared)",
+    "unit": "percentage_points",
+    "scope": "As above at 0.75."
+  },
+  {
+    "id": "generalization_precision",
+    "formula": "TP/(TP+FP)",
+    "unit": "fraction",
+    "scope": "At each matching threshold, preserving zeros/undefined status."
+  },
+  {
+    "id": "generalization_recall",
+    "formula": "TP/(TP+FN)",
+    "unit": "fraction",
+    "scope": "At each matching threshold; GT-empty has no recall."
+  },
+  {
+    "id": "generalization_count_bias",
+    "formula": "N_pred−N_GT",
+    "unit": "objects",
+    "scope": "Same frozen CHECK valid/truncation support, without measurement guard-based removal."
+  },
+  {
+    "id": "generalization_count_relative_bias",
+    "formula": "100*(N_pred−N_GT)/N_GT",
+    "unit": "percent",
+    "scope": "Only N_GT>0. GT-empty retains FP and FP/core-volume; 0/0 is null."
+  },
+  {
+    "id": "generalization_split_fraction",
+    "formula": "N_GT_degree_gt1/N_GT",
+    "unit": "fraction",
+    "scope": "Inherited fixed overlap/min-volume>=0.20 graph."
+  },
+  {
+    "id": "generalization_merge_per100_GT",
+    "formula": "100*N_pred_degree_gt1/N_GT",
+    "unit": "events_per_100_GT",
+    "scope": "Same inherited graph; report FP/FN alongside."
+  },
+  {
+    "id": "generalization_VI_split",
+    "formula": "H(P|G)",
+    "unit": "bits",
+    "scope": "Full identical valid core includes background; secondary to AP/FP/FN."
+  },
+  {
+    "id": "generalization_VI_merge",
+    "formula": "H(G|P)",
+    "unit": "bits",
+    "scope": "Same support and inherited convention."
+  },
+  {
+    "id": "generalization_matched_volume_bias",
+    "formula": "median over TP50 pairs of log2(V_pred/V_GT)",
+    "unit": "log2_ratio",
+    "scope": "Positive complete supported same-domain object volumes, one-to-one TP50 pairs; pair count and unmatched FP/FN retained. Matched-only selection is explicit."
+  },
+  {
+    "id": "generalization_density_bias",
+    "formula": "rho_pred_common−rho_GT_common",
+    "unit": "masks_per_mm3",
+    "scope": "Optional measurement bridge: existing registered guard profile and common ROI, applied by the same definitions to GT/predictions, distinct from full-core accuracy. Unknown guard/support yields null."
+  },
+  {
+    "id": "generalization_matched_q_bias",
+    "formula": "median over qualified TP50 pairs of (q_pred−q_GT)",
+    "unit": "raw_or_calibrated_intensity_unit",
+    "scope": "Both masks measured on same native raw with qualified own local backgrounds; per-project scale only unless admitted calibration. Matched-only, not signal accuracy of missed objects; no claim of fluorophore truth."
+  },
+  {
+    "id": "generalization_size_recall",
+    "formula": "TP50_GTanchors_in_fixed_size_stratum/N_GT_in_that_stratum",
+    "unit": "fraction",
+    "scope": "Global full-core matching first; GT physical equivalent-diameter cutpoints fitted on outer TRAIN only. No independent per-size matching or silent deletion of cross-bin FPs."
+  },
+  {
+    "id": "generalization_project_coverage",
+    "formula": "number numeric eligible project outcomes / expected projects in the scenario",
+    "unit": "fraction",
+    "scope": "Expected source inventory independent of model success; unknown is not zero AP."
+  },
+  {
+    "id": "generalization_observed_deterioration_count",
+    "formula": "number of excluded projects with delta_AP50<0",
+    "unit": "projects",
+    "scope": "Continuous paired differences always shown. Sign alone is descriptive, not significance or a scientifically validated failure threshold."
+  },
+  {
+    "id": "generalization_worst_project_AP50",
+    "formula": "min(project AP50 on all expected eligible held-out projects)",
+    "unit": "fraction",
+    "scope": "Only a full expected evaluable set supports the full-design minimum; otherwise observed-subset minimum separately with coverage."
+  },
+  {
+    "id": "generalization_equal_project_delta_AP50",
+    "formula": "mean or median of per-project paired delta_AP50",
+    "unit": "percentage_points",
+    "scope": "LOPO: eight project outcomes at most, equal project weight; no averaging all masks or treating overlapping folds as independent replicate models. Missing full-design summary is null; subset summary separately."
+  }
+]

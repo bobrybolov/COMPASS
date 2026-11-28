@@ -1,0 +1,31 @@
+{
+  "status": "TEMPLATE_ONLY_NOT_REAL_MODEL_REGISTRATION",
+  "required_fields": [
+    "model_id",
+    "checkpoint_hash",
+    "channel",
+    "role",
+    "base_hash",
+    "gradient_project_ids",
+    "inner_validation_project_ids",
+    "policy_development_project_ids",
+    "source_alias_closure_hash",
+    "TRAIN_GT_release_ids",
+    "CHECK_exclusion_hash",
+    "preparation_reference_fitting_project_ids",
+    "prior_test_use_history",
+    "training_recipe_hash",
+    "inference_profile_hash",
+    "freeze_timestamp"
+  ],
+  "role_values": [
+    "EXISTING_LOCAL_MODEL",
+    "COMMON_C_PRODUCT",
+    "OUTER_LOPO",
+    "OUTER_LOTO",
+    "OUTER_LOEO",
+    "BASE_PREPARED"
+  ],
+  "actual_registered_models": [],
+  "novelty_rule": "Derive seen/unseen/unknown from full actual fitting/development/source provenance. Missing lists are unknown, not empty sets."
+}

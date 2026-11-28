@@ -1,0 +1,185 @@
+{
+  "protocol_id": "CZI63X-PREPARATION-COMPARE-001",
+  "revision": "0.3",
+  "created_moscow": "2026-10-20",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "title_ru": "Сравнение исходной cpsam_v2 без/с обработкой и основной продуктовый маршрут",
+  "primary_product": {
+    "arm_id": "C_FT3ORI_PREPARED",
+    "coverage": "All channels, all scenes and all63x CZI in the frozen project manifest, including annotation scenes and later QC FAIL/UNKNOWN scenes. The source scope is the project, not a recursive expansion into unrelated archived experiments.",
+    "file_filter": "CZI extension and63x in basename case-insensitive; exclude ._ resource files. Expected selectors remain listed if a dimension/channel/window/model prerequisite is blocked.",
+    "model": "One final target-specific model per488 soma,647 soma andDAPI all nuclei, fine-tuned on YX plus automatically derived ZX/ZY from the same corrected3D TRAIN labels under the existing protocol.",
+    "image": "Processed working_images512 of preparation2.1, full field and every acquired plane of the fixed common analysis core, with actual observed halo for inference context.",
+    "route": "Explicit frozen selected route: planned adaptive orthogonal + common 3D dynamics, optional separately qualified anisotropic YX-profile stitching, dense orthogonal reference. C still requires actual fine-tuned target weights.",
+    "no_fallback": "Missing/unready final checkpoint or processing prerequisite blocks C for that target/scene. A or B is never silently published as the primary product.",
+    "route_definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json"
+  },
+  "arms": [
+    {
+      "arm_id": "A_BASE_UNPROCESSED",
+      "label_ru": "A · исходная cpsam_v2, без обработки сигнала",
+      "model_role": "BASE_PRETRAINED",
+      "preparation_role": "NO_ADDITIONAL_SIGNAL_PREPARATION",
+      "checkpoint_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+      "primary_product": false,
+      "scope": "All expected project files/scenes/three target channels in the frozen window; control arm."
+    },
+    {
+      "arm_id": "B_BASE_PREPARED",
+      "label_ru": "B · та же исходная cpsam_v2, с обработкой",
+      "model_role": "BASE_PRETRAINED",
+      "preparation_role": "PREPARATION_3.0_WORKING",
+      "checkpoint_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+      "primary_product": false,
+      "scope": "The same full expected project universe; processing control and frozen reference for fine-tuning comparison."
+    },
+    {
+      "arm_id": "C_FT3ORI_PREPARED",
+      "label_ru": "C · дообученные YX/ZX/ZY модели, с обработкой",
+      "model_role": "TARGET_FINETUNED_THREE_ORIENTATION",
+      "preparation_role": "PREPARATION_3.0_WORKING",
+      "checkpoint_sha256": null,
+      "checkpoint_resolution": "Resolve actual frozen target-specific checkpoints from target_specific_finetuned_checkpoints; never substitute base hash",
+      "primary_product": true,
+      "scope": "PRIMARY PRODUCT: all expected files/scenes and AF488/AF647/DAPI in the frozen project; no rating/QC scene exclusion."
+    }
+  ],
+  "planned_contrasts": [
+    {
+      "contrast_id": "PREPARATION_AB",
+      "source_arm": "A_BASE_UNPROCESSED",
+      "destination_arm": "B_BASE_PREPARED",
+      "meaning_ru": "Эффект обработки при неизменных исходных весах cpsam_v2",
+      "only_factor": "Input signal preparation under the same deterministic normalization policy, including its data-derived bound recalculation. Same base checkpoint bytes; inference geometry/profile/runtime are identical.",
+      "GT_scope": "Four frozen CHECK scenes per channel.",
+      "project_scope": "All expected matching project scenes/targets for descriptive measurements/QC/candidates."
+    },
+    {
+      "contrast_id": "FINETUNING_BC",
+      "source_arm": "B_BASE_PREPARED",
+      "destination_arm": "C_FT3ORI_PREPARED",
+      "meaning_ru": "Эффект дообучения на уже обработанных изображениях",
+      "only_factor": "Network weights. Exact prepared input bytes and resolved normalization bounds/support reused between B and C; same inference/measurement/QC settings.",
+      "GT_scope": "The same four frozen CHECK scenes per channel.",
+      "project_scope": "All expected matching scenes available for descriptive differences; formal accuracy remains CHECK-only."
+    }
+  ],
+  "same_inference_route_in_every_arm": "Within a given release/target A/B/C use the same route/profile/physical grid/plan and TRAIN-calibration D or link references. No output-derived per-arm stride selection. A separate route-method study keeps weights/input/GT fixed and route as its own factor.",
+  "baseline_meaning": "Original pretrained cpsam_v2, not a randomly initialized or untrained network. A andB must resolve/load the exact same checkpoint SHA256. Target identity is supplied by separate target-channel inputs, not by inventing other base architectures.",
+  "image_contract": {
+    "A": "Read the existing native CZI channel with its documented acquisition history. Skip additional dark/flat, SPITFIR, Gaussian and empirical-Z signal operators in this workflow. Apply only the same recorded one-pass footprint-area XY512 geometry, common source-Z core/halo and deterministic model normalization policy. This is unprocessed signal at matched geometry, not a comparison with a differently sized native input or a claim of untouched sensor data.",
+    "B_and_C": "Same exact P05 3.0 W: measured calibration/identity -> SPITFIR2D -> GaussianXY -> empirical softZ -> one area XY512. Share W bytes and resolved params; N/M/V only display.",
+    "presentation": "V=.4N+.6M is labeled P05 3.0 display only; no new model input or fluorescence transform.",
+    "normalization": "Use the same external P1/P99.8 algorithm, finite/valid support policy and exactly declared physical normalization domain Omega_norm in all arms; one bound pair per scene-target-arm is shared across Z/orientations/tiles, normalize=False inside Cellpose. Bounds are recomputed from A orB input values; B/C share identical bound values and normalized bytes. The AB contrast measures preparation inside the fixed complete input pipeline, not an isolated denoiser effect with manually fixed bounds.",
+    "normalization_readiness": "Omega_norm, including its core/halo/full-scene support, must match the frozen training/checking profile. Missing/ambiguous domain=>BLOCKED_NORMALIZATION_PROFILE; no automatic new choice or per-slice adjustment. A zero/invalid bound range blocks that arm rather than creating empty masks.",
+    "geometry": "Same analysis core and source-Z maps, model support, native full FOV and exact XY512 area geometry; P05 full operator context and O06 model domain remain separate.",
+    "parameters": "Frozen P05 3.0 deployment function/reference policy; actual R/G/W scalars computed at declared stages. No winning-arm or CHECK tuning."
+  },
+  "frozen_common_profile": {
+    "same_parameters": [
+      "target semantics and channel input[target,0,0]",
+      "source/core/context geometry and normalization-support rule",
+      "selected route, exact per-scene sampling/link plan and TRAIN/calibration references",
+      "cellprob threshold",
+      "rescale/diameter policy",
+      "physical-volume min-size and max-size-fraction policy",
+      "flow smoothing and effective niter",
+      "backend, float32/numerical profile, tiles/batch policy",
+      "raw measurement algorithm",
+      "guard/size-reference vector and tissue-support mask",
+      "QC and split/merge candidate profile",
+      "CHECK GT/support and one-to-one matcher"
+    ],
+    "scope": "One recorded per-target profile across A/B/C, frozen from TRAIN/calibration evidence; no retuning of A to maximize its CHECK result or setting different defaults in B.",
+    "Cellpose_limits": "Logit basis THREE_ORIENTATION_SUM vs YX_SINGLE differs by route; no cross-route calibration inference. 2D flow_threshold applies only in declared 2D dynamics; original YX diagnostics require original fields."
+  },
+  "measurement_contract": {
+    "raw_authority": "Every arm transfers its own unchanged mask footprints to the SAME original native CZI intensities. Fluorescence remains raw/net with the existing local-shell method, never measured on denoised/model-normalized/MCLAHE pixels.",
+    "common_domain": "For a valid paired comparison use the same pre-frozen physical core/common channel-safe ROI, actual acquired support, guard reference, tissue-presence map and reference/control registries. Arm-specific invalid support makes a pair unavailable, not a silently re-cropped domain. Keep per-object individual-size/completeness flags and cohort counts.",
+    "quantities": "Compute the existing counts, density/relative density, occupancy/complement volumes, raw J/q/ROI signal, morphology, Cellpose diagnostics, priority488 scene QC and candidate regions separately per arm.",
+    "raw_invariant": "On identical full-core source support, whole-core raw mean/J_raw/native sum are the same source quantities for A/B/C and may be referenced once. Their arm equality is a geometry/source QC check. Mask-associated fluorescence can change because the masks/cohorts and local shells change; do not claim processing increased raw fluorophore abundance.",
+    "namespace": "Object/event keys add arm_id and input-preparation role to the existing source/scene/target/model/profile identifiers. Equal numeric IDs across arms do not prove correspondence; immutable prediction/GT labels stay separate.",
+    "object_pairing": "Optional per-object correspondence uses the same declared3D one-to-one IoU matcher on common support. Matched-only feature deltas are secondary; always retain unmatched/split/merge events and full scene-level distributions. No per-arm label union or automatic mask corrections.",
+    "normalization": "Keep physical/raw values in every arm; apply the same admitted instrument/control references only when available. Never fit separate project/arm mean/histogram scalings to erase differences. Primary cross-project biological comparison uses product C under one common model generation, not pooled A/B/C counts."
+  },
+  "evaluation_contract": {
+    "full_project": "All expected scenes/three targets have separate A/B/C diagnostic and measurement ledgers. AB is now an explicitly required full-project control comparison; exact compatible cached artifacts can satisfy a job. This supersedes earlier statements that project-wide base outputs were unnecessary.",
+    "GT": "Reuse the existing frozen human-corrected model-assisted reference on four CHECK scenes per target; no extra annotation or separate GT tailored to A/B/C. All3 arms scored against the same labels/support, AP50/AP75/FP/FN/count error/GT split-merge/VI and original boundary rules.",
+    "contrasts": "PREPARATION_AB: B−A. FINETUNING_BC: C−B. Higher AP is better, lower error metrics better. AP deltas in percentage points; other fractions/units explicit. A→C, if shown, is the combined pipeline change, not isolated training or isolated preprocessing.",
+    "outside_GT": "Only descriptive mask/count/fluorescence/QC/candidate differences. Lower candidate rate, more masks, higher raw intensity within selected masks or improved automatic QC alone do not establish accuracy.",
+    "GT_bias": "Reference was model-assisted with baseline-family prelabels and prepared viewing under the established route. It is not independently blind to all processing/model variants. Freeze before inspecting the new contrast outcomes; do not alter GT/parameters to favor an arm.",
+    "independence": "The paired checking sample remains at most4 independent source units per channel, not12 because there are3 arms. Z, orientations, objects, sources and channels preserve their actual hierarchy.",
+    "no_feedback": "No CHECK-driven new preprocessing, model/profile/checkpoint selection, Z re-selection or changed annotation split. Keep the original rating-based sample and window provenance."
+  },
+  "priority_QC_contract": {
+    "product": "The headline number of failed488 scenes remains the C ledger: E=P_C+F_C+U_C+W_C. A/B counts are separate controls, never added to E or used as substitutes for C.",
+    "AB_comparison": "Across the full expected488 scene inventory, use the same QC rule and4×4 A-state→B-state matrix; keep both scene IDs/denominators and all missing/unresolved states. An uncomputed arm is NOT_EVALUATED, not PASS or empty.",
+    "BC_comparison": "Retain the CHECK B→C matrix and GT context; full-project BC diagnostics may be tabulated separately when paired outputs exist. Do not infer correctness from changes in logit calibration/QC state.",
+    "no_exclusion": "No failed/unknown scene or mask is removed, replaced or used to change primary density volumes. Any secondary QC-stratum summary declares its exact paired source set."
+  },
+  "lineage_and_reuse": {
+    "task_key": "(project/source/scene/dimension-selector,target,arm_id,raw/input/preparation/window/model/inference/runtime hashes). Separate logical arm ledger from content-addressed inference payload identity. Include route_id/profile/plan/grid and D/link-reference hashes; no cross-route reuse of labels or route-specific metrics.",
+    "reuse": "Reuse only exact normalized input bytes, geometry/support, checkpoint, inference/numerical/backend profile and complete validated outputs. Old2D suitability probes or a baseline mask on different normalized geometry cannot substitute for these3D jobs.",
+    "identity_preparation": "When the prepared and unprocessed normalized inputs are byte-identical and all other inference keys match, A/B may reference the same immutable inference payload. Retain both logical rows and processing identity/no-effect provenance; equal outputs are verified reuse, not an assumed improvement or an invented rerun.",
+    "model_guard": "Resolve/load actual checkpoint path/hash; prevent Cellpose fallback on missing path. A/B same base hash; C actual target-specific final manifest, never a base placeholder.",
+    "recovery": "Stage atomic per-arm commits and exact-match resume/cancel/restart under existing durable queue semantics. Input/model/profile change creates new namespace. Do not overwrite original raw, masks, GT, old ranking/window outputs or previous protocol releases."
+  },
+  "completion": {
+    "product_status": "Computed from expected C tasks only. COMPLETE requires every expected target-scene C output, including valid empty predictions; blocked/missing entries remain incompleteness.",
+    "comparison_status": "Computed separately from all expected A/B pairs and paired CHECK GT results. Missing one branch=>PARTIAL_COMPARISON with coverage, not a zero delta.",
+    "report_status": "Shows product and comparison completeness independently. Report with complete C but missing AB is explicitly incomplete for the requested comparison; successful controls do not complete a missing product."
+  },
+  "artifacts": [
+    "experiment_arm_manifest.json",
+    "arm_input_and_normalization_manifest.json",
+    "per_arm_inference_and_measurement_ledger.jsonl",
+    "AB_paired_scene_measurements.jsonl",
+    "AB_processing_deltas.jsonl",
+    "BC_training_deltas.jsonl",
+    "per_CHECK_three_arm_metrics.jsonl",
+    "per_CHECK_contrast_deltas.jsonl",
+    "priority_QC_by_arm.json",
+    "priority_QC_AB_transitions.json",
+    "arm_pair_coverage_and_missing.json",
+    "product_vs_comparison_completion.json"
+  ],
+  "evidence_limit": "New versioned specifications and invented contrast/identity/count checks only; no project inputs, models, segmentation, processing, measurements or existing running computation executed or changed.",
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "supersedes": {
+    "revision": "0.2",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/10_Measurements_v0.6/processing_comparison_protocol_v0_2.json",
+    "sha256": "f92656fc983b7bdab2bb5e58cf4b7cc54cff30906fb543d04aa064ba4bdb9d4a",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P17",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

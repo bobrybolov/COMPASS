@@ -1,0 +1,26 @@
+{
+  "schema": "czi-route.dependency-source-pins/1",
+  "scope": "T56_INSPECTION_ONLY_NO_SCIENTIFIC_PIN_CHANGE",
+  "sources": [
+    {
+      "source_path": "docs/design/09_API_CONTRACTS_RU.md",
+      "snapshot_path": "spec/documents/docs/design/09_API_CONTRACTS_RU.md",
+      "sha256": "9d264611867e6ca703add4e872c33fe142ffa02d99c469fafef8923357037618",
+      "bytes": 1189
+    },
+    {
+      "source_path": "docs/design/05_FRONTEND_ROADMAP_RU.md",
+      "snapshot_path": "spec/documents/docs/design/05_FRONTEND_ROADMAP_RU.md",
+      "sha256": "5e7d6d8b7aaf1c35d768ee53656e2d2af6ca35ca9f9791916a5b430401a0622e",
+      "bytes": 1901
+    },
+    {
+      "source_path": "docs/design/registers/verification_plan.json",
+      "snapshot_path": "spec/documents/docs/design/registers/verification_plan.json",
+      "sha256": "c679f589c3aba7d799dc8228aa4350792f8380b79340a4d975cac6d6626ab11f",
+      "bytes": 23575
+    }
+  ],
+  "scientific_qualified": false,
+  "distribution_scope": "METHOD_DEFINITIONS_AND_SECTION_INDEX"
+}

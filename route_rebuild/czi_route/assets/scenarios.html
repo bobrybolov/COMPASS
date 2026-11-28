@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COMPASS · Сценарии Analysis</title>
+<link rel="stylesheet" href="scenarios.css">
+<script defer src="scenario-math.js"></script>
+<script defer src="scenarios.js"></script>
+<script defer src="catalogue.js"></script>
+</head>
+<body>
+<header>
+  <p class="kicker">COMPASS ANALYSIS / ОДИН ДАТАСЕТ</p>
+  <h1>Аналитическая сводка и сценарии</h1>
+  <p id="summary" aria-live="polite">Чтение закреплённого каталога…</p>
+  <nav aria-label="Файлы отчёта">
+    <a href="report.pdf">PDF</a>
+    <a href="compass-numerical-tables.zip">Точные таблицы ZIP</a>
+    <a href="panel-manifest.json">Каталог панелей</a>
+    <a id="parent" hidden>Исходный Analysis</a>
+  </nav>
+</header>
+<main>
+  <section class="card" aria-labelledby="selector-title">
+    <h2 id="selector-title">Графики и сравнения</h2>
+    <div class="controls" id="sections" aria-label="Раздел отчёта"></div>
+    <div class="selectors">
+      <label>Панель<select id="panel"></select></label>
+      <label>Сценарий<select id="recipe"></select></label>
+      <label>Канал<select id="channel"></select></label>
+    </div>
+    <p id="scope"></p>
+    <div class="controls"><button id="copy" type="button">Скопировать ID</button><a id="permalink">Ссылка на сценарий</a></div>
+    <div id="frames" aria-live="polite"></div>
+  </section>
+  <section class="card" aria-labelledby="coverage-title" id="coverage-card">
+    <h2 id="coverage-title">Доступность и отдельные значения</h2>
+    <p>Исходные и сценарные измерения имеют отдельные строки и адреса. Недоступные конфигурации собраны здесь.</p>
+    <div id="coverage"></div>
+  </section>
+  <section class="card" aria-labelledby="exact-title">
+    <h2 id="exact-title">Точные строки</h2>
+    <p>Каждая точка связана с исходной строкой. Для native RAW и контуров откройте исходную сцену в COMPASS.</p>
+    <div class="selectors">
+      <label>Таблица<select id="exact-table"></select></label>
+      <label>Порция<select id="exact-part"></select></label>
+      <label>Поиск в порции<input id="exact-query" placeholder="ID, сцена, причина"></label>
+    </div>
+    <div class="controls">
+      <button id="load-exact" type="button">Показать строки</button>
+      <button id="save-json" type="button" disabled>Скачать JSONL</button>
+      <button id="save-csv" type="button" disabled>Скачать CSV</button>
+    </div>
+    <p id="exact-state" aria-live="polite"></p>
+    <div id="exact-results"></div>
+  </section>
+  <section class="card" aria-labelledby="preview-title">
+    <h2 id="preview-title">Несохранённая гипотеза</h2>
+    <p>Предпросмотр поправки счёта на общей опоре. Закрепить расчёт можно в COMPASS.</p>
+    <div class="selectors">
+      <label>Пара<select id="preview-pair"><option>AF488 / AF647</option><option>AF647 / DAPI</option></select></label>
+      <label>k A<input id="preview-a" type="number" min="0" step="any" value="1"></label>
+      <label>k B<input id="preview-b" type="number" min="0" step="any" value="1"></label>
+    </div>
+    <output id="preview">Выберите сценарий с общей опорой.</output>
+  </section>
+</main>
+<footer>Биологический n = 1. Модель глубины 40 мкм и сценарии поправки отмечены в подписях. Отчёт открывается локально.</footer>
+</body>
+</html>

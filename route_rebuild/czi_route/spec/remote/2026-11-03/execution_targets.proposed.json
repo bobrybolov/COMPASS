@@ -1,0 +1,58 @@
+{
+  "schema_version": "execution-targets-proposal/1",
+  "revision": "REMOTE-UBUNTU26-GPU-20261020-v1",
+  "status": "OWNER_REQUESTED_CAPABILITY_NOT_IMPLEMENTED",
+  "selected_topology": "LOCAL_UBUNTU_UI_REMOTE_SERVER_BACKEND",
+  "scientific_source_fingerprint": "db932ddbfdb3705f6e3ec675e7641fb7ab7500db3f7ce4e2d94bb9fa6b8ce4ef",
+  "normative_document": "docs/design/12_REMOTE_GPU_EXECUTION_RU.md",
+  "local_ui": {
+    "os": "Ubuntu26/UTM",
+    "backend_authority": false,
+    "cache": "BOUNDED_DERIVED_ONLY"
+  },
+  "server": {
+    "os": "Ubuntu26.04 LTS",
+    "architecture": "amd64/x86_64",
+    "host_alias": null,
+    "ssh_user": null,
+    "credential_ref": null,
+    "host_key_fingerprint": null,
+    "server_id": null,
+    "workspace_root": null,
+    "gpu_uuid": null,
+    "gpu_model": null,
+    "vram_bytes": null,
+    "driver_version": null,
+    "runtime_lock_sha256": null,
+    "configuration_status": "UNCONFIGURED",
+    "transport_qualification": "NOT_RUN",
+    "gpu_qualification": "NOT_RUN",
+    "scientific_qualification": "NOT_RUN",
+    "application_db_location": "SERVER_LOCAL_PERSISTENT_FILESYSTEM_SINGLE_WRITER"
+  },
+  "execution_profiles": [
+    {
+      "id": "LOCAL_UBUNTU_CPU",
+      "existing_profile_preserved": true,
+      "device": "cpu",
+      "dtype": "float32",
+      "qualification": "SEE_EXISTING_SCOPED_EVIDENCE"
+    },
+    {
+      "id": "REMOTE_SERVER_GPU",
+      "device": "cuda",
+      "dtype": "float32",
+      "use_bfloat16": false,
+      "qualified": false,
+      "installed": false,
+      "installable_lock": false,
+      "candidate_pins_ref": "docs/design/registers/architecture_pins.proposed.json#/gpu_candidate",
+      "scientific_pins_changed": false,
+      "automatic_cpu_fallback": false
+    }
+  ],
+  "development_remote_runner": "NOT_IMPLEMENTED_HOST_GUEST_ONLY",
+  "api_public_bind_allowed": false,
+  "full_remote_desktop_in_scope": false,
+  "historical_receipts_requalified": false
+}

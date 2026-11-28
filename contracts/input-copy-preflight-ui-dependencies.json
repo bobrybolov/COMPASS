@@ -1,0 +1,84 @@
+{
+  "schema_version": "compass.ui-dependency-set/1",
+  "subject": "input-copy-preflight API1.38",
+  "required_prior_contracts": [
+    "DEV-E25-NATIVE-PLANE-QUEUE-API136-READY-20261022-1",
+    "DEV-E25-REPORT-FILE-BYTES-API137-READY-20261022-1"
+  ],
+  "policy": "Apply sequentially after API1.37 boundary; exact preimage check/backup, no overwrite of UI code. No REAL allocation or source/copy execution.",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "files": [
+    {
+      "path": "src/compass_czi63x/input_copy_preflight.py",
+      "allowed_preimages": [
+        null
+      ],
+      "target_sha256": "8f74f519dc526ea34b8b215fdbb0e7920aac0cc16dd31536052a00c0ccd1f1f5"
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_contract.py",
+      "allowed_preimages": [
+        null,
+        "c5b8bb65d683bd4e55186c3242430396bb546fabda1e0c77823d55616b515114"
+      ],
+      "target_sha256": "afa8709d909db8c696f0eaa9f7f5784247c55e6fa6aa18d512f94bb7327a5e0d"
+    },
+    {
+      "path": "src/compass_czi63x/api.py",
+      "allowed_preimages": [
+        "d9908d574b796700a189cb93caf55756d72ed9749b1361d43e004807948da7f5",
+        "5499846ec6751a72fefa8f03628098dc89ff60a6bbdcace413926daa0d2790d5"
+      ],
+      "target_sha256": "d9724a752b511271dbdf5f1c6ec3f09d38f1c0e84f790a52bbe2945d77b83461"
+    },
+    {
+      "path": "contracts/foundation.openapi.json",
+      "allowed_preimages": [
+        "23a8daf26c31a185d5a2f45d67703d8c86b0847c83a7b3228eaabf8e4758bfed",
+        "7979d85d7d13c654c1266a70b22a245d6af59bfc3a440f587d387b8c473f6d67"
+      ],
+      "target_sha256": "d2eaa0bf788c1d6c798f8c53d3096dbc140e87e231fc983717e1af762bfb782c"
+    },
+    {
+      "path": "contracts/input-cache-copy.schema.json",
+      "allowed_preimages": [
+        null,
+        "481c441df5488567554aac7c6c1a373c76c78d517d9c61bd92fb87bad2d1772b"
+      ],
+      "target_sha256": "481c441df5488567554aac7c6c1a373c76c78d517d9c61bd92fb87bad2d1772b"
+    },
+    {
+      "path": "contracts/input-cache-preflight.schema.json",
+      "allowed_preimages": [
+        null
+      ],
+      "target_sha256": "a2679d2a9350a8743cfd8db5fce1b15ea0012e9248d2ae35478d7134c9db133c"
+    }
+  ],
+  "unchanged_dependencies": [
+    {
+      "path": "src/compass_czi63x/contracts.py",
+      "sha256": "93011c2a19ffb78ef6726a731356312a5befaf6a595fc5dbe1d48fac993e5e5e"
+    },
+    {
+      "path": "src/compass_czi63x/records.py",
+      "sha256": "bbd5fed1162bf2a9274f4a3242ba121d686dacd6cd2ba9ac2f2a28877ae39e5f"
+    },
+    {
+      "path": "src/compass_czi63x/source_scan.py",
+      "sha256": "1c9662f5a0306af59d3349f009a67e22e33a0b024f931e6945faffbe8ccd5d12"
+    },
+    {
+      "path": "src/compass_czi63x/registry.py",
+      "sha256": "b1a5095d6ab0aa84f838768b35c2f03b7e0a832802a6a70c23518026d5d2915b"
+    },
+    {
+      "path": "src/compass_czi63x/sources.py",
+      "sha256": "1a38ae0f5867a7cf9a177334fb76322675f2cbbfd1b465adfef66b2f9da63e71"
+    },
+    {
+      "path": "src/compass_czi63x/workspace_identity.py",
+      "sha256": "37492016b5b83c698a43e3c6d9382a4b5ab5d15e9676a02a55100ef3e79d7e60"
+    }
+  ]
+}

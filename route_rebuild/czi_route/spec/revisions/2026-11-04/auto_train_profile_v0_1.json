@@ -1,0 +1,17 @@
+{
+  "id": "AUTO_TRAIN_PROFILE",
+  "revision": "0.1",
+  "authority": "OWNER_REQUESTED_PROJECT_AUTOMATION_20261104",
+  "scientific_qualification": false,
+  "route_id": "ADAPTIVE_ORTHOGONAL_3D",
+  "route_revision": "0.3",
+  "normalization": {"domain":"CORE_PLUS_OBSERVED_HALO_2","halo_planes":2,"quantiles":[1.0,99.8],"method":"linear_float64","clip":true,"model_normalize":false},
+  "network": {"bsize":256,"tile_overlap":0.1,"augment":false,"rescale":1.0,"diameter":null},
+  "dynamics": {"flow_threshold":0.4,"cellprob_threshold":0.0,"min_size":-1,"max_size_fraction":1.0,"niter":200,"flow3D_smooth":[0.0,0.0,0.0],"flow3D_smooth_units":"VOXEL_ZYX"},
+  "size_policy": {"kind":"NO_HARD_FILTER","Vmin_um3":null,"after_core_crop":false},
+  "D_estimator": "Q25_YX_COMPONENT_PHYSICAL_WIDTH_CAPPED_Q25_MOMENT_MINOR_AXIS",
+  "D_reducer_final": "MIN_PER_STACK_AXIS",
+  "fold_policy": "OPPOSITE_GRADIENT_TRAIN_ONLY_SAME_BASELINE_AND_CHECKPOINT_PROFILE",
+  "no_eligible_D": "EXPLICIT_STRIDE1_SIZE_ESTIMATE_UNAVAILABLE_DENSE",
+  "CHECK_arrays_read": 0
+}

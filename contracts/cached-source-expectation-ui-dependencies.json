@@ -1,0 +1,48 @@
+{
+  "schema_version": "exact-ui-backend-adoption-manifest/1",
+  "backend_commit": "db0e0f39f5562893ce874806fbe277381a7f1265",
+  "API": "1.45.0",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "prerequisite_manifests": [
+    "e666f0abc380667a65ee454cbd92f709ed0be409:contracts/cached-source-ui-dependencies.json"
+  ],
+  "files": [
+    {
+      "path": "src/compass_czi63x/cached_source_expectation.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "884219b3a8eadf1304db688ca77dc4698cc72744bffffa9fcbb6386a2495892c"
+    },
+    {
+      "path": "contracts/foundation.openapi.json",
+      "expected_preimage_sha256": "2c31060c293aa12a73c7c724277481b4196f33d31aaf691ee1f3c7b76847c546",
+      "new_sha256": "4c49970ccb75c2a1c13c8285858f02f6591ae3df5f19a51c71a4b3e3926d2e43"
+    }
+  ],
+  "unchanged_dependencies": [
+    {
+      "path": "src/compass_czi63x/cached_source_declaration.py",
+      "sha256": "62ec99aeec096428aa4e5e061671489468faa9a677db63fbd0c99b0574ffbf24"
+    },
+    {
+      "path": "src/compass_czi63x/contracts.py",
+      "sha256": "93011c2a19ffb78ef6726a731356312a5befaf6a595fc5dbe1d48fac993e5e5e"
+    },
+    {
+      "path": "src/compass_czi63x/records.py",
+      "sha256": "bbd5fed1162bf2a9274f4a3242ba121d686dacd6cd2ba9ac2f2a28877ae39e5f"
+    },
+    {
+      "path": "src/compass_czi63x/queue_contract.py",
+      "sha256": "d3647399b1941f638708ab621dccc805fa10066d9b94519cddeb681de77b4ffa"
+    }
+  ],
+  "scope": "Additive explicit historical-copy SHA comparison expectation, PROVISIONAL/null read receipt; no current proof or submission",
+  "adoption": "After current API144 draft boundary; all host/guest preimages+dependencies verified/backed up, no whole-main merge/sharedpaths staged.",
+  "limits": [
+    "Hashless144 unchanged and still DECLARED_CONTENT_HASH_REQUIRED for existing byte jobs",
+    "No expected SHA default; explicit field must match exact original copy report",
+    "Current byte verification separate; pure draft NOT_SUBMITTED/NOT_RUN/NOT_REVALIDATED/importNOT_GRANTED",
+    "Actual owned SYN31B integration shown in db0e0f39 evidence, no CZI/scientific/real14/T09whole/T63/skill qualification",
+    "UI source submit/bytejob dispatch not connected by this helper"
+  ]
+}

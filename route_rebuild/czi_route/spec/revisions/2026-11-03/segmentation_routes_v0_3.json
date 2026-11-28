@@ -1,0 +1,164 @@
+{
+  "schema_version": "compass.segmentation-route-definition/0.3",
+  "revision": "0.3",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "owner_scope": "Direct owner request 2026-10-20: version affected protocols and linked project documentation using adaptive protocol 0.2; provide anisotropy-aware slice stitching.",
+  "activation": "PUBLISHED_DEFINITION_ONLY; canonical application verified in the source-update receipt",
+  "sources": [
+    {
+      "path": "../CZI63x_ADAPTIVE_SOURCE_20261020_v0_2/protocol.md",
+      "sha256": "2067353ae29eecfc8c22a89e2f850c70fd711341301425d96fab6596724b6d21",
+      "status": "PREPARED_NOT_STARTED",
+      "attribution": "External 162 YX predictions, 2096/8160 tile estimate and 93-section diagnostic belong only to the original task. No COMPASS runtime evidence."
+    },
+    {
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/core.py",
+      "scope": "Pinned orthogonal transforms and additive flow accumulation"
+    },
+    {
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/utils.py",
+      "scope": "stitch3D IoU baseline has no anisotropy argument; custom physical linker is a proposed extension"
+    },
+    {
+      "url": "https://cellpose.readthedocs.io/en/latest/do3d.html",
+      "scope": "Background only; exact implementation must use the project pin, not moving latest"
+    }
+  ],
+  "routes": [
+    "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "ADAPTIVE_ORTHOGONAL_3D",
+    "SLICE_2D_STITCH_ANISOTROPIC"
+  ],
+  "selection": {
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "optional": "SLICE_2D_STITCH_ANISOTROPIC",
+    "reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "required": "Explicit frozen route/profile and applicable qualification receipt. No silent route fallback, CHECK-driven selection or activation from document publication."
+  },
+  "invariants": [
+    "AF488 soma priority; AF647 soma; DAPI all nuclei. One target-specific cpsam_v2 checkpoint at a time; actual fine-tuned C weights, no base substitution.",
+    "Native/raw, working and presentation remain separate; fluorescence on original native raw; MCLAHE display only; XY512 exactly once.",
+    "Regular actual acquired source-Z and validated prediction-grid transform; keep full/core/observed halo/guard/counting support separate; irregular/missing Z and unsupported unequal-XY maps remain BLOCKED_GEOMETRY.",
+    "No PSF, no mask-array access or modification in image preparation; prediction masks/fields are read only by the later inference stage.",
+    "Labels uint32 ZYX, zero only valid background, context/core IDs stable; no post-crop relabeling/filtering. Invalid/unknown support is not empty.",
+    "2 TRAIN/4 CHECK and biological n unchanged; no new manual annotation. CHECK cannot select stride, D, k, stitch thresholds, route, checkpoint or stopping.",
+    "O03-O07/O15/O21 and all other existing questions retain their original status and scope; T34 BLOCKED_NORMALIZATION_PROFILE until O06 and applicable O15 are resolved."
+  ],
+  "geometry": {
+    "axes": "ZYX; flow components [Z,Y,X]; ZX slices fix Y, ZY slices fix X. XZ/YZ are source aliases; store actual permutations and vector sign maps.",
+    "spacing": "sy=FOV_y/Ny, sx=FOV_x/Nx on the ACTUAL prediction grid; Ay=dz/sy, Ax=dz/sx. Save measured source-Z centers, pixel-center map and realized virtual-Z spacing.",
+    "grid_guard": "512, 160, 336 and native grids are not interchangeable; identical nominal magnification or plane index is insufficient."
+  },
+  "adaptive": {
+    "YX": "Use every acquired YX plane once, directly on measured Z. Reuse only exact hash-verified raw float32 fields with model/input/normalization/grid/runtime/code lineage and verified decoding; otherwise one registered new YX pass. No inference on interpolated YX Z.",
+    "D_estimator_source": "For each stack/target: lower quartile of nondegenerate, non-YX-border-truncated 2D-mask widths along each axis, capped by the lower quartile of minor-axis widths in the same physical units. Source recipe is provisional and does not protect missed/small objects.",
+    "CHECK_and_paired_amendment": "For CHECK and A/B/C, freeze D_y,D_x and their TRAIN/calibration reference before CHECK. Derive one scene/target plan from that frozen reference and actual geometry; reuse identical indices/interpolation policy across arms/checkpoints. Do not estimate D separately from each C/base/CHECK output. This is an explicit scoped restriction of source 0.2, whose per-stack estimator is retained only as a non-primary, non-CHECK exploratory policy.",
+    "inner_and_outer": "Before inner training, freeze each fold plan from its gradient-side TRAIN/calibration data only; no held-out-reference fitting and no checkpoint-dependent plan changes. Outer research fits size/link policies only on outer TRAIN, excludes the held-out biological unit in all channels and preserves prior test-use history.",
+    "k": 4,
+    "k_status": "PROVISIONAL_ENGINEERING_RULE_NOT_SAMPLING_THEOREM",
+    "r_ZX": "max(1, floor(min(dz/sy, D_y/(k*sy))))",
+    "r_ZY": "max(1, floor(min(dz/sx, D_x/(k*sx))))",
+    "indices": "sorted(unique(range(0,N_i,r_i) plus N_i-1)); include both extremes. Final interval may be shorter. Missing/invalid D => explicit stride 1 / SIZE_ESTIMATE_UNAVAILABLE_DENSE. Grid too coarse for bound => stride 1 / PROFILE_UNRESOLVED_DENSE_FALLBACK.",
+    "reconstruction": "Predict ZX/ZY only at registered indices, with exact input arrays, transforms, weights and parameters. Linearly interpolate only float32 flow components and cellprob along omitted Y/X positions. Preserve sampled values exactly. Return orthogonal virtual-Z fields to acquired Z with pinned Cellpose/OpenCV pixel-center convention and correct vector transform; never interpolate integer labels.",
+    "fusion": {
+      "dZ": "ZX_Z + ZY_Z",
+      "dY": "YX_Y + ZY_Y",
+      "dX": "YX_X + ZX_X",
+      "cellprob_logit": "YX_logit + ZX_logit + ZY_logit"
+    },
+    "dynamics": "One full-context 3D dynamics with the pinned scale, smoothing/threshold/size/niter/order policy; additive sums, not averages. No independent chunk masks or orientation-mask ensembles.",
+    "approximation": "Nonlinear network inference and intensity/field interpolation do not commute. Geometry rule alone is not PASS; adaptive outputs are not asserted equal to dense outputs.",
+    "refinement": "Only predeclared TRAIN/calibration qualification refinement before freeze. On CHECK log failure without changing plan, reference or parameters; preserve original results.",
+    "work_estimate": "Report planned/actual planes/tiles and total wall time/memory separately. The source 3.89x tile reduction is not a measured speedup in COMPASS."
+  },
+  "stitch": {
+    "implementation_status": "PROPOSED_CUSTOM_LINKER_NOT_STOCK_ANISOTROPY_SUPPORT",
+    "YX_inference": {
+      "do_3D": false,
+      "stitch_threshold": 0.0,
+      "normalize": false,
+      "resample": true,
+      "diameter": null,
+      "augment": false
+    },
+    "profiles": "One per-target 2D model prediction on each actual acquired YX, fixed normalization across stack; frozen 2D dynamics/flow_threshold, 2D size and built-in fill policy explicitly distinct from physical 3D-volume rules. No inherited library defaults; no pre-link deletion from an undeclared min_size.",
+    "nodes": "(scene,target,source_Z,local_ID). Store immutable per-plane profiles, raw YX fields and source/hash/support. Human GT linkage remains a separate operation.",
+    "adjacency": "Only adjacent acquired source-Z planes, both with valid support. No gap bridging, invented intermediate mask, dilation, closing or added Z samples. A blank acquired plane ends the chain; missing/invalid plane blocks the affected coverage.",
+    "candidate_gate": "Require IoU(M_i,M_j)>=tau_iou and d_um<=L_max_um and abs(z_j-z_i)<=Z_max_um. Compute centroids/support in the same physical frame; all thresholds are frozen per-target TRAIN/calibration values.",
+    "physical_distance": "d_um^2=(sy*(cy_j-cy_i))^2+(sx*(cx_j-cx_i))^2+(z_j-z_i)^2. For square sxy and regular Z: d_um/sxy=sqrt(delta_y^2+delta_x^2+(A*delta_index_z)^2). Store Ay/Ax for diagnostics; never multiply IoU by A or treat A as a stitching threshold.",
+    "matching": "Among admissible edges use a deterministic maximum-cardinality then maximum-total-IoU one-to-one assignment. Connected candidate components with competing edges within frozen ambiguity_margin_iou remain unlinked and flagged AMBIGUOUS_LINK; exact ties also unresolved. Save candidates, scores, rejected edges and reasons. No many-to-one automatic within-plane merge or cross-channel association.",
+    "labels": "Connected unambiguous link chains define new global IDs while every original 2D voxel footprint stays exact. Isolated/one-plane objects retained; deterministic ID map and uint32 overflow checks; core crop preserves IDs.",
+    "frozen_parameters": {
+      "tau_iou": null,
+      "L_max_um": null,
+      "Z_max_um": null,
+      "ambiguity_margin_iou": null,
+      "two_dimensional_dynamics_profile": null,
+      "physical_volume_filter_profile": null
+    },
+    "unresolved": "BLOCKED_STITCH_PROFILE until complete explicit parameters and qualification are registered. Values are not selected from CHECK and stock stitch_threshold=0.25 is not a project default.",
+    "baseline_comparison": "Stock Cellpose stitch3D uses IoU alone. Passing anisotropy to eval with do_3D=False does not implement this physical-link contract. Validate custom extension separately."
+  },
+  "artifacts": {
+    "common": [
+      "inference_manifest.json",
+      "route_plan.json",
+      "prediction_grid.json",
+      "labels_context.ome.tif",
+      "labels_core.ome.tif",
+      "valid_support_core.ome.tif",
+      "objects.jsonl"
+    ],
+    "orthogonal": [
+      "orientation_fields_manifest.json",
+      "sampled_section_hashes.json",
+      "fused_fields_manifest.json"
+    ],
+    "adaptive": [
+      "adaptive_sampling_plan.json",
+      "D_reference.json",
+      "interpolation_manifest.json"
+    ],
+    "stitch": [
+      "slice_profiles_manifest.json",
+      "link_graph.jsonl",
+      "local_to_global_ids.json",
+      "ambiguity_ledger.jsonl"
+    ],
+    "identity": [
+      "route_id",
+      "route_revision",
+      "route_profile_sha256",
+      "route_plan_sha256",
+      "prediction_grid_sha256",
+      "D_reference_sha256",
+      "link_profile_sha256",
+      "model_sha256",
+      "input_normalization_support_sha256",
+      "code_runtime_sha256",
+      "qualification_status"
+    ],
+    "reuse": "Include all route/plan/grid/reference/weight/input/support/numerical identities in job keys. A changed route/plan creates a new generation; labels/measurements/QC/reports dependent on it become stale. Raw/metadata/GT/training derivatives remain fresh unless their own dependencies changed. Legacy route-less outputs are LEGACY_ROUTE_UNDECLARED, not auto-reused.",
+    "recovery": "Orthogonal routes checkpoint sampled fields plus coverage/plan, then complete fused fields before global dynamics. Stitch route checkpoints per-plane outputs, then the committed complete graph/ID map. One writer/fencing/atomic readback; no replay of an unknown job. Never convert partial field or graph coverage into an empty success."
+  },
+  "QC_and_comparison": {
+    "logit_basis": "Orthogonal sum is THREE_ORIENTATION_SUM; stitched is YX_SINGLE. Never fabricate fused dP/logits for stitching or compare margins/foreground-support as equally calibrated across routes.",
+    "inapplicable": "Fused-field metrics on stitch => null/NOT_APPLICABLE_ROUTE with denominator/coverage. Until a route-specific QC profile is qualified, affected scene/object QC remains UNKNOWN_QC_PROFILE; no auto-PASS and no deletion.",
+    "pairing": "Within each main AB/BC contrast, same route/profile/plan and source geometry. Compare routes in separate paired method-study rows with same weights/input/GT and route as the only intended factor; never call that delta a fine-tuning gain.",
+    "research": "Report route provenance per fold/target/source; same fixed per-case plan for compared checkpoints. Main 8-project comparison requires one frozen model set and route policy; mixed routes => ROUTE_VERSION_CONFOUNDED, descriptive only.",
+    "measurements": "Native raw fluorescence, guard/physical volumes and n hierarchy unchanged. Occupied voxel volume is not complete anatomical volume between widely separated planes."
+  },
+  "qualification": {
+    "status": "NOT_RUN_IN_COMPASS",
+    "engineering": [
+      "Exact axes/vector signs and actual grids; anisotropic/odd Z/singleton/empty/NaN/invalid spacing; sampled-field values exact; linear analytic fields; label IDs never interpolated; resume exact partition and stable post-crop IDs.",
+      "Stitch phantoms: disjoint/touching/two-neighbor profiles, high anisotropy, physical gate rejection, empty/missing plane, ambiguous split/merge, exact ties, deterministic IDs and no footprint change."
+    ],
+    "scientific": [
+      "Dense vs adaptive: 3D label overlap/partition, counts, volumes, split/merge, boundaries/censoring, small/missed objects, sampling-grid phase sensitivity; real total wall time/peak memory.",
+      "Dense/adaptive vs stitch with identical frozen weights/input/GT; route-specific QC and native-raw measurements; anisotropic phantoms and existing TRAIN calibration; locked CHECK only after freezing policy."
+    ],
+    "acceptance": "Register numerical tolerances/acceptance profile from TRAIN/calibration before comparisons. No tolerance => INCONCLUSIVE_TOLERANCE_UNREGISTERED; no fabricated scientific PASS. No extra manual GT approval or processing approval is introduced.",
+    "source_diagnostic": "Source reports relative flow RMSE 0.3695 and logit RMSE 0.4362 on a 93-section P28/AF488 dense prefix, step 2. This is significant field error on one projection; full 3D mask comparison NOT_RUN."
+  }
+}

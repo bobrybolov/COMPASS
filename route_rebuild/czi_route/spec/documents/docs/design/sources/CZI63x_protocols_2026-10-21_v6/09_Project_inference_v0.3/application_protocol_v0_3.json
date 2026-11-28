@@ -1,0 +1,348 @@
+{
+  "protocol_id": "CZI63X-APPLY3D-001",
+  "revision": "0.3",
+  "created_moscow": "2026-10-20",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "title_ru": "Пакетное применение дообученных моделей ко всем сценам проекта в выбранных Z-окнах",
+  "scope": {
+    "source": "The frozen manifest of the current project/experiment, not a recursive expansion to unrelated archived experiments.",
+    "file_rule": "CZI extension and 63x in basename, case-insensitive; exclude ._ resource files. Inventory all scenes and preserve the exact source identities.",
+    "dimensions": "Every prepared scene-volume/dimension selector is explicit. Do not flatten time, series or mosaic axes into Z. Unsupported dimensions remain listed with a blocking reason.",
+    "targets": {
+      "488_soma": "Neuronal somas; stain may also show neurites",
+      "647_soma": "Neuronal somas",
+      "DAPI_nucleus": "All cell nuclei, not a neuron-only label"
+    },
+    "coverage": "All requested project scenes/channels, including the six annotation scenes. No new rating cutoff, hand-picked subset, window shortening or prediction-driven window selection.",
+    "counts": "Calculate from the actual frozen manifest; user estimates of about 12 files by about 12 scenes are not measured counts.",
+    "current_action": "Document publication and scalar/contract checks only. No project enumeration, CZI/image/mask/model array processing, environment changes or changes to the running computation."
+  },
+  "dependencies": [
+    {
+      "id": "CZI63X-META-001",
+      "revision": "1.1"
+    },
+    {
+      "id": "CZI63X-RANK-001",
+      "revision": "2.1"
+    },
+    {
+      "id": "CZI63X-ZWIN-001",
+      "revision": "0.7"
+    },
+    {
+      "id": "CZI63X-XY512-001",
+      "revision": "0.4"
+    },
+    {
+      "id": "CZI63X-ENH3D-001",
+      "revision": "3.0",
+      "sha256_resolution": "Exact current release protocol_registry.json by protocol family; avoids recursive embedded hash cycles."
+    },
+    {
+      "id": "CZI63X-ANN3D-001",
+      "revision": "0.3",
+      "sha256_resolution": "Exact current release protocol_registry.json by protocol family; avoids recursive embedded hash cycles."
+    },
+    {
+      "id": "CZI63X-FINETUNE-ADAPTER-001",
+      "revision": "0.3",
+      "sha256_resolution": "Exact current release protocol_registry.json by protocol family; avoids recursive embedded hash cycles."
+    },
+    {
+      "id": "CZI63X-ANNSET-001-EVAL",
+      "revision": "0.7",
+      "sha256_resolution": "Exact current release protocol_registry.json by protocol family; avoids recursive embedded hash cycles."
+    }
+  ],
+  "model_registry": {
+    "one_per_target": "One final, frozen, target-specific checkpoint for AF488 soma, AF647 soma and DAPI nuclei, produced by the fine-tuning adapter. No cross-channel averaging or default-model substitution.",
+    "required_fields": [
+      "target semantic ID",
+      "absolute existing checkpoint path",
+      "actual checkpoint SHA256",
+      "architecture and package version",
+      "training/model manifest hash",
+      "preparation compatibility fingerprint",
+      "normalization policy and exact support definition",
+      "frozen inference profile hash",
+      "numerical runtime profile",
+      "CHECK report reference and qualification status"
+    ],
+    "readiness": "TRAINING_COMPLETE and MODEL_FROZEN are technical prerequisites. NO_INNER_GAIN/no final checkpoint blocks that target. An existing CHECK outcome is carried into the release manifest unchanged; absent prespecified scientific acceptance thresholds, the controller invents neither a pass nor a manual approval gate.",
+    "loading_guard": "Check path/hash before load; verify the resolved Cellpose pretrained_model path and loaded model metadata match afterward. A missing path can trigger stock cpsam_v2 fallback, so a mismatch is MODEL_LOAD_MISMATCH and blocks the target.",
+    "version_lock": "Cellpose 4.2.1.1 and the qualified backend/runtime are pinned. Actual fine-tuned hashes are supplied by training; the base-model hash is never used as a placeholder for them.",
+    "model_update": "Any changed weights/profile create a new generation. Old results and human reference labels remain immutable; mixed model generations are explicit in project-level manifests."
+  },
+  "preparation_barrier": {
+    "required_output": "W512 float32 CZYX in declared ADU, with master observed-context source-Z map and selected model support. Full depth does not choose Omega_norm.",
+    "presentation": "annotation_view512.ome.tif is an optional display layer for the report, never the model input. A matching shape does not prove matching image processing.",
+    "recipe": "P05 3.0: measured calibration/identity -> native SPITFIR2D HV -> GaussianXY -> empirical softZ=W; N/MCLAHE_Q0/V display branch -> one area XY512 per output role. No mask IO or model-feedback tuning.",
+    "automatic_completion": "Audit every expected unit first. Missing/stale image products enter the upstream automatic preparation queue under the same recipe. Inference starts after this audit/barrier; only READY_TECHNICAL or compatible READY_WITH_IDENTITY_STAGES units are runnable. Explicitly blocked units remain in the global denominator while independent ready units proceed.",
+    "no_feedback": "Neither fine-tuned predictions nor diagnostic flags retune image processing, Q/H, the accepted Z window, normalization policy or thresholds.",
+    "Z": "Use the frozen per-scene common contiguous Z core selected with AF488 priority, plus its actual observed halo. Keep the same source coordinates for all channels; no invented/padded acquired Z or reassignment to a different channel optimum."
+  },
+  "normalization_and_geometry": {
+    "model_input": "Extract the selected target from OME CZYX explicitly; construct float32 ZYXC [target,0,0]. z_axis=0, channel_axis=3.",
+    "normalization": "Apply the exact frozen training policy, externally once per target-stack. Recompute that policy's P1/P99.8 bounds on the new scene and the exact same declared valid-support domain; share bounds across all Z/orientations/tiles. Save the actual bounds. Do not reuse numeric TRAIN-A/B quantiles or independently normalize slices.",
+    "support_definition": "The model manifest must explicitly name the source-Z/valid-support domain used for percentile calculation, including its core/halo rule. Missing/ambiguous support is BLOCKED_NORMALIZATION_PROFILE, not an automatic choice between full original Z and prepared Z.",
+    "degenerate": "A zero/invalid quantile range is BLOCKED_NORMALIZATION with diagnostics. It does not authorize writing an empty segmentation or switching to unqualified min/max normalization.",
+    "sampling": "Preserve full field of view, actual sx,sy,dz and source-Z lists. Require regular observed Z and compatible square XY pixels for the current scalar-anisotropy route. Nonuniform/missing Z or unequal XY without a qualified map is BLOCKED_GEOMETRY.",
+    "anisotropy": "Ay=dz/sy and Ax=dz/sx on actual prediction grid; scalar A only for qualified square XY. Full physical centroid distances for stitch; retain original acquired Z and existing geometry blocking gates.",
+    "virtual_Z": "Internal network Z resizing belongs to pinned Cellpose inference; it is not an isotropic acquired-image export. With resample=True, fields and masks return to the observed grid.",
+    "physical_smoothing": "If the frozen profile has nonzero physical smoothing sigma, convert to sigma_ZYX=[sigma_z_um/dz,sigma_y_um/sy,sigma_x_um/sx] on the actual grid where the pinned backend smooths fields. Keep the fixed rule across checking and project application.",
+    "preparation_vs_model": "Presentation [L,U] does not instantiate or resolve model P1/P99.8 normalization/O06. Model manifest and training-compatible W profile remain mandatory."
+  },
+  "inference_contract": {
+    "constructor_contract": {
+      "pretrained_model": "resolved exact final checkpoint path",
+      "gpu": false,
+      "device": "cpu",
+      "use_bfloat16": false
+    },
+    "required_from_frozen_profile": [
+      "cellprob_threshold",
+      "effective niter",
+      "min_size/physical-volume filter rule and stage",
+      "max_size_fraction",
+      "flow3D_smooth physical-or-voxel rule",
+      "bsize",
+      "tile_overlap",
+      "qualified tile batch size and numerical profile"
+    ],
+    "no_implicit_defaults": "Every size/threshold/dynamics/tile parameter is materialized from the model's checking profile. Missing fields block profile resolution. Do not silently inherit stock min_size=15 or max_size_fraction=0.4, retune per scene or change them after CHECK. Stitch 2D dynamics/area filtering and later volume policy are separate required fields; source adaptive k=4 remains provisional.",
+    "size_units": "A positive physical Vmin is converted to acquired-grid voxels as ceil(Vmin/(sx*sy*dz)); the same calibrated rule must already have been used in checking. A 2D area/diameter threshold is not a 3D volume threshold. Explicit no-hard-size-filter profiles remain explicit.",
+    "size_boundaries": "Apply the frozen size policy to the full observed core+halo reconstruction before core crop; preserve cropped fragments and original IDs. Flag censored objects because halo truncation can also affect apparent size. Do not apply a second minimum-volume filter to the cropped core.",
+    "logits": "Uncalibrated logits; THREE_ORIENTATION_SUM for dense/adaptive, YX_SINGLE for stitch. flow_threshold is unused in 3D dynamics but must be explicitly fixed for 2D dynamics. Do not imply identical calibration or use fused-field QC on stitching.",
+    "no_extra_mask_chain": "Record pinned built-in hole filling/filtering/renumbering. Add no new dilation, closing, smoothing, splitting, merging or automatic cross-channel object association.",
+    "selected_route": {
+      "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+      "revision": "0.3",
+      "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+      "selected_route_required": true,
+      "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+      "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+      "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+      "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+      "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+    },
+    "execution": "DENSE: pinned 3-orientation accumulation/common dynamics. ADAPTIVE: reuse or compute all measured YX, sparse ZX/ZY plus float-field interpolation and one common dynamics. STITCH: acquired-YX 2D masks and separate physical-distance/IoU one-to-one linker. Exact calls and parameters are route-specific, not a fictitious stock adaptive flag."
+  },
+  "linear_stages": [
+    {
+      "n": 1,
+      "id": "FREEZE_PROJECT",
+      "action": "Freeze the full project inventory and expected scene/target task matrix, source roles, accepted windows and generation identifiers."
+    },
+    {
+      "n": 2,
+      "id": "PREPARE_AND_AUDIT",
+      "action": "Finish the fixed upstream processing recipe for all pending input units; record ready/identity/blocked states without silently dropping any expected unit."
+    },
+    {
+      "n": 3,
+      "id": "FREEZE_MODELS_AND_PROFILE",
+      "action": "Resolve the three final checkpoints, hashes, checking status, exact normalization and inference profiles; calibrate safe CPU execution resources without changing scientific parameters. Freeze route, TRAIN/calibration D/link reference, actual-grid plan and qualification. No CHECK/prediction-driven per-arm plan fitting."
+    },
+    {
+      "n": 4,
+      "id": "SEGMENT_CONTEXT",
+      "action": "Normalize once and execute exactly the declared dense/adaptive/stitch route on observed core+halo for each ready scene-target; save route-specific checkpoints and full coverage. No changes to upstream Z-window, preprocessing or weights."
+    },
+    {
+      "n": 5,
+      "id": "EXPORT_CORE",
+      "action": "Publish a core-only label volume plus context labels/ID links, declared 3D mask geometry and censoring flags. Do not count halo-only objects as core objects."
+    },
+    {
+      "n": 6,
+      "id": "TECHNICAL_AND_DIAGNOSTIC_QC",
+      "action": "Validate output contracts and record diagnostic flags without automatic segmentation parameter changes or scene exclusion."
+    },
+    {
+      "n": 7,
+      "id": "ATOMIC_COMMIT",
+      "action": "Reopen, check shape/axes/IDs/finite fields/geometry, hash, then commit the immutable task manifest and update the project completeness ledger."
+    }
+  ],
+  "output_contract": {
+    "directory": "<new_run>/<stable_file_id>/<scene_id>/<volume_selector>/<target_id>/<job_key>/",
+    "labels_context": "labels_context.ome.tif, uint32 ZYX, full observed context; 0=background only within valid support. Positive ID remains stable across Z within this job.",
+    "labels_core": "labels_core.ome.tif, uint32 ZYX, only frozen core source indices, same object IDs as context; no per-slice or post-crop renumbering.",
+    "support": "valid_support_core.ome.tif uint8 ZYX, plus exact core/context/source-Z indices, physical spacing, origins and transforms. Invalid support is not certified background.",
+    "fields": "DENSE/ADAPTIVE: float32 acquired-grid fused dP[3,Z,Y,X] and cellprob_logit[Z,Y,X], exact component basis, coverage and smoothing. STITCH: original per-YX fields/logits plus slice profiles/link graph/local-global map; fused fields are NOT_APPLICABLE_ROUTE, never synthesized.",
+    "objects": "objects.jsonl: only context IDs intersecting the core; include voxel count in core/context, nominal voxel-occupancy volume in um3, explicitly scoped centroid/bounding box, core/context/XY-border contact, source truncation and diagnostic flags. Geometric occupancy is not a claim of complete biological soma volume.",
+    "object_key": "(project_generation,file,scene,selector,target,arm,model_generation,route_id,route_profile_sha256,route_plan_sha256,object_id)",
+    "manifest": "inference_manifest.json records input/model/profile/code/runtime hashes, resolved normalization bounds and support, all dimension/coordinate maps, actual inference arguments, source role, output hashes, timing, cache state and technical/diagnostic status. Required route_id/revision/profile/plan/grid/reference hashes, logit_basis, link/field coverage, actual D/r/indices and route-specific qualification status.",
+    "human_reference": "Predictions use a separate namespace from frozen human labels, embeddings and annotation journals. Never overwrite or treat predictions as edited GT.",
+    "reuse": "Existing fine-tuned CHECK or annotation-scene predictions may be referenced without recomputation only when all input/window/model/profile/backend/numerical hashes and output integrity match. A base-model or human-label artifact is not a matching prediction. Route-less legacy artifacts remain LEGACY_ROUTE_UNDECLARED. Verify all route/plan/reference/grid hashes before reuse; equal numeric ID or plane index is insufficient."
+  },
+  "QC": {
+    "hard_errors": [
+      "wrong checkpoint or model target",
+      "wrong image representation or processing lineage",
+      "axis/channel/window mismatch",
+      "unsupported calibration/geometry",
+      "nonfinite image/fields",
+      "missing completed flow coverage",
+      "invalid integer-label dtype/shape or inconsistent IDs",
+      "failed readback/checksum",
+      "inconsistent core/context transform",
+      "incomplete or mismatched route plan/profile/reference identity",
+      "unregistered stitch thresholds or route-specific numerical qualification"
+    ],
+    "flags": [
+      "zero objects after valid inference",
+      "unusual foreground fraction or object-count distribution",
+      "small/large object-size tails",
+      "objects touching core/context/XY limits",
+      "insufficient observed halo",
+      "metadata/image-domain departure from TRAIN reference",
+      "identity preprocessing stages or coarse-native upsampling",
+      "extreme logits or weak boundary support where a qualified descriptor exists"
+    ],
+    "thresholds": "Any quantitative diagnostic band is frozen from TRAIN/acquisition reference descriptors before project inference, with units/support/qualification. Undefined bands remain unavailable; no thresholds fitted to project predictions.",
+    "flag_behavior": "Preserve results, add machine-readable flags and continue. No automatic image enhancement, threshold shift, object deletion, new window or training feedback.",
+    "empty": "If input and inference are valid, zero labels means a technically completed EMPTY prediction, with its flags. Failure/missing input is never represented as a successful all-zero mask.",
+    "scientific_limit": "Without GT on the remaining scenes, these checks assess integrity and atypical outputs, not actual segmentation accuracy or universal validity of the model."
+  },
+  "queue_and_recovery": {
+    "unit": "One scene-volume × target × accepted window × model/input/profile generation. A file or the entire project is not one indivisible retry task.",
+    "job_key_fields": [
+      "project snapshot ID",
+      "stable source file/scene/volume ID",
+      "target",
+      "exact core/halo coordinate-map hash",
+      "working-image/preparation hashes",
+      "resolved normalization/support hash",
+      "final checkpoint hash",
+      "semantic inference profile hash",
+      "qualified backend/numerical profile hash",
+      "route_id",
+      "route_revision",
+      "route_profile_sha256",
+      "route_plan_sha256",
+      "prediction_grid_sha256",
+      "D_reference_sha256",
+      "link_profile_sha256",
+      "model_sha256",
+      "input_normalization_support_sha256",
+      "code_runtime_sha256",
+      "qualification_status"
+    ],
+    "states": [
+      "PENDING",
+      "WAITING_UPSTREAM",
+      "READY",
+      "RUNNING_FLOWS",
+      "FLOWS_COMMITTED",
+      "RUNNING_DYNAMICS",
+      "MASKS_COMMITTED",
+      "QC",
+      "DONE",
+      "RETRYABLE_ERROR",
+      "BLOCKED",
+      "CANCELLED"
+    ],
+    "ownership": "A durable transactional queue with one writer per job, leased worker identity and heartbeat prevents duplicate commits. Reclaim abandoned jobs only after verifying the owner is absent; no overwriting a live worker.",
+    "network_checkpoints": "Orthogonal routes checkpoint sampled fields plus coverage/plan, then complete fused fields before global dynamics. Stitch route checkpoints per-plane outputs, then the committed complete graph/ID map. One writer/fencing/atomic readback; no replay of an unknown job. Never convert partial field or graph coverage into an empty success.",
+    "equivalence_requirement": "Checkpoint/resume must reproduce the selected route partition/IDs and fields. Dense reference vs adaptive/stitch is a distinct approximation comparison with declared tolerances, never an exact-equivalence claim.",
+    "dynamics_recovery": "The full fused fields are a durable boundary. If dynamics/reconstruction is interrupted, rerun that incomplete stage from the fields; completed neural inference and committed scenes are reused. No promise of stock mid-iteration dynamics recovery.",
+    "pause": "Persist PAUSE intent, stop dispatching, complete/checkpoint the current safe network group or finish the short reconstruction stage, commit cursors and release resources.",
+    "resume": "Restore RUN intent after validating all fingerprints and committed outputs. Skip valid DONE jobs; continue incomplete stages only. Incompatible cache/model/input is explicitly invalidated into a new job generation.",
+    "cancel": "Persist CANCEL intent, checkpoint/stop and retain history. Cancellation never auto-resumes and does not delete valid results.",
+    "restart": "Create a new run/generation with explicit reuse of exact matches. Keep previous run, errors and outputs; no in-place reset of counters or labels.",
+    "crash_reboot": "A future local supervisor resumes only persisted RUN intent after integrity checks and storage availability. PAUSE/CANCEL remain stopped. Checkpoint/supervisor support is not installed by this document.",
+    "storage_loss": "Disk disconnection, insufficient space or failed atomic writes enter WAITING_STORAGE/RETRYABLE_ERROR, preserve the last committed stage and never commit a plausible partial TIFF.",
+    "resource_profile": "Target Ubuntu/UTM qualified CPUfloat32 profile only; registered resource admission and bounded measured stage peaks. No host scientific execution, assumed GPU, silent OOM dtype/route/device switch or inherited source Mac concurrency.",
+    "cache_policy": "Retain fused fields and committed labels. Temporary orientation accumulators may be evicted by the declared run policy only after a verified fused-field commit; never delete uncommitted recovery state or original data.",
+    "route_stage_detail": {
+      "DENSE_ORTHOGONAL_3D_REFERENCE": [
+        "NETWORK",
+        "FIELDS",
+        "DYNAMICS"
+      ],
+      "ADAPTIVE_ORTHOGONAL_3D": [
+        "PLAN",
+        "YX",
+        "SPARSE_ORTHOGONAL",
+        "INTERPOLATION",
+        "FIELDS",
+        "DYNAMICS"
+      ],
+      "SLICE_2D_STITCH_ANISOTROPIC": [
+        "YX_2D",
+        "LINK_CANDIDATES",
+        "LINK_ASSIGNMENT",
+        "GLOBAL_ID_MAP"
+      ]
+    }
+  },
+  "completeness": {
+    "denominator": "Every expected project scene-volume/target is present, including missing-channel, missing-window and blocked-preparation jobs.",
+    "project_states": "COMPLETE only if all expected jobs are DONE; COMPLETE_WITH_FLAGS if all are DONE with diagnostic flags; otherwise PARTIAL/RUNNING/PAUSED/CANCELLED with exact residual counts.",
+    "report": "Project HTML/JSON: file/scene/target, roles TRAIN/CHECK/other, model generation, Z-core/halo, readiness, terminal/stage state, empty/nonempty result, object and censoring counts, flags, errors, elapsed/remaining work and links to artifacts.",
+    "no_accuracy_conflation": "Technical project completion is separate from the recorded model CHECK outcome and biological interpretation."
+  },
+  "sources": [
+    {
+      "id": "CP3D",
+      "url": "https://cellpose.readthedocs.io/en/latest/do3d.html",
+      "support": "Chosen three-orientation flow fusion and common 3D dynamics; anisotropy and explicit image axes."
+    },
+    {
+      "id": "CP_MODELS_PIN",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/models.py",
+      "support": "Exact custom-model path loading, possible fallback for unknown paths, CPU precision, shape/resample, smoothing, thresholds and raw cellprob logits."
+    },
+    {
+      "id": "CP_CORE_PIN",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/core.py",
+      "support": "Pinned transforms and additive accumulation of orientation outputs. Resumable block execution must preserve this numerical behavior and be qualified."
+    },
+    {
+      "id": "CP_DYNAMICS_PIN",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/dynamics.py",
+      "support": "3D reconstruction, minimum/maximum size behavior and built-in label operations. No independent probability calibration is implied."
+    }
+  ],
+  "execution": "Specification only. No project-wide preparation, segmentation or background supervisor is started.",
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "supersedes": {
+    "revision": "0.2",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/09_Project_inference_v0.2/application_protocol_v0_2.json",
+    "sha256": "9590460a44fe281e5306ea8d654c3449f150c0f4f5cdd1f3b1395989c2a3363a",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P09",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

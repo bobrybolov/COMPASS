@@ -1,0 +1,29 @@
+{
+  "schema": "czi-route.real-train-sources/1",
+  "scope": "OWNER_ACCEPTED_FIXED_50_EPOCH_REAL_TRAIN",
+  "protocols": {
+    "P07": {
+      "path": "revisions/2026-11-02/P07_v0_4.json",
+      "sha256": "e2cf1df38e9c747cf5acfda585592f0251c8b5b0df3989b1774e5b2434309b3d"
+    },
+    "P08": {
+      "path": "revisions/2026-11-03/P08_v0_4_checkpoint_10_epochs.json",
+      "sha256": "3bc7d1f619ad5f2d819ccd764a2f4d7b7c202783d2af75f4026903a027c09405"
+    }
+  },
+  "historical_parents": [
+    {
+      "source_path": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/07_YX_annotation_3orientations_v0.3/annotation_protocol_v0_3.json",
+      "snapshot_path": "spec/documents/docs/design/sources/CZI63x_protocols_2026-10-21_v6/07_YX_annotation_3orientations_v0.3/annotation_protocol_v0_3.json",
+      "sha256": "ec8e84dec599a817fc6e95c3ea1a30dd09a4076d28d65738c4178e9ecc58afae",
+      "bytes": 22878
+    },
+    {
+      "source_path": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/08_Finetuning_adapter_v0.3/adapter_protocol_v0_3.json",
+      "snapshot_path": "spec/documents/docs/design/sources/CZI63x_protocols_2026-10-21_v6/08_Finetuning_adapter_v0.3/adapter_protocol_v0_3.json",
+      "sha256": "a753f2adb3552500d1d29ef2577863a577db636ad346f8d032d075f061512f7d",
+      "bytes": 26559,
+      "added_for": "TRAIN_SECTION_INCREMENT_20261029"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "mode": "SSH",
+  "url": "http://127.0.0.1:8765",
+  "token_file": "",
+  "expected_server": null,
+  "expected_workspace": null,
+  "ssh": {
+    "host": "",
+    "user": "",
+    "ssh_port": 22,
+    "api_port": 8765,
+    "known_hosts": "",
+    "host_key_fingerprint": "",
+    "identity_file": ""
+  }
+}

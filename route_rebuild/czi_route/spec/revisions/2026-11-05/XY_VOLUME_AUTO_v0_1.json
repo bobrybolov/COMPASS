@@ -1,0 +1,22 @@
+{
+  "schema": "compass.xy-volume-auto-policy/1",
+  "revision": "0.1",
+  "source_plan_sha256": "7f9cd28b3844a343e0838eea75ffea0714f1e62cd4a14b7c4c412de1e96e1073",
+  "calibration_recipe_sha256": "9d75f3c660d4e07d818335f192e99f311d444d9d4e8bdb1628b1f64c0072781c",
+  "methods": [
+    "G0",
+    "G1",
+    "U0"
+  ],
+  "reference": "BASE_ON_BOTH_TRAIN",
+  "criterion": "EQUAL_MEAN_TWO_TRAIN_3D_AP50",
+  "tie_tolerance": 1e-08,
+  "tie_priority": [
+    "G0",
+    "G1",
+    "U0"
+  ],
+  "maximum_candidates_per_method": 12,
+  "CHECK_used": false,
+  "qualification": "TRAIN_FIT_NOT_INDEPENDENT"
+}

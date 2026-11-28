@@ -1,0 +1,433 @@
+{
+  "schema": "compass.analysis-chart-catalogue/1",
+  "revision": "1.1",
+  "core": [
+    {
+      "id": "ANA01",
+      "title_ru": "Кандидаты сборки",
+      "chapter": 4,
+      "binding": "method_selection",
+      "axes": {
+        "x": "candidate",
+        "y": "AP50/AP75"
+      },
+      "source_table": "method_selection",
+      "observation_unit": "TRAIN scene×channel×candidate",
+      "numeric_slots": [
+        "AP50/AP75"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA02",
+      "title_ru": "BASE/FT × Gref/G*",
+      "chapter": 4,
+      "binding": "factorial",
+      "axes": {
+        "x": "weights/assembly",
+        "y": "endpoint"
+      },
+      "source_table": "factorial",
+      "observation_unit": "paired scene×channel",
+      "numeric_slots": [
+        "endpoint"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA03",
+      "title_ru": "Взаимодействие факторов",
+      "chapter": 4,
+      "binding": "factorial",
+      "axes": {
+        "x": "BASE/FT",
+        "y": "endpoint"
+      },
+      "source_table": "factorial",
+      "observation_unit": "paired scene×channel",
+      "numeric_slots": [
+        "endpoint"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA04",
+      "title_ru": "Связи по Z",
+      "chapter": 4,
+      "binding": "assembly",
+      "axes": {
+        "x": "chain length",
+        "y": "ECDF"
+      },
+      "source_table": "assembly",
+      "observation_unit": "object/link",
+      "numeric_slots": [
+        "ECDF"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA05",
+      "title_ru": "Отбор сцен",
+      "chapter": 5,
+      "binding": "cohorts",
+      "axes": {
+        "x": "cohort",
+        "y": "N/V/rho"
+      },
+      "source_table": "cohorts",
+      "observation_unit": "scene",
+      "numeric_slots": [
+        "N/V/rho"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA06",
+      "title_ru": "Guard и границы",
+      "chapter": 6,
+      "binding": "guard",
+      "axes": {
+        "x": "class",
+        "y": "objects/um3"
+      },
+      "source_table": "guard",
+      "observation_unit": "object/domain",
+      "numeric_slots": [
+        "objects/um3"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA07",
+      "title_ru": "Отношения каналов",
+      "chapter": 7,
+      "binding": "ratios",
+      "axes": {
+        "x": "channel pair",
+        "y": "ratio"
+      },
+      "source_table": "ratios",
+      "observation_unit": "same-domain project",
+      "numeric_slots": [
+        "ratio"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA08",
+      "title_ru": "Разложение сигнала",
+      "chapter": 9,
+      "binding": "signal",
+      "axes": {
+        "x": "factor",
+        "y": "ADU"
+      },
+      "source_table": "signal",
+      "observation_unit": "one C and T",
+      "numeric_slots": [
+        "ADU"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA09",
+      "title_ru": "PCA",
+      "chapter": 10,
+      "binding": "clusters",
+      "axes": {
+        "x": "PC1",
+        "y": "PC2"
+      },
+      "source_table": "clusters",
+      "observation_unit": "object",
+      "numeric_slots": [
+        "PC2"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA10",
+      "title_ru": "Профили кластеров",
+      "chapter": 10,
+      "binding": "clusters",
+      "axes": {
+        "x": "feature",
+        "y": "reference scale"
+      },
+      "source_table": "clusters",
+      "observation_unit": "cluster",
+      "numeric_slots": [
+        "reference scale"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA11",
+      "title_ru": "Состав и плотность",
+      "chapter": 10,
+      "binding": "clusters",
+      "axes": {
+        "x": "scene",
+        "y": "fraction / objects/mm3"
+      },
+      "source_table": "clusters",
+      "observation_unit": "scene/cluster",
+      "numeric_slots": [
+        "fraction / objects/mm3"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA12",
+      "title_ru": "BIC и устойчивость",
+      "chapter": 10,
+      "binding": "clusters",
+      "axes": {
+        "x": "K/seed/group",
+        "y": "BIC / agreement"
+      },
+      "source_table": "clusters",
+      "observation_unit": "fit",
+      "numeric_slots": [
+        "BIC / agreement"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA13",
+      "title_ru": "TH внутри NeuN",
+      "chapter": 11,
+      "binding": "cross",
+      "axes": {
+        "x": "NeuN volume",
+        "y": "TH ADU"
+      },
+      "source_table": "cross",
+      "observation_unit": "NeuN soma",
+      "numeric_slots": [
+        "TH ADU"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA14",
+      "title_ru": "Сома и ядро",
+      "chapter": 11,
+      "binding": "cross",
+      "axes": {
+        "x": "soma volume",
+        "y": "nucleus volume"
+      },
+      "source_table": "cross",
+      "observation_unit": "unambiguous complete pair",
+      "numeric_slots": [
+        "nucleus volume"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA15",
+      "title_ru": "Пространственный профиль",
+      "chapter": 11,
+      "binding": "spatial",
+      "axes": {
+        "x": "XYZ / source Z",
+        "y": "N/V/signal"
+      },
+      "source_table": "spatial",
+      "observation_unit": "physical support",
+      "numeric_slots": [
+        "N/V/signal"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA16",
+      "title_ru": "Observed и 40 мкм",
+      "chapter": 12,
+      "binding": "extrapolation",
+      "axes": {
+        "x": "domain",
+        "y": "N/V/J"
+      },
+      "source_table": "extrapolation",
+      "observation_unit": "observed/target",
+      "numeric_slots": [
+        "N/V/J"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA17",
+      "title_ru": "Сценарии 40 мкм",
+      "chapter": 12,
+      "binding": "extrapolation",
+      "axes": {
+        "x": "gradient",
+        "y": "estimated endpoint"
+      },
+      "source_table": "extrapolation",
+      "observation_unit": "scenario",
+      "numeric_slots": [
+        "estimated endpoint"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    },
+    {
+      "id": "ANA18",
+      "title_ru": "Устойчивость итогов",
+      "chapter": 13,
+      "binding": "contrasts",
+      "axes": {
+        "x": "contrast",
+        "y": "paired difference"
+      },
+      "source_table": "contrasts",
+      "observation_unit": "paired scene",
+      "numeric_slots": [
+        "paired difference"
+      ],
+      "eligibility": "SAME_COHORT_DOMAIN_BINDINGS_NUMERIC_ONLY",
+      "color_plus_text": true
+    }
+  ],
+  "supplementary": [
+    {
+      "id": "WINDOW_Q",
+      "title_ru": "Q по приобретённым Z",
+      "chapter": 2,
+      "axes": {
+        "x": "source Z",
+        "y": "Q, 0…100"
+      },
+      "binding": "WINDOW_PLANES",
+      "source_table": "WINDOW_PLANES",
+      "observation_unit": "SOURCE_ROWS_WITH_FROZEN_SUPPORT",
+      "numeric_slots": [
+        "Q, 0…100"
+      ],
+      "eligibility": "NUMERIC_WITH_REASON_AND_EXPLICIT_SCOPE",
+      "color_plus_text": true
+    },
+    {
+      "id": "WINDOW_H",
+      "title_ru": "Полный стек и окно",
+      "chapter": 2,
+      "axes": {
+        "x": "H full",
+        "y": "H window"
+      },
+      "binding": "WINDOW_PAIRED",
+      "source_table": "WINDOW_PAIRED",
+      "observation_unit": "SOURCE_ROWS_WITH_FROZEN_SUPPORT",
+      "numeric_slots": [
+        "H window"
+      ],
+      "eligibility": "NUMERIC_WITH_REASON_AND_EXPLICIT_SCOPE",
+      "color_plus_text": true
+    },
+    {
+      "id": "WINDOW_CURVES",
+      "title_ru": "Пороговое обогащение",
+      "chapter": 2,
+      "axes": {
+        "x": "Порог 0…100",
+        "y": "K/M / ER / percentage points"
+      },
+      "binding": "WINDOW_THRESHOLDS",
+      "source_table": "WINDOW_THRESHOLDS",
+      "observation_unit": "SOURCE_ROWS_WITH_FROZEN_SUPPORT",
+      "numeric_slots": [
+        "K/M / ER / percentage points"
+      ],
+      "eligibility": "NUMERIC_WITH_REASON_AND_EXPLICIT_SCOPE",
+      "color_plus_text": true
+    },
+    {
+      "id": "TRAIN_CURVES",
+      "title_ru": "Доза и ход TRAIN",
+      "chapter": 3,
+      "axes": {
+        "x": "Update / epoch",
+        "y": "Loss / LR"
+      },
+      "binding": "TRAIN_CURVES",
+      "source_table": "TRAIN_CURVES",
+      "observation_unit": "SOURCE_ROWS_WITH_FROZEN_SUPPORT",
+      "numeric_slots": [
+        "Loss / LR"
+      ],
+      "eligibility": "NUMERIC_WITH_REASON_AND_EXPLICIT_SCOPE",
+      "color_plus_text": true
+    },
+    {
+      "id": "MORPH_SIGNAL",
+      "title_ru": "Форма, raw и net",
+      "chapter": 8,
+      "axes": {
+        "x": "Физический объём",
+        "y": "ECDF / shape / ADU"
+      },
+      "binding": "OBJECTS",
+      "source_table": "OBJECTS",
+      "observation_unit": "SOURCE_ROWS_WITH_FROZEN_SUPPORT",
+      "numeric_slots": [
+        "ECDF / shape / ADU"
+      ],
+      "eligibility": "NUMERIC_WITH_REASON_AND_EXPLICIT_SCOPE",
+      "color_plus_text": true
+    },
+    {
+      "id": "RAW_NET",
+      "title_ru": "Флуоресценция и оболочка",
+      "chapter": 9,
+      "axes": {
+        "x": "Raw / shell / domain",
+        "y": "Net / coverage / J"
+      },
+      "binding": "OBJECTS",
+      "source_table": "OBJECTS",
+      "observation_unit": "SOURCE_ROWS_WITH_FROZEN_SUPPORT",
+      "numeric_slots": [
+        "Net / coverage / J"
+      ],
+      "eligibility": "NUMERIC_WITH_REASON_AND_EXPLICIT_SCOPE",
+      "color_plus_text": true
+    },
+    {
+      "id": "GUARD_SENSITIVITY",
+      "title_ru": "Guard, размер и глубина",
+      "chapter": 6,
+      "axes": {
+        "x": "Размер / глубина",
+        "y": "Exclusion fraction / objects"
+      },
+      "binding": "OBJECTS",
+      "source_table": "OBJECTS",
+      "observation_unit": "SOURCE_ROWS_WITH_FROZEN_SUPPORT",
+      "numeric_slots": [
+        "Exclusion fraction / objects"
+      ],
+      "eligibility": "NUMERIC_WITH_REASON_AND_EXPLICIT_SCOPE",
+      "color_plus_text": true
+    }
+  ]
+}

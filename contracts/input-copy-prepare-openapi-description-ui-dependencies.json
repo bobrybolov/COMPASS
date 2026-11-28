@@ -1,0 +1,15 @@
+{
+  "schema_version": "exact-ui-prose-adoption-manifest/1",
+  "backend_commit": "33f0f870f5cf20a971d912cb50a77179b55f5c28",
+  "prerequisite": "24afa365d20231e8e2e592e93e1117f48a282384:contracts/input-copy-prepare-ui-dependencies.json",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "files": [
+    {
+      "path": "contracts/foundation.openapi.json",
+      "expected_preimage_sha256": "e33c0c5fe97210f995405919644913a80826304c130be92ef5b5e0fb0ed439e6",
+      "new_sha256": "4a8d990d5c440014a4d3fcc3b353566be0765e96a8a4dcb0469261ce7dc102d6"
+    }
+  ],
+  "scope": "Only copy-route prose and explicit READ_ONLY_RPC classification; schemas/runtime code unchanged",
+  "verification": "Parsed JSON; complete document equal after removing only the named POST metadata patch. No backend suite rerun needed."
+}

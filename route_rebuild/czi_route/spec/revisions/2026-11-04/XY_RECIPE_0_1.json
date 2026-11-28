@@ -1,0 +1,85 @@
+{
+  "schema": "compass.xy-recipe/1",
+  "revision": "0.1",
+  "status": "OWNER_ACCEPTED_IMPLEMENTATION_NOT_SCIENTIFICALLY_QUALIFIED",
+  "protocol_ids": [
+    "P07_XY_2D/0.1",
+    "P08_XY_FIXED_100/0.1",
+    "P08_XY_ADAPTIVE/0.1",
+    "P09_XY_2D/0.1",
+    "P14_XY_2D/0.1"
+  ],
+  "base_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+  "geometry": "YX_ONLY",
+  "fold_sections_per_epoch": 9,
+  "final_sections_per_epoch": 18,
+  "fixed_epochs": 100,
+  "max_epochs": 100,
+  "checkpoint_epochs": 10,
+  "batch_size": 1,
+  "bsize": 256,
+  "seed": 42,
+  "optimizer": {
+    "name": "AdamW",
+    "warmup_epochs": 10,
+    "warmup_start_lr": 1e-06,
+    "peak_lr": 1e-05,
+    "weight_decay": 0.1,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "gradient_global_norm_clip": 1.0,
+    "foreach": false,
+    "fused": false
+  },
+  "controller": {
+    "min_improvement": 0.005,
+    "plateau_checks": 3,
+    "reduction_factor": 0.5,
+    "max_reductions": 2,
+    "min_lr": 2.5e-06,
+    "deterioration": 0.03,
+    "deterioration_checks": 2,
+    "max_regression": 0.02,
+    "minimum_gain": 0.005,
+    "tolerance": 0.005
+  },
+  "profile": {
+    "schema": "compass.xy-profile/1",
+    "geometry": "ACQUIRED_XY",
+    "normalization": {
+      "domain": "CORE_PLUS_OBSERVED_HALO_2",
+      "percentiles": [
+        1.0,
+        99.8
+      ],
+      "method": "linear_float64",
+      "clip": true,
+      "model_normalize": false
+    },
+    "inference": {
+      "batch_size": 1,
+      "resample": true,
+      "channel_axis": 2,
+      "normalize": false,
+      "rescale": 1.0,
+      "diameter": null,
+      "do_3D": false,
+      "stitch_threshold": 0.0,
+      "flow_threshold": 0.4,
+      "cellprob_threshold": 0.0,
+      "min_size": 0,
+      "max_size_fraction": 1.0,
+      "niter": 200,
+      "augment": false,
+      "tile_overlap": 0.1,
+      "bsize": 256,
+      "compute_masks": true
+    },
+    "component_connectivity": 4,
+    "metric_space": "ACQUIRED_CORE_XY_2D",
+    "CHECK_tuning": false
+  }
+}

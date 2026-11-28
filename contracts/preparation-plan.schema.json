@@ -1,0 +1,1050 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:compass:preparation-plan:1-and-2",
+  "$comment": "Application intent contract only; semantic builder recomputation is mandatory. No arrays/IO/admission/actual stage parameters. Design proposal preserved separately.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Request"
+    },
+    {
+      "$ref": "#/$defs/View"
+    },
+    {
+      "$ref": "#/$defs/RequestV2"
+    },
+    {
+      "$ref": "#/$defs/ViewV2"
+    }
+  ],
+  "$defs": {
+    "PreparationFunctionProfile": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "PreparationFunctionProfile/1.0"
+          ]
+        },
+        "protocol_id": {
+          "type": "string",
+          "enum": [
+            "CZI63X-ENH3D-001"
+          ]
+        },
+        "protocol_revision": {
+          "type": "string",
+          "enum": [
+            "3.0"
+          ]
+        },
+        "function_revision": {
+          "type": "string",
+          "enum": [
+            "czi63x-adaptive-preparation-parameters/1.0"
+          ]
+        },
+        "function_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "profile_id": {
+          "type": "string",
+          "enum": [
+            "P05_ADAPTIVE_STRONG_1"
+          ]
+        },
+        "semantics": {
+          "type": "string",
+          "enum": [
+            "STRONG_RESEARCH_QUALIFICATION_PENDING"
+          ]
+        },
+        "presentation_range": {
+          "type": "string",
+          "enum": [
+            "PRESERVE_OBSERVED_EXTREMA_V1"
+          ]
+        },
+        "object_reference_policy": {
+          "type": "string",
+          "enum": [
+            "FROZEN_TRAIN_CALIBRATION_DEVELOPMENT_EXPLORATORY_ONLY"
+          ]
+        },
+        "soft_Z_comparability_assumption_accepted": {
+          "const": true
+        },
+        "mask_array_access": {
+          "const": false
+        },
+        "PSF": {
+          "const": false
+        },
+        "background_suppression": {
+          "const": false
+        },
+        "CHECK_fitting": {
+          "const": false
+        },
+        "human_approval_gate": {
+          "const": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "protocol_id",
+        "protocol_revision",
+        "function_revision",
+        "function_sha256",
+        "profile_id",
+        "semantics",
+        "presentation_range",
+        "object_reference_policy",
+        "soft_Z_comparability_assumption_accepted",
+        "mask_array_access",
+        "PSF",
+        "background_suppression",
+        "CHECK_fitting",
+        "human_approval_gate"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectScaleReference": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "ObjectScaleReference/1.0"
+          ]
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "488_soma",
+            "647_soma",
+            "DAPI_nucleus"
+          ]
+        },
+        "acquisition_stratum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "compatibility_verified": {
+          "type": "boolean"
+        },
+        "source_role": {
+          "type": "string",
+          "enum": [
+            "TRAIN",
+            "CALIBRATION",
+            "DEVELOPMENT",
+            "CHECK",
+            "CURRENT_PREDICTION"
+          ]
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reference_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "frozen_before_application": {
+          "type": "boolean"
+        },
+        "scientifically_qualified": {
+          "type": "boolean"
+        },
+        "values_um": {
+          "type": "object",
+          "properties": {
+            "D10_minor": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "D90_equivalent": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "H75": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "wall_P10": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "gap_P10": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "D10_minor",
+            "D90_equivalent",
+            "H75",
+            "wall_P10",
+            "gap_P10"
+          ],
+          "additionalProperties": false
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "lineage_uri": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "channel",
+        "acquisition_stratum",
+        "compatibility_verified",
+        "source_role",
+        "source_sha256",
+        "reference_sha256",
+        "frozen_before_application",
+        "scientifically_qualified",
+        "values_um",
+        "missing_reasons",
+        "lineage_uri"
+      ],
+      "additionalProperties": false
+    },
+    "Geometry": {
+      "type": "object",
+      "properties": {
+        "axes": {
+          "type": "string",
+          "enum": [
+            "ZYX"
+          ]
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "spacing_zyx_um": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "source_z_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1
+        },
+        "core_context_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        "context_policy": {
+          "type": "string",
+          "enum": [
+            "FULL_CONTIGUOUS_OBSERVED_SOURCE"
+          ]
+        },
+        "model_normalization_domain": {
+          "type": "null"
+        },
+        "model_normalization_reason": {
+          "const": "BLOCKED_NORMALIZATION_PROFILE"
+        },
+        "minimum_halo_source_z_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        "geometry_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geometry_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "axes",
+        "shape",
+        "spacing_zyx_um",
+        "source_z_indices",
+        "core_context_indices",
+        "context_policy",
+        "model_normalization_domain",
+        "model_normalization_reason",
+        "minimum_halo_source_z_indices",
+        "geometry_revision",
+        "geometry_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "SourceIdentity": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "metadata_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metadata_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "native_axes": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 26,
+          "pattern": "^[A-Z]+$"
+        },
+        "selectors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxProperties": 22
+        }
+      },
+      "required": [
+        "source_id",
+        "source_revision",
+        "source_manifest_sha256",
+        "source_sha256",
+        "metadata_revision",
+        "metadata_sha256",
+        "native_axes",
+        "selectors"
+      ],
+      "additionalProperties": false
+    },
+    "ChannelBinding": {
+      "type": "object",
+      "properties": {
+        "semantic_target": {
+          "enum": [
+            "488_soma",
+            "647_soma",
+            "DAPI_nucleus"
+          ]
+        },
+        "source_channel": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mapping_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mapping_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "acquisition_stratum_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "semantic_target",
+        "source_channel",
+        "mapping_revision",
+        "mapping_sha256",
+        "acquisition_stratum_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Request": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "preparation-plan-request/1"
+        },
+        "namespace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC"
+          ]
+        },
+        "expected_source_profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "function_profile": {
+          "$ref": "#/$defs/PreparationFunctionProfile"
+        },
+        "source_identity": {
+          "$ref": "#/$defs/SourceIdentity"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        },
+        "channel_bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChannelBinding"
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "scalar_references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectScaleReference"
+          },
+          "maxItems": 3
+        },
+        "exploratory_development": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "namespace_id",
+        "source_fingerprint",
+        "environment_kind",
+        "expected_source_profile_sha256",
+        "function_profile",
+        "source_identity",
+        "geometry",
+        "channel_bindings",
+        "scalar_references",
+        "exploratory_development"
+      ],
+      "additionalProperties": false
+    },
+    "Stage": {
+      "type": "object",
+      "properties": {
+        "semantic_target": {
+          "enum": [
+            "488_soma",
+            "647_soma",
+            "DAPI_nucleus"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "INPUT",
+            "CALIBRATED_NATIVE",
+            "SPITFIR_NATIVE",
+            "GAUSSIAN_XY_NATIVE",
+            "SOFT_Z_NATIVE",
+            "NORMALIZE_PRESENTATION_N",
+            "MCLAHE_NATIVE_PRESENTATION",
+            "XY512",
+            "RENDER_GEOMETRY",
+            "PUBLISH"
+          ]
+        },
+        "state": {
+          "const": "PENDING_INPUT_STAGE"
+        },
+        "input_representation": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw",
+                "R",
+                "D",
+                "G",
+                "W",
+                "N",
+                "W,V",
+                "W512,V512"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input_sha256": {
+          "type": "null"
+        },
+        "output_sha256": {
+          "type": "null"
+        },
+        "parameters": {
+          "type": "null"
+        },
+        "reason": {
+          "const": "PREPARATION_EXECUTOR_NOT_IMPLEMENTED"
+        }
+      },
+      "required": [
+        "semantic_target",
+        "stage",
+        "state",
+        "input_representation",
+        "input_sha256",
+        "output_sha256",
+        "parameters",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "ReferenceEvaluation": {
+      "type": "object",
+      "properties": {
+        "semantic_target": {
+          "enum": [
+            "488_soma",
+            "647_soma",
+            "DAPI_nucleus"
+          ]
+        },
+        "reference_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "MISSING",
+            "REJECTED",
+            "ELIGIBLE_BY_DECLARATION_ONLY"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "verification": {
+          "const": "UPSTREAM_REFERENCE_NOT_REVALIDATED"
+        },
+        "scientific_qualification": {
+          "const": "NOT_RUN"
+        },
+        "absent_values": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "D10_minor",
+              "D90_equivalent",
+              "H75",
+              "wall_P10",
+              "gap_P10"
+            ]
+          }
+        }
+      },
+      "required": [
+        "semantic_target",
+        "reference_sha256",
+        "state",
+        "reasons",
+        "verification",
+        "scientific_qualification",
+        "absent_values"
+      ],
+      "additionalProperties": false
+    },
+    "Representation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "enum": [
+            "raw",
+            "W",
+            "N",
+            "M",
+            "V",
+            "W512",
+            "V512"
+          ]
+        },
+        "role": {
+          "enum": [
+            "RAW_FLUORESCENCE_AUTHORITY",
+            "WORKING_MODEL_INPUT_BEFORE_MODEL_NORMALIZATION",
+            "PRESENTATION_ONLY"
+          ]
+        },
+        "units": {
+          "enum": [
+            "NATIVE_DIGITAL_UNITS",
+            "DECLARED_DIGITAL_UNITS",
+            "NORMALIZED"
+          ]
+        },
+        "state": {
+          "const": "NOT_COMPUTED"
+        },
+        "sha256": {
+          "type": "null"
+        },
+        "reason": {
+          "const": "NO_STAGE_COMMIT"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "units",
+        "state",
+        "sha256",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "Definition": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "const": "P05"
+        },
+        "protocol_id": {
+          "const": "CZI63X-ENH3D-001"
+        },
+        "revision": {
+          "const": "3.0"
+        },
+        "sha256": {
+          "const": "ad2b1f4b7ea26c4e45045727c77ea53ec5094d38aa6e547e9992bb89c989bd76"
+        },
+        "function_sha256": {
+          "const": "1628546cf93014a1ca8bb094b28dfd44fbf175aa5ecf311e4eff149d978ce337"
+        }
+      },
+      "required": [
+        "source_id",
+        "protocol_id",
+        "revision",
+        "sha256",
+        "function_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "View": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "preparation-plan-view/1"
+        },
+        "namespace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC"
+          ]
+        },
+        "source_profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "definition": {
+          "$ref": "#/$defs/Definition"
+        },
+        "request": {
+          "$ref": "#/$defs/Request"
+        },
+        "state": {
+          "const": "CONTRACT_ONLY_NOT_ADMITTED"
+        },
+        "upstream_verification": {
+          "const": "DECLARED_IDENTITIES_NOT_REVALIDATED"
+        },
+        "run_available": {
+          "const": false
+        },
+        "reason": {
+          "const": "PREPARATION_EXECUTOR_NOT_IMPLEMENTED"
+        },
+        "reference_evaluations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReferenceEvaluation"
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "stage_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Stage"
+          },
+          "minItems": 10,
+          "maxItems": 30
+        },
+        "representations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Representation"
+          },
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "required_execution_gates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "model_normalization": {
+          "const": "BLOCKED_NORMALIZATION_PROFILE"
+        },
+        "scientific_execution": {
+          "const": "NOT_RUN"
+        },
+        "scientific_qualification": {
+          "const": "NOT_RUN"
+        },
+        "biological_accuracy": {
+          "const": "UNKNOWN_NO_GT"
+        },
+        "mask_array_access": {
+          "const": false
+        },
+        "PSF": {
+          "const": false
+        },
+        "xy512_executed": {
+          "const": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "namespace_id",
+        "source_fingerprint",
+        "environment_kind",
+        "source_profile_sha256",
+        "plan_sha256",
+        "definition",
+        "request",
+        "state",
+        "upstream_verification",
+        "run_available",
+        "reason",
+        "reference_evaluations",
+        "stage_records",
+        "representations",
+        "required_execution_gates",
+        "model_normalization",
+        "scientific_execution",
+        "scientific_qualification",
+        "biological_accuracy",
+        "mask_array_access",
+        "PSF",
+        "xy512_executed"
+      ],
+      "additionalProperties": false
+    },
+    "RequestV2": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "preparation-plan-request/2"
+        },
+        "namespace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC"
+          ]
+        },
+        "expected_source_profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "function_profile": {
+          "$ref": "#/$defs/PreparationFunctionProfile"
+        },
+        "source_identity": {
+          "$ref": "#/$defs/SourceIdentity"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        },
+        "channel_bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChannelBinding"
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "scalar_references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectScaleReference"
+          },
+          "maxItems": 3
+        },
+        "exploratory_development": {
+          "type": "boolean"
+        },
+        "biological_project_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "namespace_id",
+        "source_fingerprint",
+        "environment_kind",
+        "expected_source_profile_sha256",
+        "function_profile",
+        "source_identity",
+        "geometry",
+        "channel_bindings",
+        "scalar_references",
+        "exploratory_development",
+        "biological_project_id"
+      ],
+      "additionalProperties": false
+    },
+    "ViewV2": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "preparation-plan-view/2"
+        },
+        "namespace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC"
+          ]
+        },
+        "source_profile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "definition": {
+          "$ref": "#/$defs/Definition"
+        },
+        "request": {
+          "$ref": "#/$defs/RequestV2"
+        },
+        "state": {
+          "const": "CONTRACT_ONLY_NOT_ADMITTED"
+        },
+        "upstream_verification": {
+          "const": "DECLARED_IDENTITIES_NOT_REVALIDATED"
+        },
+        "run_available": {
+          "const": false
+        },
+        "reason": {
+          "const": "PREPARATION_EXECUTOR_NOT_IMPLEMENTED"
+        },
+        "reference_evaluations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReferenceEvaluation"
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "stage_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Stage"
+          },
+          "minItems": 10,
+          "maxItems": 30
+        },
+        "representations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Representation"
+          },
+          "minItems": 7,
+          "maxItems": 7
+        },
+        "required_execution_gates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "model_normalization": {
+          "const": "BLOCKED_NORMALIZATION_PROFILE"
+        },
+        "scientific_execution": {
+          "const": "NOT_RUN"
+        },
+        "scientific_qualification": {
+          "const": "NOT_RUN"
+        },
+        "biological_accuracy": {
+          "const": "UNKNOWN_NO_GT"
+        },
+        "mask_array_access": {
+          "const": false
+        },
+        "PSF": {
+          "const": false
+        },
+        "xy512_executed": {
+          "const": false
+        },
+        "biological_project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_association": {
+          "const": "DECLARED_NOT_VERIFIED"
+        }
+      },
+      "required": [
+        "schema_version",
+        "namespace_id",
+        "source_fingerprint",
+        "environment_kind",
+        "source_profile_sha256",
+        "plan_sha256",
+        "definition",
+        "request",
+        "state",
+        "upstream_verification",
+        "run_available",
+        "reason",
+        "reference_evaluations",
+        "stage_records",
+        "representations",
+        "required_execution_gates",
+        "model_normalization",
+        "scientific_execution",
+        "scientific_qualification",
+        "biological_accuracy",
+        "mask_array_access",
+        "PSF",
+        "xy512_executed",
+        "biological_project_id",
+        "project_association"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

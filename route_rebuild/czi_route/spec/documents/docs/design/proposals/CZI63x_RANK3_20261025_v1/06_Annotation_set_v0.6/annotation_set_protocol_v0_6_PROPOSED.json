@@ -1,0 +1,154 @@
+{
+  "protocol_id": "CZI63X-ANNSET-001",
+  "revision": "0.6",
+  "title_ru": "Шесть полных Z-стеков на канал: 2 для дообучения, 4 для проверки",
+  "sample_unit": {
+    "physical_scene": "One full 512x512 scene over all observed planes of its accepted contiguous Z core, with the same source window and geometry for all three requested channels.",
+    "channels": "Six shared physical scene/windows give six stacks per target: 18 channel-stacks total. This is not three independently selected six-scene collections.",
+    "forbidden": [
+      "XY annotation ROI",
+      "manual XY crop",
+      "single-plane substitution",
+      "MIP or other Z projection",
+      "deleting low-rated Z inside the accepted window",
+      "invented or stored interpolated Z"
+    ],
+    "context": "Use the same observed halo as the upstream protocol. Context images support interpretation and inference; this budget does not add mandatory labels outside the declared core.",
+    "boundary": "Preserve core/source truncation flags; the future GT and evaluation support policy is fixed before predictions."
+  },
+  "source_atomicity": {
+    "unit": "Connected component of CZI files with already-established common specimen/source/alias identity; at minimum, every complete CZI is indivisible across roles.",
+    "inherits_role": [
+      "all scenes of that unit",
+      "all channels",
+      "all observed Z",
+      "core/context",
+      "raw/working/presentation images",
+      "future 2D crops and augmentations"
+    ],
+    "no_biological_balance": true,
+    "missing_biological_registry": "Current exported metadata have no explicit animal/specimen identifier. File-disjoint roles may be constructed automatically, but biological independence remains UNKNOWN. Slide numbers, dates and group names are not invented animal IDs.",
+    "unresolved_alias": "Unresolved plausible shared-source aliases are blocked from independent-unit certification. Same basename is neither proof of equality nor proof of independence.",
+    "claim_scope": "SOURCE_DISJOINT_ONLY until complete linkage is available. Never claim animal-generalization from file-disjointness alone."
+  },
+  "selection_inputs": {
+    "scientific_selection_features": [
+      "Qualified frozen per-channel H3 in accepted common core under explicitly admitted RANK3 profile"
+    ],
+    "technical_only_fields": [
+      "source identity",
+      "scene/channel identity",
+      "source alias / shared-specimen linkage if already known",
+      "accepted common Z indices and coordinate map",
+      "rating profile and qualification provenance",
+      "artifact integrity"
+    ],
+    "prohibited_selection_features": [
+      "treatment/group",
+      "timepoint",
+      "acquisition stratum balancing",
+      "raw brightness",
+      "image texture",
+      "object diameter",
+      "mask density",
+      "mask uncertainty",
+      "prediction errors",
+      "novelty embeddings",
+      "annotation speed"
+    ],
+    "indirect_rating_inputs": "S/B/C/D and R/T stay inside frozen Q3. No re-introduction as independent sample-selection factors.",
+    "metadata_role": "Metadata resolve provenance, channel identity, geometry and shared-source constraints only; no metadata-derived sampling preference."
+  },
+  "ranking_contract": {
+    "model": {
+      "package": "cellpose",
+      "version": "4.2.1.1",
+      "model_name": "cpsam_v2",
+      "model_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+      "model_revision": "7c61431b5fbb078f3296754bd15d9f51b320f837",
+      "device_for_current_environment": "CPUfloat32",
+      "channels": "[target,0,0]",
+      "diameter": null,
+      "normalization": "P1 to P99.8 over the entire scene/channel stack, valid coverage only; same bounds for all Z; normalize=False in Cellpose after external normalization; degenerate range => NOT_SCORABLE",
+      "no_style_vector_scoring": true
+    },
+    "q_object": "q3=100*((0.25B+0.20C)/0.45)^0.45*((0.40S+0.15D)/0.55)^0.55; exact missing component=>null.",
+    "h_window": "H3_sc=0.5*median_z(Q3_target)+0.5*linearP20_z(Q3_target), qualified complete numeric planes on accepted fixed core. Coverage/missing contract from admitted P02/P18 release; no ZWIN0.2 gate inheritance.",
+    "meaning": "An aggregation of optical-layer suitability scores, never a newly validated 3D quality score or a predicted segmentation accuracy.",
+    "compatibility": "No mixed q1/q2/q3, FULL8/CORE, model/candidate/probe/coverage or unadmitted calibration-family percentile pool.",
+    "cross_stratum_policy": "Freeze an explicitly comparable score family per target. If acquisition-specific calibration profiles have not been admitted to that family, flag PROFILE_COMPARABILITY_UNRESOLVED; do not invent a pooled percentile scale.",
+    "qualification": "Use only operationally admitted, completed scores and windows, retaining their preliminary scientific status. An incomplete scene is not a final candidate.",
+    "zero_vs_missing": "Finite H3=0 remains a legitimate low rating when its common raw window and source/profile are admitted. Current raw P03 does not reject a window solely because object H488 is zero. Null, no candidates, missing probes and unprocessed inputs remain distinct.",
+    "unranked": "Unranked entries remain in an excluded ledger with reasons. No random or central-window rescue is added, because the user requires selection only by rating.",
+    "score_revision": "P02v3.0 after scoped qualification/admission; retain original rank2 for legacy frozen split.",
+    "diagnostics_are_not_selection_features": true
+  },
+  "selection_and_split": {
+    "count": {
+      "physical_scenes": 6,
+      "TRAIN": 2,
+      "CHECK_LOCKED": 4,
+      "channel_stacks_total": 18
+    },
+    "candidate": "A whole accepted scene/window with admitted complete H for all three target channels under comparable frozen score families.",
+    "score_scope": "H remains a rating of the full scene/window. No ROI-specific rating or new CP4 pass is introduced.",
+    "percentiles": "For each target in the named experiment, p_sc=(number of eligible H below H_sc + 0.5*number equal to H_sc)/number of eligible scenes. Scores and exact H ties are retained.",
+    "TRAIN_quantile_targets": [
+      0.35,
+      0.65
+    ],
+    "CHECK_quantile_targets": [
+      0.1,
+      0.35,
+      0.65,
+      0.9
+    ],
+    "meaning": "Training covers central lower/upper rating positions; checking spans a wider rated range. Quantile targets are frozen engineering choices, not known accuracy or uncertainty thresholds.",
+    "joint_assignment": "Assign six distinct scene/windows from six distinct source-identity units to six role/quantile slots. One physical scene per slot, shared across target channels.",
+    "objective_lexicographic": [
+      "Minimize the maximum absolute p_sc-versus-slot-target error over all six slots and all three channels",
+      "Then minimize total absolute rating-percentile error",
+      "Then minimize the AF488 total error as the tie priority",
+      "Then stable source/scene identifiers"
+    ],
+    "quality_only": "Same H3-only three-channel quantile assignment; existing source disjointness, role slots, percentile midranks and stable-ID exact ties unchanged. No component/metadata/density balancing.",
+    "488_window_priority": "Upstream common-Z-window priority remains 488. Sampling fits the three channel ratings jointly to keep six common physical scenes.",
+    "coverage_report": "Publish actual H, p, target and deviations per channel/slot; six scenes cannot guarantee exact quantile coverage simultaneously in every channel.",
+    "constant_ratings": "Mark RATING_NONDISCRIMINATING and use stable IDs for exact ties; do not invent distinguishing image features.",
+    "incomplete_or_infeasible": "Keep explicit PLANNING_ONLY or INSUFFICIENT_SOURCE_DISJOINT_RATED_CANDIDATES; no fabricated missing score, source split or automatic budget expansion.",
+    "freeze": "Membership, source roles, Z windows, rating snapshot and hashes frozen before annotation and fine-tuning. Remaining candidates are unused reserve, not an automatic extra task."
+  },
+  "image_and_annotation_contract": {
+    "Z_window": "Common 488-priority window remains Z-window 0.2. Secondary channels do not obtain a different crop silently. This limits the evaluation population to that selected-window pipeline.",
+    "processing": "Single linear automatic recipe 2.1. No PSF, deconvolution, candidate image-processing comparisons or manual preparation steps.",
+    "model_input": "working_images512, with a separately frozen external P1/P99.8 channel-stack normalization; identical policy in training and inference; no automatic per-slice renormalization or MCLAHE substitution.",
+    "annotation_view": "annotation_view512 is a presentation aid only; its nonlinear intensities are not the Cellpose input or fluorescence measurement authority.",
+    "mask_work_now": "No mask-array I/O or processing while publishing this proposal; future annotation follows ANN3D-001 0.1.",
+    "future_ground_truth": "Human-corrected model-assisted 3D reference initialized from frozen CP4 candidates. Every core YX plane/background is reviewed; untouched prelabels are not automatically truth.",
+    "future_labels": "Human integer ZYX instance labels on the entire 512x512 accepted Z core; unique positive IDs across observed Z, 0 background, fixed ambiguity and boundary flags.",
+    "unknown_pixels": "Preserve separate unknown/valid support; qualified support-aware loss and matching are required. No silent background imputation or deletion of difficult scenes.",
+    "evaluation_ROI": "The entire full-XY accepted Z core is the evaluation domain. No XY ROI is used. Fixed valid-support and boundary policy is frozen before predictions.",
+    "reference_independence": "CHECK remains source-held-out but model-assisted, not blind to the base-model family; current P14 evaluation 0.6 (matching definitions inherited unchanged) records anchoring/omission bias."
+  },
+  "cellpose_training_interface": {
+    "base_model": "cpsam_v2",
+    "package_reference": "4.2.1.1",
+    "weights_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+    "channel_semantics": "Three independently supervised target tasks. Separate target-specific model artifacts are the default planning contract; do not merge DAPI nuclei with neuronal soma labels.",
+    "image_shape": "A 512x512 exported field is permitted; CellposeSAM internal training tiles remain 256x256. 512 standardization is not a requirement to set bsize=512.",
+    "standard_training": "2D training on acquired YX plus automatically derived ZX/ZY sections from the same two TRAIN 3D references. Every orientation uses one target-specific checkpoint; inference uses combined three-orientation flows and common 3D dynamics.",
+    "off_axis": "All 512 ZX and 512 ZY sections per TRAIN target/volume are automatic derivatives. No extra manual orthogonal annotations. Their virtual Z coordinate map mirrors the pinned network resize and is recorded; native GT is unchanged.",
+    "inherited_roles": "All slices/crops/augmentations from one source unit inherit its role. Adjacent Z cannot be split into training and checking.",
+    "sparse_and_negative": "Future adapter sets min_train_masks=0 to disable the default five-mask exclusion, with explicit qualification of empty-label flow handling. No low-density frame is silently discarded.",
+    "locked_check_is_not_epoch_test_dir": "The four CHECK_LOCKED stacks are evaluated only after final checkpoint/configuration freeze; not passed as train_seg.test_data/test_dir.",
+    "normalization_and_rescaling": "Training and inference use one pinned adapter, with external stack normalization and automatic re-normalization disabled. Any model-internal augmentation retains provenance; no model-input switch to presentation images.",
+    "training_weights": "Each training source volume has weight 1/2. Within each source, each orientation has weight 1/3; section weight is 1/(2*3*N_source_orientation). Cycle deterministically through every section within these weights. Preserve known-background examples and do not silently exclude low-count planes.",
+    "valid_support": "Unknown regions and artificial padding cannot become negative ground truth. Mask out their foreground and flow loss with a qualified adapter; standard Cellpose training is not claimed to support arbitrary ignore masks out of the box."
+  },
+  "automation": {
+    "manual_work": "Only the requested human GT annotation. No manual source picking, image-parameter tuning or intermediate approval gate.",
+    "current_work": "Publish this proposed protocol and explicit successor contracts only; no mask-array I/O, CZI processing, model execution or environment change.",
+    "budget_overrun": "Do not automatically add scenes or mandatory halo annotations."
+  },
+  "distribution_scope": "METHOD_DEFINITION_ONLY"
+}

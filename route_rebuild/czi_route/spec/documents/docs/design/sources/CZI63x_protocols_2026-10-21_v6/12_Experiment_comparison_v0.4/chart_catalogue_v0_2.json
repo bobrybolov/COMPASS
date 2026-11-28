@@ -1,0 +1,529 @@
+[
+  {
+    "id": "E01",
+    "title_ru": "Готовность восьми проектов",
+    "source": "project registry + expected-task ledgers",
+    "type": "categorical status matrix",
+    "x": "NaCl/MPTP × 1/4/6/8 недель",
+    "y": "этап/тип измерения",
+    "facets": "нет",
+    "rules": "Восемь ячеек дизайна; число готовых/ожидаемых сцен и реальный пригодный объём в подсказке. Нет подстановки нуля вместо отсутствующего результата.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E02",
+    "title_ru": "Абсолютные плотности",
+    "source": "C project aggregates",
+    "type": "offset dot plot",
+    "x": "недели 1,4,6,8 с реальными расстояниями",
+    "y": "маски/мм³",
+    "facets": "канал",
+    "rules": "Одна крупная точка = один проект. Цвет воздействия фиксирован. Без SEM/CI. Основной вид без линий; сцены доступны отдельным слоем E13.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E03",
+    "title_ru": "Величина различия MPTP и NaCl",
+    "source": "same-time C contrasts",
+    "type": "point contrast plot",
+    "x": "недели 1,4,6,8",
+    "y": "Δ в физических единицах или log2(MPTP/NaCl)",
+    "facets": "метрика/канал; несовместимые единицы раздельно",
+    "rules": "Отдельная панель абсолютной разности с нулём; log2FC с нулём только для положительных значений. Без доверительных полос, лесного графика CI и звёзд значимости.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E04",
+    "title_ru": "Межканальные отношения",
+    "source": "paired project counts",
+    "type": "offset dot plot + same-time contrast",
+    "x": "недели",
+    "y": "N488/N647; N647/NDAPI",
+    "facets": "два отношения",
+    "rules": "Одинаковые сцены и объём двух членов. В подсказке оба N и объём. Отношение не подписывать процентом клеток.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E05",
+    "title_ru": "Заполненность и объём вне масок",
+    "source": "ROI/tissue union volumes",
+    "type": "dot plot + composition bars",
+    "x": "8 проектов",
+    "y": "доля объёма, %",
+    "facets": "канал и явно указанный ROI/T",
+    "rules": "Столбцы occupied+outside только для одного канала/объединения на одном T. Не складывать проценты трёх перекрывающихся каналов. Контрасты долей — в п.п.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E06",
+    "title_ru": "Плотности при разных знаменателях",
+    "source": "compatible qualified volume aggregates",
+    "type": "faceted dot plot",
+    "x": "срок",
+    "y": "маски/мм³",
+    "facets": "канал × ROI/ткань/вне масок канала/вне объединения",
+    "rules": "Каждый знаменатель в своей панели и с исходным объёмом. Не усреднять эти зависимые показатели в общий индекс. Неизвестный T — отсутствующее значение с причиной.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E07",
+    "title_ru": "Удельная raw-флюоресценция",
+    "source": "native-raw object values",
+    "type": "project dot plot",
+    "x": "срок",
+    "y": "медиана q; отдельно ΣJnet/ΣV",
+    "facets": "канал × тип среднего × шкала калибровки",
+    "rules": "Калиброванные и некалиброванные семейства не смешивать на одной сравнительной шкале. Показать число объектов и объём квалифицированной когорты. DAPI не используется как универсальный intensity-reference.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E08",
+    "title_ru": "Интегральная флюоресценция объекта",
+    "source": "complete eligible Jnet",
+    "type": "quantile point-range",
+    "x": "срок",
+    "y": "Jnet, digital-unit·мкм³",
+    "facets": "канал/воздействие",
+    "rules": "Точка медианы и интервал P10…P90 объектов; явно «разброс объектов, не CI». Неположительный net — линейная шкала, без log2FC.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E09",
+    "title_ru": "Сигнал масок на общий объём",
+    "source": "ROI-clipped raw/net integrals",
+    "type": "dot plot",
+    "x": "срок",
+    "y": "J(mask∩ROI)/VROI",
+    "facets": "канал × raw/net",
+    "rules": "Raw и net раздельно. Первичный net-показатель отсутствует при неполном обязательном фоне; доля поддержанного объёма показана рядом. Не делить флюоресценцию разных красителей друг на друга.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E10",
+    "title_ru": "Распределения размеров и сигнала",
+    "source": "complete eligible object records",
+    "type": "ECDF",
+    "x": "V мкм³; d_eq мкм; q в единицах своей шкалы",
+    "y": "накопленная доля 0…1",
+    "facets": "срок × канал × одна метрика",
+    "rules": "Две кривые MPTP/NaCl в каждой панели; равный вес объекта внутри проекта. N объектов и биологическое n=1 у каждой кривой. Без KS p-value по объектам как теста воздействия. Log X только для положительных величин.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E11",
+    "title_ru": "Проектные размеры и форма",
+    "source": "physical complete-object features",
+    "type": "quantile point-range",
+    "x": "срок",
+    "y": "V/d_eq/отношения осей; площадь и сферичность отдельно",
+    "facets": "канал × признак",
+    "rules": "Медиана и P10…P90 объектов. Низкая осевая поддержка и доля пригодных поверхностей видимы. Не сравнивать пространственную ориентацию без общего анатомического кадра.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E12",
+    "title_ru": "Совместные изменения плотности, размеров и сигнала",
+    "source": "C project aggregates",
+    "type": "labelled scatter",
+    "x": "ρ, маски/мм³",
+    "y": "медиана q; отдельно медиана V",
+    "facets": "канал и ось Y",
+    "rules": "8 точек с подписями сроков и цветом воздействия. Без причинной линии/р-значения. Слой индивидуальных V–q показывает отдельный проект, не пул 8 n.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E13",
+    "title_ru": "Разброс между сценами внутри образца",
+    "source": "scene summaries + pooled project estimator",
+    "type": "nested dot plot",
+    "x": "8 проектов, сгруппированных по сроку",
+    "y": "ρ, q или V в разных панелях",
+    "facets": "канал × метрика",
+    "rules": "Сцены — мелкие полупрозрачные точки; агрегат проекта — крупная точка. Для ρ агрегат ΣN/ΣV, не среднее сценовых точек. Распределение сцен не показывает межживотную вариацию.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E14",
+    "title_ru": "Диагностика по глубине",
+    "source": "acquired-plane metadata and Z profiles",
+    "type": "point/line profile",
+    "x": "фактический Z в мкм относительно зарегистрированного начала",
+    "y": "ρ якорей; raw-сигнал отдельно",
+    "facets": "проект × канал",
+    "rules": "Отмечать выбранный core и наблюдаемый halo. Не интерполировать новые измерения и не приравнивать начало стека к поверхности ткани. Сравнивать анатомическую глубину только при квалифицированной привязке.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E15",
+    "title_ru": "QC priority488 и диагностическая нагрузка",
+    "source": "expected-scene QC and candidate ledgers",
+    "type": "stacked counts + dot fractions",
+    "x": "8 проектов",
+    "y": "число сцен; отдельно доля 0…1",
+    "facets": "QC state / канал диагностик",
+    "rules": "PASS/FAIL/INDETERMINATE/NOT_EVALUATED раздельно; F/E, F/(P+F) с покрытием. [F,F+U+W] — логические границы, не CI. Кандидатные доли с оценённым знаменателем.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E16",
+    "title_ru": "Качество трёх вариантов на CHECK",
+    "source": "A/B/C versus same frozen CHECK GT",
+    "type": "paired points + error-count panels",
+    "x": "проект и варианты A/B/C",
+    "y": "AP50/AP75; FP/FN; split/merge; VI — разные панели",
+    "facets": "канал × метрика",
+    "rules": "Те же CHECK-источники во всех вариантах. Основной проектный AP_micro=ΣTP/(ΣTP+ΣFP+ΣFN); AP_macro равновесных сцен отдельно. Не экстраполировать accuracy на все сцены без GT.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E17",
+    "title_ru": "Зависимость биологического контраста от маршрута",
+    "source": "same-time treatment contrasts in A/B/C",
+    "type": "three-point contrast plot + delta panels",
+    "x": "вариант A/B/C в панели срока",
+    "y": "MPTP−NaCl в физических единицах; отдельно B−A и C−B",
+    "facets": "срок × канал × метрика",
+    "rules": "C основной; A/B технические контроли. Профили/геометрия/guard неизменны, A/B веса одинаковы, B/C входы идентичны. Не выбирать маршрут по желаемому биологическому эффекту.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E18",
+    "title_ru": "Изменение рейтинга выбранным окном",
+    "source": "original rating enrichment release",
+    "type": "paired scatter + fixed-threshold curves",
+    "x": "Hfull или порог 0…100",
+    "y": "Hwindow; отдельно ΔH/ER/Δp",
+    "facets": "проект × канал",
+    "rules": "Тот же замороженный исходный рейтинг. ER без псевдосчёта; нулевой Kfull даёт null. Отдельно число полных пар и покрытие. ΔH рассчитывать парно; разность медиан не подменяет медиану разностей.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E19",
+    "title_ru": "Сопоставимость и калибровка",
+    "source": "metadata and reference registry",
+    "type": "status matrix + reference dots",
+    "x": "8 проектов",
+    "y": "модель/анатомия/геометрия/guard/окрашивание/приборная шкала",
+    "facets": "канал при необходимости",
+    "rules": "Коэффициенты только от реальных стандартов. Неразделимый batch×treatment помечается конфаундингом, не устраняется по среднему образца. Статус сопоставимости назначается по каждой метрике.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E20",
+    "title_ru": "Сводка величин различий",
+    "source": "qualified contrasts from E03",
+    "type": "annotated heatmap",
+    "x": "1,4,6,8 недель",
+    "y": "метрика × канал",
+    "facets": "log2FC; отдельная таблица Δ в исходных единицах",
+    "rules": "В ячейке точное значение; центр цвета 0. Нет непрозрачного интегрального индекса. Неположительные/неподдержанные отношения — пропуск с причиной, не ноль. Коррелирующие метрики не считаются независимыми подтверждениями.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E21",
+    "title_ru": "Что видела каждая модель",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "training-membership matrix",
+    "x": "8 биологических проектов",
+    "y": "фактические чекпойнты/сценарии",
+    "facets": "канал и fit/tuning/CHECK-use роли",
+    "rules": "Состояния TRAIN/TUNING/EXCLUDED/UNKNOWN, с хешами и числом источников. Все ориентации и алиасы одного биологического n связаны. Диагональ или имя файла сами по себе ничего не доказывают.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E22",
+    "title_ru": "Перенос существующих моделей между проектами",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "annotated heatmap",
+    "x": "проверяемый проект, 8 столбцов",
+    "y": "существующая локальная модель; отдельные строки base и общего C",
+    "facets": "канал; AP50/AP75 раздельно",
+    "rules": "При наличии 8 локальных моделей центральный блок 8×8. Цвет — AP; штриховка — статус новизны/неизвестная родословная. Если локальных моделей нет, их не обучают ради заполнения матрицы. Один хеш не считается несколькими моделями. Нет GT — нет accuracy ячейки.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E23",
+    "title_ru": "LOPO: базовая и дообученная модель на новом n",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "paired project dot plot",
+    "x": "исключённый проект",
+    "y": "AP50/AP75",
+    "facets": "канал × метрика",
+    "rules": "Каждая пара: тот же base-prepared B и соответствующий C_minus_project на одном CHECK. Все 8 проектов видны. Ни один C_minus_project не является общим продуктовым C.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E24",
+    "title_ru": "Выигрыш и ухудшение на новом n",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "zero-centred difference dot plot",
+    "x": "8 исключённых проектов; цвет воздействия, подпись срока",
+    "y": "100*(AP_FT−AP_base), п.п.",
+    "facets": "канал × AP50/AP75",
+    "rules": "Ноль — отсутствие изменения. Показать все точки, равнопроектную медиану/среднее, наблюдаемый минимум и число отрицательных изменений. Без биологических CI; пропуск и технический сбой не являются нулевой дельтой.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E25",
+    "title_ru": "Перенос на полностью исключённый срок",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "faceted paired dot plot",
+    "x": "1,4,6,8 недель как исключённые сроки",
+    "y": "AP или ΔAP, раздельные панели",
+    "facets": "канал × метрика",
+    "rules": "В каждом сроке показывать отдельно два тестовых n, NaCl и MPTP. Обучение только на остальных 6 проектах; внутри/вне диапазона наблюдённых сроков отмечать как интерполяционный/краевой перенос, без продольного прогноза.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E26",
+    "title_ru": "Перенос между воздействиями",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "two-direction paired dot plot",
+    "x": "NaCl→MPTP и MPTP→NaCl",
+    "y": "AP50/AP75 или ΔAP, раздельно",
+    "facets": "канал × метрика",
+    "rules": "В каждом направлении 4 отдельные проектные точки с подписями сроков; обучение на 4 проектах другой группы. Не смешивать направления и не трактовать этот тест как доказанный эффект MPTP на качество.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E27",
+    "title_ru": "Как меняются ошибки при переносе",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "faceted project point/count plot",
+    "x": "исключённый проект",
+    "y": "precision/recall, FP/FN, split, merge, VI — отдельные оси",
+    "facets": "канал × метрика × тип исключения",
+    "rules": "Числа GT/pred и квалифицированное покрытие рядом. Нулевая частота split/merge не компенсирует FN или пустую сегментацию; VI вторична. Все методы используют один matcher и reference.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E28",
+    "title_ru": "На каких объектах теряется перенос",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "stratified point/count panels",
+    "x": "фиксированные bins рейтинга; отдельно TRAIN-определённые size/contrast strata",
+    "y": "AP по целым сценам рейтинга; recall/FN по GT-стратам; FP отдельно",
+    "facets": "канал × сценарий × тип страты",
+    "rules": "Глобальное 3D matching перед разделением объектов. GT-страты не задаются предсказанным размером. Все пороги/числа GT/источников и пропущенные группы видимы; без подбора лучшего порога.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E29",
+    "title_ru": "Смещение измерений относительно GT",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "zero-centred project/matched-pair summaries",
+    "x": "исключённый проект",
+    "y": "ошибка числа/плотности; matched log2V bias; matched q difference — отдельные панели",
+    "facets": "канал × метрика × сценарий",
+    "rules": "Только существующий CHECK и квалифицированная общая поддержка. Подсчёт accuracy и guard-плотность — разные области. Matched V/q не описывают пропущенные объекты; показать число TP-пар и FP/FN.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E30",
+    "title_ru": "Условия, на которые модель переносилась",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "metadata/descriptor coverage matrix",
+    "x": "8 тестовых проектов или сценарии",
+    "y": "метаданные и зарегистрированные image/mask descriptors",
+    "facets": "канал/тип исключения",
+    "rules": "Показать значения, обучающий диапазон и UNKNOWN по каждой характеристике. Нет выдуманной вероятности OOD или нового fit на CHECK. Отсутствующий режим в GT не считается испытанным.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  },
+  {
+    "id": "E31",
+    "title_ru": "Полнота исследования генерализации",
+    "source": "generalization protocol 0.1 + registered CHECK and model lineage",
+    "type": "scenario-target status matrix",
+    "x": "14 внешних сценариев",
+    "y": "488,647,DAPI",
+    "facets": "статус и покрытие",
+    "rules": "42 внешних target-checkpoint ячейки: planned/unsupported/failed/complete; фактическое число TRAIN/CHECK проектов/стеков. Отдельно выведены exact-final-checkpoint evidence и procedure-transfer evidence. Готовый C не означает завершённое исследование генерализации.",
+    "exports": [
+      "interactive HTML",
+      "SVG",
+      "PNG",
+      "source JSON"
+    ],
+    "observed_results_present": false
+  }
+]

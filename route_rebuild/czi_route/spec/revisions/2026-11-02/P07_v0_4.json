@@ -1,0 +1,18 @@
+{
+  "protocol_id": "CZI63X-ANN3D-001",
+  "revision": "0.4",
+  "title_ru": "Исправленные 3D TRAIN: умеренный набор YX/ZX/ZY",
+  "status": "OWNER_ACCEPTED_FOR_SINGLE_CHAT_IMPLEMENTATION_AND_REAL_TRAINING",
+  "effective_scope": "codex/gui-route-rebuild / FIXED_50_EPOCH_REAL_TRAIN",
+  "created_moscow": "2026-11-02",
+  "supersedes": {"revision": "0.3", "scope": "Training derivative selection and weighting only; annotation stages, raw/W/V and physical source contracts retained"},
+  "sources": {"TRAIN": 2, "CHECK_arrays": "FORBIDDEN", "targets": ["488_soma", "647_soma", "DAPI_nucleus"], "biological_n": 1},
+  "input": {"class": "OWNER_SUPPLIED_CORRECTED_TRAIN", "current_snapshots_only": true, "initial_prelabels_as_truth": false, "owner_completion": "USER_STATED", "review_flags": "PRESERVE_ACTUAL_DO_NOT_INFER", "source_arrays_immutable": true, "unknown_support": "BLOCKED_UNSUPPORTED_O07", "W_context": "Exact acquired core match plus recorded P05 lineage, including unqualified status"},
+  "sections_per_source": {"YX": "ALL_ACQUIRED_CORE_PLANES", "ZX": 8, "ZY": 8, "fixed_512_indices_0based": [32,96,160,224,288,352,416,480], "general_fixed_index_formula": "floor((i+0.5)*N/8), i=0..7; N must be >=8", "real_input_shape_ZYX": [9,512,512], "total_per_source": 25, "total_per_target_two_sources": 50},
+  "geometry": {"spacing_zyx_um": "FROM_FROZEN_METADATA", "virtual_depth": "int(Nz*dz/dx)", "image_interpolation": "LINEAR_CLAMPED_PIXEL_CENTER", "label_interpolation": "NEAREST_PIXEL_CENTER_UINT32", "authoritative_GT": "ACQUIRED_ZYX", "virtual_labels_are_new_GT": false, "connectivity_2d": 4, "preserve_local_component_to_global_ID_map": true, "extra_image_preparation": false},
+  "flows": {"library": "cellpose==4.2.1.1", "fresh_from_corrected_component_labels": true, "full_section_before_crop_and_padding": true, "prelabel_flows_or_SAM_logits_as_truth": false, "min_train_masks": 0, "cache_key": ["snapshot_sha256", "W_sha256", "normalization", "support", "geometry", "orientation", "index", "component_mapping", "flow_code_sha256", "protocol_sha256"]},
+  "sampling": {"one_random_crop_per_section_per_epoch": true, "crop_size": 256, "padding": "ZERO_IMAGE_AND_ZERO_LOSS_SUPPORT", "known_background_retained": true, "section_weights": "EQUAL", "source_weights": [0.5,0.5], "real_orientation_exposure_per_epoch": {"YX":18,"ZX":16,"ZY":16}, "additional_orientation_repetition": false},
+  "history": "P07 0.3 exhaustive dataset and old receipts are immutable; new source edits require new dataset and run identities",
+  "scientific_qualification": "NOT_ESTABLISHED_BY_THIS_PROTOCOL",
+  "references": ["https://cellpose.readthedocs.io/en/latest/do3d.html", "https://cellpose.readthedocs.io/en/latest/gui.html#training-your-own-cellpose-model"]
+}

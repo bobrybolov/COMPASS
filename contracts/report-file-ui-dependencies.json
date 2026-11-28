@@ -1,0 +1,98 @@
+{
+  "schema_version": "compass.ui-exact-dependencies/2",
+  "scope": "DEV-owned exact adoption after current report/queue boundary only; preserve other peer paths",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "paths": [
+    {
+      "path": "src/compass_czi63x/report_file_contract.py",
+      "observed_peer_preimage_sha256": null,
+      "allowed_preimage_sha256": [
+        null
+      ],
+      "target_sha256": "66eda718223c82c25ba25fe547026a72fa011bf32a95edb329905311b9c138b3"
+    },
+    {
+      "path": "src/compass_czi63x/report_file_read.py",
+      "observed_peer_preimage_sha256": null,
+      "allowed_preimage_sha256": [
+        null
+      ],
+      "target_sha256": "9bc1e22f438b58ae847c99a0cf9f20c2ce048ecad43f5e5152a658867fa8415d"
+    },
+    {
+      "path": "src/compass_czi63x/artifact_store.py",
+      "observed_peer_preimage_sha256": "64780aac6dac3f7ce195568c80f8d88c19ce5750986f4c167576c09e0d629760",
+      "allowed_preimage_sha256": [
+        "64780aac6dac3f7ce195568c80f8d88c19ce5750986f4c167576c09e0d629760"
+      ],
+      "target_sha256": "9faa6e5f75b51086c98fdd3bce241d95959410c718b4dcb2daa84d71d86464ee"
+    },
+    {
+      "path": "src/compass_czi63x/api.py",
+      "observed_peer_preimage_sha256": "33778c0bacc9f625be352089605a196bbbfca3aab883ac05b8eda9e3b0c7be3a",
+      "allowed_preimage_sha256": [
+        "33778c0bacc9f625be352089605a196bbbfca3aab883ac05b8eda9e3b0c7be3a",
+        "9bcfc903090745dfab265c4b0e55904b538086c9720155026f354416b6d2c096"
+      ],
+      "target_sha256": "d9908d574b796700a189cb93caf55756d72ed9749b1361d43e004807948da7f5"
+    },
+    {
+      "path": "contracts/foundation.openapi.json",
+      "observed_peer_preimage_sha256": "48b62ddc11d0e7e31ed743e8e7eae31efb712d3045e1fbcc293aece86e13a84b",
+      "allowed_preimage_sha256": [
+        "48b62ddc11d0e7e31ed743e8e7eae31efb712d3045e1fbcc293aece86e13a84b",
+        "4e0c894ffc385ea1a9d44e6d5c04d32330c083e7566a92b508942754f4f57f06"
+      ],
+      "target_sha256": "23a8daf26c31a185d5a2f45d67703d8c86b0847c83a7b3228eaabf8e4758bfed"
+    },
+    {
+      "path": "contracts/examples/report-file-synthetic-request.json",
+      "observed_peer_preimage_sha256": null,
+      "allowed_preimage_sha256": [
+        null
+      ],
+      "target_sha256": "8b7884a43aa59cfebe5ffc45654c978a2cf8d123cef057e130193a5a858623a1"
+    },
+    {
+      "path": "contracts/examples/report-file-synthetic-grant-snapshot.json",
+      "observed_peer_preimage_sha256": null,
+      "allowed_preimage_sha256": [
+        null
+      ],
+      "target_sha256": "833d4e72b0ddae4da09b717505aaaba9ab23b77f393a94a1d8686363f6dca3ad"
+    },
+    {
+      "path": "contracts/examples/report-file-synthetic-artifact-status.json",
+      "observed_peer_preimage_sha256": null,
+      "allowed_preimage_sha256": [
+        null
+      ],
+      "target_sha256": "f3cf7476ea01bb159043174c9c0f22b208878f93224b0da4881f9392ac3be786"
+    },
+    {
+      "path": "contracts/examples/report-file-synthetic-chunk-request.json",
+      "observed_peer_preimage_sha256": null,
+      "allowed_preimage_sha256": [
+        null
+      ],
+      "target_sha256": "5c6baf972d4b0f3e5ab4d3fa58972307857e7808a91395b46f52dbefab98ec4f"
+    },
+    {
+      "path": "contracts/examples/report-file-synthetic-chunk-receipt.json",
+      "observed_peer_preimage_sha256": null,
+      "allowed_preimage_sha256": [
+        null
+      ],
+      "target_sha256": "25f42643fcfcab16007901f4bfdc524298f64acd3f36cf98b73ee88d05d41358"
+    },
+    {
+      "path": "contracts/examples/report-file-synthetic-chunk.bin",
+      "observed_peer_preimage_sha256": null,
+      "allowed_preimage_sha256": [
+        null
+      ],
+      "target_sha256": "380a74f4deb617fc8a6bd1781b64f97d0ea1e480a1d632a79821f60f50bea498"
+    }
+  ],
+  "allowed_preimage_sources": "Actual peer readback and previously published API1.36 exact target; no arbitrary replacement"
+}

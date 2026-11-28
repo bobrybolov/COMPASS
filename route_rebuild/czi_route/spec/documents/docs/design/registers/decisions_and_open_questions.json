@@ -1,0 +1,58 @@
+{
+  "open_questions": [
+    {
+      "id": "O06",
+      "status": "PROPOSED_SCIENTIFIC_AMENDMENT",
+      "proposal_or_assumption": "Предлагается нормализация по валидному core и наблюдаемому halo; TRAIN из core экспортируется после вычисления статистик. Для разных протяжённостей используются явно определённые отдельные карты.",
+      "missing_information": "В шаблоне APPLY область нормализации не заполнена; контекст обучения и применения неодинаков.",
+      "resolution_owner_and_independent_work": "Научный владелец принимает политику области после пилота только на TRAIN. Геометрию и экспорт с полностью валидной поддержкой можно разрабатывать независимо.",
+      "task_ids": [
+        "T27",
+        "T30",
+        "T34",
+        "T58"
+      ],
+      "boundary": "До фиксации профиля действует BLOCKED_NORMALIZATION_PROFILE. Незаметная послойная нормализация или использование библиотечных настроек по умолчанию не допускаются.",
+      "resolved": false,
+      "adaptive_preparation_context": {
+        "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+        "resolved_by_this_revision": false,
+        "note": "New function definition does not establish reference lineage, model normalization, solver convergence or scientific/inference qualification."
+      }
+    },
+    {
+      "id": "O07",
+      "status": "OPEN_SCIENTIFIC_POLICY",
+      "proposal_or_assumption": "Предлагается отдельно определить M_fg/M_flow для неизвестной поддержки и квалифицированную политику ignore matcher.",
+      "missing_information": "Не определены целевой поток для объекта, пересекающего unknown, и оцениваемая популяция.",
+      "resolution_owner_and_independent_work": "Научный владелец и ML-разработчик формализуют политику и заранее заданные тестовые примеры. Маршрут с полностью валидной поддержкой может квалифицироваться отдельно.",
+      "task_ids": [
+        "T26",
+        "T28",
+        "T29"
+      ],
+      "boundary": "Unknown не является фоном, отсутствующее значение не равно нулю. Автоматическое дорисовывание или удаление не допускается.",
+      "resolved": false
+    },
+    {
+      "id": "O15",
+      "status": "OPEN_RESOLVED_INFERENCE_PROFILE",
+      "proposal_or_assumption": "Все фактически применяемые пороги cellprob, число итераций niter, минимальный размер, максимальная доля объекта, сглаживание потоков, настройки разбиения на tiles и нормализации должны быть явно сохранены в manifest запуска.",
+      "missing_information": "Часть полей шаблона не заполнена; библиотечные значения по умолчанию неявны и могут меняться.",
+      "resolution_owner_and_independent_work": "ML-инженер и научный владелец формируют явный зафиксированный профиль из исходного контракта до квалификации, без выбора по CHECK.",
+      "task_ids": [
+        "T13",
+        "T34",
+        "T37"
+      ],
+      "boundary": "Параметр flow_threshold не обещает фильтрацию в 3D; скрытые значения Cellpose по умолчанию не являются воспроизводимым планом.",
+      "resolved": false,
+      "adaptive_preparation_context": {
+        "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+        "resolved_by_this_revision": false,
+        "note": "New function definition does not establish reference lineage, model normalization, solver convergence or scientific/inference qualification."
+      }
+    }
+  ],
+  "distribution_scope": "METHOD_DEFINITION_ONLY"
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": "exact-ui-backend-adoption-manifest/1",
+  "backend_commit": "3df0e287ac021db77ba17ed0159108299bfd697f",
+  "API": "1.47.0",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "prerequisite_manifests": [
+    "00232bee8b066bf2f8d367964626790b5067d377:contracts/source-copy-lineage-ui-dependencies.json"
+  ],
+  "files": [
+    {
+      "path": "src/compass_czi63x/source_command_receipt.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "1aa1e3a7c46d8969f4fe085c8916798f3f59c350eb546e79235998b3d8e2cfc9"
+    },
+    {
+      "path": "src/compass_czi63x/api.py",
+      "expected_preimage_sha256": "1b8314144c94c691ae0df8fa38a9c61ae0a98e7176c2a16838d59bdae7b4c639",
+      "new_sha256": "53d3fc410681b11118cb648adb76888f35f46a89ca142b393bf8c9b0f07f00c1"
+    },
+    {
+      "path": "contracts/foundation.openapi.json",
+      "expected_preimage_sha256": "0bdc184d6fd274e510a96cb0a4ec20aa834e5cb274ce63c1137e10a4962201b1",
+      "new_sha256": "4fa343c91a9cf235445da95723d9a961c14c6675dde103561a897732ee58049d"
+    }
+  ],
+  "unchanged_dependencies": [
+    {
+      "path": "src/compass_czi63x/contracts.py",
+      "sha256": "93011c2a19ffb78ef6726a731356312a5befaf6a595fc5dbe1d48fac993e5e5e"
+    },
+    {
+      "path": "src/compass_czi63x/records.py",
+      "sha256": "bbd5fed1162bf2a9274f4a3242ba121d686dacd6cd2ba9ac2f2a28877ae39e5f"
+    },
+    {
+      "path": "src/compass_czi63x/queue_contract.py",
+      "sha256": "d3647399b1941f638708ab621dccc805fa10066d9b94519cddeb681de77b4ffa"
+    },
+    {
+      "path": "src/compass_czi63x/source_contract.py",
+      "sha256": "7df8c898af8104c0d416726a580314d90da6bffbb0ea4e25191887ff02cd4d67"
+    },
+    {
+      "path": "src/compass_czi63x/registry.py",
+      "sha256": "b1a5095d6ab0aa84f838768b35c2f03b7e0a832802a6a70c23518026d5d2915b"
+    },
+    {
+      "path": "src/compass_czi63x/workspace_identity.py",
+      "sha256": "37492016b5b83c698a43e3c6d9382a4b5ab5d15e9676a02a55100ef3e79d7e60"
+    }
+  ],
+  "scope": "Exact original administrative source command receipt readback; no resend/rebase/source/cache/REPORT/worker IO",
+  "adoption": "After current146consumer boundary; host/guest exactpreimages+unchangeddeps verified/backed up, no whole-main merge/sharedpaths staged.",
+  "ui_next": "Full T09_SOURCE_COMMAND_RECEIPT_RU.md pending/submit/readback contract: durable exact prePOST command/workspace first; explicit metadata source-revisions POST; UNKNOWN holds, only explicit exact receipt read; recovered acceptedreceipt may feed146 with separately fresh registry/inventory. No copy/byte/native/science dispatch.",
+  "limits": [
+    "NOT_RECORDED_AT_QUERY is not source absence, no-later-arrival guarantee or retry instruction",
+    "Accepted old receipt is administrative only, current source/byte/reader not revalidated",
+    "No original command from echo response; preserve commandID/oldCAS/body/recipient exactly, no automatic rebase",
+    "Actual SYN ownedcopy then one source transaction/injectedreplyloss/receipt200304/lineage200; physical network partition not tested",
+    "14distinctPASS union13joint+1serverwriterreopen; same-process reopen not processcrash/reboot",
+    "Real14 capacityBLOCKED/T09whole/T63/science/skills unchanged"
+  ]
+}

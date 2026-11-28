@@ -1,0 +1,21 @@
+{
+  "schema": "compass.xy-source-manifest/1",
+  "status": "IMPLEMENTED_BOUNDED_UBUNTU_VERIFICATION",
+  "scientific_qualification": false,
+  "legacy_protocols_changed": false,
+  "documents": [
+    {
+      "path": "revisions/2026-11-04/XY_RECIPE_0_1.json",
+      "sha256": "8e06d54ceaed77296c0a7597e1a6479ad2d438136966e62ac0c4e6cf58b9e799"
+    },
+    {
+      "path": "revisions/2026-11-04/XY_2D_TRAINING_CHECK_PLAN_RU.md",
+      "sha256": "ecfc2dd5fee4dd38b363712c6d4501d974cd60bcb0f5af85b0a77cd1749285ac"
+    },
+    {
+      "path": "revisions/2026-11-04/XY_RECIPE_0_2.json",
+      "sha256": "380f2c028049d1d1790903b95c60415dd2c6e734b9e83a7eba17bfdda393dad9"
+    }
+  ],
+  "distribution_scope": "METHOD_DEFINITIONS_AND_SECTION_INDEX"
+}

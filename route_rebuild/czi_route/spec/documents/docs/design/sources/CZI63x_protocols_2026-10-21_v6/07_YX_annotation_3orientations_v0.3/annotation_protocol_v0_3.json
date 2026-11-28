@@ -1,0 +1,326 @@
+{
+  "protocol_id": "CZI63X-ANN3D-001",
+  "revision": "0.3",
+  "title_ru": "Аннотация в YX → единая 3D-разметка → три ориентации → общая 3D-динамика",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "created_moscow": "2026-10-20",
+  "scope": {
+    "sample": "Frozen rating-only sampling 0.2: six shared scene/windows, two TRAIN and four CHECK_LOCKED, all three targets.",
+    "shape": "Full XY512 and every acquired Z plane of the accepted common core; context halo carries no mandatory extra labels.",
+    "targets": {
+      "488_soma": "Neuronal somas; stain may also show neurites",
+      "647_soma": "Neuronal somas",
+      "DAPI_nucleus": "All cell nuclei, not a neuron-only label"
+    },
+    "manual_work": "YX correction and object linkage inside the already accepted six stacks; no mandatory manual ZX/ZY annotation or additional annotation round.",
+    "current_action": "Publish this proposed protocol and explicit successor contracts only; no mask-array I/O, CZI processing, model execution or environment change.",
+    "earlier_mask_prohibition": "The image-preparation stage remains mask-free. The newly requested annotation stage permits human mask correction/linkage/export; this does not alter preparation 2.1."
+  },
+  "dependencies": {
+    "unchanged": {
+      "CZI63X-META-001": "1.1",
+      "CZI63X-RANK-001": "2.1",
+      "CZI63X-ZWIN-001": "0.7",
+      "CZI63X-XY512-001": "0.4",
+      "CZI63X-ENH3D-001": "3.0"
+    },
+    "sampling_before_amendment": {
+      "protocol_id": "CZI63X-ANNSET-001",
+      "revision": "0.2",
+      "sha256": "5474a5f31cf8932caf526f920432e9cc3d88d8cf37f6a2bcc5cd0ee0e73351be"
+    },
+    "evaluation_before_amendment": {
+      "contract_id": "CZI63X-ANNSET-001-EVAL",
+      "revision": "0.1",
+      "sha256": "824d6b9c7b311c9add9b3cf6be9e09b6ca5baeb1832421854a8ab8a8863db954"
+    },
+    "publication_policy": "Current dependencies resolve through this release registry. Missing historical PROPOSED filenames remain only in historical_dependencies, not executable requirements.",
+    "current_sampling": {
+      "id": "CZI63X-ANNSET-001",
+      "revision": "0.5",
+      "sha256_resolution": "Exact current family registry"
+    },
+    "current_evaluation": {
+      "id": "CZI63X-ANNSET-001-EVAL",
+      "revision": "0.7",
+      "sha256_resolution": "Exact current family registry"
+    }
+  },
+  "versions": {
+    "cellpose": {
+      "package": "cellpose",
+      "version": "4.2.1.1",
+      "model_name": "cpsam_v2",
+      "model_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+      "model_revision": "7c61431b5fbb078f3296754bd15d9f51b320f837",
+      "device_for_current_environment": "CPUfloat32",
+      "channels": "[target,0,0]",
+      "diameter": null,
+      "normalization": "P1 to P99.8 over the entire scene/channel stack, valid coverage only; same bounds for all Z; normalize=False in Cellpose after external normalization; degenerate range => NOT_SCORABLE",
+      "no_style_vector_scoring": true
+    },
+    "micro_sam": {
+      "package": "micro-sam",
+      "source_version": "1.8.14",
+      "wheel_sha256": "6fadfc098067e650261822539c2ac4e593c5cad412783558bc05fe0f7af931b7",
+      "proposed_interactive_model": "vit_b_lm",
+      "registry_model_xxh128": "fe9252a29f3f4ea53c15a06de471e186",
+      "checkpoint_sha256": null,
+      "checkpoint_status": "Not downloaded. Resolve the pinned registry release and freeze actual checkpoint SHA256 before implementation use.",
+      "automatic_instance_generation": false,
+      "volumetric_prompt_propagation": false
+    },
+    "environment": "Do not upgrade the running rating environment. The annotation environment, GUI dependencies and valid-support training adapter require separate qualification before use."
+  },
+  "single_model_inference_route": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "optional": "SLICE_2D_STITCH_ANISOTROPIC",
+    "per_target": "Same actual target-specific cpsam_v2 checkpoint, frozen recipe/profile and plan for all compared weights. Dense 3-orientation reference retained for qualification; route changes create a new generation.",
+    "normalization": "External stack normalization once on declared support; O06 unresolved remains blocked.",
+    "human_linkage": "Human GT identity linkage is separate from automatic prediction profile linking.",
+    "qualification": "No route activated by publication; stitch parameters unset => BLOCKED_STITCH_PROFILE; no silent model/device/default/route fallback."
+  },
+  "linear_stages": [
+    {
+      "n": 1,
+      "id": "FREEZE",
+      "actor": "automatic",
+      "action": "Validate frozen six-scene membership, source role, target, accepted Z core/halo, working/view image hashes and coordinate maps. Source roles remain atomic across all derivatives.",
+      "output": "annotation_task_manifest.json"
+    },
+    {
+      "n": 2,
+      "id": "IMPORT_PRELABELS",
+      "actor": "automatic",
+      "action": "Load the one frozen baseline candidate-mask set associated with the selected rank-v2 profile. Do not union perturbation probes or rerun parameter selection for annotation.",
+      "geometry": "Map labels from their actual source working grid to XY512 using the recorded pixel-center transform and nearest-neighbor integer sampling. Intensity area resampling is not a label transform. Require exact channel, scene, acquired-Z and valid-support agreement.",
+      "integrity": "Keep original prelabels immutable. Report IDs lost/collided at resampling and missing candidate tiers; never silently treat a vanished candidate as reviewed absence.",
+      "size_policy": "Use all stored baseline candidates with target-size flags where available. No annotation-time automatic small-object deletion. Historical filters and unavailable excluded masks remain in provenance.",
+      "identity": "Independent 2D prelabels are keyed by (scene,target,source_Z,local_ID); repeated numeric IDs across Z do not imply one object. Existing 3D prelabel links, if present, are tentative and require human review.",
+      "output": "Immutable imported candidates, source-to-edit-ID mapping, unrevised editable draft."
+    },
+    {
+      "n": 3,
+      "id": "PREPARE_ASSISTANCE",
+      "actor": "automatic",
+      "action": "Cache per-YX-plane microSAM embeddings from fixed working-image bytes after one pinned intensity-to-SAM conversion. Use vit_b_lm prompt assistance on the current acquired YX plane.",
+      "cache_key": [
+        "working_image_sha256",
+        "target",
+        "source_Z",
+        "SAM_input_conversion_hash",
+        "checkpoint_sha256",
+        "embedding_parameter_hash"
+      ],
+      "view": "Show the working image and registered presentation image with a common label overlay; MCLAHE is a display aid. Set physical scale automatically to (dz,sy,sx). Optional orthogonal feedback is read-only.",
+      "no_extra_manual_stage": "Physical scale is a viewer setting applied from metadata, not a separate manual inspection requirement."
+    },
+    {
+      "n": 4,
+      "id": "CORRECT_YX",
+      "actor": "human_with_microSAM",
+      "action": "Visit every acquired core YX plane, including initially empty regions. Correct, add, remove and split instances with positive/negative prompts, mask/box prompts and manual drawing/erasing.",
+      "targets": "AF488/AF647: soma body with neurites excluded at the soma-process transition. DAPI: all visible cell nuclei. Cross-channel layers may provide context but cannot automatically transfer object labels.",
+      "transaction": "Selecting an imported object opens an edit buffer. Apply a replacement to that selected mask, preserve its identity and every unrelated object, detect overlap conflicts, save an atomic undoable event. Stock microSAM commit is not assumed to provide this transaction.",
+      "size": "Size calibration provides flags and context; small true objects/fragments are not automatically discarded from reference labels.",
+      "review": "A reviewed plane includes its background. Unchanged CP candidates require review status; merely opening a plane is not review. Ambiguous support remains explicitly unknown rather than background."
+    },
+    {
+      "n": 5,
+      "id": "LINK_IDS",
+      "actor": "human_click",
+      "action": "Select an active soma/nucleus ID, move through acquired Z and click the corrected masks belonging to that same object. Assign one stable global 3D ID to those masks.",
+      "geometry": "Relabel identities only. Do not interpolate masks, fill unseen Z planes, dilate, close or automatically merge nearby objects.",
+      "conflicts": "Merging two existing global objects is an explicit annotation command with undo and lineage. A gap or multiple components triggers a recorded topology flag, not automatic deletion or geometry repair.",
+      "completion": "Every retained slice instance has a global object ID; a one-plane object is allowed. Every intervening core plane has been reviewed; unresolved identity/ambiguous support remains visible in the manifest.",
+      "workflow": "Stages 4 and 5 can be performed in the same YX pass; no mandatory second manual pass is added."
+    },
+    {
+      "n": 6,
+      "id": "FREEZE_REFERENCE",
+      "actor": "automatic",
+      "action": "Validate nonnegative integer ZYX labels, unique IDs within a target/scene, dimensions, physical coordinates, support and full-core review coverage. Record truncation, uncertainty and object lineage, then freeze a reference version.",
+      "failure": "Flag missing review, inconsistent transform or unknown support explicitly. Do not mark a partial draft as GT; no silent scene replacement, budget increase or background imputation.",
+      "output": "labels.ome.tif uint32 ZYX; valid_support.ome.tif uint8 ZYX; objects.json; review.json; events.jsonl; GT_manifest.json with hashes."
+    },
+    {
+      "n": 7,
+      "id": "DERIVE_ORTHOGONAL_TRAINING",
+      "actor": "automatic_TRAIN_only",
+      "action": "Prepare image/label sections from the two TRAIN references only. Use acquired YX planes and every fixed-y ZX / fixed-x ZY section. CHECK has no training derivative path.",
+      "slice_formula": {
+        "YX": "L[z,:,:]",
+        "ZX": "L[:,y,:]",
+        "ZY": "L[:,:,x]"
+      },
+      "definition": "These are sections of one ID volume, not maximum-intensity projections or unions along an axis.",
+      "physical_representation": "YX remains on acquired planes. For ZX/ZY only, construct the same virtual Z resize as the pinned Cellpose network input with diameter=None: Nz_virtual=int(Nz*anisotropy). Apply the same pixel-center coordinate map to linear intensity and nearest-neighbor integer labels. Save the exact transform and realized spacing.",
+      "interpolation_limit": "Virtual-Z labels are a deterministic representation of acquired-plane annotation, not new acquired planes or independently human-reviewed interplane anatomy. The authoritative GT and evaluation grid remain acquired Z.",
+      "count": "Per target TRAIN volume: Nz YX + 512 ZX + 512 ZY. At nine core Z: 1033 sections; for two TRAIN volumes: 2066 per target and 6198 across three targets. The 6144 orthogonal sections require no additional human annotation.",
+      "sufficiency": "Exhaustive orthogonal positions ensure no object is omitted by selecting just a few sections; this is geometric completeness, not proof of model performance or sufficient biological diversity.",
+      "two_dimensional_IDs": "Map each connected 2D component to a local training ID and preserve (local_ID,global_3D_ID,reference_version) mapping. This does not change the authoritative 3D identity volume.",
+      "shape": "ZX/ZY have Nz_virtual by 512 pixels; do not stretch them to 512x512. Any internal 256-pixel tile padding has its own valid-support map.",
+      "labels": "No small-label threshold, sharpening, MCLAHE substitution or new smoothing. A reference edit invalidates all dependent orthogonal sections, mappings and flow-target caches.",
+      "output": "A manifest indexing sections and transforms; derive paired TIFF arrays on demand rather than requiring thousands of independently maintained annotation files."
+    },
+    {
+      "n": 8,
+      "id": "TRAIN",
+      "actor": "automatic",
+      "action": "Fine-tune one target cpsam_v2 on exhaustive TRAIN YX/ZX/ZY derivatives as before. Adaptive inference sampling does not thin supervised training exports; the same trained checkpoint can be evaluated under a separately declared route.",
+      "balancing": "Each training source volume has weight 1/2. Within each source, each orientation has weight 1/3; section weight is 1/(2*3*N_source_orientation). Cycle deterministically through every section within these weights. Preserve known-background examples and do not silently exclude low-count planes.",
+      "flow_targets": "Compute fresh 2D flow targets from corrected section labels; do not reuse prelabel/rating flows or SAM logits as truth.",
+      "valid_support": "Unknown regions and artificial padding cannot become negative ground truth. Mask out their foreground and flow loss with a qualified adapter; standard Cellpose training is not claimed to support arbitrary ignore masks out of the box.",
+      "sparse": "min_train_masks=0; qualify empty-label and truncated-component handling before training.",
+      "freeze": "Seed, duration, learning rate, augmentation, normalization and final-checkpoint rule are frozen without CHECK results. No CHECK data in epoch monitoring, early stopping or parameter selection."
+    },
+    {
+      "n": 9,
+      "id": "INFER_AND_EVALUATE",
+      "actor": "automatic",
+      "action": "Compare base and actual frozen fine-tuned cpsam_v2 on four locked CHECK stacks under one pre-frozen route/profile/plan; retain acquired-grid 3D AP50/AP75 and full matching/support. Separate route-study results from model-weight contrasts.",
+      "equal_profile": "Same image bytes, normalization, halo, spacing, thresholds, physical filtering, flow smoothing, dynamics and numerical profile; only checkpoint weights differ.",
+      "metric": "3D AP50 primary; AP75, precision/recall, matched IoU, counts, splits/merges and paired per-stack differences. Use the unchanged exact matching/metric definitions of evaluation 0.1.",
+      "reference_class": "HUMAN_CORRECTED_MODEL_ASSISTED_REFERENCE: prelabels from the base-model family are shown during CHECK annotation. Source-held-out checking is preserved; blind independence from the base model is not.",
+      "bias": "Anchoring and shared model omissions may favor the base or affect both estimates. Complete YX review mitigates this risk but does not measure or eliminate it. Fine-tuned predictions remain hidden until reference freeze.",
+      "independent_units": "Four checking source units at most per channel, subject to known source/specimen links. Derived views, Z planes and channels do not multiply independent N."
+    }
+  ],
+  "persistence": {
+    "draft_states": [
+      "NEW",
+      "IMPORTED_UNREVIEWED",
+      "EDITING_YX",
+      "LINKING",
+      "REFERENCE_READY",
+      "FROZEN"
+    ],
+    "events": "Append a journal entry per accepted mask/ID transaction with before/after references, author, source plane, prompts and timestamp. Include undone/redone state and a stable event ID.",
+    "checkpoint": "Atomic snapshots after each accepted edit/link operation; recover only a snapshot and journal with matching image/model/transform hashes.",
+    "immutable_freeze": "A frozen reference is immutable. A new correction creates a successor reference version and invalidates downstream section/flow caches and results; no silent reuse.",
+    "numeric_identity": "0 is background only on reviewed valid support; unknown support is a separate map. Positive IDs are channel-specific global instances, never cross-channel biological associations."
+  },
+  "implementation_requirements_not_existing_features": [
+    "Transactional replace-existing-mask integration around microSAM prompt APIs.",
+    "Cross-Z click linkage, stable global IDs, merge/unlink undo and full provenance.",
+    "Review/support state and autosave recovery around annotation.",
+    "Exact coordinate-aware orthogonal exporter with component-to-global mappings.",
+    "Orientation/source-balanced valid-support training adapter and cache invalidation."
+  ],
+  "sources": [
+    {
+      "id": "CP3D",
+      "url": "https://cellpose.readthedocs.io/en/latest/do3d.html",
+      "supports": "Three orientations, common 3D dynamics, 2D training sections, anisotropy. Source review is not runtime qualification."
+    },
+    {
+      "id": "CP_CORE",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/core.py",
+      "supports": "Pinned orientation transformations and combination of flow components/logits."
+    },
+    {
+      "id": "CP_MODELS",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/models.py",
+      "supports": "Anisotropy resize, resample to acquired grid before dynamics, actual do_3D parameters."
+    },
+    {
+      "id": "CP_TRAIN",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/train.py",
+      "supports": "2D instance/flow targets; low-mask image exclusion can be disabled. A valid-support loss adapter is a future integration requirement."
+    },
+    {
+      "id": "MSAM3D",
+      "url": "https://computational-cell-analytics.github.io/micro-sam/micro_sam/sam_annotator/annotator_3d.html",
+      "supports": "segmentation_result import into committed_objects and embedding cache."
+    },
+    {
+      "id": "MSAM_PROMPT",
+      "url": "https://computational-cell-analytics.github.io/micro-sam/micro_sam/prompt_based_segmentation.html#segment_from_mask",
+      "supports": "Mask, box and point based refinement API; not a guarantee of in-place imported-ID editing in the stock GUI."
+    },
+    {
+      "id": "MSAM_WIDGETS",
+      "url": "https://github.com/computational-cell-analytics/micro-sam/blob/main/micro_sam/sam_annotator/_widgets.py",
+      "supports": "General widget source URL; exact reviewed behavior is pinned by the 1.8.14 wheel receipt. Default commit preserves existing objects and offsets IDs."
+    },
+    {
+      "id": "MSAM_RELEASE",
+      "url": "https://pypi.org/project/micro-sam/1.8.14/",
+      "supports": "Version of the downloaded, hash-verified source wheel; no installation performed."
+    },
+    {
+      "id": "NAPARI",
+      "url": "https://napari.org/stable/howtos/layers/labels.html",
+      "supports": "Integer labels, brush/eraser/fill tools and physical scale. A specific combined environment has not been qualified."
+    }
+  ],
+  "qualification": "This document specifies behavior. Source capabilities were inspected; GUI behavior, data import, manual edits, ID linkage, exporter, loss adapter, fine-tuning and real 3D inference have not been executed or qualified here.",
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "supersedes": {
+    "revision": "0.2",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/07_YX_annotation_3orientations_v0.2/annotation_protocol_v0_2.json",
+    "sha256": "71d2047e306890cd69bf17af40d8afaebb46bd9332889438526ee467758a9b4c",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "preparation_lineage": {
+    "embedding_input": "W512 and frozen model normalization, never V512",
+    "view": "V may guide human display; changing view records annotation context but does not replace W or labels",
+    "export": "No additional prep at orientation export; retain acquired vs virtual-Z mapping."
+  },
+  "historical_dependencies": {
+    "unchanged": {
+      "CZI63X-META-001": "1.0",
+      "CZI63X-RANK-001": "2.0",
+      "CZI63X-ZWIN-001": "0.2",
+      "CZI63X-XY512-001": "0.2",
+      "CZI63X-ENH3D-001": "2.1"
+    },
+    "sampling_before_amendment": {
+      "protocol_id": "CZI63X-ANNSET-001",
+      "revision": "0.2",
+      "sha256": "5474a5f31cf8932caf526f920432e9cc3d88d8cf37f6a2bcc5cd0ee0e73351be"
+    },
+    "evaluation_before_amendment": {
+      "contract_id": "CZI63X-ANNSET-001-EVAL",
+      "revision": "0.1",
+      "sha256": "824d6b9c7b311c9add9b3cf6be9e09b6ca5baeb1832421854a8ab8a8863db954"
+    },
+    "proposed_successors": [
+      "annotation_set_protocol_v0_4_PROPOSED.json",
+      "model_evaluation_contract_v0_2_PROPOSED.json"
+    ],
+    "publication_policy": "The v3 collection and running rating batch are not modified. New successor contracts have proposal status, not operational activation."
+  },
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P07",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

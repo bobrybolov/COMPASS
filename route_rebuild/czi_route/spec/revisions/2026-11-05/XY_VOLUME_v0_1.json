@@ -1,0 +1,152 @@
+{
+  "calibration": {
+    "AP75_max_regression_to_G0": 0.02,
+    "criterion": "MEAN_TWO_TRAIN_AP50",
+    "global_triplet_weights": [
+      0.25,
+      0.5,
+      1.0
+    ],
+    "grid_convention": "VOXEL_EDGE_ORIGIN_CENTER_PLUS_HALF",
+    "maximum_candidates": 12,
+    "quantiles_distance": [
+      0.9,
+      0.95,
+      1.0
+    ],
+    "reference": "BASE_ON_BOTH_TRAIN",
+    "tau_iou": [
+      0.3,
+      0.15,
+      0.05
+    ],
+    "tie_break": "FIRST_MATERIALIZED_CONSERVATIVE_CANDIDATE",
+    "tie_tolerance": 1e-08,
+    "topology_count_max_additive_to_G0": 1,
+    "topology_count_max_multiplier_to_G0": 1.1,
+    "useg_cluster_sigma": [
+      0.5,
+      1.0
+    ],
+    "useg_decay": [
+      0.0,
+      0.05,
+      0.25
+    ],
+    "useg_transforms": [
+      "edt",
+      "cellpose_improve"
+    ]
+  },
+  "graph": {
+    "L_max_um": 10.0,
+    "Z_max_um": 2.0,
+    "ambiguity_cost": 0.02,
+    "ambiguity_margin_iou": 0.02,
+    "birth_cost": 1.0,
+    "edge_weights": [
+      2.0,
+      0.25,
+      0.25
+    ],
+    "maximum_variables": 30000,
+    "numeric_tolerance": 1e-08,
+    "solver_nodes": 100000,
+    "solver_seconds": 30.0,
+    "tau_iou": 0.15,
+    "triple_weight": 0.5
+  },
+  "methods": [
+    "G0",
+    "G1",
+    "U0"
+  ],
+  "revision": "0.1",
+  "schema": "compass.xy-volume-recipe/1",
+  "source_plan_sha256": "69f8e0db7021c2b3706712067c1faf4388ae0f082efa94b0a4e8c1700dc672ca",
+  "status": "OWNER_REQUESTED_IMPLEMENTATION_NOT_SCIENTIFICALLY_QUALIFIED",
+  "useg": {
+    "commit": "7fbaf96bd4bc2cd68b53ee376370b316a9805f49",
+    "empty_policy": "SPLIT_BLOCKS",
+    "params": {
+      "combine_cell_gradients": {
+        "alpha": 0.5,
+        "eps": 1e-20,
+        "ksize": 1,
+        "post_sigma": 0,
+        "smooth_sigma": 1
+      },
+      "combine_cell_probs": {
+        "alpha": 0.5,
+        "apply_one_d_p_thresh": false,
+        "cellpose_prob_mask": true,
+        "eps": 1e-20,
+        "ksize": 1,
+        "min_prob_thresh": 0.0,
+        "prob_thresh": null,
+        "prob_thresh_offset": -0.05,
+        "smooth_sigma": 0,
+        "threshold_level": 1,
+        "threshold_n_levels": 3
+      },
+      "connected_component": {
+        "min_area": 1,
+        "smooth_sigma": 1.0,
+        "thresh_factor": 0
+      },
+      "gradient_descent": {
+        "binary_mask_gradient": false,
+        "connectivity_alpha": 0.75,
+        "debug_viz": false,
+        "delta": 1.0,
+        "do_mp": false,
+        "eps": 1e-12,
+        "gradient_decay": 0.0,
+        "interp": false,
+        "momenta": 0.98,
+        "n_iter": 200,
+        "rand_seed": 42,
+        "ref_alpha": 0.5,
+        "ref_initial_color_img": null,
+        "renorm_gradient": false,
+        "sampling": 1000,
+        "saveplotsfolder": null,
+        "tile_aspect": [
+          1,
+          2,
+          2
+        ],
+        "tile_overlap_ratio": 0.25,
+        "tile_shape": [
+          128,
+          256,
+          256
+        ],
+        "track_percent": 0,
+        "use_connectivity": false,
+        "viewinit": [
+          0,
+          0
+        ]
+      },
+      "indirect_method": {
+        "dtform_method": "cellpose_improve",
+        "edt_fixed_point_percentile": 0.01,
+        "iter_factor": 5,
+        "n_cpu": 2,
+        "power_dist": null,
+        "smooth_binary": 1,
+        "smooth_skel_sigma": 3
+      },
+      "postprocess_binary": {
+        "binary_closing": 0,
+        "binary_dilation": 0,
+        "binary_fill_holes": false,
+        "extra_erode": 0,
+        "remove_small_objects": 0
+      }
+    },
+    "probability": "NOT_AVAILABLE_EXTERNAL_FG",
+    "version": "0.1.7"
+  }
+}

@@ -1,0 +1,506 @@
+[
+  {
+    "id": "rho_common",
+    "title_ru": "Плотность масок каждого канала",
+    "formula": "rho_c=1e9*N_c(Omega_common)/V_common_um3",
+    "unit": "masks/mm3",
+    "cohort": "Complete, guard-qualified anchors in one shared three-channel support",
+    "aggregation": "Within a specimen/source unit: 1e9*sum(N_c)/sum(V_common); independent-unit summaries next.",
+    "meaning_and_limits": "Conditional detected complete-mask density. Guard exclusion/model errors do not become an unbiased cell-count estimator."
+  },
+  {
+    "id": "R_488_647",
+    "title_ru": "Относительная плотность 488 к 647",
+    "formula": "rho_488/rho_647 = N_488/N_647 when calculated on identical support",
+    "unit": "dimensionless",
+    "cohort": "Same source units, windows, Omega_common and qualification rules for both channels",
+    "aggregation": "Compute from pooled unit counts on the same contributing scenes, not an unweighted mean of scene ratios.",
+    "meaning_and_limits": "Population count-density ratio; may exceed 1 and does not identify double-positive cells."
+  },
+  {
+    "id": "R_647_DAPI",
+    "title_ru": "Относительная плотность 647 к DAPI",
+    "formula": "rho_647/rho_DAPI = N_647/N_DAPI on identical support",
+    "unit": "dimensionless",
+    "cohort": "Same three-channel common support",
+    "aggregation": "Pool paired counts per independent unit first; numerator and denominator densities always shown.",
+    "meaning_and_limits": "Soma-mask to all-nucleus-mask density ratio; not automatically the fraction of 647-positive cells. DAPI includes non-neuronal nuclei."
+  },
+  {
+    "id": "q_object",
+    "title_ru": "Флуоресценция на объём объекта",
+    "formula": "q_i=J_net_i/V_i; J_net_i=sum_p[w_i,p*(I_raw_p-b_i)*v_raw_p]",
+    "unit": "raw digital intensity unit, or channel reference-intensity unit after calibration",
+    "cohort": "Same complete-object mask, native-Z support and qualified background for J and V",
+    "aggregation": "Equal-object mean/median and a separate volume-weighted summary; retain negative values and unavailable-background reasons.",
+    "meaning_and_limits": "Size-normalized mean intensity in the mask. Not molecular concentration without fluorophore calibration; S_raw/V depends on native voxel size."
+  },
+  {
+    "id": "q_object_mean",
+    "title_ru": "Средняя удельная флуоресценция по объектам",
+    "formula": "mean_i(q_i)",
+    "unit": "intensity unit",
+    "cohort": "Same explicitly eligible fluorescence objects",
+    "aggregation": "First per independent unit, not all projects pooled by object count.",
+    "meaning_and_limits": "Each object has equal weight."
+  },
+  {
+    "id": "q_volume_weighted",
+    "title_ru": "Объёмно-взвешенная удельная флуоресценция",
+    "formula": "sum_i(J_net_i)/sum_i(V_i)",
+    "unit": "intensity unit",
+    "cohort": "Exactly the same J/V-valid object set",
+    "aggregation": "Ratio of sums within each independent unit.",
+    "meaning_and_limits": "Large objects contribute more; differs from equal-object mean. Missing J never paired with an included V."
+  },
+  {
+    "id": "J_object",
+    "title_ru": "Интегральный сигнал объекта",
+    "formula": "J_net_i=sum_p[w_i,p*(I_raw_p-b_i)*v_raw_p]",
+    "unit": "digital-intensity-unit*um3",
+    "cohort": "Qualified complete objects; full observed mask including allowed halo",
+    "aggregation": "Median/IQR and mean per independent unit with eligible counts.",
+    "meaning_and_limits": "Signal burden per object, separate from q and object volume."
+  },
+  {
+    "id": "phi_common",
+    "title_ru": "Доля объёма, занятая масками",
+    "formula": "phi_c=volume(union_c_labels intersect Omega_common)/V_common",
+    "unit": "fraction [0,1]",
+    "cohort": "Every predicted mask portion inside shared ROI, including explicitly flagged fragments",
+    "aggregation": "Sum union-volume divided by sum common-volume in compatible units.",
+    "meaning_and_limits": "ROI occupancy uses intersections only; full-object halo volumes are not added. Report its different cohort from guarded-anchor density."
+  },
+  {
+    "id": "R_phi_488_647",
+    "title_ru": "Отношение объёмных долей 488 к 647",
+    "formula": "phi_488/phi_647",
+    "unit": "dimensionless",
+    "cohort": "Same Omega_common",
+    "aggregation": "Ratio from pooled compatible occupied volumes.",
+    "meaning_and_limits": "Separates changes in spatial occupancy from object-count changes; not cell colocalization."
+  },
+  {
+    "id": "R_phi_647_DAPI",
+    "title_ru": "Отношение объёмных долей 647 к DAPI",
+    "formula": "phi_647/phi_DAPI",
+    "unit": "dimensionless",
+    "cohort": "Same Omega_common",
+    "aggregation": "Ratio from pooled compatible occupied volumes.",
+    "meaning_and_limits": "Soma-to-nuclear occupied-volume ratio, not cellular composition."
+  },
+  {
+    "id": "E_ROI_raw",
+    "title_ru": "Raw-сигнал масок на объём общей области",
+    "formula": "E_raw_c=J_raw_union_c_in_ROI/V_common",
+    "unit": "raw intensity unit",
+    "cohort": "Mask footprints clipped to Omega_common; original raw values",
+    "aggregation": "Sum ROI integrals / sum corresponding ROI volumes.",
+    "meaning_and_limits": "Includes local background; differs from mean intensity inside objects because denominator is all ROI volume."
+  },
+  {
+    "id": "E_ROI_net",
+    "title_ru": "Скорректированный сигнал масок на объём общей области",
+    "formula": "E_net_c=sum_i[J_net_i_intersect_ROI]/V_common",
+    "unit": "net intensity unit",
+    "cohort": "All intersecting object portions must have qualified background for the primary total",
+    "aggregation": "If coverage is incomplete, primary is null; publish available-subset integral and covered-mask-volume fraction separately.",
+    "meaning_and_limits": "Does not treat unsupported backgrounds as zero or add signal outside the ROI."
+  },
+  {
+    "id": "V_distribution",
+    "title_ru": "Размер и неоднородность объектов",
+    "formula": "median(V_i),P10,P90,IQR,mean(V_i),SD(V_i)/mean(V_i)",
+    "unit": "um3; dimensionless CV",
+    "cohort": "Guard-qualified complete objects",
+    "aggregation": "Summarize within scene/source/specimen then across independent units.",
+    "meaning_and_limits": "Distinguishes lower number density from smaller objects. One object gives no SD/CV estimate."
+  },
+  {
+    "id": "V_q_association",
+    "title_ru": "Связь объёма и удельного сигнала",
+    "formula": "Spearman(V_i,q_i)",
+    "unit": "dimensionless [-1,1]",
+    "cohort": "Paired qualified J/V observations within source/specimen",
+    "aggregation": "Descriptive within-unit coefficient and paired observation count; no pooled object-level significance claim.",
+    "meaning_and_limits": "Possible biological and segmentation/partial-volume coupling; not causal evidence."
+  },
+  {
+    "id": "Z_profiles",
+    "title_ru": "Профили по глубине",
+    "formula": "rho_c(z_bin)=1e9*N_anchor_c(z_bin)/V_common(z_bin); raw_mask_mean(z_plane)",
+    "unit": "masks/mm3; intensity unit",
+    "cohort": "Fixed acquired-Z physical bins and common support",
+    "aggregation": "An object contributes to one anchor count bin; plane intensity profiles remain non-independent diagnostics.",
+    "meaning_and_limits": "Preserves all accepted Z; no depth equalization, new window choice or interpretation as tissue depth without verified tissue-surface positions."
+  },
+  {
+    "id": "qualification_yield",
+    "title_ru": "Выход пригодных измерений",
+    "formula": "V_common/V_core; N_censored/N_intersect; N_bg_supported/N_eligible; saturation and coarse-Z fractions",
+    "unit": "fraction",
+    "cohort": "Complete expected-task/object ledger",
+    "aggregation": "Publish numerator, denominator and excluded/missing reasons.",
+    "meaning_and_limits": "Essential companion to every cross-project result; failure/missing is not zero."
+  },
+  {
+    "id": "rho_tissue",
+    "title_ru": "Плотность на объём ткани",
+    "formula": "1e9*N_c,T/V_T_um3",
+    "unit": "masks/mm3",
+    "cohort": "Qualified T and guarded-anchor count",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Unknown tissue support is null; rho_common remains separately available."
+  },
+  {
+    "id": "phi_tissue",
+    "title_ru": "Объёмная доля масок в ткани",
+    "formula": "volume(T intersect union(M_c))/V_T",
+    "unit": "fraction",
+    "cohort": "All observed mask portions clipped to T",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Not sum of full-object or overlapping cross-channel volumes."
+  },
+  {
+    "id": "V_outside_channel",
+    "title_ru": "Объём ткани вне масок канала",
+    "formula": "V_T-volume(T intersect union(M_c))",
+    "unit": "um3",
+    "cohort": "Qualified T",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Not extracellular space or a biologically empty volume."
+  },
+  {
+    "id": "rho_outside_channel",
+    "title_ru": "Число объектов на объём вне масок канала",
+    "formula": "1e9*N_c,T/V_out_c,T=rho_tissue/(1-phi_tissue)",
+    "unit": "masks/mm3",
+    "cohort": "Same T/count cohort",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Derived packing descriptor; depends on object size. Zero complement => null."
+  },
+  {
+    "id": "V_outside_all",
+    "title_ru": "Общий объём ткани вне масок трёх каналов",
+    "formula": "volume(T minus (M488 union M647 union MDAPI))",
+    "unit": "um3",
+    "cohort": "Qualified T, all three channels",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Overlaps count once. Missing target channel gives unavailable shared complement."
+  },
+  {
+    "id": "rho_outside_all",
+    "title_ru": "Число объектов на общий объём вне масок",
+    "formula": "1e9*N_c,T/V_out_all,T",
+    "unit": "masks/mm3",
+    "cohort": "Same common T/complement for all channels",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "The shared denominator cancels in channel ratios; no new independent channel ratio."
+  },
+  {
+    "id": "candidate_object_fraction",
+    "title_ru": "Доля объектов с признаками split/merge",
+    "formula": "unique flagged IDs / evaluable predicted IDs",
+    "unit": "fraction",
+    "cohort": "Same-type diagnostic-available cohort, all models separately",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Not error probability. Incomplete coverage prevents interpreting available-subset fraction as a full-project rate."
+  },
+  {
+    "id": "candidate_region_coverage",
+    "title_ru": "Доля объёма подобластей-кандидатов",
+    "formula": "volume(union candidate boxes intersect core)/V_core",
+    "unit": "fraction",
+    "cohort": "Fixed core and padding profile",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Bounding-box coverage, not error voxels. Overlaps count once."
+  },
+  {
+    "id": "GT_split_fraction",
+    "title_ru": "Доля GT-объектов с разделением",
+    "formula": "N_split_GT/N_GT",
+    "unit": "fraction",
+    "cohort": "Frozen CHECK support and graph threshold 0.20",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Secondary paired metric; AP/FP/FN remain required."
+  },
+  {
+    "id": "GT_merge_fraction_pred",
+    "title_ru": "Доля предсказаний со слиянием",
+    "formula": "N_merge_pred/N_pred",
+    "unit": "fraction",
+    "cohort": "Frozen CHECK graph",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Denominator differs by model; publish fixed-GT merge_per100 alongside."
+  },
+  {
+    "id": "GT_merge_per100",
+    "title_ru": "Слияния на 100 GT-объектов",
+    "formula": "100*N_merge_pred/N_GT",
+    "unit": "events/100 GT",
+    "cohort": "Same frozen GT per checking stack",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Not necessarily bounded by 100; GT empty => null."
+  },
+  {
+    "id": "VI_split_bits",
+    "title_ru": "Информационная компонента разделения",
+    "formula": "H(P|G)",
+    "unit": "bits",
+    "cohort": "All fixed valid CHECK-core voxels including background",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "Voxel-weighted; background/boundary effects possible, no primary-score replacement."
+  },
+  {
+    "id": "VI_merge_bits",
+    "title_ru": "Информационная компонента слияния",
+    "formula": "H(G|P)",
+    "unit": "bits",
+    "cohort": "Same CHECK-core contingency",
+    "aggregation": "Per source/specimen first, with explicit valid counts/volumes; preserve paired channels/models.",
+    "meaning_and_limits": "GT is the first label argument; lower is better."
+  },
+  {
+    "id": "priority_scene_counts",
+    "title_ru": "Числа сцен по QC priority488",
+    "formula": "E=P+F+U+W",
+    "unit": "scenes",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "FAIL, INDETERMINATE and NOT_EVALUATED remain distinct."
+  },
+  {
+    "id": "priority_without_PASS",
+    "title_ru": "Сцены без PASS в priority488",
+    "formula": "F+U+W",
+    "unit": "scenes",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "Not all without PASS are observed QC failures."
+  },
+  {
+    "id": "priority_fail_fraction_expected",
+    "title_ru": "Наблюдавшиеся провалы QC среди всех сцен",
+    "formula": "F/E",
+    "unit": "fraction",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "Expected inventory denominator, including unavailable scenes; show unresolved share."
+  },
+  {
+    "id": "priority_fail_fraction_decisive",
+    "title_ru": "Доля провалов среди решённых QC",
+    "formula": "F/(P+F)",
+    "unit": "fraction",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "Must show (P+F)/E coverage; no denominator => null."
+  },
+  {
+    "id": "priority_fail_bounds",
+    "title_ru": "Диапазон числа возможных провалов QC",
+    "formula": "[F,F+U+W]; fraction [F/E,(F+U+W)/E]",
+    "unit": "scenes; fraction",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "Logical unresolved-case bounds, not a confidence interval."
+  },
+  {
+    "id": "priority_reason_scene_counts",
+    "title_ru": "Причины сценового QC",
+    "formula": "count unique scenes by primary reason; overlapping flags separately",
+    "unit": "scenes",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "Only primary reasons are additive."
+  },
+  {
+    "id": "priority_object_bad_bounds",
+    "title_ru": "Поддержка и границы доли плохих объектов",
+    "formula": "k=N_known/N_anchor; l=N_BAD/N_anchor; u=(N_BAD+N_UNKNOWN)/N_anchor",
+    "unit": "fraction",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "Bounds are about required unknown evidence, not true segmentation error."
+  },
+  {
+    "id": "cp_fg_support",
+    "title_ru": "Поддержка маски полем Cellpose",
+    "formula": "volume(M intersect {cellprob>threshold})/volume(M)",
+    "unit": "fraction",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "Model-derived construction-dependent support, not confidence."
+  },
+  {
+    "id": "cp_logit_margin",
+    "title_ru": "Запас cellprob относительно порога",
+    "formula": "P10/median/P90(cellprob-threshold) in mask",
+    "unit": "logit units",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "Fused logit scale, not probability; calibration can change after fine-tuning."
+  },
+  {
+    "id": "cp_flow_error_yx",
+    "title_ru": "Диагностическая ошибка потоков Cellpose на YX",
+    "formula": "mean(sum_YX(mu_mask-dP_original_YX/5)^2) on largest acquired YX section",
+    "unit": "dimensionless",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "2D only, optional original cache required; no threshold0.4 3D rejection."
+  },
+  {
+    "id": "priority_scene_transition",
+    "title_ru": "Переходы QC после дообучения",
+    "formula": "count(scene with base state a and fine-tuned state b), a,b in P/F/U/W",
+    "unit": "scenes",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "Four paired CHECK scenes in priority488; no extrapolation to the project."
+  },
+  {
+    "id": "cp_unassigned_foreground",
+    "title_ru": "Foreground Cellpose вне итоговых масок",
+    "formula": "V(({cellprob>t} minus union masks) intersect core)/V({cellprob>t} intersect core)",
+    "unit": "fraction",
+    "cohort": "Frozen priority488 scene/object ledger; model roles kept separate",
+    "aggregation": "Exact scene/source counts and declared denominators; no Z/tile pseudo-replication",
+    "meaning_and_limits": "Descriptive only: 488 neurites, threshold and size filtering affect this value; zero denominator=>null."
+  },
+  {
+    "id": "processing_delta_AP50",
+    "title_ru": "Эффект обработки: AP50",
+    "formula": "100*(AP50_B−AP50_A)",
+    "unit": "percentage points",
+    "cohort": "Same four CHECK GT per target",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Fixed base weights; input preparation effect within the declared normalization pipeline."
+  },
+  {
+    "id": "processing_delta_AP75",
+    "title_ru": "Эффект обработки: AP75",
+    "formula": "100*(AP75_B−AP75_A)",
+    "unit": "percentage points",
+    "cohort": "Same four CHECK GT per target",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "No GT outside CHECK => unavailable accuracy."
+  },
+  {
+    "id": "training_delta_AP50",
+    "title_ru": "Эффект дообучения: AP50",
+    "formula": "100*(AP50_C−AP50_B)",
+    "unit": "percentage points",
+    "cohort": "Same prepared input and CHECK GT",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Only weights differ; no A→C isolated-training claim."
+  },
+  {
+    "id": "processing_GT_error_deltas",
+    "title_ru": "Эффект обработки: ошибки относительно GT",
+    "formula": "metric_B−metric_A for FP,FN,count error,split,merge,VI",
+    "unit": "metric-specific",
+    "cohort": "CHECK paired GT",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Lower error is better; do not compare different units on one axis."
+  },
+  {
+    "id": "processing_delta_count",
+    "title_ru": "Изменение числа масок после обработки",
+    "formula": "N_B−N_A",
+    "unit": "objects",
+    "cohort": "All paired project scenes/targets",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Descriptive outside GT; more masks is not automatically more true objects."
+  },
+  {
+    "id": "processing_delta_density",
+    "title_ru": "Изменение плотности масок после обработки",
+    "formula": "rho_B−rho_A",
+    "unit": "objects/mm3",
+    "cohort": "Same frozen ROI/tissue support and guard reference",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Never change volume or reference to favor an arm."
+  },
+  {
+    "id": "processing_delta_occupancy",
+    "title_ru": "Изменение заполненности после обработки",
+    "formula": "100*(phi_B−phi_A)",
+    "unit": "percentage points",
+    "cohort": "Same physical ROI per target",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "No cross-channel double-count or automatic mask correction."
+  },
+  {
+    "id": "processing_delta_raw_signal",
+    "title_ru": "Изменение raw-сигнала в выбранных масках",
+    "formula": "J_raw_B−J_raw_A; q_net_B−q_net_A; E_ROI_B−E_ROI_A",
+    "unit": "metric-specific",
+    "cohort": "Same raw source; arm-specific masks and qualified backgrounds",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Mask/cohort change, not increased raw fluorescence caused by preprocessing."
+  },
+  {
+    "id": "processing_delta_candidate_burden",
+    "title_ru": "Изменение кандидатных признаков после обработки",
+    "formula": "candidate_fraction_B−candidate_fraction_A; region_coverage_B−region_coverage_A",
+    "unit": "fraction",
+    "cohort": "Same diagnostic/size profile and paired evaluable support",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Candidate difference is not a known true-error reduction."
+  },
+  {
+    "id": "processing_priority_QC_transition",
+    "title_ru": "Переходы QC488 после обработки",
+    "formula": "count scenes Astate→Bstate, statesP/F/U/W",
+    "unit": "scenes",
+    "cohort": "Entire expected priority488 scene universe",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Product denominator still C only; no tripled scene count."
+  },
+  {
+    "id": "processing_delta_QC_fail_fraction",
+    "title_ru": "Изменение наблюдавшейся доли FAIL после обработки",
+    "formula": "100*(F_B/E−F_A/E)",
+    "unit": "percentage points",
+    "cohort": "Same complete expected inventory E, unknown states shown",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Operational QC difference, not segmentation accuracy."
+  },
+  {
+    "id": "arm_completeness",
+    "title_ru": "Полнота продуктового и контрольных вариантов",
+    "formula": "done/expected separately for A,B,C and AB pairs",
+    "unit": "tasks;fraction",
+    "cohort": "Expected scene-target-arm manifest",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "C product completion and comparison completion remain separate."
+  },
+  {
+    "id": "processing_image_descriptor_change",
+    "title_ru": "Изменение операционных характеристик изображения",
+    "formula": "descriptor_B−descriptor_A on the same physical patches/support",
+    "unit": "descriptor-specific",
+    "cohort": "Native/input stage fields with calibrated units and provenance",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Noise proxy/gradient changes alone do not establish better masks or detector SNR."
+  },
+  {
+    "id": "normalization_bounds_by_arm",
+    "title_ru": "Параметры нормализации по вариантам",
+    "formula": "P1/P99.8 bounds of inputA/B; B=C exact shared values",
+    "unit": "input digital units",
+    "cohort": "Same physical normalization domain and algorithm",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Input-derived bounds may change across A/B; not biological fluorescence normalization."
+  },
+  {
+    "id": "raw_core_invariance",
+    "title_ru": "Неизменность исходного raw при сравнении",
+    "formula": "whole-core raw_J_A=raw_J_B=raw_J_C on identical source/support",
+    "unit": "digital×um3;QC status",
+    "cohort": "Same immutable source and physical core",
+    "aggregation": "Paired scene/source first; all arms keep exact shared physical support and explicit missing coverage",
+    "meaning_and_limits": "Any discrepancy is a source/support mapping fault, not a processing benefit."
+  }
+]

@@ -1,0 +1,112 @@
+{
+  "channel_bindings": [
+    {
+      "acquisition_stratum_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+      "mapping_revision": "synthetic-mapping-r1",
+      "mapping_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "semantic_target": "488_soma",
+      "source_channel": 2
+    }
+  ],
+  "environment_kind": "SYNTHETIC",
+  "expected_source_profile_sha256": "db2be15d6d2df82b0507252c4b618098c1748b2eab8de61e6db8bfef5142a4ac",
+  "exploratory_development": false,
+  "function_profile": {
+    "CHECK_fitting": false,
+    "PSF": false,
+    "background_suppression": false,
+    "function_revision": "czi63x-adaptive-preparation-parameters/1.0",
+    "function_sha256": "1628546cf93014a1ca8bb094b28dfd44fbf175aa5ecf311e4eff149d978ce337",
+    "human_approval_gate": false,
+    "mask_array_access": false,
+    "object_reference_policy": "FROZEN_TRAIN_CALIBRATION_DEVELOPMENT_EXPLORATORY_ONLY",
+    "presentation_range": "PRESERVE_OBSERVED_EXTREMA_V1",
+    "profile_id": "P05_ADAPTIVE_STRONG_1",
+    "protocol_id": "CZI63X-ENH3D-001",
+    "protocol_revision": "3.0",
+    "schema_version": "PreparationFunctionProfile/1.0",
+    "semantics": "STRONG_RESEARCH_QUALIFICATION_PENDING",
+    "soft_Z_comparability_assumption_accepted": true
+  },
+  "geometry": {
+    "axes": "ZYX",
+    "context_policy": "FULL_CONTIGUOUS_OBSERVED_SOURCE",
+    "core_context_indices": [
+      2,
+      3,
+      4
+    ],
+    "geometry_revision": "synthetic-grid-r1",
+    "geometry_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "minimum_halo_source_z_indices": [
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "model_normalization_domain": null,
+    "model_normalization_reason": "BLOCKED_NORMALIZATION_PROFILE",
+    "shape": [
+      7,
+      1437,
+      256
+    ],
+    "source_z_indices": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "spacing_zyx_um": [
+      2.5,
+      0.2,
+      0.3
+    ]
+  },
+  "namespace_id": "compass-czi63x-bcc73b80-4b83-4550-86e4-03ee4aa349f9",
+  "scalar_references": [
+    {
+      "acquisition_stratum": "6666666666666666666666666666666666666666666666666666666666666666",
+      "channel": "488_soma",
+      "compatibility_verified": true,
+      "frozen_before_application": true,
+      "lineage_uri": "synthetic-reference://fixture-not-a-real-measurement",
+      "missing_reasons": {
+        "gap_P10": "NOT_MEASURED",
+        "wall_P10": "NOT_MEASURED"
+      },
+      "reference_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+      "schema_version": "ObjectScaleReference/1.0",
+      "scientifically_qualified": false,
+      "source_role": "TRAIN",
+      "source_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "values_um": {
+        "D10_minor": 10,
+        "D90_equivalent": 25,
+        "H75": 8,
+        "gap_P10": null,
+        "wall_P10": null
+      }
+    }
+  ],
+  "schema_version": "preparation-plan-request/1",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "source_identity": {
+    "metadata_revision": "synthetic-metadata-r1",
+    "metadata_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "native_axes": "HSTCZYX",
+    "selectors": {
+      "H": 0,
+      "S": 5,
+      "T": 0
+    },
+    "source_id": "synthetic-source",
+    "source_manifest_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "source_revision": "synthetic-source-r1",
+    "source_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+  }
+}

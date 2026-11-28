@@ -1,0 +1,623 @@
+{
+  "protocol_id": "CZI63X-EXPERIMENT-COMPARE-001",
+  "revision": "0.4",
+  "created_moscow": "2026-10-20",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "title_ru": "Сравнение восьми биологических проектов и исследование генерализации дообученных моделей",
+  "scope": {
+    "biological_units": 8,
+    "projects_per_biological_unit": 1,
+    "treatments": [
+      "NaCl",
+      "MPTP"
+    ],
+    "weeks": [
+      1,
+      4,
+      6,
+      8
+    ],
+    "biological_n_per_treatment_time_cell": 1,
+    "main_arm": "C_FT3ORI_PREPARED",
+    "targets": [
+      "488_soma",
+      "647_soma",
+      "DAPI_nucleus"
+    ],
+    "files": "All project-manifest CZI basenames containing 63x; every expected scene/target",
+    "new_annotation": false,
+    "new_model_training_now": false,
+    "new_image_processing_now": false,
+    "generalization_study": "14 outer scenarios, three separately trained targets, registered existing TRAIN/CHECK only; no computations now."
+  },
+  "authority": {
+    "design": "User explicitly states project = one biological n, 8 n over 2 treatments × 4 times.",
+    "control": "NaCl is now explicitly the biological comparator at the same time point. Actual project/specimen IDs are unresolved in the blank registry.",
+    "precedence": "Clarifies prior generic project/source hierarchy and unresolved control role for this proposed experiment release. It does not modify the published per-project measurement/report recipes or outputs."
+  },
+  "readiness": {
+    "trigger": "After all 8 registered primary C products and complete expected measurement ledgers exist; this document schedules or starts nothing.",
+    "complete_does_not_mean_all_metrics_qualified": true,
+    "required": [
+      "8 unique project IDs and 8 unique independent biological-unit IDs; one exact design cell each",
+      "every expected file/scene/channel reconciled to completed result or explicit terminal unavailable status",
+      "same target semantics, input preparation generation, frozen selected route/profile/plan policy and one frozen target model-set generation across 8 projects",
+      "no TRAIN/CHECK leakage across projects in any common model generation",
+      "same frozen guard/size reference generation, source-Z geometry and raw-transfer conventions",
+      "registered anatomy, sampling design, observed depth/window support, side/section and overlap status; no assumed equivalence from XY512",
+      "metric-specific fluorescence, tissue, diagnostic and normalization qualification plus coverage"
+    ],
+    "unsupported_metric": "Retain the project and all expected denominators; return null + reason for the affected metric. Do not drop the project, impute a value, or suppress the reason.",
+    "different_models": "MODEL_VERSION_CONFOUNDED: not admitted to the main standardized biological comparison. Record descriptively until a separately authorized uniform model generation is available; do not rerun now.",
+    "controls": "A/B comparison readiness is separate from primary C readiness. Missing A/B leaves technical comparison incomplete and does not erase qualified C results.",
+    "generalization": "Generalization completion is separate from primary 8-project biological readiness. Need actual target-specific annotation/provenance coverage; missing support remains an explicit incomplete study and never fabricated accuracy.",
+    "mixed_routes": "ROUTE_VERSION_CONFOUNDED: descriptive only, no main standardized biological contrast until a uniform frozen model-set/route policy is available. This document starts no recomputation."
+  },
+  "inference": {
+    "current_design": "Descriptive differences between these 8 specimens; no within-cell estimate of biological variance.",
+    "forbidden_primary_claims": [
+      "biological t-test/ANOVA p-values or treatment×time interaction significance from scenes/objects as n",
+      "biological SEM/CI from resampling objects/scenes",
+      "pooling four distinct time points as exchangeable treatment replicates for the four time-specific claims",
+      "same-animal longitudinal recovery trajectory",
+      "accuracy/precision claim without GT or qualified references"
+    ],
+    "allowed": [
+      "actual physical values, same-time absolute contrasts, qualified fold changes",
+      "within-project object/scene distributions explicitly descriptive",
+      "technical model/preparation comparisons on the same inputs and locked CHECK",
+      "Descriptive transfer estimates from strictly group-held-out local fine-tuning procedures, kept separate from exact common-C checkpoint evidence."
+    ],
+    "future_biological_replication": "If additional independent n per treatment×time are later acquired, publish a new statistical analysis plan before testing, using biological units as n and accounting for nesting. No sample size or power is fabricated from the present 8 units."
+  },
+  "aggregation": {
+    "hierarchy": "object → scene/file measurements → one project/biological n → four separate time-matched treatment contrasts",
+    "density": "rho_project_c = 1e9*sum_s(N_s,c_common)/sum_s(V_s_common_um3)",
+    "ratios": [
+      "R488_647 = sum_s(N_s,488)/sum_s(N_s,647)",
+      "R647_DAPI = sum_s(N_s,647)/sum_s(N_s,DAPI)"
+    ],
+    "paired_scene_rule": "Each ratio/contrast uses identical eligible support for its components; record metric-specific contributing and expected cohorts. Missing channels never silently change only one ratio term.",
+    "object_signal": "q_i=Jnet_i/V_i; median/mean of q pooled within one biological unit; volume-weighted q=sum(Jnet_i)/sum(V_i) over exactly the same valid-J/V set.",
+    "occupancy_and_integrals": "Pool compatible ROI-clipped union volumes/integrals and their matching volumes, then divide. Do not sum full-object halo volumes into core occupancy.",
+    "anatomical_sampling": "Preserve full admitted project cohorts. If actual anatomy supports predeclared strata, show stratum-specific results and a separate fixed-weight standardized summary using the same registered weights across projects. Weights are not inferred from ratings or observed treatment differences; missing strata do not cause renormalization. Without these supports, flag anatomical/sampling comparability rather than make a correction.",
+    "overlap": "If scenes overlap or identity is unknown, totals count field instances and summed sampled support, not unique cells or unique anatomical volume.",
+    "no_scene_exclusion": "QC FAIL, low suitability, candidate errors or an inconvenient biological effect do not remove an otherwise evaluable measurement from the main cohort. No best-scene or rating-matched biological subset."
+  },
+  "normalization": {
+    "physical": "Fixed physical units, guard/reference generation, tissue definitions, model generation, anatomical/sampling support; keep original numerical values.",
+    "instrument": "Only admitted measured standards with valid linear response support channel/session transfer coefficients. Metadata expose differences but do not supply arbitrary gain/laser coefficients.",
+    "control": "For each metric and t separately, comparator is the one NaCl project at that same t. This is not a control-group mean with estimated biological uncertainty.",
+    "formulae": {
+      "delta": "m_MPTP,t − m_NaCl,t",
+      "fold": "m_MPTP,t/m_NaCl,t",
+      "percent_change": "100*(fold−1)",
+      "log2fold": "log2(fold)"
+    },
+    "domain": "Fold/percent only for a ratio-scale, qualified nonnegative metric with positive control and scientifically meaningful division. log2fold requires both values >0. Signed net intensity uses absolute delta unless both positive and the scale is comparable. Zero numerator with positive eligible reference permits fold=0; log2fold then null. No pseudocount.",
+    "fraction_contrasts": "Prefer percentage-point differences for occupancy, QC/error fractions and accuracy. Candidate/accuracy outcomes are technical and not biology-control normalized.",
+    "unknown": "Fluorescence scale unqualified => native raw/net per-project values remain, cross-project fluorescence contrast null with reason. Density may still be comparable if its own gates pass.",
+    "not_allowed": [
+      "per-project histogram matching, z-scoring or forcing equal medians for biological comparison",
+      "using DAPI intensity as a universal normalization standard",
+      "scaling density or q by suitability rating",
+      "cross-dye raw intensity ratios",
+      "guessing tissue shrinkage/penetration corrections",
+      "data-driven batch removal when batch is inseparable from treatment/time"
+    ],
+    "generalization": "Biological NaCl normalization does not normalize model accuracy. Generalization pairs base/fold inputs case-by-case; any learned cross-case references obey outer TRAIN scope and are registered separately."
+  },
+  "linear_analysis": [
+    {
+      "step": 1,
+      "action": "Зафиксировать 8 проектов, идентичности, модели и измерительные релизы; проверить родословную обучения, историю CHECK и доступную аннотацию."
+    },
+    {
+      "step": 2,
+      "action": "Сверить основной продукт C и назначить сопоставимость каждой метрики; сохранить исходные физические измерения."
+    },
+    {
+      "step": 3,
+      "action": "Агрегировать каждый биологический n и вычислить четыре раздельных MPTP−NaCl/допустимых FC контраста."
+    },
+    {
+      "step": 4,
+      "action": "Присоединить полноту, QC488, кандидаты ошибок и диагностику выбора окна; вычислить предусмотренные A→B и B→C технические сравнения."
+    },
+    {
+      "step": 5,
+      "action": "До открытия внешних CHECK-результатов зафиксировать план 8 LOPO + 4 LOTO + 2 LOEO и TRAIN-only внутренний контроллер; выполнить только в будущем отдельно запущенном исследовании."
+    },
+    {
+      "step": 6,
+      "action": "Подготовить внешние модели из базовых весов; проверить отсутствие test-проектов в обучении/подборе; заморозить модели перед публикацией внешних CHECK-оценок."
+    },
+    {
+      "step": 7,
+      "action": "На существующих CHECK оценить перенос против того же base-prepared, ошибки, страты и поддержанные смещения измерений; не менять GT, модели и продуктовую когорту по результату."
+    },
+    {
+      "step": 8,
+      "action": "Вывести E01–E31, отдельную готовность биологического анализа и генерализации, границы exact-checkpoint/procedure evidence; опубликовать неизменяемый релиз."
+    }
+  ],
+  "metric_families": [
+    {
+      "id": "M01",
+      "priority": "PRIMARY_PROPOSED",
+      "metrics": [
+        "rho_common"
+      ],
+      "title": "Плотность объектов",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "N полного пригодного к подсчёту объекта; фактический общий guard-объём; ρ = ΣN/ΣV в масках/мм³. 488 — приоритетный показатель; 647 и DAPI показываются рядом.",
+      "graph": "E02: точки MPTP/NaCl по срокам, отдельная панель для каждого канала. E03: отношение MPTP/NaCl или его log2 по каждому сроку.",
+      "limits": "Измеряется условная плотность обнаруженных полных масок в выбранных полях; это не общее число нейронов анатомической области и не доказательство гибели клеток."
+    },
+    {
+      "id": "M02",
+      "priority": "PRIMARY_PROPOSED",
+      "metrics": [
+        "R_488_647",
+        "R_647_DAPI"
+      ],
+      "title": "Межканальные отношения плотностей",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "ΣN488/ΣN647 и ΣN647/ΣNDAPI на одном наборе сцен и одном общем объёме. Всегда выводить обе исходные плотности.",
+      "graph": "E04: две панели точек по срокам; дополнительно четыре контрольных отношения MPTP/NaCl для каждого показателя.",
+      "limits": "Не доля двойных положительных клеток. DAPI — все ядра. Межканальное отношение может быть >1; совпадение сомы и ядра не установлено."
+    },
+    {
+      "id": "M03",
+      "priority": "SECONDARY",
+      "metrics": [
+        "phi_common",
+        "R_phi_488_647",
+        "R_phi_647_DAPI"
+      ],
+      "title": "Объёмная доля масок",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "φ = ΣV объединения частей масок внутри общего ROI / ΣV ROI; отношения объёмных долей каналов отдельно.",
+      "graph": "E05: точки φ в процентах по срокам и каналам. Изменение MPTP−NaCl — в процентных пунктах.",
+      "limits": "Учитывает все наблюдаемые части масок в ROI, в том числе фрагменты; когорта отличается от полного guard-подсчёта. Суммирование перекрывающихся каналов недопустимо."
+    },
+    {
+      "id": "M04",
+      "priority": "SECONDARY_CONDITIONAL",
+      "metrics": [
+        "rho_tissue",
+        "phi_tissue"
+      ],
+      "title": "Плотность на объём ткани",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "ΣN в квалифицированной ткани / ΣV ткани; доля ткани, занятая масками.",
+      "graph": "E06: отдельные панели плотности на общий ROI и на ткань; рядом объёмы и покрытие тканевой карты.",
+      "limits": "Требует независимой квалифицированной карты присутствия ткани либо квалифицированного утверждения «весь ROI — ткань». Слабый сигнал не означает отсутствие ткани."
+    },
+    {
+      "id": "M05",
+      "priority": "SECONDARY_DERIVED",
+      "metrics": [
+        "V_outside_channel",
+        "rho_outside_channel",
+        "V_outside_all",
+        "rho_outside_all"
+      ],
+      "title": "Объём вне масок и плотность на этот объём",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "ΣV ткани вне масок каждого канала и вне объединения трёх каналов; ΣN / соответствующий ΣV вне масок.",
+      "graph": "E06: дополнительные панели плотности; E05: доли занятого и оставшегося объёма в одной тканевой области.",
+      "limits": "Производный показатель упаковки. Объём вне масок не является пустой тканью, внеклеточным пространством или независимой оценкой числа клеток."
+    },
+    {
+      "id": "M06",
+      "priority": "PRIMARY_PROPOSED_CONDITIONAL",
+      "metrics": [
+        "q_object",
+        "q_object_mean",
+        "q_volume_weighted"
+      ],
+      "title": "Флюоресценция на объём объекта",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "q_i = Jnet_i / V_i из исходного raw с квалифицированным локальным фоном; медиана q, P10/P90, среднее по объектам и отдельное ΣJnet/ΣV.",
+      "graph": "E07: проектные медианы и объёмно-взвешенные значения в раздельных панелях; E10: ECDF индивидуальных q по срокам и каналам.",
+      "limits": "488 и 647 — основной интерес; DAPI показывается отдельно. Только сопоставимая измерительная шкала. Отрицательные net-значения сохраняются, а не превращаются в ноль."
+    },
+    {
+      "id": "M07",
+      "priority": "SECONDARY",
+      "metrics": [
+        "J_object",
+        "E_ROI_raw",
+        "E_ROI_net"
+      ],
+      "title": "Интегральный сигнал и сигнал на общий объём",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "Медиана Jnet полного объекта в единицах интенсивность·мкм³; интеграл сигнала частей масок в ROI / V ROI. Raw и net — разные показатели.",
+      "graph": "E08: медиана J и P10/P90 объектов; E09: raw/net сигнал масок на объём ROI по срокам.",
+      "limits": "Флюоресценция всех моделей измеряется на одном raw. Для первичного полного net-итога требуется квалифицированный фон всех участвующих частей масок; неполное покрытие не считается нулём."
+    },
+    {
+      "id": "M08",
+      "priority": "SECONDARY",
+      "metrics": [
+        "V_distribution"
+      ],
+      "title": "Размер и форма объектов",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "V, эквивалентный диаметр, Dx/Dy/Dz, отношения физических главных осей; медиана, P10/P90, IQR. Квалифицированные площадь поверхности и сферичность — отдельно как вторичные.",
+      "graph": "E10: ECDF объёмов и диаметров; E11: точки проектных медиан с P10/P90 и отдельные панели формы.",
+      "limits": "Только полные guard-пригодные объекты. Разброс объектов не является доверительным интервалом биологического эффекта. Низкое осевое разрешение и размерный отбор сохраняются как ограничения."
+    },
+    {
+      "id": "M09",
+      "priority": "SECONDARY_DESCRIPTIVE",
+      "metrics": [
+        "V_q_association"
+      ],
+      "title": "Связь размеров, плотности и сигнала",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "Внутри проекта — описательная связь V и q. Между проектами — одновременное положение ρ и медианы q, а также ρ и медианы V.",
+      "graph": "E12: диаграммы рассеяния 8 проектных точек, цвет — воздействие, подпись — срок; отдельные панели каналов.",
+      "limits": "Без регрессионной значимости по 8 точкам и без причинного вывода. Параметры могут быть связаны через ошибки сегментации и частичный объём."
+    },
+    {
+      "id": "M10",
+      "priority": "DIAGNOSTIC",
+      "metrics": [
+        "rho_common",
+        "q_object",
+        "Z_profiles"
+      ],
+      "title": "Неоднородность по сценам и глубине",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "Распределение сценовых ρ, q и размеров; физические Z-профили плотности по якорям и исходного сигнала. Положение окна и глубина — из метаданных.",
+      "graph": "E13: точки сцен, сгруппированные внутри каждого проекта, и крупная проектная оценка. E14: отдельные Z-профили для каждого проекта/канала.",
+      "limits": "Сцены не независимые биологические повторности. Z=0 не считается поверхностью ткани без соответствующих метаданных; разные анатомические уровни не совмещаются автоматически."
+    },
+    {
+      "id": "M11",
+      "priority": "MANDATORY_QC",
+      "metrics": [
+        "qualification_yield",
+        "priority_scene_counts",
+        "priority_fail_fraction_expected",
+        "priority_fail_fraction_decisive",
+        "priority_fail_bounds",
+        "candidate_object_fraction",
+        "candidate_region_coverage",
+        "cp_fg_support",
+        "cp_logit_margin",
+        "cp_flow_error_yx"
+      ],
+      "title": "Полнота, QC и кандидаты split/merge",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "Ожидаемые/готовые сцены, фактические объёмы, censoring, пригодность фона, насыщение, доля PASS/FAIL/INDETERMINATE/NOT_EVALUATED в 488; кандидаты split/merge и покрытие их оценки.",
+      "graph": "E01: матрица полноты. E15: составные столбцы статусов QC по 8 проектам и раздельные точечные панели кандидатных долей/покрытия.",
+      "limits": "Метрики Cellpose — модельные диагностические величины, не вероятность ошибки. Кандидаты split/merge без GT не являются подтверждёнными ошибками. FAIL не исключает сцену из основного сравнения."
+    },
+    {
+      "id": "M12",
+      "priority": "TECHNICAL_CHECK_ONLY",
+      "metrics": [
+        "GT_split_fraction",
+        "GT_merge_per100",
+        "VI_split_bits",
+        "VI_merge_bits",
+        "processing_delta_AP50",
+        "processing_delta_AP75",
+        "training_delta_AP50",
+        "processing_delta_density",
+        "processing_delta_candidate_burden",
+        "arm_completeness"
+      ],
+      "title": "Проверка модели и устойчивость биологических контрастов",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "На фиксированном CHECK: AP3D50/75, TP/FP/FN, split/merge и VI для A/B/C. На всех сценах: изменение основных измерений A→B и B→C. Проверить, меняется ли направление MPTP−NaCl между маршрутами.",
+      "graph": "E16: точки качества на CHECK по проектам/каналам/вариантам. E17: три значения одного контраста MPTP−NaCl для A/B/C при каждом сроке; рядом изменения B−A и C−B.",
+      "limits": "Основная биология всегда C. A/B — технические контроли, не ещё 16 биологических n. GT не добавляется и CHECK не используется для подбора модели."
+    },
+    {
+      "id": "M13",
+      "priority": "MANDATORY_SELECTION_DIAGNOSTIC",
+      "metrics": [],
+      "title": "Рейтинг и обогащение выбранным Z-окном",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "H полного стека, H окна, парная ΔH по сценам; доли сцен выше каждого фиксированного порога рейтинга и их отношение по каждому проекту/каналу.",
+      "graph": "E18: парные full/window точки и распределение ΔH; кривые обогащения по порогам 0…100 с фиксированными знаменателями.",
+      "limits": "Окно выбрано с приоритетом 488, поэтому его улучшение ожидаемо связано с отбором. Это не биологическое обогащение нейронами и не точность сегментации; рейтинг не служит поправочным коэффициентом плотности или сигнала."
+    },
+    {
+      "id": "M14",
+      "priority": "TECHNICAL_GENERALIZATION",
+      "metrics": [
+        "generalization_AP50",
+        "generalization_AP75",
+        "generalization_delta_AP50",
+        "generalization_delta_AP75",
+        "generalization_precision",
+        "generalization_recall",
+        "generalization_count_bias",
+        "generalization_count_relative_bias",
+        "generalization_split_fraction",
+        "generalization_merge_per100_GT",
+        "generalization_VI_split",
+        "generalization_VI_merge",
+        "generalization_matched_volume_bias",
+        "generalization_density_bias",
+        "generalization_matched_q_bias",
+        "generalization_size_recall",
+        "generalization_project_coverage",
+        "generalization_observed_deterioration_count",
+        "generalization_worst_project_AP50",
+        "generalization_equal_project_delta_AP50"
+      ],
+      "title": "Генерализация дообученных моделей",
+      "channels": [
+        "488_soma",
+        "647_soma",
+        "DAPI_nucleus"
+      ],
+      "measure": "Перенос на исключённый биологический проект, срок и воздействие; AP50/75, FP/FN, split/merge, измерительные смещения и полное покрытие.",
+      "graph": "E21–E31: provenance/transfer matrices, LOPO paired scores/deltas, time/exposure holdouts, error/subgroup profiles and readiness.",
+      "limits": "Существующий общий C, обученный на всех 8 n, не получает статус испытанного на новом n. Внешние модели исследуют процедуру, не заменяют C и не увеличивают biological n."
+    }
+  ],
+  "chart_catalogue_file": "chart_catalogue_v0_2.json",
+  "output_contract": {
+    "producer": "Future experiment aggregator + a separately qualified group-aware extension of the TRAIN-only adapter. No shared runtime, reader, writer, training or report generator is modified here.",
+    "consumers": [
+      "experiment report",
+      "source-addressable project reports",
+      "downstream study analysis"
+    ],
+    "axes": "Scalar tables keyed by design cell/project/biological unit/channel/metric/arm; no new image or mask arrays.",
+    "project_row_fields": [
+      "experiment_release_id",
+      "design_cell_id",
+      "project_id",
+      "biological_unit_id",
+      "treatment",
+      "weeks_after_exposure",
+      "arm_id",
+      "channel",
+      "metric_id",
+      "value",
+      "unit",
+      "status",
+      "reason",
+      "expected_scenes",
+      "contributing_scene_ids",
+      "count_numerator",
+      "volume_denominator_um3",
+      "eligible_objects",
+      "qualified_support_fraction",
+      "input_release_hash",
+      "model_set_hash",
+      "guard_reference_hash",
+      "normalization_reference_id"
+    ],
+    "contrast_row_fields": [
+      "experiment_release_id",
+      "weeks_after_exposure",
+      "channel",
+      "metric_id",
+      "arm_id",
+      "NaCl_project_id",
+      "MPTP_project_id",
+      "NaCl_value",
+      "MPTP_value",
+      "absolute_delta",
+      "fold",
+      "percent_change",
+      "log2fold",
+      "unit",
+      "status",
+      "reason",
+      "biological_n_NaCl",
+      "biological_n_MPTP",
+      "cohort_support_ids"
+    ],
+    "null_semantics": "Unavailable/undefined scalar = JSON null plus status/reason; zero only for observed valid zero. No NaN/infinity or arbitrary category order.",
+    "ordering": "weeks ascending 1,4,6,8; within each week NaCl,MPTP; channels 488,647,DAPI; metrics by catalogue.",
+    "files": [
+      "experiment_registry.json",
+      "comparability.json",
+      "project_metrics.jsonl",
+      "same_time_contrasts.jsonl",
+      "technical_controls.jsonl",
+      "experiment_report.html",
+      "source_tables.json",
+      "manifest.json",
+      "generalization_scenario_registry.json",
+      "model_training_provenance.json",
+      "leakage_audit.json",
+      "heldout_project_predictions_manifest.json",
+      "generalization_metrics.jsonl",
+      "generalization_project_summary.jsonl",
+      "transfer_matrix.json",
+      "generalization_subgroup_metrics.jsonl",
+      "generalization_coverage.json",
+      "generalization_report.html"
+    ],
+    "versioning": "New standalone experiment-comparison 0.2 proposal. All 0.1 artifacts remain byte-identical. New generalization rows are under separately versioned files and keys; no old-data migration or regeneration executed.",
+    "partial_failure": "Retain expected row with error/unavailable reason; commit complete manifest only after reconciliation. Report can display partial values but may not label partial analysis complete.",
+    "generalization_row_fields": [
+      "experiment_release_id",
+      "scenario_id",
+      "scenario_kind",
+      "model_role",
+      "checkpoint_hash",
+      "target",
+      "train_project_ids",
+      "inner_validation_project_ids",
+      "excluded_project_ids",
+      "test_project_id",
+      "biological_unit_id",
+      "training_provenance_hash",
+      "test_use_history_status",
+      "novelty_class",
+      "preparation_reference_fit_scope",
+      "input_geometry_hash",
+      "GT_release_hash",
+      "metric_id",
+      "value",
+      "unit",
+      "status",
+      "reason",
+      "TP",
+      "FP",
+      "FN",
+      "expected_sources",
+      "numeric_sources",
+      "stratum_id",
+      "stratum_cutpoint_reference_hash"
+    ]
+  },
+  "sources": [
+    {
+      "id": "NC3RS",
+      "title": "NC3Rs EDA: Experimental unit",
+      "url": "https://eda.nc3rs.org.uk/experimental-design-unit",
+      "support": "Биологическое n задаётся независимой экспериментальной единицей, а не числом измеренных клеток или полей."
+    },
+    {
+      "id": "SUPERPLOTS",
+      "title": "Lord et al., 2020. SuperPlots: Communicating reproducibility and variability in cell biology",
+      "url": "https://rupress.org/jcb/article/219/6/e202001064/151717/SuperPlots-Communicating-reproducibility-and",
+      "support": "Разделение вариабельности объектов внутри образца и воспроизводимости между независимыми биологическими образцами."
+    },
+    {
+      "id": "GROUP_CV",
+      "title": "scikit-learn: Grouped cross-validation",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data",
+      "support": "Принцип разделения зависимых измерений по группам. Биологический проект, срок или воздействие задают группу исключения. Конкретный план 8+4+2 ниже является нашим предложением, а не готовой функцией обучения Cellpose."
+    },
+    {
+      "id": "LOGO",
+      "title": "scikit-learn: LeaveOneGroupOut",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.LeaveOneGroupOut.html",
+      "support": "Тестовая группа целиком исключается из обучающих индексов; документация не валидирует биологические результаты этого эксперимента."
+    },
+    {
+      "id": "LEAKAGE",
+      "title": "scikit-learn: Data leakage",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage",
+      "support": "Проверочные данные не выбирают параметры модели; обучаемые преобразования и подбор параметров ограничиваются обучающей частью."
+    }
+  ],
+  "upstream_artifacts": {
+    "outputs/czi63x_measurement_processing_comparison_protocol_v0_5/measurement_protocol_v0_5.json": "0e8bf61c4159fb824e56e1b2f53c72574563fef1b2f7fc84c4bded9402a0143e",
+    "outputs/czi63x_measurement_processing_comparison_protocol_v0_5/comparison_protocol_v0_4.json": "e07b4cb5f06e9b454995d511ad0897a67e1ac893557cbf90b7cd93d78f1ee3e4",
+    "outputs/czi63x_measurement_processing_comparison_protocol_v0_5/metric_dictionary.json": "d82da31f0e5ee19a0307c00bc64617d61e960e69166f47817027edd93eeb10a0",
+    "outputs/czi63x_project_report_protocol_v0_4/report_protocol_v0_4.json": "e0075b00c8bd80cfd968a802a8cbc32c720136872701510aa6375f37d6f62265",
+    "outputs/czi63x_project_report_protocol_v0_4/rating_enrichment_protocol_v0_1.json": "8899c043401e65348bba8dfbee6aaf26638fbf23bed097530c797c3faca8d475",
+    "outputs/czi63x_experiment_comparison_protocol_v0_1/chart_catalogue_v0_1.json": "7a7c1e98c3dd2b099682f19a20869b3fbcac0da42fec939d1a8d285a967028eb",
+    "outputs/czi63x_experiment_comparison_protocol_v0_1/experiment_comparison_protocol_v0_1.json": "29fef74821ae25e68c564dd50a1e4fcfa380fab5b492aaa5dc8173ce04b0002a",
+    "outputs/czi63x_experiment_comparison_protocol_v0_1/experiment_registry_template.json": "d167a283f04afe34cb7cc28f14ad5bd46f6ae7252f71b39087877b6628860776",
+    "outputs/czi63x_experiment_comparison_protocol_v0_1/manifest.json": "ba8de3ca0fa372005112731748715f0e5a19c239617747183e05a9ef5b3c270d",
+    "outputs/czi63x_experiment_comparison_protocol_v0_1/protocol.html": "43d499a2216789e9db31d987b06aa885f081cc1ee9a51ec010b6a4cca6450c2e",
+    "outputs/czi63x_experiment_comparison_protocol_v0_1/sources.json": "ff60fb2b34520fbe26712e4773a9648246d1cae63d67f92f6c43a8ea04dd407d",
+    "outputs/czi63x_experiment_comparison_protocol_v0_1/upstream_protocol_receipt.json": "b6d8d77e0c773d0a3f1d18064d4beab433529160b768eddf9cd3efaec9001d87",
+    "outputs/czi63x_experiment_comparison_protocol_v0_1/verification.json": "a2d598e23293d0e6666b7fd5bdbb989476f1aa0f887f48ed394ea8b2b3780cec",
+    "outputs/czi63x_finetuning_adapter_protocol_v0_1/adapter_protocol_v0_1.json": "ef4edc23e07f6164530501bf667a3d8c9566fa66bc562c9f044c4459618d0e47",
+    "outputs/czi63x_measurement_processing_comparison_protocol_v0_5/model_evaluation_contract_v0_5.json": "6ebb832164d9ce7eb5707780d7ce9ed5ab9c1206e2c3da9ba2263f1d3e8d7b6e"
+  },
+  "execution": "Only versioned proposal documents/templates produced. No actual image, model, prediction, GT array, training, calibration, inference, background run or experiment computation changed.",
+  "supersedes": {
+    "revision": "0.3",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/12_Experiment_comparison_v0.3/experiment_comparison_protocol_v0_3.json",
+    "sha256": "ebe39bfdc34ac07c04bb0e562a6c83036e77f5f9424c2f2234e01896c4d45805",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "generalization_protocol_file": "generalization_protocol_v0_3.json",
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "preparation_compatibility": {
+    "common": "One frozen per-target adaptation function/reference policy and exact working lineage for comparisons; scene-derived scalar outputs may differ under that same function.",
+    "normalization": "P05 view range, P09 model normalization and P10 biological/reference normalization are distinct namespaces.",
+    "unavailable": "Mismatched/legacy/unqualified remains explicit, not pooled or excluded to manufacture completeness."
+  },
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P12",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

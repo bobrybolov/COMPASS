@@ -1,0 +1,55 @@
+{
+  "execution_generation": "SYNTHETIC-native-plane-1",
+  "max_metadata_bytes": 65536,
+  "operation": "observe-declared-source-native-plane/1",
+  "plane_limits": {
+    "decoder_cores": 1,
+    "max_array_bytes": 12,
+    "max_dimension_sets": 10
+  },
+  "reader_identity": {
+    "identity_evidence": "OBSERVED_INSTALLED_FILE_DIGESTS",
+    "native_extension_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "package": "aicspylibczi",
+    "scientific_qualification": "NOT_QUALIFIED",
+    "version": "3.3.1",
+    "wrapper_sha256": "25a577c11db818d7f82f9a1b024d162e7ed5d2a0cface031f60967170638f6d8"
+  },
+  "schema_version": "declared-native-plane-observation-plan/1",
+  "selector": {
+    "C": 2,
+    "H": 4,
+    "S": 6,
+    "T": 8,
+    "Z": 10
+  },
+  "source_plan": {
+    "chunk_bytes": 31,
+    "max_file_bytes": 10000,
+    "namespace_id": "compass-czi63x-bcc73b80-4b83-4550-86e4-03ee4aa349f9",
+    "project_id": "bio-project",
+    "registry_revision": "879974622567d9f35fef784dd2002367d46c982c8e1a5c1ee7f7c6d88b69d51f",
+    "root": "/home/ivan/.cache/compass-czi63x/dev-tests/tmpapadtcvh",
+    "schema_version": "declared-source-byte-plan/1",
+    "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+    "source_manifest_revision": "003dc8996a96bd1b7746701b2bd9a0f23fc9222fd2ce2c4fc14d468fac9a5575",
+    "source_record": {
+      "content_sha256": "73ddbd01833df38f9d01c7a4f5de3b8c0c1b1752da2c90344836db2b2e73ffe4",
+      "environment_kind": "SYNTHETIC",
+      "id": "src-r1",
+      "locator": "/home/ivan/.cache/compass-czi63x/dev-tests/tmpapadtcvh/nested/sample63X.CZI",
+      "mtime_ns": 1792627023947196078,
+      "read_receipt_id": null,
+      "read_status": "PROVISIONAL",
+      "reader": {
+        "name": "aicspylibczi",
+        "version": "3.3.1"
+      },
+      "reason_code": null,
+      "registry_id": "original-registry-id",
+      "relative_path": "nested/sample63X.CZI",
+      "schema_version": "raw-source/1",
+      "size_bytes": 1700
+    }
+  }
+}

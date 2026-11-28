@@ -1,0 +1,57 @@
+{
+  "schema_version": "exact-ui-backend-adoption-manifest/1",
+  "backend_commit": "11eb92d23327e2cd319646a8ebaee6942debc8f6",
+  "API": "1.44.0",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "prerequisite_manifests": [
+    "7eeb71e58e426b365f8295582de2f9a70da5db12:contracts/input-copy-location-ui-dependencies.json"
+  ],
+  "files": [
+    {
+      "path": "src/compass_czi63x/cached_source_declaration.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "62ec99aeec096428aa4e5e061671489468faa9a677db63fbd0c99b0574ffbf24"
+    },
+    {
+      "path": "contracts/foundation.openapi.json",
+      "expected_preimage_sha256": "00a769f782291fb04340b2347104bc6d58e73e26177c0430d0e9d918e8dfdd7a",
+      "new_sha256": "2c31060c293aa12a73c7c724277481b4196f33d31aaf691ee1f3c7b76847c546"
+    }
+  ],
+  "unchanged_dependencies": [
+    {
+      "path": "src/compass_czi63x/contracts.py",
+      "sha256": "93011c2a19ffb78ef6726a731356312a5befaf6a595fc5dbe1d48fac993e5e5e"
+    },
+    {
+      "path": "src/compass_czi63x/records.py",
+      "sha256": "bbd5fed1162bf2a9274f4a3242ba121d686dacd6cd2ba9ac2f2a28877ae39e5f"
+    },
+    {
+      "path": "src/compass_czi63x/queue_contract.py",
+      "sha256": "d3647399b1941f638708ab621dccc805fa10066d9b94519cddeb681de77b4ffa"
+    },
+    {
+      "path": "src/compass_czi63x/source_contract.py",
+      "sha256": "7df8c898af8104c0d416726a580314d90da6bffbb0ea4e25191887ff02cd4d67"
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_profile.py",
+      "sha256": "9d96b97fa5553036b16591715936cfd8a61c4734aad91ef259f072522fd5007d"
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_location_contract.py",
+      "sha256": "7dbeffc6f253c0ec2acfed906a06fa74004975aa0e4cf230345d08c1be82820f"
+    }
+  ],
+  "scope": "Pure original-bound provisional source declaration; no new RPC, no source IO/submission/import/reader grant",
+  "adoption": "After current API143 location boundary; verify host/guest all preimages+unchanged dependencies, backup. No whole-main merge or sharedpaths in UI commits.",
+  "limits": [
+    "Pure saved observation -> NOT_SUBMITTED administrative source-revisions command",
+    "PROVISIONAL/null source content hash+receipt; intended reader not executed",
+    "Full structured origin in existing immutable manifest reason; generic administrative route does not authenticate client lineage",
+    "Recorded location/cachebytes/workspace/CAS NOT_REVALIDATED; required_workspace_revision must be separately guarded on any future submission",
+    "UI first consume draft only; no source-registration submit without separate exact command/unknown-outcome contract",
+    "REAL14 capacityBLOCKED; no native/scientific/T09whole/T63/skill qualification"
+  ]
+}

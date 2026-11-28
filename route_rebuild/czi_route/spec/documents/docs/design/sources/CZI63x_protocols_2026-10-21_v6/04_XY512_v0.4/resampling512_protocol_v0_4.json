@@ -1,0 +1,41 @@
+{
+  "protocol_id": "CZI63X-XY512-001",
+  "revision": "0.4",
+  "scope": {
+    "filename_filter": "63x in CZI basename",
+    "files": 108,
+    "scenes": 1360,
+    "all_channels": true,
+    "manual_annotation": false,
+    "batch_conversion_launched": false
+  },
+  "physical_geometry": {
+    "derive_per_scene": "FOVx=Nx*sx; FOVy=Ny*sy; target_sx=FOVx/512; target_sy=FOVy/512",
+    "anisotropy_Z_to_XY": 12.621693535764594,
+    "FOV_check": "Compare actual binary scene dimensions times metadata pitch; relative tolerance 1e-6, absolute 1e-6 um. Any discrepant scene: FLAG_FOV_MISMATCH; preserve its actual FOV and calibration, do not silently crop/stretch into common physical scale.",
+    "pixel_center_inverse_transform": "x_native=(x512+0.5)*Nx/512-0.5; y_native=(y512+0.5)*Ny/512-0.5; local pixel-edge origin is unchanged",
+    "coordinates": "Preserve stage positions, ROI rotation/offset and absolute native focus tags with original units; relative Z um cross-checked against Scaling Z. No unvalidated absolute calibration or invented stage-coordinate sign."
+  },
+  "outputs": {
+    "path_template": "<new_run>/<file_id>/S<index>_<scene_name>/context512.ome.tif + resampling_manifest.json + checks.json",
+    "axes": "CZYX; explicit OME SizeC/SizeZ, dimensions and plane/channel mapping; no assumed TIFF page order",
+    "image": "float32 native units; OME PhysicalSizeX/Y/Z, channel identities and verified relative PositionZ; lossless compression or uncompressed",
+    "optional_labels": "reference_labels512.ome.tif uint32 auxiliary; per-channel and per-plane identity tables if source v1 IDs reset in each slice; no claim of global 3D IDs",
+    "manifest": [
+      "full source path and stable file ID",
+      "source size/mtime and metadata hash; full-source hash only if actually calculated",
+      "scene index/name and native bounds",
+      "channel source/export mapping",
+      "core/halo and original Z list/relative positions/native focus tags",
+      "native/target dimensions and spacing",
+      "centre transform and pixel-footprint convention",
+      "algorithm/version/dtype",
+      "source sampling flag and optics strata",
+      "model/ranking/normalization profile IDs",
+      "output SHA256 and technical checks"
+    ],
+    "atomicity": "Write temporary files; reopen, validate and hash; then atomically publish manifest with READY_TECHNICAL. This status is not segmentation qualification.",
+    "compatibility": "Separate versioned outputs. No changes to frozen v1 protocols, live run, source CZI or previous Q."
+  },
+  "distribution_scope": "METHOD_DEFINITION_ONLY"
+}

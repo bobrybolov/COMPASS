@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "czi-route-rebuild"
+version = "0.54.5rc3"
+description = "Independent CZI, annotation and TRAIN section desktop workflow"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy>=1.26,<3", "scipy>=1.13,<2", "scikit-image>=0.24,<1",
+  "tifffile>=2024.8", "aicspylibczi==3.3.1",
+]
+
+[project.scripts]
+compass-z-pipeline = "czi_route.xy_volume_pipeline_cli:main"
+compass = "czi_route.__main__:main"
+compass-desktop-entry = "czi_route.desktop_entry:main"
+compass-czi63x = "czi_route.__main__:main"
+czi-route = "czi_route.__main__:main"
+compass-server = "czi_route.server.__main__:main"
+compass-server-preflight = "czi_route.server.preflight:main"
+compass-xy-preflight = "czi_route.server.xy_preflight:main"
+compass-xy-volume-preflight = "czi_route.server.xy_volume_preflight:main"
+compass-xy-prediction-preflight = "czi_route.server.xy_predict_preflight:main"
+compass-useg-environment = "czi_route.xy_volume_environment:main"
+compass-adaptive-preflight = "czi_route.server.adaptive_preflight:main"
+compass-learning-preflight = "czi_route.server.learning_preflight:main"
+compass-compute-bundle = "czi_route.server.bootstrap:main"
+compass-prepare-application = "czi_route.application_bundle:main"
+
+[project.optional-dependencies]
+gui = ["PySide6>=6.8,<7"]
+server = ["fastapi==0.162.0", "uvicorn==0.54.0"]
+server-test = ["httpx==0.28.1"]
+
+[tool.setuptools.packages.find]
+include = ["czi_route*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+czi_route = ["spec/XY_SOURCE_MANIFEST.json", "spec/XY_VOLUME_SOURCE_MANIFEST.json", "spec/SOURCE_MANIFEST.json", "spec/T56_SOURCE_MANIFEST.json", "spec/REAL_TRAIN_SOURCE_MANIFEST.json", "spec/ADAPTIVE_TRAIN_SOURCE_MANIFEST.json", "spec/AUTO_TRAIN_PROFILE_SOURCE.json", "spec/REAL_GT_SOURCE_MANIFEST.json", "spec/REAL_TRAIN_RUNTIME_COMPATIBILITY.json", "spec/REMOTE_SOURCE_MANIFEST.json", "spec/GPU_NEXT_SOURCE_MANIFEST.json", "spec/remote/**/*.json", "spec/remote/**/*.md", "spec/revisions/**/*.json", "spec/revisions/**/*.md", "spec/documents/**/*.json", "spec/documents/**/*.md", "assets/*", "assets/brand/*.svg", "assets/brand/*.png", "assets/brand/manifest.json", "translations/*.ts", "translations/*.qm"]

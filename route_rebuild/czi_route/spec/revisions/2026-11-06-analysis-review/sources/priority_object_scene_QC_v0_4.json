@@ -1,0 +1,223 @@
+{
+  "protocol_id": "CZI63X-PRIORITY-OBJECT-QC-001",
+  "revision": "0.4",
+  "created_moscow": "2026-10-20",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "title_ru": "Сценовый QC по объектам priority-канала 488",
+  "purpose": "Mark and account for every expected scene by the operational reliability of its 488 soma predictions, without silently excluding scenes or interpreting missing/low counts as technical or biological failure.",
+  "priority_target": "488_soma",
+  "scene_unit": "One unique registered (CZI source identity, scene identity, fixed accepted Z-core ID). A channel, Z plane, QC tile or model is not another scene. Do not triple the scene denominator because A/B/C exist.",
+  "denominator_authority": "Use the full expected project scene inventory after filename 63x filtering; do not start from only successfully segmented, target-positive, measured or QC-passed scenes. Keep known duplicate/alias-source rules and unknown overlap explicit.",
+  "model_roles": {
+    "project": "Headline product remains C_FT3ORI_PREPARED on all expected scenes; arm-separated A/B control ledgers cover the same full inventory under PREPARATION-COMPARE0.1.",
+    "paired_CHECK": "B_BASE_PREPARED versus C_FT3ORI_PREPARED on the same four CHECK scenes; A/B also compared on these CHECK cases and across project diagnostics with all missing states.",
+    "not_accuracy": "Automatic QC states are model/image-consistency assessments, not ground-truth accuracy or proof that a scene is biologically empty. Reference-based AP/split/merge results remain separate."
+  },
+  "required_inputs": [
+    "source/scene/window/valid-support inventory",
+    "immutable final 3D labels and context geometry",
+    "saved final fused cellprob logits on the exact label grid and the actual threshold",
+    "exact model/inference/preparation hashes",
+    "existing raw-transfer/local-shell contrast and morphology with support flags",
+    "frozen QC profile/version"
+  ],
+  "cellpose_metrics": [
+    {
+      "id": "cp_fg_support",
+      "definition": "h_i=physical volume(M_i intersect {L>t})/physical volume(M_i) on the complete observed object; L is the saved final fused cellprob field, t is the actual frozen reconstruction threshold. Save numerator, denominator, finite fraction and support. Applicable as originally defined only to THREE_ORIENTATION_SUM. Stitch YX_SINGLE needs a separately frozen and qualified descriptor; until then null/NOT_APPLICABLE_ROUTE, contributing scene QC UNKNOWN_QC_PROFILE.",
+      "role": "Primary Cellpose-derived diagnostic; CP_LOW_SUPPORT=(h_i<0.50). A mask is not deleted.",
+      "limits": "Foreground support within a model-generated mask is partly construction-dependent and can look good despite missed objects. It is not calibrated confidence, sensitivity or specificity."
+    },
+    {
+      "id": "cp_logit_margin",
+      "definition": "Physical-volume-weighted P10, median and P90 of L-t within M_i; also save fraction L<=t and finite fraction. Applicable as originally defined only to THREE_ORIENTATION_SUM. Stitch YX_SINGLE needs a separately frozen and qualified descriptor; until then null/NOT_APPLICABLE_ROUTE, contributing scene QC UNKNOWN_QC_PROFILE.",
+      "role": "Mandatory descriptive distribution/threshold margin. Do not invent a positive global probability cutoff or use sigmoid(L) as segmentation accuracy.",
+      "limits": "Fused logits are sums of orientation contributions and their scale can shift after fine-tuning. Same inference settings do not guarantee equal calibration; margin changes alone never establish model improvement."
+    },
+    {
+      "id": "cp_flow_error_yx",
+      "definition": "Optional, read-only 2D Cellpose dynamics.flow_error on the largest acquired YX section of each complete object (ties: lowest source-Z). Use only its saved original, unfused YX two-component network field on the identical 2D grid, before 3D smoothing/fusion, with explicit geometry. On a diagnostic copy give each 2D component a consecutive ID and preserve its global-3D-ID map; area-weight component errors for the object. E_i=mean_pixels sum_YX(mu_mask-dP_original_YX/5)^2.",
+      "role": "Supplemental metric and warning only in this release. The familiar 0.4 is a diagnostic reference from the 2D API, not a qualified threshold for rejecting 3D objects/scenes.",
+      "limits": "Stock eval returns fused fields, not these original YX fields. Exact original fields must be captured during the already planned inference. Missing cache => null/UNFUSED_YX_FLOW_UNAVAILABLE; no additional inference, reconstruction or dynamics probe is launched. Do not infer original fields by halving/projecting fused dP. Largest-section errors are a slice consistency diagnostic, not 3D flow error."
+    },
+    {
+      "id": "cp_AP50_AP75",
+      "definition": "On CHECK only, retain the existing 3D one-to-one TP/FP/FN and Cellpose-style AP50/AP75 against the same frozen GT.",
+      "role": "Reference-supported accuracy, shown alongside automatic scene QC, never synthesized on unannotated scenes.",
+      "limits": "No GT => unavailable accuracy. No style-vector quality metric; Cellpose-SAM returns a zero placeholder."
+    }
+  ],
+  "required_object_evidence": {
+    "scope": "All retained predicted 3D IDs whose fixed bbox-center anchor is in the frozen core, before any new QC-driven selection. Each counted once. Objects censored/unknown in context stay in N_anchor but their completeness-dependent QC evidence is UNKNOWN. Do not use only previously guarded or high-quality objects as the denominator.",
+    "CP_LOW_SUPPORT": "Original rule h_i<0.50 applies only to its qualified THREE_ORIENTATION_SUM profile. YX_SINGLE or missing route-specific QC profile => UNKNOWN, no rescaled threshold or automatic PASS.",
+    "RAW_LOW_CONTRAST": "True if c_i=(weighted median raw object-b_i)/(1.4826*weighted local-shell MAD)<1.0. Use exactly the previous qualified background method and native footprint transfer. Zero MAD, unsupported background, saturated/censored-high object or incomplete object => UNKNOWN, not poor contrast.",
+    "GEOMETRY_FRAGMENTED": "True if the largest 6-connected component occupies <0.80 of the complete 3D ID volume. Missing context, invalid geometry or unresolved completeness => UNKNOWN. Save component count/largest fraction; no relabeling or repair.",
+    "diagnostic_flags_only": [
+      "size-reference outlier",
+      "low acquired-Z support",
+      "split/merge candidate",
+      "high optional 2D flow error",
+      "low logit margin",
+      "guard/censoring flags"
+    ],
+    "not_fail_alone": "Low brightness, small size, large size, low density, few objects, source-edge contact or a split/merge candidate alone do not label an object bad or a scene failed."
+  },
+  "object_decision": {
+    "BAD": "CP_LOW_SUPPORT=true AND (RAW_LOW_CONTRAST=true OR GEOMETRY_FRAGMENTED=true). Resolve this logical expression with TRUE/FALSE/UNKNOWN values; a proven bad conjunction remains bad when an unused disjunct is unknown.",
+    "UNKNOWN": "Not provably BAD and any required evidence/completeness is unknown.",
+    "WARN": "All required evidence known, not BAD, and at least one required flag true or a supplemental candidate/flow/size/axial warning.",
+    "GOOD": "All required evidence known, required flags false and no supplemental warnings.",
+    "partition": "N_anchor=N_BAD+N_UNKNOWN+N_WARN+N_GOOD; warnings never get silently discarded from scene denominators.",
+    "semantics": "BAD means operationally inconsistent/poorly supported prediction under this provisional rule, not a verified false positive. All labels and measurement rows remain unchanged."
+  },
+  "provisional_profile": {
+    "foreground_support_min": 0.5,
+    "raw_operational_contrast_min": 1.0,
+    "largest_component_fraction_min": 0.8,
+    "minimum_scene_objects": 5,
+    "minimum_bad_objects_to_fail": 3,
+    "bad_fraction_failure_threshold": 0.3,
+    "minimum_known_fraction_to_pass": 0.8,
+    "optional_flow_reference_2D": 0.4,
+    "optional_flow_in_primary_gate": false,
+    "qualification": "Initial engineering values, not empirically validated biological or Cellpose 3D acceptance limits. The profile must be frozen before paired CHECK use; future calibration uses registered TRAIN/calibration evidence, never CHECK outcomes or project-specific quantiles."
+  },
+  "scene_statistics": {
+    "known_fraction": "k=(N_BAD+N_WARN+N_GOOD)/N_anchor",
+    "bad_fraction_known": "N_BAD/(N_BAD+N_WARN+N_GOOD), if denominator>0; show the actual denominator.",
+    "bad_fraction_lower": "l=N_BAD/N_anchor",
+    "bad_fraction_upper": "u=(N_BAD+N_UNKNOWN)/N_anchor",
+    "meaning": "[l,u] are deterministic bounds for unresolved required object evidence, not sampling confidence limits, error probabilities or biological uncertainty.",
+    "empty": "If N_anchor=0 all object fractions are null. Record EMPTY_PREDICTION and available core foreground/logit summaries; absence of targets can be real or a model miss, so it is not an automatic FAIL or PASS.",
+    "foreground_assignment": "Also save volume({L>t} intersect core), covered foreground volume and foreground_without_final_mask_fraction=volume(({L>t} minus union final masks) intersect core)/volume({L>t} intersect core). Zero foreground denominator=>null. This is descriptive only: positive 488 neurites and min-size removal can leave foreground outside target soma masks, so it does not automatically fail a scene."
+  },
+  "scene_decision_order": [
+    {
+      "state": "NOT_EVALUATED",
+      "if": "No valid final prediction/core, missing priority channel, invalid model/source/label mapping, or task not run/technically blocked. Record the exact technical reason; do not classify it as an observed object-QC failure."
+    },
+    {
+      "state": "INDETERMINATE",
+      "if": "Prediction exists but QC profile is unresolved; N_anchor=0; or N_anchor<5. Missing required diagnostics also remain explicit."
+    },
+    {
+      "state": "FAIL",
+      "if": "N_anchor>=5 AND N_BAD>=3 AND l>=0.30. This uses the lower bound, so unknown objects cannot manufacture a failure. Profile qualification status is retained."
+    },
+    {
+      "state": "PASS",
+      "if": "N_anchor>=5 AND k>=0.80 AND u<0.30. Optional flags may be present; retain PASS_WITH_FLAGS annotation. No claim of proven segmentation accuracy."
+    },
+    {
+      "state": "INDETERMINATE",
+      "if": "All remaining cases, including threshold-straddling bounds, insufficient decisive bad count, incomplete background/logits/context or empty support."
+    }
+  ],
+  "reason_codes": [
+    "PRIORITY_CHANNEL_MISSING",
+    "INFERENCE_NOT_AVAILABLE",
+    "INVALID_SOURCE_OR_MODEL_MAPPING",
+    "QC_PROFILE_UNRESOLVED",
+    "EMPTY_PREDICTION",
+    "LOW_OBJECT_SUPPORT",
+    "QC_REQUIRED_EVIDENCE_INCOMPLETE",
+    "BAD_OBJECT_FRACTION",
+    "THRESHOLD_STRADDLING_BOUNDS",
+    "INSUFFICIENT_DECISIVE_BAD_COUNT",
+    "PASS_WITH_FLAGS",
+    "UNFUSED_YX_FLOW_UNAVAILABLE",
+    "LOW_RAW_CONTRAST",
+    "LOW_CELLPROB_SUPPORT",
+    "MULTICOMPONENT_LABEL"
+  ],
+  "project_accounting": {
+    "partition": "E=P+F+U+W, where E=expected unique scenes, P=PASS, F=FAIL, U=INDETERMINATE, W=NOT_EVALUATED. Store all four sets of scene IDs and counts per CZI/source and project.",
+    "observed_fail_count": "N_priority_QC_failed=F. This is the observed operational-rule failure count, not the count of all unusable or biologically poor scenes.",
+    "without_PASS_count": "N_priority_without_PASS=F+U+W; publish U and W separately. Never call all unprocessed scenes failed object QC.",
+    "all_expected_fail_fraction": "F/E, labeled observed failures among all expected scenes; E=0 => null/EMPTY_INVENTORY.",
+    "decisive_fail_fraction": "F/(P+F), with decisive/expected coverage (P+F)/E; denominator zero => null.",
+    "unresolved_fail_count_bounds": "Possible final failure count under this fixed rule lies between F and F+U+W. Fraction bounds [F/E,(F+U+W)/E]. Logical unresolved-case range, not a statistical CI.",
+    "reason_counts": "Publish one mutually exclusive primary reason per scene for reconciled totals; additional reasons/flags overlap and must be explicitly labeled non-additive.",
+    "role_and_alias": "Project counts use final-model scenes once. Paired CHECK source transitions are another table, not additional project scenes. Preserve field-instance and unknown biological independence limitations."
+  },
+  "paired_scene_comparison": {
+    "support": "The same four frozen CHECK scenes for priority488; same input/window/QC profile, no deletion of a scene because either model fails or is empty.",
+    "outputs": "4x4 base-state by fine-tuned-state count matrix and every paired row; report FAIL->PASS, PASS->FAIL, resolved/unresolved and unchanged explicitly. Only PASS/FAIL decisive transitions may be described as improvement/deterioration of operational QC; a change to UNKNOWN is not improvement.",
+    "accuracy_context": "Publish AP/FP/FN and GT split/merge for all paired scenes beside the transition matrix; QC improvement is not synonymous with accuracy improvement. No threshold/model selection from CHECK."
+  },
+  "effect_on_measurements": "No QC-based deletion, mask editing, replacement of failed scenes, Z-window shift or subtraction of failed-scene volume. Primary unfiltered project measurements and every scene status remain. QC-stratified summaries are secondary, with their exact new contributing IDs/volumes; do not compare model-specific PASS-only cohorts as a paired accuracy experiment.",
+  "scope_limits": "This is object-reliability QC. Tissue support, fluorescence background/calibration, surface support and acquisition/technical QC retain separate statuses; a priority PASS does not certify every analysis or the full project.",
+  "artifacts": [
+    "priority_object_QC_profile.json",
+    "priority_object_QC_rows.jsonl",
+    "priority_scene_QC.jsonl",
+    "priority_QC_by_CZI.json",
+    "priority_QC_project_summary.json",
+    "priority_QC_primary_reasons.json",
+    "paired_CHECK_priority_QC_transitions.json",
+    "cellpose_YX_flow_QC_manifest.json",
+    "priority_QC_by_arm.json",
+    "priority_QC_AB_transitions.json"
+  ],
+  "persistence": "Versioned atomic records keyed by project/source/scene/window/model/labels/logits/raw/QC profile hashes. Keep expected inventory rows on failure and exact-match resume. Missing optional original-flow cache does not trigger extra inference or change the primary QC profile.",
+  "qualification_before_use": [
+    "same-label count versus Z/tile duplicates",
+    "four-state scene/accounting reconciliation",
+    "object three-valued logic and lower/upper bounds",
+    "empty/low-count scenes and unknown metadata/support",
+    "logits/threshold grid/finite checks",
+    "largest-component physical and connectivity checks",
+    "exact 2D unfused-flow scaling/ID mapping and documented absence handling",
+    "paired model/GT isolation and retained full measurement cohort"
+  ],
+  "evidence_limit": "Specification and invented scalar state-machine checks only. Actual scene failures, current batch status and detection accuracy have not been calculated or changed.",
+  "processing_comparison": {
+    "product": "The headline number of failed488 scenes remains the C ledger: E=P_C+F_C+U_C+W_C. A/B counts are separate controls, never added to E or used as substitutes for C.",
+    "AB_comparison": "Across the full expected488 scene inventory, use the same QC rule and4×4 A-state→B-state matrix; keep both scene IDs/denominators and all missing/unresolved states. An uncomputed arm is NOT_EVALUATED, not PASS or empty.",
+    "BC_comparison": "Retain the CHECK B→C matrix and GT context; full-project BC diagnostics may be tabulated separately when paired outputs exist. Do not infer correctness from changes in logit calibration/QC state.",
+    "no_exclusion": "No failed/unknown scene or mask is removed, replaced or used to change primary density volumes. Any secondary QC-stratum summary declares its exact paired source set."
+  },
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "supersedes": {
+    "revision": "0.3",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/10_Measurements_v0.6/priority_object_scene_QC_v0_3.json",
+    "sha256": "913c6cc4da7ec0594fc3bdf5ad058564b3490db5395d42922c0fc6d647f1fe23",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "preparation_compatibility": {
+    "QC": "Preparation flags/unknown convergence are provenance, not automatic mask/scene rejection.",
+    "no_feedback": "No retuning of processing from QC, object count or model score.",
+    "existing_numeric_rules": "Unchanged; actual prediction and reference hashes mandatory."
+  },
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P16",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

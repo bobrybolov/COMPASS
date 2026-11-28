@@ -1,0 +1,159 @@
+{
+  "protocol_id": "CZI63X-FINETUNE-ADAPTER-001",
+  "revision": "0.4",
+  "title_ru": "Два TRAIN: фиксированные 50 эпох полного Cellpose-SAM",
+  "status": "OWNER_ACCEPTED_FOR_SINGLE_CHAT_IMPLEMENTATION_AND_REAL_TRAINING",
+  "created_moscow": "2026-11-02",
+  "effective_scope": "codex/gui-route-rebuild / FIXED_50_EPOCH_REAL_TRAIN",
+  "supersedes": {
+    "revision": "0.3",
+    "scope": "Replaces inner folds, M-based cycles, model comparison, adaptive LR/dose and gain requirement in this explicit mode only"
+  },
+  "requires": {
+    "P07": "0.4",
+    "actual_model_file_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+    "cellpose": "4.2.1.1",
+    "runtime": "CPU_FLOAT32_PINNED_FULL_CPSAM_V2"
+  },
+  "training": {
+    "sources": 2,
+    "targets": [
+      "488_soma",
+      "647_soma",
+      "DAPI_nucleus"
+    ],
+    "initialize_each_target": "ORIGINAL_BASE_PLUS_NEW_ADAMW",
+    "architecture": "FULL_CPSAM_SAM_VIT_L_24_BLOCKS",
+    "frozen_layers": false,
+    "epochs": 50,
+    "sections_per_epoch": 50,
+    "updates_per_target": 2500,
+    "batch_size": 1,
+    "source_mixing": "SHUFFLE_ALL_50_EVERY_EPOCH_WITH_FIXED_SEED",
+    "epoch_mean_weight": "EACH_SECTION_ONCE",
+    "augmentation": "D4_WITH_VECTOR_TRANSFORM",
+    "scale_augmentation": false,
+    "bsize": 256,
+    "channels": "[target,0,0]"
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "peak_lr": 1e-05,
+    "weight_decay": 0.1,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "warmup_epochs": 10,
+    "warmup_start_lr": 1e-06,
+    "warmup_formula": "start+(peak-start)*min(1,update/(10*50-1)); update is zero based",
+    "after_warmup": "CONSTANT_PEAK",
+    "gradient_global_norm_clip": 1.0,
+    "foreach": false,
+    "fused": false
+  },
+  "normalization": {
+    "input": "W_ADU",
+    "domain": "CORE_PLUS_OBSERVED_HALO_2",
+    "padding_in_quantiles": false,
+    "percentiles": [
+      1.0,
+      99.8
+    ],
+    "estimator": "LINEAR_FLOAT64",
+    "clip": true,
+    "model_normalize": false,
+    "bounds": "ONE_PAIR_PER_SOURCE_AND_TARGET_SHARED_BY_ALL_SECTIONS_AND_CROPS",
+    "inference": "SAME_RULE_NEW_STACK_OWN_QUANTILES",
+    "degenerate": "BLOCKED_NOT_SCORABLE",
+    "scope": "Explicit numeric recipe for 0.4; historical global O06 registry not retrospectively resolved"
+  },
+  "loss": {
+    "flow": "sum(M*((pred_y-5*gt_y)^2+(pred_x-5*gt_x)^2))/(4*sum(M))",
+    "foreground": "sum(M*BCEWithLogits(pred_fg,gt_fg))/sum(M)",
+    "total": "flow+foreground",
+    "padding_support": 0,
+    "known_background_support": 1,
+    "unknown_support": "BLOCKED_UNSUPPORTED_O07",
+    "all_invalid": "BLOCKED_WITH_REASON"
+  },
+  "selection": {
+    "checkpoint": "LAST_AFTER_EPOCH_50",
+    "inner_folds": false,
+    "baseline_comparison": false,
+    "validation": false,
+    "early_stopping": false,
+    "CHECK": "FORBIDDEN",
+    "quality_metrics": null,
+    "quality_metrics_reason": "NOT_REQUESTED_NOT_RUN",
+    "training_loss_is_accuracy": false
+  },
+  "runtime": {
+    "one_active_target": true,
+    "target_order": [
+      "488_soma",
+      "647_soma",
+      "DAPI_nucleus"
+    ],
+    "activation_checkpointing": 24,
+    "device": "cpu",
+    "dtype": "float32",
+    "AMP": false,
+    "automatic_device_or_model_fallback": false,
+    "checkpoint_every_updates": 500,
+    "first_update_checkpoint": true,
+    "recoverable_checkpoint_retention": 2,
+    "retention_scope": "ONLY_NEW_RUN_OWN_CHECKPOINTS_WITH_PERMANENT_MANIFEST_LEDGER",
+    "pause_cancel": "AT_UPDATE_BOUNDARY_AFTER_DURABLE_CHECKPOINT",
+    "resume": "MODEL_ADAMW_RNG_UPDATE_DATA_CODE_RUNTIME_HASH_MATCH",
+    "crash": "UNCOMMITTED_SUFFIX_MAY_REPLAY_FROM_LATEST_DURABLE_CHECKPOINT; NEVER_DOUBLE_COUNT",
+    "startup_after_reboot": "EXPLICIT_RESUME_ONLY",
+    "maximum_service_wall_seconds": 604800,
+    "checkpoint_every_epochs": 10
+  },
+  "outputs": [
+    "input_manifest.json",
+    "dataset.json",
+    "plan.json",
+    "run.json",
+    "control.json",
+    "diagnostics/",
+    "checkpoints/",
+    "checkpoint_history/",
+    "last_model.pt",
+    "model_manifest.json",
+    "training_report.json",
+    "training_report.html"
+  ],
+  "interpretation": {
+    "model_role": "LOCAL_REAL_FIXED_DOSE_CANDIDATE",
+    "scientific_model_C": false,
+    "accuracy_or_improvement": "UNKNOWN_NOT_EVALUATED",
+    "GT_class": "PRESERVE_OWNER_SUPPLIED_AND_ACTUAL_REVIEW_FLAGS",
+    "biological_n": 1,
+    "CHECK_independent_qualification": false
+  },
+  "references": [
+    "https://cellpose.readthedocs.io/en/latest/train.html",
+    "https://cellpose.readthedocs.io/en/latest/do3d.html"
+  ],
+  "checkpoint_schedule_amendment": {
+    "id": "OWNER_CHECKPOINT_10_EPOCHS_20261103",
+    "owner_request": "нужно исправить до разз/10 эпох",
+    "scope": "CHECKPOINT_CADENCE_ONLY",
+    "parent_path": "../2026-11-02/P08_v0_4.json",
+    "parent_sha256": "4bf58add5fd2bd4b18c70f926fecc784b5010b090886585ff5d7d40ff9013b68",
+    "periodic_after_epochs": [
+      10,
+      20,
+      30,
+      40,
+      50
+    ],
+    "first_update_checkpoint": "PRESERVED",
+    "pause_cancel_final_checkpoint": "PRESERVED",
+    "model_optimizer_sampler_rng_dose_and_numerics": "UNCHANGED",
+    "existing_run_plans_and_checkpoints": "IMMUTABLE; NO_AUTOMATIC_REBIND_OR_RESUME"
+  }
+}

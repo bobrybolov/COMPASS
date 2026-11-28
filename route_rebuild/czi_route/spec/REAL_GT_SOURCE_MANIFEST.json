@@ -1,0 +1,21 @@
+{
+  "schema": "czi-route.owner-data-sources/1",
+  "sources": [
+    {
+      "path": "revisions/2026-11-02/OWNER_GT_INTAKE_v1.json",
+      "sha256": "63e18c1fbdfe56901f2682bd58f33e00e1d068b3d31452f39edf2352216d3beb"
+    },
+    {
+      "path": "revisions/2026-11-02/P07_v0_4.json",
+      "sha256": "e2cf1df38e9c747cf5acfda585592f0251c8b5b0df3989b1774e5b2434309b3d"
+    },
+    {
+      "path": "revisions/2026-11-02/P08_v0_4.json",
+      "sha256": "4bf58add5fd2bd4b18c70f926fecc784b5010b090886585ff5d7d40ff9013b68"
+    },
+    {
+      "path": "REAL_TRAIN_RUNTIME_COMPATIBILITY.json",
+      "sha256": "17953ee9d2afef5beab666e5b453caa74078d14349540580fbc5b1d8a229d53f"
+    }
+  ]
+}

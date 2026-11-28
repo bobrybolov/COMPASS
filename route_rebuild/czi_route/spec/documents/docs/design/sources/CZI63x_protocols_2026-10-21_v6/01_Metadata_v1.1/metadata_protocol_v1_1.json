@@ -1,0 +1,493 @@
+{
+  "protocol_id": "CZI63X-META-001",
+  "revision": "1.1",
+  "title_ru": "Протокол извлечения метаданных CZI 63x",
+  "record_key": [
+    "file_id",
+    "S",
+    "T",
+    "C",
+    "Z",
+    "H",
+    "other_present_binary_axes"
+  ],
+  "file_identity": "Stable hash of full relative source path plus recorded byte size and mtime; not basename alone. This is a registry identity, not a full-content CZI checksum.",
+  "units": {
+    "scaling_distance_value": "metres; micrometres = Value*1e6; DefaultUnitFormat is a display label",
+    "focus_and_stage": "retain raw native values; document unit provenance and cross-check relative focus increments against Scaling Z; do not conflate absolute focus position with relative Z origin",
+    "offset_voltage": "retain native values; no direct subtraction from pixels or photon conversion",
+    "laser_transmission": "relative fraction; not calibrated absolute mW"
+  },
+  "channel_setting_inheritance": "Recorded channel configuration may be associated with each plane as inherited metadata; do not present it as an independent plane-specific measurement.",
+  "missing_policy": "Use null with reason and source path; keep empty XML elements distinct from absent elements. No invented defaults or unscoped .// field searches.",
+  "prohibited_substitutions": [
+    "Global XML SizeX/SizeY as per-scene image size.",
+    "HardwareSetting ExposureTime as confocal plane exposure.",
+    "Instrument-level Offset as channel DetectorSettings/Offset.",
+    "Dye ExcitationWavelength as actual laser wavelength.",
+    "Digital bit width as true detector saturation threshold.",
+    "NoiseFilter flag as measured image noise or proven confocal processing.",
+    "Airyscan detector name as proof of reconstructed data.",
+    "Empty processing history as proof of no processing.",
+    "Group inferred by silently choosing filename or parent directory when they conflict."
+  ],
+  "selected_fields": [
+    {
+      "key": "scale_x",
+      "source_path": "/ImageDocument/Metadata/Scaling/Items/Distance[@Id='X']/Value",
+      "scope": "file, axis @Id",
+      "unit_policy": "SI metres; multiply by 1e6 for micrometres"
+    },
+    {
+      "key": "scale_y",
+      "source_path": "/ImageDocument/Metadata/Scaling/Items/Distance[@Id='Y']/Value",
+      "scope": "file, axis @Id",
+      "unit_policy": "SI metres; multiply by 1e6 for micrometres"
+    },
+    {
+      "key": "scale_z",
+      "source_path": "/ImageDocument/Metadata/Scaling/Items/Distance[@Id='Z']/Value",
+      "scope": "file, axis @Id",
+      "unit_policy": "SI metres; multiply by 1e6 for micrometres"
+    },
+    {
+      "key": "binary_dimension_ranges",
+      "source_path": "CziFile.get_dims_shape()",
+      "scope": "scene",
+      "unit_policy": "integer half-open ranges [start,end)"
+    },
+    {
+      "key": "binary_pixel_type",
+      "source_path": "CziFile.pixel_type",
+      "scope": "file",
+      "unit_policy": "reader enum"
+    },
+    {
+      "key": "image_SizeX",
+      "source_path": "/ImageDocument/Metadata/Information/Image/SizeX",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "image_SizeY",
+      "source_path": "/ImageDocument/Metadata/Information/Image/SizeY",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "image_SizeZ",
+      "source_path": "/ImageDocument/Metadata/Information/Image/SizeZ",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "image_SizeC",
+      "source_path": "/ImageDocument/Metadata/Information/Image/SizeC",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "image_SizeS",
+      "source_path": "/ImageDocument/Metadata/Information/Image/SizeS",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "image_SizeT",
+      "source_path": "/ImageDocument/Metadata/Information/Image/SizeT",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "image_SizeH",
+      "source_path": "/ImageDocument/Metadata/Information/Image/SizeH",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "image_PixelType",
+      "source_path": "/ImageDocument/Metadata/Information/Image/PixelType",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "image_ComponentBitCount",
+      "source_path": "/ImageDocument/Metadata/Information/Image/ComponentBitCount",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "image_OriginalCompressionMethod",
+      "source_path": "/ImageDocument/Metadata/Information/Image/OriginalCompressionMethod",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "image_AcquisitionDateAndTime",
+      "source_path": "/ImageDocument/Metadata/Information/Image/AcquisitionDateAndTime",
+      "scope": "file",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "channel_Id",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/@Id",
+      "scope": "channel",
+      "unit_policy": "preserve original; convert only with verified unit"
+    },
+    {
+      "key": "channel_Name",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/@Name",
+      "scope": "channel",
+      "unit_policy": "preserve original; convert only with verified unit"
+    },
+    {
+      "key": "channel_Fluor",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/Fluor",
+      "scope": "channel",
+      "unit_policy": "preserve original; convert only with verified unit"
+    },
+    {
+      "key": "channel_ExcitationWavelength",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/ExcitationWavelength",
+      "scope": "channel",
+      "unit_policy": "nm"
+    },
+    {
+      "key": "channel_EmissionWavelength",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/EmissionWavelength",
+      "scope": "channel",
+      "unit_policy": "nm"
+    },
+    {
+      "key": "channel_PixelType",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/PixelType",
+      "scope": "channel",
+      "unit_policy": "preserve original; convert only with verified unit"
+    },
+    {
+      "key": "channel_ComponentBitCount",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/ComponentBitCount",
+      "scope": "channel",
+      "unit_policy": "preserve original; convert only with verified unit"
+    },
+    {
+      "key": "channel_AcquisitionMode",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/AcquisitionMode",
+      "scope": "channel",
+      "unit_policy": "preserve original; convert only with verified unit"
+    },
+    {
+      "key": "channel_PinholeSize",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/PinholeSize",
+      "scope": "channel",
+      "unit_policy": "preserve original; convert only with verified unit"
+    },
+    {
+      "key": "channel_PinholeSizeAiry",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/PinholeSizeAiry",
+      "scope": "channel",
+      "unit_policy": "Airy units"
+    },
+    {
+      "key": "channel_DetectionWavelength_Ranges",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/DetectionWavelength/Ranges",
+      "scope": "channel",
+      "unit_policy": "nm"
+    },
+    {
+      "key": "detector_DigitalGain",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/DetectorSettings/DigitalGain",
+      "scope": "channel",
+      "unit_policy": "native recorded units; not a calibrated photon/electron conversion"
+    },
+    {
+      "key": "detector_Offset",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/DetectorSettings/Offset",
+      "scope": "channel",
+      "unit_policy": "native recorded units; not a calibrated photon/electron conversion"
+    },
+    {
+      "key": "detector_Voltage",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/DetectorSettings/Voltage",
+      "scope": "channel",
+      "unit_policy": "native recorded units; not a calibrated photon/electron conversion"
+    },
+    {
+      "key": "detector_Detector_Id",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/DetectorSettings/Detector/@Id",
+      "scope": "channel",
+      "unit_policy": "native recorded units; not a calibrated photon/electron conversion"
+    },
+    {
+      "key": "laser_Wavelength",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LightSourcesSettings/LightSourceSettings/Wavelength",
+      "scope": "channel",
+      "unit_policy": "nm"
+    },
+    {
+      "key": "laser_Attenuation",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LightSourcesSettings/LightSourceSettings/Attenuation",
+      "scope": "channel",
+      "unit_policy": "recorded fraction; not mW"
+    },
+    {
+      "key": "laser_Transmission",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LightSourcesSettings/LightSourceSettings/Transmission",
+      "scope": "channel",
+      "unit_policy": "recorded fraction; not mW"
+    },
+    {
+      "key": "laser_LightSource_Id",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LightSourcesSettings/LightSourceSettings/LightSource/@Id",
+      "scope": "channel",
+      "unit_policy": "identifier"
+    },
+    {
+      "key": "scan_PixelTime",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/PixelTime",
+      "scope": "channel",
+      "unit_policy": "seconds, plus original value"
+    },
+    {
+      "key": "scan_FrameTime",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/FrameTime",
+      "scope": "channel",
+      "unit_policy": "seconds, plus original value"
+    },
+    {
+      "key": "scan_Averaging",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/Averaging",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_AveragingMode",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/AveragingMode",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_AveragingMethod",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/AveragingMethod",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_ScanSpeed",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/ScanSpeed",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_ScanDirection",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/ScanDirection",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_ZoomX",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/ZoomX",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_ZoomY",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/ZoomY",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_SampleOffsetX",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/SampleOffsetX",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_SampleOffsetY",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/SampleOffsetY",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_SampleRotation",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/SampleRotation",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_LineStep",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/LineStep",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "scan_ScanningMode",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/LaserScanInfo/ScanningMode",
+      "scope": "channel",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "objective_LensNA",
+      "source_path": "/ImageDocument/Metadata/Information/Instrument/Objectives/Objective/LensNA",
+      "scope": "objective linked to image",
+      "unit_policy": "dimensionless or categorical"
+    },
+    {
+      "key": "objective_NominalMagnification",
+      "source_path": "/ImageDocument/Metadata/Information/Instrument/Objectives/Objective/NominalMagnification",
+      "scope": "objective linked to image",
+      "unit_policy": "dimensionless or categorical"
+    },
+    {
+      "key": "objective_Immersion",
+      "source_path": "/ImageDocument/Metadata/Information/Instrument/Objectives/Objective/Immersion",
+      "scope": "objective linked to image",
+      "unit_policy": "dimensionless or categorical"
+    },
+    {
+      "key": "objective_ImmersionRefractiveIndex",
+      "source_path": "/ImageDocument/Metadata/Information/Instrument/Objectives/Objective/ImmersionRefractiveIndex",
+      "scope": "objective linked to image",
+      "unit_policy": "dimensionless or categorical"
+    },
+    {
+      "key": "objective_Name",
+      "source_path": "/ImageDocument/Metadata/Information/Instrument/Objectives/Objective/@Name",
+      "scope": "objective linked to image",
+      "unit_policy": "dimensionless or categorical"
+    },
+    {
+      "key": "z_StartPosition",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Z/StartPosition",
+      "scope": "file Z specification",
+      "unit_policy": "native plus checked relation to scale Z"
+    },
+    {
+      "key": "z_Positions_Interval_Start",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Z/Positions/Interval/Start",
+      "scope": "file Z specification",
+      "unit_policy": "native plus checked relation to scale Z"
+    },
+    {
+      "key": "z_Positions_Interval_Increment",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Z/Positions/Interval/Increment",
+      "scope": "file Z specification",
+      "unit_policy": "native plus checked relation to scale Z"
+    },
+    {
+      "key": "z_XYZHandedness",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Z/XYZHandedness",
+      "scope": "file Z specification",
+      "unit_policy": "native plus checked relation to scale Z"
+    },
+    {
+      "key": "z_ZAxisDirection",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Z/ZAxisDirection",
+      "scope": "file Z specification",
+      "unit_policy": "native plus checked relation to scale Z"
+    },
+    {
+      "key": "scene_Index",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/S/Scenes/Scene/@Index",
+      "scope": "scene",
+      "unit_policy": "native coordinate string or identifier"
+    },
+    {
+      "key": "scene_Name",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/S/Scenes/Scene/@Name",
+      "scope": "scene",
+      "unit_policy": "native coordinate string or identifier"
+    },
+    {
+      "key": "scene_CenterPosition",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/S/Scenes/Scene/CenterPosition",
+      "scope": "scene",
+      "unit_policy": "native coordinate string or identifier"
+    },
+    {
+      "key": "scene_RegionId",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/S/Scenes/Scene/RegionId",
+      "scope": "scene",
+      "unit_policy": "native coordinate string or identifier"
+    },
+    {
+      "key": "plane_AcquisitionTime",
+      "source_path": "/METADATA/Tags/AcquisitionTime",
+      "scope": "subblock / plane",
+      "unit_policy": "ISO timestamp as recorded"
+    },
+    {
+      "key": "plane_FocusPosition",
+      "source_path": "/METADATA/Tags/FocusPosition",
+      "scope": "subblock / plane",
+      "unit_policy": "preserve native; relative focus scale cross-checked to scale Z"
+    },
+    {
+      "key": "plane_StageXPosition",
+      "source_path": "/METADATA/Tags/StageXPosition",
+      "scope": "subblock / plane",
+      "unit_policy": "preserve native; relative focus scale cross-checked to scale Z"
+    },
+    {
+      "key": "plane_StageYPosition",
+      "source_path": "/METADATA/Tags/StageYPosition",
+      "scope": "subblock / plane",
+      "unit_policy": "preserve native; relative focus scale cross-checked to scale Z"
+    },
+    {
+      "key": "plane_RoiCenterOffsetX",
+      "source_path": "/METADATA/Tags/RoiCenterOffsetX",
+      "scope": "subblock / plane",
+      "unit_policy": "preserve native; relative focus scale cross-checked to scale Z"
+    },
+    {
+      "key": "plane_RoiCenterOffsetY",
+      "source_path": "/METADATA/Tags/RoiCenterOffsetY",
+      "scope": "subblock / plane",
+      "unit_policy": "preserve native; relative focus scale cross-checked to scale Z"
+    },
+    {
+      "key": "plane_RoiRotation",
+      "source_path": "/METADATA/Tags/RoiRotation",
+      "scope": "subblock / plane",
+      "unit_policy": "preserve native; relative focus scale cross-checked to scale Z"
+    },
+    {
+      "key": "hardware_ExposureTime",
+      "source_path": "/ImageDocument/Metadata/HardwareSetting/ParameterCollection/ExposureTime",
+      "scope": "hardware snapshot",
+      "unit_policy": "unresolved context"
+    },
+    {
+      "key": "global_detector_offset",
+      "source_path": "/ImageDocument/Metadata/Information/Instrument/Detectors/Detector/Offset",
+      "scope": "instrument definition",
+      "unit_policy": "native"
+    },
+    {
+      "key": "hardware_NoiseFilter",
+      "source_path": "/ImageDocument/Metadata/HardwareSetting/ParameterCollection/NoiseFilter",
+      "scope": "hardware snapshot",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "hardware_NoiseFilterThreshold",
+      "source_path": "/ImageDocument/Metadata/HardwareSetting/ParameterCollection/NoiseFilterThreshold",
+      "scope": "hardware snapshot",
+      "unit_policy": "as recorded"
+    },
+    {
+      "key": "processing_history",
+      "source_path": "/ImageDocument/Metadata/Information/Processing",
+      "scope": "file",
+      "unit_policy": "XML content"
+    },
+    {
+      "key": "channel_processing",
+      "source_path": "/ImageDocument/Metadata/Information/Image/Dimensions/Channels/Channel/DetectorSettings/Processing",
+      "scope": "channel",
+      "unit_policy": "XML content"
+    }
+  ],
+  "distribution_scope": "METHOD_DEFINITION_ONLY"
+}

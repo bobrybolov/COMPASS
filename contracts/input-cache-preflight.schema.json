@@ -1,0 +1,408 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:compass:input-copy-preflight:1",
+  "description": "Declared copy selection plus local destination observation only; semantic original-plan/context/capacity checks mandatory. No reservation or copy grant.",
+  "$defs": {
+    "Plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "namespace_id",
+        "biological_project_id",
+        "environment_kind",
+        "source_fingerprint",
+        "input_manifest_revision",
+        "source_root",
+        "source_root_identity",
+        "source_record",
+        "expected_sha256",
+        "destination_root",
+        "destination_root_identity",
+        "max_file_bytes",
+        "chunk_bytes",
+        "max_step_bytes",
+        "destination_reserve_bytes",
+        "execution_generation"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "input-cache-copy-plan/1"
+        },
+        "namespace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "biological_project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC"
+          ]
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "input_manifest_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_root": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 4096
+        },
+        "source_root_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "device",
+            "inode"
+          ],
+          "properties": {
+            "device": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inode": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "source_record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "relative_path",
+            "kind",
+            "eligibility",
+            "reason",
+            "identity"
+          ],
+          "properties": {
+            "relative_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "const": "FILE"
+            },
+            "eligibility": {
+              "const": "ELIGIBLE"
+            },
+            "reason": {},
+            "identity": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "device",
+                "inode",
+                "size_bytes",
+                "mtime_ns",
+                "ctime_ns"
+              ],
+              "properties": {
+                "device": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "inode": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "mtime_ns": {
+                  "type": "integer"
+                },
+                "ctime_ns": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "expected_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destination_root": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 4096
+        },
+        "destination_root_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "device",
+            "inode"
+          ],
+          "properties": {
+            "device": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inode": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "max_file_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "chunk_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8388608
+        },
+        "max_step_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 268435456
+        },
+        "destination_reserve_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "execution_generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "workspace_revision",
+        "expected_registry_revision",
+        "plans"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "input-copy-preflight-request/1"
+        },
+        "workspace_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expected_registry_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "plans": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/Plan"
+          }
+        }
+      }
+    },
+    "Capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "selected_file_count",
+        "declared_source_bytes",
+        "reusable_bytes",
+        "reuse_evaluation",
+        "requested_destination_reserve_bytes",
+        "copy_metadata_reserve_bytes",
+        "required_free_bytes",
+        "observed_available_bytes",
+        "qualification"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "CAPACITY_OBSERVED_SUFFICIENT",
+            "BLOCKED_LOCAL_STORAGE_CAPACITY"
+          ]
+        },
+        "selected_file_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "declared_source_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reusable_bytes": {
+          "const": 0
+        },
+        "reuse_evaluation": {
+          "const": "NOT_PERFORMED"
+        },
+        "requested_destination_reserve_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "copy_metadata_reserve_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_free_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_available_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qualification": {
+          "const": "OBSERVATION_ONLY_NO_RESERVATION"
+        }
+      }
+    },
+    "Physical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filesystem",
+        "root_identity",
+        "root_binding",
+        "mount_read_only"
+      ],
+      "properties": {
+        "filesystem": {
+          "enum": [
+            "ext4",
+            "xfs",
+            "btrfs"
+          ]
+        },
+        "root_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "device",
+            "inode"
+          ],
+          "properties": {
+            "device": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inode": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "root_binding": {
+          "const": "PATH_DEVICE_INODE_NOT_ATOMIC_RESERVATION"
+        },
+        "mount_read_only": {
+          "const": false
+        }
+      }
+    },
+    "Preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request",
+        "request_sha256",
+        "plan_sha256s",
+        "physical_destination",
+        "capacity",
+        "copy_execution",
+        "source_io",
+        "source_registration",
+        "worker_admission",
+        "current_original_source_freshness",
+        "input_manifest_validation",
+        "unselected_scope",
+        "biological_assignment",
+        "native_reader",
+        "scientific_execution",
+        "quota_and_future_space"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "input-copy-preflight/1"
+        },
+        "request": {
+          "$ref": "#/$defs/Request"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "plan_sha256s": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "physical_destination": {
+          "$ref": "#/$defs/Physical"
+        },
+        "capacity": {
+          "$ref": "#/$defs/Capacity"
+        },
+        "copy_execution": {
+          "const": "NOT_RUN"
+        },
+        "source_io": {
+          "const": "NOT_RUN"
+        },
+        "source_registration": {
+          "const": "NOT_PERFORMED"
+        },
+        "worker_admission": {
+          "const": "NOT_GRANTED"
+        },
+        "current_original_source_freshness": {
+          "const": "NOT_REVALIDATED"
+        },
+        "input_manifest_validation": {
+          "const": "DECLARATION_ONLY"
+        },
+        "unselected_scope": {
+          "const": "NOT_EVALUATED"
+        },
+        "biological_assignment": {
+          "const": "NOT_VERIFIED_BY_PREFLIGHT"
+        },
+        "native_reader": {
+          "const": "NOT_RUN"
+        },
+        "scientific_execution": {
+          "const": "NOT_RUN"
+        },
+        "quota_and_future_space": {
+          "const": "NOT_ESTABLISHED"
+        }
+      }
+    }
+  }
+}

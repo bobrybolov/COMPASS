@@ -1,0 +1,300 @@
+{
+  "contract_id": "CZI63X-ANNSET-001-EVAL",
+  "revision": "0.7",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "comparison": "A base-unprocessed, B same base-prepared, C fine-tuned3orientation-prepared, each versus the same frozen GT. Planned paired effects: B−A processing and C−B training; GT is not another model.",
+  "reference_model": {
+    "package": "cellpose",
+    "version": "4.2.1.1",
+    "model_name": "cpsam_v2",
+    "model_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+    "model_revision": "7c61431b5fbb078f3296754bd15d9f51b320f837",
+    "device_for_current_environment": "CPUfloat32",
+    "channels": "[target,0,0]",
+    "diameter": null,
+    "normalization": "P1 to P99.8 over the entire scene/channel stack, valid coverage only; same bounds for all Z; normalize=False in Cellpose after external normalization; degenerate range => NOT_SCORABLE",
+    "no_style_vector_scoring": true
+  },
+  "fine_tuned_model": "One target-specific final checkpoint per requested target, starting from the pinned cpsam_v2 weights; checkpoint, seed, training data and configuration hashes required.",
+  "evaluation_set": {
+    "stacks_per_target": 4,
+    "target_tasks": 3,
+    "physical_scenes": 4,
+    "source_units": "Four source-disjoint checking units if identity linkage supports that count; biological independence remains unknown without a specimen registry.",
+    "role": "CHECK_LOCKED, never part of fine-tuning or epoch/threshold selection.",
+    "window": "Intact accepted contiguous Z core, full 512x512 XY. Inference may use the same observed halo in both models; only the frozen core is scored."
+  },
+  "same_for_both_models": [
+    "the exact working-image bytes and normalization",
+    "source Z, XY map, physical spacing and observed halo",
+    "3D inference method",
+    "cell-probability threshold",
+    "diameter/rescale policy",
+    "3D flow smoothing and dynamics iterations",
+    "physical-size filtering and border policy",
+    "device and float32 numerical profile",
+    "GT labels and fixed valid-support map",
+    "instance matcher and evaluation thresholds",
+    "route_id/revision/profile, actual-grid sampling plan and TRAIN-frozen D or link reference",
+    "logit basis and applicable route-specific QC profile"
+  ],
+  "only_planned_difference": "PREPARATION_AB: signal-input preparation under the same normalization algorithm at unchanged base weights. FINETUNING_BC: weights only with identical prepared/normalized inputs.",
+  "GT": {
+    "source": "Human-corrected model-assisted 3D instance reference following ANN3D-001 0.1, with full core/background review and global ID linkage.",
+    "targets": {
+      "488_soma": "Neuronal somas, not all labelled neurites",
+      "647_soma": "Neuronal somas",
+      "DAPI_nucleus": "All cell nuclei"
+    },
+    "test_blinding": "Superseded: baseline-family CP4 prelabels are shown on CHECK under the user-requested annotation route. Fine-tuned predictions remain hidden until reference freeze. This is not a blind reference independent of the baseline family.",
+    "freeze": "Freeze edited reference/support/topology before fine-tuned predictions are shown and before paired model evaluation; do not correct labels based on which model wins. The new A/B/C contrast does not authorize re-editing GT after observing which input/weights wins.",
+    "ambiguity": "Unknown pixels cannot be treated as background. A qualified ignore-mask matcher is required if ignored support is used; otherwise mark the affected metrics unsupported rather than silently changing labels.",
+    "boundary": "The core and truncation policy are fixed before predictions. Visible censored fragments stay flagged and are reported separately; do not remove difficult objects after seeing predictions.",
+    "human_variability": "A single reference annotation does not estimate inter-annotator variability or provide an absolute biological truth.",
+    "evidence_class": "HUMAN_CORRECTED_MODEL_ASSISTED_REFERENCE",
+    "anchoring_bias": "Anchoring and shared model omissions may favor the base or affect both estimates. Complete YX review mitigates this risk but does not measure or eliminate it. Fine-tuned predictions remain hidden until reference freeze.",
+    "processing_view_bias": "Reference was model-assisted with baseline-family prelabels and prepared viewing under the established route. It is not independently blind to all processing/model variants. Freeze before inspecting the new contrast outcomes; do not alter GT/parameters to favor an arm."
+  },
+  "instance_matching": {
+    "space": "3D instance labels on the same frozen acquired grid and valid support; no 2D projection or comparison of arbitrary numeric label IDs.",
+    "IoU": "IoU(g,p)=V(g intersect p)/V(g union p). On a uniform common grid the voxel volume cancels. Missing or nonuniform sampling is not silently treated as uniform.",
+    "matching": "At each t in [0.50,0.75], maximize the number of one-to-one GT/prediction pairs with IoU>=t; among equal-cardinality solutions maximize total matched IoU.",
+    "counts": "TP=matched pairs; FN=N_GT-TP; FP=N_pred-TP. A split cannot create several true positives for one GT object."
+  },
+  "metrics": {
+    "primary": "3D Cellpose-style AP50=TP/(TP+FP+FN), paired per checking stack; not confidence-ranked detection mAP.",
+    "secondary": [
+      "AP75 under the same matching",
+      "precision TP/(TP+FP)",
+      "recall TP/(TP+FN)",
+      "median matched IoU with the matched-object count",
+      "signed and absolute predicted object-count error",
+      "split and merge rates under the frozen overlap graph"
+    ],
+    "split_merge_graph": "Add an edge if intersection/min(V_GT,V_pred)>=0.20. GT degree>1 flags a split; prediction degree>1 flags a merge. Report per-object rates and counts. This is a frozen descriptive engineering rule, not the IoU TP matcher.",
+    "no_pixel_accuracy_primary": "Background-dominated pixel accuracy and model-model agreement do not establish object segmentation accuracy.",
+    "negative_volumes": "GT-empty checking stacks remain in the report with FP count and FP per observed core volume. Per-stack positive-object AP is N/A; do not invent a perfect score for empty agreement or drop negative volumes.",
+    "positive_stack_macro": "For both models use the same GT-positive checking-stack subset, with equal stack weights and explicit numeric/total counts. No source is removed because a prediction is empty.",
+    "all_stack_micro": "Additionally sum TP,FP,FN over all four checking stacks, including FP in GT-empty stacks. If the total denominator is zero, AP is null with an explicit reason.",
+    "undefined": "Zero denominators in precision/recall/matching summaries give null and a reason; never zero-impute a missing result.",
+    "split_merge_extension": {
+      "domain": "The same frozen full acquired CHECK core/valid-ignore and truncation policy as current P14 evaluation 0.6 (matching definitions inherited unchanged); no new model-dependent guard or candidate-driven exclusion. Boundary/censored strata stay explicit. Measurement guard rules do not delete hard checking objects after predictions. No new arm-dependent checking crop or exclusion.",
+      "graph": "Add an edge if intersection/min(V_GT,V_pred)>=0.20. GT degree>1 flags a split; prediction degree>1 flags a merge. Report per-object rates and counts. This is a frozen descriptive engineering rule, not the IoU TP matcher.",
+      "definitions": {
+        "N_split_GT": "Number of GT object nodes with degree>1.",
+        "N_merge_pred": "Number of prediction nodes with degree>1.",
+        "S_excess": "sum over GT nodes max(degree-1,0).",
+        "M_excess": "sum over prediction nodes max(degree-1,0).",
+        "split_fraction": "N_split_GT/N_GT; zero GT denominator => null.",
+        "merge_fraction_pred": "N_merge_pred/N_pred; zero predicted denominator => null.",
+        "merge_per100_GT": "100*N_merge_pred/N_GT, paired fixed-GT scale; this is a count per 100 GT, not necessarily a bounded percentage.",
+        "event_components": "Connected graph components with any split/merge node. Type SPLIT, MERGE or MIXED; one connected component is one localization event, even if it contributes to both node-based metrics.",
+        "VI_split_bits": "H(P|G) on the entire identical frozen valid core, using physical-volume contingency weights and log2. Include label 0 on both sides; exclude only predeclared unknown support. Lower is better. Background occupancy is reported because it can dilute this voxel-weighted metric.",
+        "VI_merge_bits": "H(G|P) on that same core, with GT first and prediction second. Lower is better. No averaging with split bits into the primary AP score."
+      },
+      "interpretation": "These are GT-supported descriptive overlap-rule errors, not infallible biological truth. The 0.20 engineering edge can flag incidental intersections; preserve it unchanged from current P14 evaluation 0.6 (matching definitions inherited unchanged) and publish overlap edges/volumes for audit. VI also responds to boundary/foreground/background differences and compares partitions: a uniform one-object GT versus a uniform empty prediction can have VI=0 despite complete foreground failure. AP/FP/FN therefore remain mandatory.",
+      "false_negatives_and_empty": "Always show AP50/AP75, TP/FP/FN, N_GT/N_pred and signed/absolute count error beside split/merge. An empty prediction can have zero split/merge nodes while missing every object; it must never be called improved from fewer flags. Missing computation is not an empty prediction. GT-empty volumes retain FP and are handled under the existing AP contract.",
+      "candidate_check": "On fully evaluable CHECK events only, associate a candidate with a same-type GT-supported graph event if their implicated prediction-ID sets intersect. Report supported_candidate_fraction (supported candidates / evaluable candidates) and GT_error_event_coverage (distinct GT error events covered / evaluable GT events), with atomic event deduplication. These are candidate-yield/coverage diagnostics, not calibrated probabilities or a replacement for instance matching. Unknown/background/censored support is not a false candidate.",
+      "paired_effect": "For each frozen CHECK source/target, show A,B,C against the same GT; contrast B−A isolates processing in the fixed input pipeline, C−B isolates weights. Preserve the original graph/VI/AP definitions and all denominator/empty-case rules.",
+      "uncertainty": "Independent N remains at most four source units per channel. Event counts, tiles, objects and Z planes are correlated observations within a source; no bootstrap over tiles as if they were biological replicates.",
+      "no_feedback": "CHECK does not select candidate thresholds, model checkpoint, preprocessing or inference settings. Low candidate rate is not an adoption criterion. Preserve the baseline-family model-assisted GT limitation."
+    }
+  },
+  "paired_effect": {
+    "formula": "Per fixed CHECK source/channel: Delta_preparation=AP_B−AP_A; Delta_training=AP_C−AP_B; report100×Delta as percentage points. Existing base-vs-fine-tuned entries now mean prepared B versus prepared C.",
+    "publish": [
+      "all four stack rows per target, including undefined/negative cases",
+      "base and fine-tuned metrics",
+      "paired deltas",
+      "mean and median delta with the same valid-pair denominator",
+      "minimum delta / largest deterioration",
+      "counts improved, unchanged and worsened",
+      "micro-AP including all-stack false positives",
+      "actual per-stack suitability rating and coverage"
+    ],
+    "units": "AP is in [0,1]; 100*Delta is percentage points. A change 0.60 to 0.70 is +10 percentage points, not +10 percent relative.",
+    "channels": "Report the three target tasks separately. Do not pool 12 channel results as 12 independent sources or allow DAPI object counts to dominate soma results.",
+    "between_model_overlap": "Base-vs-fine-tuned overlap can be a diagnostic only; models can agree with each other and both be wrong against GT.",
+    "candidate_caution": "Outside fixed GT only diagnostics are available; fewer candidates or a changed QC state are not accuracy. AB controls cover the project but cannot create GT accuracy outside CHECK."
+  },
+  "uncertainty": {
+    "independent_n": "At most four source units per target in the checking split; never 36 independent Z planes at a nine-plane core, and never one independent observation per visible object-section.",
+    "main_evidence": "Per-stack paired outcomes, effect size, range and worst-case deterioration. A detailed error inventory is possible; a precise population-level accuracy estimate is not promised.",
+    "optional_intervals": "If descriptive paired bootstrap intervals are shown, resample independent source units, keeping both models and their full volumes paired. With only four units these intervals are fragile and are not qualification evidence.",
+    "exact_sign_test_example": "If four independent non-tied stack effects are all positive, a two-sided exact sign test gives 2*(1/2)^4=0.125. This illustrative limit is not a computed p-value for this dataset or a statement about every possible statistical test.",
+    "annotation_units": "Many masks improve description within a stack, not the independent-file sample size. Source/animal correlation may further reduce independent support.",
+    "training_variability": "One frozen fine-tuning run per target measures those checkpoints; training-seed variability is not estimated.",
+    "subgroups": "No treatment/timepoint/acquisition-subgroup generalization claim from four checking units."
+  },
+  "selection_bias": {
+    "frozen_before_training": "Rank, window, selected sources, split and GT-support policy are frozen before fine-tuning.",
+    "base_dependent_rating": "Suitability was generated using base cpsam_v2. The study therefore evaluates the frozen rating-selected window pipeline, not an unbiased sample of all original images.",
+    "no_feedback": "Do not recompute membership or Z windows using fine-tuned predictions or checking errors. Unranked/no-candidate entries are not silently represented.",
+    "domain": "Conclusions apply to the six-stack experiment and its rated, prepared, selected-window domain; no automatic transfer to other experiments or the full original Z range.",
+    "model_assisted_check_reference": "Anchoring and shared model omissions may favor the base or affect both estimates. Complete YX review mitigates this risk but does not measure or eliminate it. Fine-tuned predictions remain hidden until reference freeze."
+  },
+  "training_and_testing": {
+    "TRAIN_only": "Two annotated volumes per target; acquired YX + all automatic ZX/ZY sections from these volumes only. Balance source and orientation. Derived sections are correlated examples, not additional independent sources.",
+    "CHECK_never_epoch_monitor": "No CHECK labels passed as train_seg.test_data/test_dir; no early stopping, checkpoint or threshold selection on CHECK.",
+    "predeclare": "Training duration, learning rate, normalization, seed, final checkpoint rule and inference settings must be frozen without CHECK results. No training-settings sweep is launched here.",
+    "failure": "If checking fails or is inconclusive, report it. Do not silently replace the checking stacks or raise the annotation budget. If CHECK outcomes guide a revised model, that check becomes development evidence and a new unused holdout is needed for independent confirmation."
+  },
+  "decision": {
+    "scope": "A small paired model-adaptation experiment; not an automatic scientific or product acceptance.",
+    "accuracy_thresholds": "The user has not specified numeric scientific performance thresholds. None are invented or inferred from rating.",
+    "possible_outcomes": [
+      "consistent improvement on these checking stacks",
+      "mixed effect / improvement with deterioration on some stacks",
+      "no observed improvement",
+      "worse result",
+      "insufficient/unsupported evidence"
+    ],
+    "no_claim_of_sufficiency": "Six stacks are an accepted annotation budget, not a guarantee of sufficient training diversity or precise validation."
+  },
+  "future_outputs": [
+    "frozen_GT_manifest.json",
+    "model_and_inference_manifest.json",
+    "per_stack_model_vs_GT.csv",
+    "paired_deltas.csv",
+    "per_channel_summary.json",
+    "negative_and_censored_cases.json",
+    "evaluation_report.html",
+    "split_merge_profile.json",
+    "object_candidate_evidence.jsonl",
+    "candidate_events.jsonl",
+    "candidate_regions.jsonl",
+    "subvolume_QC_grid.json",
+    "paired_model_topology.jsonl",
+    "GT_overlap_edges.jsonl",
+    "GT_split_merge_events.jsonl",
+    "per_CHECK_stack_split_merge_metrics.jsonl",
+    "paired_split_merge_deltas.jsonl",
+    "candidate_yield_and_coverage.json",
+    "candidate_audit_QC.json",
+    "experiment_arm_manifest.json",
+    "arm_input_and_normalization_manifest.json",
+    "per_arm_inference_and_measurement_ledger.jsonl",
+    "AB_paired_scene_measurements.jsonl",
+    "AB_processing_deltas.jsonl",
+    "BC_training_deltas.jsonl",
+    "per_CHECK_three_arm_metrics.jsonl",
+    "per_CHECK_contrast_deltas.jsonl",
+    "priority_QC_by_arm.json",
+    "priority_QC_AB_transitions.json",
+    "arm_pair_coverage_and_missing.json",
+    "product_vs_comparison_completion.json"
+  ],
+  "execution": "Publish this proposed protocol and explicit successor contracts only; no mask-array I/O, CZI processing, model execution or environment change.",
+  "created_moscow": "2026-10-20",
+  "supersedes": {
+    "revision": "0.6",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/10_Measurements_v0.6/model_evaluation_contract_v0_6.json",
+    "sha256": "88627a6e6fada50032be316a16f06324e9faec806fc1699f14509cf62521c9db",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "inference_route": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "optional": "SLICE_2D_STITCH_ANISOTROPIC",
+    "per_target": "Same actual target-specific cpsam_v2 checkpoint, frozen recipe/profile and plan for all compared weights. Dense 3-orientation reference retained for qualification; route changes create a new generation.",
+    "normalization": "External stack normalization once on declared support; O06 unresolved remains blocked.",
+    "human_linkage": "Human GT identity linkage is separate from automatic prediction profile linking.",
+    "qualification": "No route activated by publication; stitch parameters unset => BLOCKED_STITCH_PROFILE; no silent model/device/default/route fallback."
+  },
+  "split_merge_audit_file": "split_merge_protocol_v0_4.json",
+  "priority_scene_QC_comparison": {
+    "support": "The same four frozen CHECK scenes for priority488; same input/window/QC profile, no deletion of a scene because either model fails or is empty.",
+    "outputs": "4x4 base-state by fine-tuned-state count matrix and every paired row; report FAIL->PASS, PASS->FAIL, resolved/unresolved and unchanged explicitly. Only PASS/FAIL decisive transitions may be described as improvement/deterioration of operational QC; a change to UNKNOWN is not improvement.",
+    "accuracy_context": "Publish AP/FP/FN and GT split/merge for all paired scenes beside the transition matrix; QC improvement is not synonymous with accuracy improvement. No threshold/model selection from CHECK."
+  },
+  "priority_QC_file": "priority_object_scene_QC_v0_4.json",
+  "same_for_both_models_applies_to": "FINETUNING_BC: exact input/normalization/plan and profile. PREPARATION_AB: same route/plan, same base weights, only signal-preparation pipeline changes. Separate route-method study with weights/input/GT frozen; never fold route deltas into BC.",
+  "planned_contrasts": [
+    {
+      "contrast_id": "PREPARATION_AB",
+      "source_arm": "A_BASE_UNPROCESSED",
+      "destination_arm": "B_BASE_PREPARED",
+      "meaning_ru": "Эффект обработки при неизменных исходных весах cpsam_v2",
+      "only_factor": "Input signal preparation under the same deterministic normalization policy, including its data-derived bound recalculation. Same base checkpoint bytes; inference geometry/profile/runtime are identical.",
+      "GT_scope": "Four frozen CHECK scenes per channel.",
+      "project_scope": "All expected matching project scenes/targets for descriptive measurements/QC/candidates."
+    },
+    {
+      "contrast_id": "FINETUNING_BC",
+      "source_arm": "B_BASE_PREPARED",
+      "destination_arm": "C_FT3ORI_PREPARED",
+      "meaning_ru": "Эффект дообучения на уже обработанных изображениях",
+      "only_factor": "Network weights. Exact prepared input bytes and resolved normalization bounds/support reused between B and C; same inference/measurement/QC settings.",
+      "GT_scope": "The same four frozen CHECK scenes per channel.",
+      "project_scope": "All expected matching scenes available for descriptive differences; formal accuracy remains CHECK-only."
+    }
+  ],
+  "arm_registry": [
+    {
+      "arm_id": "A_BASE_UNPROCESSED",
+      "label_ru": "A · исходная cpsam_v2, без обработки сигнала",
+      "model_role": "BASE_PRETRAINED",
+      "preparation_role": "NO_ADDITIONAL_SIGNAL_PREPARATION",
+      "checkpoint_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+      "primary_product": false,
+      "scope": "All expected project files/scenes/three target channels in the frozen window; control arm."
+    },
+    {
+      "arm_id": "B_BASE_PREPARED",
+      "label_ru": "B · та же исходная cpsam_v2, с обработкой",
+      "model_role": "BASE_PRETRAINED",
+      "preparation_role": "PREPARATION_2.1_WORKING",
+      "checkpoint_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+      "primary_product": false,
+      "scope": "The same full expected project universe; processing control and frozen reference for fine-tuning comparison."
+    },
+    {
+      "arm_id": "C_FT3ORI_PREPARED",
+      "label_ru": "C · дообученные YX/ZX/ZY модели, с обработкой",
+      "model_role": "TARGET_FINETUNED_THREE_ORIENTATION",
+      "preparation_role": "PREPARATION_2.1_WORKING",
+      "checkpoint_sha256": null,
+      "checkpoint_resolution": "Resolve actual frozen target-specific checkpoints from target_specific_finetuned_checkpoints; never substitute base hash",
+      "primary_product": true,
+      "scope": "PRIMARY PRODUCT: all expected files/scenes and AF488/AF647/DAPI in the frozen project; no rating/QC scene exclusion."
+    }
+  ],
+  "processing_comparison_file": "processing_comparison_protocol_v0_3.json",
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "preparation_compatibility": {
+    "required": "Common declared P05 3.0 W/function/reference lineage for paired models, plus same O06 normalization policy.",
+    "no_GT": "Image-only tests or P28 do not establish mask accuracy; existing GT/support and locked CHECK needed.",
+    "thresholds": "No fitted processing thresholds on CHECK; original model metrics/matcher preserved."
+  },
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P14",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

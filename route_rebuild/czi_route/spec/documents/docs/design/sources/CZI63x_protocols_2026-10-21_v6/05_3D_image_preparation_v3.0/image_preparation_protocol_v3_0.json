@@ -1,0 +1,172 @@
+{
+  "protocol_id": "CZI63X-ENH3D-001",
+  "revision": "3.0",
+  "automation": {
+    "mode": "Fully automatic application using validated upstream input and automatically supplied window",
+    "human_parameter_selection": false,
+    "manual_GT_required": false,
+    "human_review_gate": false,
+    "human_viewing_required": false,
+    "human_approval_required": false,
+    "human_window_selection_required": false,
+    "opens_GUI": false,
+    "method_candidates": false,
+    "comparative_runs": false,
+    "parameter_sweep": false,
+    "objective_maximization_of_Q_or_counts": false,
+    "identity_semantics": "Only documented constant/missing-support/fallback stages; actual reasons and no-effect are saved. No hidden q-product attenuating strong output.",
+    "internal_optimization": "One frozen SPITFIR problem per observed XY with400 iterations; no parameter search, Q optimization or automatic retry with another strength."
+  },
+  "permissions_and_exclusions": {
+    "image_operations_only": true,
+    "mask_array_read": false,
+    "mask_array_write": false,
+    "new_CP4_inference": false,
+    "mask_generation": false,
+    "mask_geometry_recalculation": false,
+    "mask_resampling": false,
+    "mask_morphology": false,
+    "mask_size_filtering": false,
+    "mask_Z_stitching": false,
+    "mask_editing": false,
+    "PSF": false,
+    "deconvolution": false,
+    "learned_restoration": false,
+    "Z_denoising": false,
+    "stored_Z_interpolation": false,
+    "on_the_fly_intensity_view_reslice": true,
+    "method_comparison": false,
+    "parameter_sweep": false,
+    "automatic_Q_ranking": false,
+    "empirical_Z_intensity_normalization": true,
+    "physical_attenuation_inference": false,
+    "Z_image_denoising": false,
+    "background_structure_suppression": false
+  },
+  "linear_order": [
+    "INPUT",
+    "CALIBRATED_NATIVE",
+    "SPITFIR_NATIVE",
+    "GAUSSIAN_XY_NATIVE",
+    "SOFT_Z_NATIVE",
+    "NORMALIZE_PRESENTATION_N",
+    "MCLAHE_NATIVE_PRESENTATION",
+    "XY512",
+    "RENDER_GEOMETRY",
+    "PUBLISH"
+  ],
+  "channel_profiles": {
+    "488_soma": {
+      "lambda_over_sigma": 0.75,
+      "SPITFIR_external_blend": 1.0,
+      "SPITFIR_iterations": 400,
+      "gaussian_D10_multiplier": 0.06,
+      "window_floor_um": 24.0,
+      "n_bins": 128,
+      "hist_clip_uniform_multiple": 3.0,
+      "presentation_blend": 0.6,
+      "soft_z_exponent": 0.5,
+      "soft_z_gain_limits": [
+        0.8,
+        1.25
+      ]
+    },
+    "647_soma": {
+      "lambda_over_sigma": 0.9,
+      "SPITFIR_external_blend": 1.0,
+      "SPITFIR_iterations": 400,
+      "gaussian_D10_multiplier": 0.06,
+      "window_floor_um": 24.0,
+      "n_bins": 128,
+      "hist_clip_uniform_multiple": 3.0,
+      "presentation_blend": 0.6,
+      "soft_z_exponent": 0.5,
+      "soft_z_gain_limits": [
+        0.8,
+        1.25
+      ]
+    },
+    "DAPI_nucleus": {
+      "lambda_over_sigma": 0.675,
+      "SPITFIR_external_blend": 1.0,
+      "SPITFIR_iterations": 400,
+      "gaussian_D10_multiplier": 0.06,
+      "window_floor_um": 12.0,
+      "n_bins": 128,
+      "hist_clip_uniform_multiple": 3.0,
+      "presentation_blend": 0.6,
+      "soft_z_exponent": 0.5,
+      "soft_z_gain_limits": [
+        0.8,
+        1.25
+      ]
+    }
+  },
+  "shared_parameters": {
+    "rho": 0.9,
+    "niter": 400,
+    "lambda_max": 0.02,
+    "n_bins": 128,
+    "minimum_noise_core_coverage": 0.8,
+    "gaussian_truncate": 4.0,
+    "gaussian_fallback_native_pixels": 0.5,
+    "soft_Z_min_valid": "max(3,floor(ncore/2)+1)",
+    "native_XY_square_tolerance": "max(1e-9um,1e-6*max(sx,sy))",
+    "numeric_underflow": "lambda<2^-126 -> identity; no arbitrary positive replacement",
+    "rounding": "Native XY kernels ceil; Z2ceil(H75/dz)+1; Gaussian radius floor(4sigma_px+.5). Save unrounded ratios.",
+    "defaults_status": "Provisional explicit strong research choices; no automatic scientific qualification."
+  },
+  "scalar_mask_contract": {
+    "read_arrays": false,
+    "write_arrays": false,
+    "generate_or_infer": false,
+    "recalculate_geometry": false,
+    "allowed": "Frozen scalar D10minor/D90equivalent/H75 and optional apparent wall_P10/gap_P10 with channel/stratum/reference hash and scientific status.",
+    "admission": "TRAIN/CALIBRATION frozen before use, compatible semantic target and acquisition/sampling stratum; DEVELOPMENT only exploratory; no CHECK/current predictions-derived fitting.",
+    "use": "Missing/rejected size reference -> deterministic explicit Gaussian/window fallbacks; no new masks or hidden inferred dimensions.",
+    "prohibited": "No centres, polygons, exclusion/protection regions, new object-size filter, Z association, mask interpolation, relabeling, split/merge, contour extraction or mask edits."
+  },
+  "representation_contract": {
+    "raw": "Original native CZI is unchanged and remains quantitative measurement authority.",
+    "working": "W after calibrated R -> SPITFIR -> GaussianXY -> softZ, in declared digital units. W512 uses one area map; subsequent model normalization independent.",
+    "presentation": "N/M/V are presentation only. N default covers all finite observed W extrema; V=.4N+.6M. Full-context minmax and padded operator are declared.",
+    "physical_view": "Display interpolation does not create acquired planes or alter native label coordinates. Source positions and censoring stay explicit.",
+    "intensity_bounds": "No inherited P05v2.2 fixed delta-to-R guarantee. Only g in[.8,1.25], finite stage ranges and author normalized M/V apply; working W can exceed original digital extrema after Z gain.",
+    "after_XY_bounds": "Each area-resampled W/V pixel is a convex footprint mean of its own native stage. Preserve stage ranges, not a false raw-ADU displacement bound.",
+    "no_morphology_claim": "Amplitude bounds do not guarantee topology, boundary location or biological fidelity."
+  },
+  "technical_checks": [
+    "Metadata/channel/source/window consistency before and after reading",
+    "No finite-value replacement or silent dropping of Z",
+    "Exact C++ buffer-axis round trip including rectangular arrays",
+    "Frozen original kernel hashes and one stack affine transform",
+    "Record every actual scalar, fallback, cap and identity reason",
+    "Working/presentation roles and units not confused",
+    "OME readback of CZYX, 512 shape, physical XY and observed Z",
+    "Source and existing masks/descriptor tables unchanged",
+    "No re-estimation from presentation or filtering loop",
+    "No method/Q/size/annotation-time comparison"
+  ],
+  "automatic_fault_policy": {
+    "missing_calibration": "Identity with reason; no measured shading claim",
+    "missing_mask_summary": "Explicit frozen-reference fallback; no inference, no fitted CHECK reference.",
+    "missing_noise": "SPITFIR identity and softZ identity where needed, explicit stage reasons; no claim of admitted noise or optical attenuation.",
+    "invalid_source_or_backend": "Block this entry with reason and continue other batch entries; never switch backend/operator silently",
+    "invalid_MCLAHE_result": "ERROR_MCLAHE for nonconstant input; no quiet disable/change of algorithm.",
+    "resume": "Only complete hash-valid stage outputs with identical source/window/mask-summary/profile/backend provenance are reusable",
+    "constant_input": "Measured constant W preserved in ADU; constant presentation0, no MCLAHE call; biological target presence UNKNOWN."
+  },
+  "adaptive_parameter_contract": {
+    "revision": "czi63x-adaptive-preparation-parameters/1.0",
+    "human_readable": "../ADAPTIVE_RULES_RU.md",
+    "reference_module": "../reference/adaptive_parameters.py",
+    "reference_sha256": "1628546cf93014a1ca8bb094b28dfd44fbf175aa5ecf311e4eff149d978ce337",
+    "schema": "../contracts/adaptive-preparation.schema.json",
+    "profile": "P05_ADAPTIVE_STRONG_1",
+    "profile_scope": "Research/preparation definition, qualification pending",
+    "numeric_inputs": "Actual per-stage descriptors and eligible frozen references; no arrays of labels.",
+    "full_observed_context": true,
+    "model_normalization_policy_unchanged": true
+  },
+  "distribution_scope": "METHOD_DEFINITION_ONLY"
+}

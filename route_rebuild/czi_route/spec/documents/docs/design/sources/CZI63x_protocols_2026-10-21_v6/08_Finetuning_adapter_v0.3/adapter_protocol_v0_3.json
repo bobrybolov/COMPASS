@@ -1,0 +1,333 @@
+{
+  "protocol_id": "CZI63X-FINETUNE-ADAPTER-001",
+  "revision": "0.3",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "created_moscow": "2026-10-20",
+  "title_ru": "Адаптер дообучения: автоматическая настройка, контроль 3D-качества и остановка",
+  "objective": "Select an early, near-best observed training exposure and learning-rate schedule using only the two TRAIN sources, then train the final per-target model on both. No universal optimum or numerical scientific acceptance is claimed.",
+  "requires": {
+    "annotation_protocol": {
+      "id": "CZI63X-ANN3D-001",
+      "revision": "0.3",
+      "sha256_resolution": "Exact current release protocol_registry.json by protocol family; avoids recursive embedded hash cycles."
+    },
+    "evaluation_contract": {
+      "id": "CZI63X-ANNSET-001-EVAL",
+      "revision": "0.7",
+      "sha256_resolution": "Exact current release protocol_registry.json by protocol family; avoids recursive embedded hash cycles."
+    }
+  },
+  "scope": {
+    "targets": {
+      "488_soma": "Neuronal somas; stain may also show neurites",
+      "647_soma": "Neuronal somas",
+      "DAPI_nucleus": "All cell nuclei, not a neuron-only label"
+    },
+    "physical_scenes": 6,
+    "TRAIN": 2,
+    "CHECK_LOCKED": 4,
+    "new_manual_annotations": 0,
+    "selection": "Frozen rating-only membership and split are unchanged.",
+    "current_action": "Protocol publication and synthetic scalar/math checks only. No image/mask/model arrays loaded; no environment changes, training, inference or background job changes."
+  },
+  "model": {
+    "package": "cellpose",
+    "version": "4.2.1.1",
+    "model_name": "cpsam_v2",
+    "model_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+    "model_revision": "7c61431b5fbb078f3296754bd15d9f51b320f837",
+    "device_for_current_environment": "CPUfloat32",
+    "channels": "[target,0,0]",
+    "diameter": null,
+    "normalization": "P1 to P99.8 over the entire scene/channel stack, valid coverage only; same bounds for all Z; normalize=False in Cellpose after external normalization; degenerate range => NOT_SCORABLE",
+    "no_style_vector_scoring": true
+  },
+  "inference_route": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "optional": "SLICE_2D_STITCH_ANISOTROPIC",
+    "per_target": "Same actual target-specific cpsam_v2 checkpoint, frozen recipe/profile and plan for all compared weights. Dense 3-orientation reference retained for qualification; route changes create a new generation.",
+    "normalization": "External stack normalization once on declared support; O06 unresolved remains blocked.",
+    "human_linkage": "Human GT identity linkage is separate from automatic prediction profile linking.",
+    "qualification": "No route activated by publication; stitch parameters unset => BLOCKED_STITCH_PROFILE; no silent model/device/default/route fallback."
+  },
+  "input_contract": {
+    "required": [
+      "Two frozen complete TRAIN 3D reference volumes per target",
+      "working image hashes and common external normalization",
+      "source-role and source-identity manifest",
+      "XY512/Z-core/halo transforms and physical spacings",
+      "human-corrected global-ID labels, valid/unknown maps, censoring flags and review coverage",
+      "section/component/global-ID mappings for acquired YX and all derived ZX/ZY",
+      "base-model hash and qualified runtime fingerprint",
+      "P05 3.0 adaptation-function/reference/domain/working-stage hashes; N/M/V excluded from model input"
+    ],
+    "role_firewall": "Training/inner-validation readers may open TRAIN artifacts only. CHECK membership may be read to enforce denial, but CHECK image/label arrays and metrics are inaccessible until final configuration/model freeze.",
+    "ranking_role": "Rating is provenance of frozen sample selection. It is not a target loss, stopping score or sample reweighting signal.",
+    "positive_support": "Both TRAIN source volumes must contain at least one resolved reference instance of the target for this symmetric adaptation protocol. If not, retain the negative data and report INSUFFICIENT_INNER_VALIDATION_SUPPORT; do not replace a scene or tune on CHECK.",
+    "data_integrity_failure": "Missing review/support, unsupported geometry/loss targets, bad hashes or source-role leakage block the affected target with an explicit reason."
+  },
+  "input_parameter_resolution": {
+    "metadata": "Resolve spacing, anisotropy, observed vs virtual Z, per-orientation dimensions and valid padding from frozen metadata/geometry; no new image preprocessing.",
+    "image_descriptors": "Use valid support, signal range and known background to detect degenerate inputs and qualify resource/flow caches. Preserve frozen stack P1/P99.8 normalization and normalize=False; no per-tile renormalization.",
+    "mask_descriptors": "Compute actual corrected-GT counts, physical diameter/bounding-box distributions, foreground coverage, censored/unknown fraction and available source/orientation tile counts. Use these to build/report tile coverage and loss support, not to delete small/large objects or alter reference labels.",
+    "size_guard": "bsize=256 stays fixed. Build a deterministic tile-coverage manifest; all valid section support is covered. Large or edge-cut objects remain with provenance and full-section-derived flow targets. No automatic diameter rescaling or min-size GT filter.",
+    "resource_probe": "On disposable TRAIN-only state, measure finite forward/backward, memory and examples per second. Choose a safe high-throughput microbatch, CPU-thread count and loader count without swapping or nested-thread oversubscription; restore base weights/optimizer/RNG before counted training.",
+    "effective_batch": "One supervised tile from each source/orientation per optimizer update: B_eff=3*n_training_sources (3 per inner fold, 6 for final training). Microbatching/gradient accumulation preserves the same source/orientation-mean gradient; changing memory batch does not scale learning rate.",
+    "learning_rate": "Start from peak 1e-5 with a one-cycle linear warmup from 1e-6. Adapt downward only through the predeclared inner-validation controller; no LR sweep or CHECK-derived initialization.",
+    "validation_cost": "Measure baseline full-3D validation cost Tv for both TRAIN sources and estimated cost Tc of a balanced cycle for both inner folds. Freeze K=min(4,max(1,ceil(3*Tv/Tc))) cycles per paired validation. This aims for validation <=25% of combined time; if the cap prevents that, report actual overhead instead of changing the metric/route.",
+    "freeze": "Resolved input profile, tile manifests, M, K, seeds, starting optimizer and controller rules are hashed before adaptation; only declared LR changes are allowed. Freeze selected route and fold plan from gradient-side TRAIN/calibration before training; no CHECK or held-out-reference width/link fitting.",
+    "preparation": "W is already prepared by frozen P05 3.0. Training does not re-estimate Gaussian/Z/MCLAHE or fit coefficients from validation/CHECK. P1/P99.8 model normalization and O06 remain separate."
+  },
+  "balanced_cycle": {
+    "tile_pool": "Manifest covers each acquired YX and every fixed-y ZX/fixed-x ZY section using paired 256x256 image/label/support crops; short orthogonal dimensions use explicit invalid padding. No new manual ROI or annotation unit is introduced.",
+    "M": "M=max(N_tiles[source,orientation]) over the two TRAIN sources and three orientations, fixed for the target. Each cycle has M optimizer updates. Each update uses one tile per orientation of each currently training source.",
+    "coverage": "Cycle through every tile in each stratum deterministically, reshuffling only with the frozen RNG. Smaller pools repeat; every source/orientation has equal contribution. Repeated images and orientations are correlated training examples.",
+    "transfer": "Using the same M, steps-per-cycle and LR per update in inner and final training preserves the per-source/per-orientation exposure. Final effective batch is 6 instead of inner-fold 3. This is a specified transfer rule, not evidence that the final optimum equals the inner optimum.",
+    "not_stock_epoch": "Cycle is not the stock train_seg epoch. Store both optimizer updates and supervised exposure; never copy an epoch number between differently sized loaders."
+  },
+  "loss_contract": {
+    "stock_reference": "For a fully valid three-output sample Cellpose uses MSE(pred_flow,5*GT_flow)/2 + BCEWithLogits(pred_foreground,GT_foreground). Preserve its relative scaling.",
+    "masked_per_sample": "L_flow=sum(M_flow*((pred_y-5*gt_y)^2+(pred_x-5*gt_x)^2))/(4*sum(M_flow)); L_fg=sum(M_fg*BCEWithLogits(pred_fg,gt_fg))/sum(M_fg); L_sample=L_flow+L_fg.",
+    "batch_aggregation": "Mean L_sample equally across source/orientation strata, not a pooled pixel sum that lets valid-area size change orientation weights.",
+    "support": "Unknown support and artificial padding have zero M_fg and M_flow. Known reviewed background remains valid, including zero flow targets, matching stock behavior. Undefined flow targets require an explicit support policy; do not silently invent zeros.",
+    "zero_denominator": "All-invalid tiles are removed from the computational tile manifest with a ledger reason, not relabelled as background. A missing valid loss term is logged explicitly; no NaN or zero-imputed success.",
+    "flow_cache": "Compute fresh 2D targets from corrected component labels, before crop; use the pinned vector scaling and rotate/flip vector components consistently. Cache key includes GT/support, axes/transform, source role, version and flow-code hash.",
+    "adapter_qualification": "On fully valid inputs match the pinned stock loss; qualify masked support, known-negative tiles, flow-vector transforms and microbatch accumulation before real fine-tuning. This adapter is not claimed to be already implemented."
+  },
+  "linear_phases": [
+    {
+      "n": 1,
+      "id": "PREFLIGHT",
+      "action": "Validate inputs and role firewall, resolve the profile, hash tile/flow manifests, measure resources and baseline 3D metrics on A and B."
+    },
+    {
+      "n": 2,
+      "id": "INNER_GROUPED_ADAPTATION",
+      "folds": [
+        {
+          "id": "A_to_B",
+          "gradient_source": "TRAIN_A",
+          "validation_source": "TRAIN_B"
+        },
+        {
+          "id": "B_to_A",
+          "gradient_source": "TRAIN_B",
+          "validation_source": "TRAIN_A"
+        }
+      ],
+      "action": "Initialize both from the same immutable cpsam_v2 base. Advance in synchronized exposure blocks and evaluate each on its held-out complete source volume. A shared deterministic controller consumes the paired TRAIN-only validation results.",
+      "independence": "No label/pixel/derived section of a fold-held-out source enters that fold gradient stream. Joint use of held-out metrics selects training policy, so these inner results are development evidence, not an unbiased final accuracy estimate.",
+      "model_role": "Inner checkpoints select policy only; do not ensemble, average or deploy them."
+    },
+    {
+      "n": 3,
+      "id": "SELECT_EXPOSURE",
+      "action": "Choose the earliest admissible evaluated exposure within delta=0.005 of the best admissible mean AP50, with gain >=0.005 over base. Freeze its cycle/update budget and LR prefix. If none qualifies, report NO_INNER_GAIN and do not automatically launch the final run."
+    },
+    {
+      "n": 4,
+      "id": "FINAL_TRAIN_A_PLUS_B",
+      "action": "Restart from the original base, with a new optimizer and frozen final seed; train on both TRAIN sources with B_eff=6, the same M and the selected LR prefix for exactly the selected exposure. Track technical/training diagnostics throughout.",
+      "stop": "Stop at the internally selected exposure, or earlier only for an explicit technical/control failure. No new early-stopping or best-checkpoint choice from final training loss.",
+      "limit_of_claim": "Both TRAIN sources are now used for gradients, so final per-step generalization is not independently measurable. Completion means the preselected training dose was reached, not that a globally optimal final model was proved."
+    },
+    {
+      "n": 5,
+      "id": "FREEZE_AND_CHECK",
+      "action": "Freeze final weights, exact inference profile and manifests; then hand off to the four CHECK stacks under current P14 evaluation 0.6 (matching definitions inherited unchanged). CHECK results cannot trigger another automatic training round or modify stopping rules."
+    }
+  ],
+  "validation": {
+    "space": "Full held-out acquired-Z core with the same observed halo policy, valid-support matcher and native-grid 3D labels. Derived sections/crops are not independent validation units.",
+    "inference": "One frozen selected route/profile and fold plan across all base/checkpoints; dense reference for qualification, adaptive orthogonal or explicit anisotropic stitch only after applicable qualification. Never change route/plan during stopping or replace 3D acquired-core evaluation by 2D proxy.",
+    "baseline": "At t=0 evaluate the pinned base once per TRAIN source and cache matched metrics with hashes. Do not recompute or retune source windows.",
+    "score": "S_t=(AP50_A_heldout(t)+AP50_B_heldout(t))/2. Both volumes must have positive target reference support; no averaging undefined AP values.",
+    "admissible": "For each held-out source, AP50_t >= AP50_base-0.02 and AP75_t >= AP75_base-0.02. Guard values are proposed engineering tolerances, not acceptance thresholds.",
+    "secondary": [
+      "AP75",
+      "precision and recall with undefined denominators explicit",
+      "matched IoU and matching count",
+      "FP/FN and signed count error",
+      "split/merge counts/rates under frozen evaluation 0.2 rules",
+      "per-source 3D outcome and valid/censored coverage"
+    ],
+    "fast_diagnostics_each_update": [
+      "foreground BCE",
+      "flow MSE with support counts",
+      "gradient norm before clipping and clipping frequency",
+      "learning rate and optimizer update number",
+      "exposure by source/orientation",
+      "finite tensors/loss",
+      "memory, throughput, queue and checkpoint health"
+    ],
+    "not_stopping_targets": [
+      "Suitability rating Q/H",
+      "Training loss minimum alone",
+      "Agreement of base and fine-tuned predictions",
+      "Foreground pixel accuracy alone",
+      "2D-only proxy replacing 3D evaluation"
+    ]
+  },
+  "controller": {
+    "parameters": {
+      "optimizer": "AdamW",
+      "initial_peak_learning_rate": 1e-05,
+      "weight_decay": 0.1,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "bsize": 256,
+      "normalize_in_cellpose": false,
+      "rescale_from_diameter": false,
+      "scale_range": 0.0,
+      "augmentation": "D4 rotations/flips only, applied consistently to image, labels, support and flow vectors; no scale, elastic, blur or intensity perturbation in this initial protocol.",
+      "numerical_profile": "CPU float32; no automatic mixed-precision/device/model switch.",
+      "warmup_cycles": 1,
+      "warmup_start_learning_rate": 1e-06,
+      "gradient_global_norm_clip": 1.0,
+      "min_train_masks": 0,
+      "significant_AP50_gain": 0.005,
+      "max_fold_AP50_regression_vs_base": 0.02,
+      "max_fold_AP75_regression_vs_base": 0.02,
+      "plateau_checks_before_action": 3,
+      "learning_rate_factor": 0.5,
+      "max_learning_rate_reductions": 2,
+      "minimum_learning_rate": 2.5e-06,
+      "minimum_stop_cycle": 2,
+      "deterioration_AP50_below_best": 0.03,
+      "consecutive_deterioration_checks": 2,
+      "maximum_balanced_cycles": 100,
+      "validation_cadence_cycle_bounds": [
+        1,
+        4
+      ],
+      "provenance": "All stopping deltas, patience counts, warmup, clipping, augmentation and cycle limits are proposed engineering settings; they are not validated biological performance thresholds or package defaults."
+    },
+    "initial_state": "baseline S0; anchor=S0; best_raw=S0; bad=0; reductions=0; bad_deterioration=0. Baseline is retained, not a fine-tuned improvement.",
+    "valid_event": "Consume exactly one committed pair of complete fold validations at the same exposure. Missing/NaN/failed validation is a failure or pending event, never a plateau observation.",
+    "best_tracking": "Record every admissible score and immutable pair of fold checkpoint refs. Keep raw maximum independently of the significant-improvement anchor; do not lose cumulative small improvements.",
+    "significant_improvement": "If an admissible S_t >= anchor+0.005, set anchor=S_t and bad=0. Otherwise increment bad. Do not reset reductions or increase learning rate.",
+    "plateau_action": "After warmup and at cycle>=2, exactly three bad paired validations trigger an action. If reductions<2: halve peak/current LR, increment reductions and reset bad=0. Otherwise stop PLATEAU. The minimum LR is 2.5e-6.",
+    "deterioration_action": "When S_t <= best_raw-0.03 for two consecutive valid paired validations at cycle>=2, stop VALIDATION_DETERIORATION and retain earlier admissible evidence. This is an observed deterioration signal, not proof of its biological cause.",
+    "limits": "At 100 balanced cycles stop LIMIT_REACHED if no earlier terminal reason. A wall-time/resource ceiling, if configured before launch, has its own LIMIT reason. Never call a limit an optimum.",
+    "selection": "Let Smax be the maximum admissible evaluated S. Select the smallest evaluated t with S_t >= Smax-0.005 and S_t >= S0+0.005; floating arithmetic tolerance <=1e-12 is numeric-only. If no t qualifies, NO_INNER_GAIN.",
+    "final_authorization_states": "PLATEAU, VALIDATION_DETERIORATION or LIMIT_REACHED may produce a frozen selected-dose final run only if an admissible improvement exists. LIMIT selection is labelled LIMITED_SELECTION_NOT_CONVERGENCE; numerical/data failures are not model-selection success.",
+    "optimality": "Best observed, source-held-out TRAIN-only score within the fixed search path, evaluation cadence and budget. No universal AP target such as 0.90, no certified global optimum, and no claim of final quality before CHECK."
+  },
+  "runtime_and_recovery": {
+    "execution_order": "On the CPU Mac, one heavy training/inference job uses the qualified available resources at a time. Run the two fold segments sequentially or retain idle state in memory; avoid competing full-thread jobs. Each target has its own controller.",
+    "checkpoint_contents": [
+      "model state",
+      "AdamW moments and param groups",
+      "LR controller and warmup state",
+      "both fold progress/checkpoint refs",
+      "RNG states",
+      "sampler positions and tile manifests",
+      "committed metric event IDs",
+      "selected/raw-best refs",
+      "input/GT/code/runtime hashes",
+      "desired RUN/PAUSE/CANCEL state"
+    ],
+    "checkpoint_cadence": "A durable snapshot at clean optimizer boundaries every <=128 updates or 10 minutes, whichever occurs first, and before/after a committed validation/controller decision or requested pause. Measure write overhead and report it. Recovery may repeat uncommitted work since the last snapshot.",
+    "atomicity": "Write immutable checkpoint payload to a temporary generation, flush/verify hash, then atomically replace its small manifest pointer. Keep the previous valid generation. Commit a paired validation event once; restart never counts it twice.",
+    "pause_resume": "Pause after the current optimizer update, persist full state and release resources. Resume only with matching immutable inputs and runtime profile; restore optimizer/RNG/sampler/controller, not weights alone.",
+    "cancel_restart": "Cancellation persists intent and retains artifacts; it never auto-resumes. Restart creates a fresh run ID from base and preserves earlier history. Existing artifacts are not overwritten.",
+    "crash_reboot": "The future supervisor may resume a valid RUN-intent snapshot after restart/login. PAUSE/CANCEL intents remain stopped; incomplete or mismatched snapshots yield RECOVERY_BLOCKED. No supervisor is installed or activated by this protocol publication.",
+    "technical_failure": "Nonfinite loss/gradient/weights or inconsistent targets stops FAILED_NUMERICAL/DATA with the last intact snapshot. OOM may retry the exact uncommitted update at a smaller microbatch with unchanged effective gradient/seed; persistent failure stops without a false convergence result.",
+    "stock_loop_limitation": "train_seg creates a new optimizer and LR schedule per call and does not expose this 3D-metric stop controller or full optimizer-resume contract. Do not implement by repeatedly invoking train_seg(n_epochs=1). A versioned controlled loop/hooks plus qualified loss/sampler are required."
+  },
+  "outputs": [
+    "resolved_training_profile.json",
+    "tile_and_flow_manifest.json",
+    "baseline_inner_3d_metrics.json",
+    "inner_validation_history.jsonl",
+    "training_diagnostics.jsonl",
+    "controller_decisions.jsonl",
+    "immutable_resume_checkpoints/",
+    "selected_training_policy.json",
+    "final_model_per_target",
+    "model_manifest.json",
+    "stop_receipt.json",
+    "training_report.html"
+  ],
+  "integration": "Supersedes only the single-route restriction; exhaustive TRAIN orientations, loss/sampler/stop controller and six-stack budget remain unchanged. Route/profile/plan and D/link references enter every validation/cache/checkpoint key.",
+  "source_limits": "Cellpose/PyTorch provide the underlying training operations. This complete adapter, synthetic controller illustration, qualified support loss, resource selection and recovery supervisor are proposed design requirements, not a delivered working trainer.",
+  "sources": [
+    {
+      "id": "CP_TRAIN_DOC",
+      "url": "https://cellpose.readthedocs.io/en/latest/train.html",
+      "support": "Recommended CellposeSAM starting learning rate 1e-5 and weight decay 0.1; these are initial values, not guaranteed optima."
+    },
+    {
+      "id": "CP_TRAIN_PIN",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/train.py",
+      "support": "Pinned stock loss scaling, AdamW, 256-pixel SAM training, min_train_masks filter, local optimizer/schedule and weight-only saving. The proposed controller and masked loss are extensions."
+    },
+    {
+      "id": "CP3D",
+      "url": "https://cellpose.readthedocs.io/en/latest/do3d.html",
+      "support": "Pinned dense orthogonal reference capability; new adaptive and physical-stitch routes are separately specified and require qualification."
+    },
+    {
+      "id": "TORCH_ADAMW",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html",
+      "support": "AdamW semantics. Reading current docs does not authorize installing or upgrading PyTorch."
+    },
+    {
+      "id": "TORCH_CLIP",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.nn.utils.clip_grad_norm_.html",
+      "support": "Gradient clipping and nonfinite handling; threshold 1.0 is a proposed engineering default."
+    },
+    {
+      "id": "TORCH_PLATEAU",
+      "url": "https://docs.pytorch.org/docs/2.14/generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html",
+      "support": "Plateau-based learning rate reduction is supported. The exact event-count controller below is custom, not the unmodified PyTorch patience parameter."
+    },
+    {
+      "id": "TORCH_RESUME",
+      "url": "https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html#saving-loading-a-general-checkpoint-for-inference-and-or-resuming-training",
+      "support": "Training recovery needs optimizer state as well as model state; a retained best model must be an immutable snapshot."
+    }
+  ],
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "supersedes": {
+    "revision": "0.2",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/08_Finetuning_adapter_v0.2/adapter_protocol_v0_2.json",
+    "sha256": "9ff756dfad5563439aeb1aa8b44dedd746ea2197383651a8fcea2f556a55d7e3",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P08",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

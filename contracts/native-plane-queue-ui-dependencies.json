@@ -1,0 +1,63 @@
+{
+  "schema_version": "compass.ui-exact-dependencies/1",
+  "task": "T09-native-plane-queue",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "scope": "DEV-owned exact byte adoption only; preserve all other peer paths",
+  "paths": [
+    {
+      "path": "src/compass_czi63x/native_plane_prepare.py",
+      "preimage_sha256": null,
+      "target_sha256": "ff15d600e20f76a0e9374d8674189dad5fb5281560e59bc333d843810f164af2"
+    },
+    {
+      "path": "src/compass_czi63x/native_plane_controller.py",
+      "preimage_sha256": null,
+      "target_sha256": "35f32bbf372269521452aa2c2991dba99de12d9ea22a570572d8e77cc3d922b4"
+    },
+    {
+      "path": "src/compass_czi63x/native_plane_queue_status.py",
+      "preimage_sha256": null,
+      "target_sha256": "35e5aac425f7857ad31ef69d003725508bc77e7606313856f0ae2d3d19e5addf"
+    },
+    {
+      "path": "src/compass_czi63x/api.py",
+      "preimage_sha256": "33778c0bacc9f625be352089605a196bbbfca3aab883ac05b8eda9e3b0c7be3a",
+      "target_sha256": "9bcfc903090745dfab265c4b0e55904b538086c9720155026f354416b6d2c096"
+    },
+    {
+      "path": "src/compass_czi63x/__main__.py",
+      "preimage_sha256": "f538c0ca6a1a6c68a9e0049d49efbb81defd809226a7b5f48ba964b1a586de92",
+      "target_sha256": "8fbe0d2d5fb50e4bd0c361a57e1a17c7c4e648b85462d3e59b1a18d1832bb978"
+    },
+    {
+      "path": "contracts/foundation.openapi.json",
+      "preimage_sha256": "48b62ddc11d0e7e31ed743e8e7eae31efb712d3045e1fbcc293aece86e13a84b",
+      "target_sha256": "4e0c894ffc385ea1a9d44e6d5c04d32330c083e7566a92b508942754f4f57f06"
+    },
+    {
+      "path": "contracts/examples/native-plane-prepare-synthetic-request.json",
+      "preimage_sha256": null,
+      "target_sha256": "0f118eff9bd73f3d2508c9b79ab3ae9caabaabcba0811f58ce6a881b9639c06c"
+    },
+    {
+      "path": "contracts/examples/native-plane-prepare-synthetic-prepared.json",
+      "preimage_sha256": null,
+      "target_sha256": "e8ddd42622251618cf98849542a2e4885ecb2e04d515cc0271e85875868e85d9"
+    },
+    {
+      "path": "contracts/examples/native-plane-queue-synthetic-default-off-snapshot.json",
+      "preimage_sha256": null,
+      "target_sha256": "eb63e1cf711477f7aa3269168468480e00b566991d5ff4e29053d6d6af10501a"
+    },
+    {
+      "path": "contracts/examples/native-plane-queue-synthetic-failed-terminal-snapshot.json",
+      "preimage_sha256": null,
+      "target_sha256": "01cef8dddf041fb75634e9993a85fcdf6570a99a80602300dd1475fc309aaa88"
+    },
+    {
+      "path": "contracts/examples/native-plane-queue-synthetic-recorded-attempt-page.json",
+      "preimage_sha256": null,
+      "target_sha256": "ed52cb47a6f8b5ea0f89374c7d971c582f8ea9d37475705f033ed560c0dcfad6"
+    }
+  ]
+}

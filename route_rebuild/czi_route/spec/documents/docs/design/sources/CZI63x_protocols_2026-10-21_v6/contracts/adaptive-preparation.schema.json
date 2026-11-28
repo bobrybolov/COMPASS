@@ -1,0 +1,1298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:czi63x:adaptive-preparation:1.0",
+  "$comment": "Design proposal. JSON schema cannot prove units/lineage, monotonic Z, no-CHECK fitting, equality of gains length and source-Z length, or real execution; semantic validation required. No source adoption or jobs authorized.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ObjectScaleReference"
+    },
+    {
+      "$ref": "#/$defs/PreparationFunctionProfile"
+    },
+    {
+      "$ref": "#/$defs/StageParameterRecord"
+    },
+    {
+      "$ref": "#/$defs/PreparationPlanRequest"
+    },
+    {
+      "$ref": "#/$defs/PreparationGenerationManifest"
+    }
+  ],
+  "$defs": {
+    "Geometry": {
+      "type": "object",
+      "properties": {
+        "axes": {
+          "type": "string",
+          "enum": [
+            "ZYX"
+          ]
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "spacing_zyx_um": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "source_z_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1
+        },
+        "core_context_indices": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1
+        },
+        "context_policy": {
+          "type": "string",
+          "enum": [
+            "FULL_CONTIGUOUS_OBSERVED_SOURCE"
+          ]
+        },
+        "model_normalization_domain": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model_normalization_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "axes",
+        "shape",
+        "spacing_zyx_um",
+        "source_z_indices",
+        "core_context_indices",
+        "context_policy",
+        "model_normalization_domain",
+        "model_normalization_reason"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectScaleReference": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "ObjectScaleReference/1.0"
+          ]
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "488_soma",
+            "647_soma",
+            "DAPI_nucleus"
+          ]
+        },
+        "acquisition_stratum": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compatibility_verified": {
+          "type": "boolean"
+        },
+        "source_role": {
+          "type": "string",
+          "enum": [
+            "TRAIN",
+            "CALIBRATION",
+            "DEVELOPMENT",
+            "CHECK",
+            "CURRENT_PREDICTION"
+          ]
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reference_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "frozen_before_application": {
+          "type": "boolean"
+        },
+        "scientifically_qualified": {
+          "type": "boolean"
+        },
+        "values_um": {
+          "type": "object",
+          "properties": {
+            "D10_minor": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "D90_equivalent": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "H75": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "wall_P10": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "gap_P10": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "D10_minor",
+            "D90_equivalent",
+            "H75",
+            "wall_P10",
+            "gap_P10"
+          ],
+          "additionalProperties": false
+        },
+        "missing_reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "lineage_uri": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "channel",
+        "acquisition_stratum",
+        "compatibility_verified",
+        "source_role",
+        "source_sha256",
+        "reference_sha256",
+        "frozen_before_application",
+        "scientifically_qualified",
+        "values_um",
+        "missing_reasons",
+        "lineage_uri"
+      ],
+      "additionalProperties": false
+    },
+    "PreparationFunctionProfile": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "PreparationFunctionProfile/1.0"
+          ]
+        },
+        "protocol_id": {
+          "type": "string",
+          "enum": [
+            "CZI63X-ENH3D-001"
+          ]
+        },
+        "protocol_revision": {
+          "type": "string",
+          "enum": [
+            "3.0"
+          ]
+        },
+        "function_revision": {
+          "type": "string",
+          "enum": [
+            "czi63x-adaptive-preparation-parameters/1.0"
+          ]
+        },
+        "function_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "profile_id": {
+          "type": "string",
+          "enum": [
+            "P05_ADAPTIVE_STRONG_1"
+          ]
+        },
+        "semantics": {
+          "type": "string",
+          "enum": [
+            "STRONG_RESEARCH_QUALIFICATION_PENDING"
+          ]
+        },
+        "presentation_range": {
+          "type": "string",
+          "enum": [
+            "PRESERVE_OBSERVED_EXTREMA_V1"
+          ]
+        },
+        "object_reference_policy": {
+          "type": "string",
+          "enum": [
+            "FROZEN_TRAIN_CALIBRATION_DEVELOPMENT_EXPLORATORY_ONLY"
+          ]
+        },
+        "soft_Z_comparability_assumption_accepted": {
+          "const": true
+        },
+        "mask_array_access": {
+          "const": false
+        },
+        "PSF": {
+          "const": false
+        },
+        "background_suppression": {
+          "const": false
+        },
+        "CHECK_fitting": {
+          "const": false
+        },
+        "human_approval_gate": {
+          "const": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "protocol_id",
+        "protocol_revision",
+        "function_revision",
+        "function_sha256",
+        "profile_id",
+        "semantics",
+        "presentation_range",
+        "object_reference_policy",
+        "soft_Z_comparability_assumption_accepted",
+        "mask_array_access",
+        "PSF",
+        "background_suppression",
+        "CHECK_fitting",
+        "human_approval_gate"
+      ],
+      "additionalProperties": false
+    },
+    "TypedStatistic": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "VALID",
+            "MISSING",
+            "UNSUPPORTED",
+            "PENDING_INPUT_STAGE",
+            "ERROR"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "R",
+            "D",
+            "G",
+            "W",
+            "N",
+            "M",
+            "V"
+          ]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxItems": 100000
+            }
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "stage",
+        "value",
+        "unit",
+        "scope",
+        "reason",
+        "source_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "ResolvedParameters": {
+      "type": "object",
+      "properties": {
+        "SPITFIR": {
+          "type": "object",
+          "properties": {
+            "offset_ADU": {
+              "type": "number"
+            },
+            "scale_ADU": {
+              "type": "number",
+              "minimum": 0
+            },
+            "sigma_ADU": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lambda_direct": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rho": {
+              "const": 0.9
+            },
+            "iterations": {
+              "const": 400
+            },
+            "external_blend": {
+              "const": 1
+            },
+            "delta_cap": {
+              "type": "null"
+            },
+            "strict_convergence": {
+              "type": "string",
+              "enum": [
+                "UNRESOLVED_PENDING_QUALIFICATION",
+                "QUALIFIED_WITH_RECEIPT"
+              ]
+            }
+          },
+          "required": [
+            "offset_ADU",
+            "scale_ADU",
+            "sigma_ADU",
+            "lambda_direct",
+            "rho",
+            "iterations",
+            "external_blend",
+            "delta_cap",
+            "strict_convergence"
+          ],
+          "additionalProperties": false
+        },
+        "Gaussian": {
+          "type": "object",
+          "properties": {
+            "sigma_zyx_um": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "sigma_zyx_px": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "radius_zyx": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "mode": {
+              "const": "reflect"
+            },
+            "truncate": {
+              "const": 4
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "sigma_zyx_um",
+            "sigma_zyx_px",
+            "radius_zyx",
+            "mode",
+            "truncate",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "soft_Z": {
+          "type": "object",
+          "properties": {
+            "gains": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "minItems": 1
+            },
+            "valid_core": {
+              "type": "array",
+              "items": {
+                "type": "boolean"
+              }
+            },
+            "minimum_valid": {
+              "type": "integer",
+              "minimum": 3
+            },
+            "sigma_planes": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "state": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "gains",
+            "valid_core",
+            "minimum_valid",
+            "sigma_planes",
+            "state"
+          ],
+          "additionalProperties": false
+        },
+        "N": {
+          "type": "object",
+          "properties": {
+            "L_ADU": {
+              "type": "number"
+            },
+            "U_ADU": {
+              "type": "number"
+            },
+            "policy": {
+              "type": "string",
+              "enum": [
+                "PRESERVE_OBSERVED_EXTREMA_V1"
+              ]
+            },
+            "preclip_lower_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "preclip_upper_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "postcast_endpoint_counts": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "L_ADU",
+            "U_ADU",
+            "policy",
+            "preclip_lower_count",
+            "preclip_upper_count",
+            "postcast_endpoint_counts"
+          ],
+          "additionalProperties": false
+        },
+        "MCLAHE": {
+          "type": "object",
+          "properties": {
+            "kernel_zyx": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "n_bins": {
+              "const": 128
+            },
+            "clip_limit": {
+              "const": 0.0234375
+            },
+            "adaptive_hist_range": {
+              "const": false
+            },
+            "lookup": {
+              "const": "Q0_STEP"
+            },
+            "blend": {
+              "const": 0.6
+            },
+            "support_receipt_sha256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pre_crop_extrema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pre_crop_extrema_reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kernel_zyx",
+            "n_bins",
+            "clip_limit",
+            "adaptive_hist_range",
+            "lookup",
+            "blend",
+            "support_receipt_sha256",
+            "pre_crop_extrema",
+            "pre_crop_extrema_reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "StageParameterRecord": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "StageParameterRecord/1.0"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "INPUT",
+            "CALIBRATED_NATIVE",
+            "SPITFIR_NATIVE",
+            "GAUSSIAN_XY_NATIVE",
+            "SOFT_Z_NATIVE",
+            "NORMALIZE_PRESENTATION_N",
+            "MCLAHE_NATIVE_PRESENTATION",
+            "XY512",
+            "RENDER_GEOMETRY",
+            "PUBLISH"
+          ]
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "488_soma",
+            "647_soma",
+            "DAPI_nucleus"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "PENDING_INPUT_STAGE",
+            "RESOLVED",
+            "COMMITTED",
+            "IDENTITY",
+            "BLOCKED",
+            "ERROR",
+            "CANCELLED"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "function_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "stage_input_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage_output_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage_output_uri": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parameters": {
+          "$ref": "#/$defs/ResolvedParameters"
+        },
+        "statistics": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/TypedStatistic"
+          }
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reference_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "stage",
+        "channel",
+        "state",
+        "reason",
+        "function_sha256",
+        "stage_input_sha256",
+        "stage_output_sha256",
+        "stage_output_uri",
+        "parameters",
+        "statistics",
+        "diagnostics",
+        "reference_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "PreparationPlanRequest": {
+      "type": "object",
+      "properties": {
+        "function_profile": {
+          "$ref": "#/$defs/PreparationFunctionProfile"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "488_soma",
+              "647_soma",
+              "DAPI_nucleus"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "scalar_references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectScaleReference"
+          }
+        },
+        "exploratory_development": {
+          "type": "boolean"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_revision_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "function_profile",
+        "geometry",
+        "channels",
+        "scalar_references",
+        "exploratory_development",
+        "source_sha256",
+        "source_revision_fingerprint"
+      ],
+      "additionalProperties": false
+    },
+    "PreparationGenerationManifest": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "PreparationGenerationManifest/1.0"
+          ]
+        },
+        "generation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "function_profile": {
+          "$ref": "#/$defs/PreparationFunctionProfile"
+        },
+        "source_revision_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "PLANNED",
+            "RUNNING",
+            "PARTIAL",
+            "READY_TECHNICAL",
+            "READY_WITH_IDENTITY_STAGES",
+            "BLOCKED",
+            "ERROR",
+            "CANCELLED"
+          ]
+        },
+        "stage_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StageParameterRecord"
+          }
+        },
+        "representations": {
+          "type": "object",
+          "properties": {
+            "raw": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "RAW_FLUORESCENCE_AUTHORITY",
+                    "WORKING_MODEL_INPUT_BEFORE_MODEL_NORMALIZATION",
+                    "PRESENTATION_ONLY"
+                  ]
+                },
+                "units": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uri": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "role",
+                "units",
+                "sha256",
+                "uri",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "W": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "RAW_FLUORESCENCE_AUTHORITY",
+                    "WORKING_MODEL_INPUT_BEFORE_MODEL_NORMALIZATION",
+                    "PRESENTATION_ONLY"
+                  ]
+                },
+                "units": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uri": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "role",
+                "units",
+                "sha256",
+                "uri",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "N": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "RAW_FLUORESCENCE_AUTHORITY",
+                    "WORKING_MODEL_INPUT_BEFORE_MODEL_NORMALIZATION",
+                    "PRESENTATION_ONLY"
+                  ]
+                },
+                "units": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uri": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "role",
+                "units",
+                "sha256",
+                "uri",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "M": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "RAW_FLUORESCENCE_AUTHORITY",
+                    "WORKING_MODEL_INPUT_BEFORE_MODEL_NORMALIZATION",
+                    "PRESENTATION_ONLY"
+                  ]
+                },
+                "units": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uri": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "role",
+                "units",
+                "sha256",
+                "uri",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "V": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "RAW_FLUORESCENCE_AUTHORITY",
+                    "WORKING_MODEL_INPUT_BEFORE_MODEL_NORMALIZATION",
+                    "PRESENTATION_ONLY"
+                  ]
+                },
+                "units": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uri": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "role",
+                "units",
+                "sha256",
+                "uri",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "raw",
+            "W",
+            "N",
+            "M",
+            "V"
+          ],
+          "additionalProperties": false
+        },
+        "biological_accuracy": {
+          "type": "string",
+          "enum": [
+            "UNKNOWN_NO_GT",
+            "SEPARATE_QUALIFICATION_RECEIPT"
+          ]
+        },
+        "scientific_qualification": {
+          "type": "string",
+          "enum": [
+            "NOT_RUN",
+            "PARTIAL",
+            "QUALIFIED_SCOPED_RECEIPT"
+          ]
+        },
+        "runtime_implementation_receipt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "generation_id",
+        "function_profile",
+        "source_revision_fingerprint",
+        "source_sha256",
+        "geometry",
+        "state",
+        "stage_records",
+        "representations",
+        "biological_accuracy",
+        "scientific_qualification",
+        "runtime_implementation_receipt"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

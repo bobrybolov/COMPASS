@@ -1,0 +1,25 @@
+{
+  "schema": "compass.compact-log-policy/1",
+  "algorithm": "PHYSICAL_NORMALIZED_LOG_SCALE_SPACE_V1",
+  "diameters_um": {
+    "488_soma": [2, 4, 6, 8, 12, 16, 24, 32, 48, 64],
+    "647_soma": [2, 4, 6, 8, 12, 16, 24, 32, 48, 64],
+    "DAPI_nucleus": [1, 2, 3, 4, 6, 8, 12, 16, 24, 32]
+  },
+  "sigma_definition": "diameter / (2 * sqrt(2))",
+  "minimum_sigma_pixels": 0.5,
+  "response_threshold": 0.02,
+  "derivatives": "FLOAT64_PHYSICAL_YY_PLUS_XX",
+  "normalization": "EXISTING_WHOLE_ACQUIRED_NATIVE_P1_P99_8_THEN_AREA_RESAMPLE",
+  "boundary": "reflect",
+  "truncate": 4.0,
+  "maxima_neighborhood": [3, 3, 3],
+  "plateau_rule": "CONNECTED_26_THEN_MAX_RESPONSE_SMALLEST_SCALE_Y_X",
+  "suppression_radius": "0.5 * min(sigma_i_um, sigma_j_um)",
+  "compact_radius": "sigma_um / sqrt(2)",
+  "own_object_rule": "NATIVE_PIXEL_CENTER_OWNER",
+  "ring_exclusions": "NON_OWN_LOG_DISKS_ONLY",
+  "candidate_limit": 50000,
+  "scope": "INDEPENDENT_IMAGE_NOMINATIONS_FOR_C_RING_EXCLUSIONS",
+  "scientific_qualification": false
+}

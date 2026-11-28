@@ -1,0 +1,51 @@
+{
+  "schema": "compass.analysis-sources/1",
+  "plan_sha256": "66266ac1e8d74b976de8704f6d0a417a02c46f7cdc3daab0bb681a52cf04c7f2",
+  "sources": [
+    {
+      "path": "sources/measurement_protocol_v0_7.json",
+      "sha256": "4435d735bf952b85b72649234fa1442bbf5c584b696a04adb3d632c9c72774f8",
+      "original": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/10_Measurements_v0.7/measurement_protocol_v0_7.json"
+    },
+    {
+      "path": "sources/comparison_protocol_v0_6.json",
+      "sha256": "aff58ee3dbb94c748f38b63ee078a5230ad67dcdcad1b6f457d3d74a3bed38bc",
+      "original": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/10_Measurements_v0.7/comparison_protocol_v0_6.json"
+    },
+    {
+      "path": "sources/priority_object_scene_QC_v0_4.json",
+      "sha256": "10a52d6d62258b06e6b1341ba69e11e4d98191be490528f88e73780f9a40801e",
+      "original": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/10_Measurements_v0.7/priority_object_scene_QC_v0_4.json"
+    },
+    {
+      "path": "sources/model_evaluation_contract_v0_7.json",
+      "sha256": "baa17e61ac3279e086411a17102a5cb9b3f098e10dee55f1c657d596dcf45347",
+      "original": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/10_Measurements_v0.7/model_evaluation_contract_v0_7.json"
+    },
+    {
+      "path": "sources/processing_comparison_protocol_v0_3.json",
+      "sha256": "b90253d2d20d80c84ea9fff0ba9079b2eeb382c649108767bc0604aa5d39797d",
+      "original": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/10_Measurements_v0.7/processing_comparison_protocol_v0_3.json"
+    },
+    {
+      "path": "sources/rating_enrichment_protocol_v0_3.json",
+      "sha256": "84b7804fe23e71fa897105eb34f3c547ea60b3ed2eb6fdde7fb642e0f0ff4f05",
+      "original": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/11_Project_report_v0.6/rating_enrichment_protocol_v0_3.json"
+    },
+    {
+      "path": "sources/report_protocol_v0_6.json",
+      "sha256": "869f225fc4605491ae06583b7595359cccda932b6ec12f063a5503f80edc9a21",
+      "original": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/11_Project_report_v0.6/report_protocol_v0_6.json"
+    },
+    {
+      "path": "sources/chart_catalogue_v0_4.json",
+      "sha256": "d3f2db4414914763dbbaa1b488c118605c1c0d0f57791b0aa757e7a4c56388c3",
+      "original": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/11_Project_report_v0.6/chart_catalogue_v0_4.json"
+    },
+    {
+      "path": "sources/metric_to_chart_map.json",
+      "sha256": "22ecb4b3bc3d29e98e9e8f959119ab179464b66705cccf8428c14fd53eeebf69",
+      "original": "docs/design/sources/CZI63x_protocols_2026-10-21_v6/11_Project_report_v0.6/metric_to_chart_map.json"
+    }
+  ]
+}

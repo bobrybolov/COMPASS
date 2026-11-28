@@ -1,0 +1,134 @@
+{
+  "protocol_id": "CZI63X-RATING-ENRICHMENT-001",
+  "revision": "0.3",
+  "created_moscow": "2026-10-20",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "title_ru": "Обогащение сценами высокой пригодности: выбранное Z-окно против полного стека",
+  "purpose": "Describe how the frozen 488-priority common Z-window changes per-scene suitability scores and the fraction of scenes above the same declared suitability thresholds, separately for every target channel.",
+  "scope": {
+    "targets": [
+      "488_soma",
+      "647_soma",
+      "DAPI_nucleus"
+    ],
+    "scene": "One registered source-CZI scene, counted once regardless of Z planes, objects, channels, model roles or QC tiles.",
+    "full_stack": "F_s is the entire acquired source-Z stack of that same scene before cropping, including selected and excluded source planes. It is not the unselected complement, core+halo or a post-processing projection.",
+    "window": "W_s is the already accepted common contiguous analysis core selected with priority488. The same source-Z subset is used for 488,647,DAPI; halo is excluded from H_window. Do not substitute each secondary channel optimum or choose a new window.",
+    "population": "Start from every expected project scene after63x filtering, not just six annotated stacks, completed/positive scenes or priority-QC PASS scenes.",
+    "no_new_processing": "Use the existing frozen per-layer suitability results and accepted window/source indices. This document triggers no CZI processing, model probes, retuning, fine-tuned rating, window search, segmentation or report computation."
+  },
+  "input_contract": {
+    "required": [
+      "expected scene/source registry",
+      "exact full acquired source-Z positions and validity",
+      "accepted common-core source-Z indices and decision hash",
+      "per-channel per-acquired-plane complete Q_target under the same qualified frozen ranking profile",
+      "per-plane numeric/non-numeric/failed/unprocessed status and candidate counts",
+      "rating/window/model/profile/input hashes"
+    ],
+    "Q_semantics": "Use the same pre-existing qualified Q_target plane score for full and selected subsets, in its original0..100 scale. Do not mix Q_all,Q_target, reduced/FULL8 scores, conditional exploratory Q, 2D/3D metrics or base/fine-tuned generations.",
+    "geometry": "Require the accepted regular acquired-Z geometry of ZWIN0.2, with the complete source-plane index map and W subset F. Nonuniform/gapped/ambiguous acquisition requires a separately qualified physical-weighting rule; do not silently interpolate, weight by object count or change the inherited score.",
+    "readiness": "All acquired planes must have an evaluated terminal status in the underlying suitability run. Technical failure/unprocessed plane anywhere in F blocks the primary pair; partial scores never replace complete scores. An evaluated NO_CANDIDATES plane is non-numeric, not0."
+  },
+  "rating_formula": {
+    "H": "H_c(A)=0.5*median({Q_c,z:z in A and complete numeric}) +0.5*linearP20({Q_c,z:z in A and complete numeric}), A in {F_s,W_s}.",
+    "linearP20": "Sort n values ascending; index h=(n-1)*0.20; interpolate between floor(h) and ceil(h). Median uses the same linear-quantile definition at0.50.",
+    "weighting": "Equal acquired-plane weights within each subset, exactly as the inherited window scoring rule; never sum Q, give bright/object-rich planes extra weight or multiply by the number of planes.",
+    "coverage": "C_full=n_complete_numeric_F/n_acquired_F and C_window=n_complete_numeric_W/n_acquired_W. Both must be >=0.80, the inherited proposed window coverage, for the primary pair. Persist the actual inherited release parameter; a changed threshold needs a new analysis release, not a hidden report option.",
+    "conditional_limit": "H is conditional on complete numeric plane scores. Non-numeric/no-target planes reduce coverage and are not0; show their counts and zero-score numeric runs. Different scoreability across depth can affect the result.",
+    "per_scene": "H_full_s,c, H_window_s,c and DeltaH_s,c=H_window-H_full. Delta is rating points, not percentage change or an AP gain.",
+    "depth_context": "Save N_Z_full,N_Z_core,N_Z_halo and retained_acquired_plane_fraction=N_Z_core/N_Z_full. Separately save actual first-to-last-center spans and nominal observed voxel-support depths with their existing names. Do not mix center span with voxel-support depth or claim measured tissue thickness.",
+    "no_rating_fold": "Do not call H_window/H_full the primary enrichment: the rating is a bounded composite index and H_full can be0. Enrichment below refers to fractions/counts of scenes above the same threshold."
+  },
+  "paired_cohorts": {
+    "M_c": "For channel c, the exact scene set with an accepted frozen common window, qualified matching full/window rating profiles, valid geometry, terminal evaluated full-stack plane statuses and both numeric-coverage criteria satisfied. Compute both terms only on this same M_c.",
+    "missing": "Keep every expected scene in the analysis ledger with reason: no accepted window, incomplete full stack, technical failure, unqualified/mixed profile, insufficient full/window coverage, missing channel or invalid geometry. Never compare separately available full/window scene sets.",
+    "E_and_M": "For each channel report E_expected, M_paired, excluded_by_primary_reason and paired_scene_fraction=M/E. No accepted pair => enrichment and score summaries null, not zero gain.",
+    "cross_channel": "M_c may differ between channels. Display each denominator in its panel; do not infer which channel benefits more from unpaired medians. Also emit a separate table restricted to M_common=intersection of all three M_c for genuinely matched cross-channel descriptive summaries.",
+    "no_QC_filter": "Priority object QC states/empty predictions are additional annotations only; do not silently remove FAIL/INDETERMINATE scenes from M_c or alter the frozen suitability score using later predictions."
+  },
+  "scene_enrichment": {
+    "threshold_grid": "Predeclare t=0,1,...,100 rating points for every channel/project. Publish the whole descriptive curve; do not select the threshold with the largest apparent gain. No project percentile or new high-quality cutoff is fitted.",
+    "counts": "K_full_c(t)=sum_{s in M_c}1[H_full_s,c>=t]; K_window_c(t)=sum_{s in M_c}1[H_window_s,c>=t].",
+    "fractions": "p_full_c(t)=K_full_c(t)/M_c; p_window_c(t)=K_window_c(t)/M_c.",
+    "fold": "ER_c(t)=p_window/p_full=K_window/K_full when K_full>0. ER>1 means more of the same scenes meet this suitability threshold after window selection; ER<1 means fewer.",
+    "absolute_change": "Store delta_p_fraction=p_window-p_full and Delta_p_pp=100*(p_window-p_full), explicitly named with their units. Report Delta_p_pp as percentage points together with both K/M counts; never confuse a fraction with percentage points.",
+    "gained_lost": "N_gained_c(t)=count(H_full<t AND H_window>=t); N_lost_c(t)=count(H_full>=t AND H_window<t). Keep stable-high and stable-low groups too; K_window-K_full=N_gained-N_lost.",
+    "zero_denominator": "If K_full=0, ER=null/ZERO_REFERENCE_SCENES, even if K_window>0; publish new above-threshold scenes and Delta_p. Both K=0 =>0/0 undefined. K_window=0 with K_full>0 =>ER=0. No pseudocount, +1, infinity or hidden cap.",
+    "tail_support": "Flag LOW_REFERENCE_TAIL_COUNT when 1<=K_full<5 as a display support warning only. Keep actual values and counts; do not call it statistical significance or delete tail scenes.",
+    "at_zero": "For a nonempty fully numeric paired cohort, t=0 gives p_full=p_window=1 and ER=1; retained as a boundary check, not evidence of benefit.",
+    "primary_weighting": "Primary enrichment is explicitly scene-count weighted and descriptive, matching the question about enrichment in scenes. A large file contributes more scenes; this does not increase independent biological N."
+  },
+  "summaries": {
+    "scene": "Every paired scene row with both H, DeltaH, coverage, counts, depth retained, role/suitability/window hashes, source identity and existing later QC annotation.",
+    "source": "Within each known source/specimen/CZI publish median and mean DeltaH, positive/zero/negative scene counts, and each threshold K_full,K_window,M. Unknown animal identity is not inferred from names.",
+    "project": "Publish the primary scene-weighted threshold curves with all denominators. Additionally show per-source DeltaH summaries and an explicitly equal-source descriptive summary when grouping is known. No pooling of Z or masks as independent samples.",
+    "uncertainty": "No default p-value, independent-sample test or narrow CI. Full and window scores are nested/paired and the window was optimized using those ratings. If uncertainty is added in a later qualified study, resample whole known independent sources with both terms/selection provenance paired."
+  },
+  "interpretation": {
+    "selection_bias": "For488 the window was selected to optimize the same rating, so enrichment is expected selection behavior and can be optimistic. It describes the fixed selection policy, not out-of-sample validation, causal improvement, better final masks or biological enrichment in neurons.",
+    "secondary_channels": "647 andDAPI use the unchanged488-priority window and may lose suitability. Retain negative DeltaH/Delta_p and ER<1 without resetting the window or hiding scenes.",
+    "length": "Equal-plane normalized H avoids a sum-of-more-planes artifact, but shorter subsets and optimization still alter quantiles/selection variability. Report depths and this limitation; do not claim that different lengths are statistically controlled.",
+    "domain": "The full-stack comparison concerns the original suitability2D plane ratings. It does not imply a full-stack fine-tuned3D segmentation was executed or compare prepared-window images with differently processed raw stacks."
+  },
+  "graphs": {
+    "primary": "G59: three aligned channel panels of fractions of the same scenes above each threshold, full-stack dashed gray and selected-window solid channel-colored, with paired denominators.",
+    "per_scene": "G58: three square channel facets, x=H_full,y=H_window, fixed0..100 axes and diagonal y=x; one point per paired scene, above/below shows gain/loss.",
+    "fold": "G60: three aligned channel panels, x=threshold0..100,y=ER, horizontal1; undefined denominators create gaps and low tail counts are marked. Show absolute counts and Delta_p in the same selected-threshold table."
+  },
+  "artifacts": [
+    "rating_enrichment_profile.json",
+    "scene_full_vs_window_rating.jsonl",
+    "rating_enrichment_coverage.json",
+    "rating_enrichment_by_threshold.jsonl",
+    "rating_enrichment_by_source.jsonl",
+    "rating_enrichment_common_channel_cohort.json",
+    "rating_enrichment_summary.json"
+  ],
+  "persistence": "Version the analysis by full-layer-rating/profile/window/expected-scene/source-registry hashes. A late completed plane or changed window makes a new report snapshot; earlier releases stay immutable. No silent fill, re-ranking or resume with changed inputs.",
+  "execution": "Specification plus invented arithmetic examples only. No real project layer data, candidates, models, volumes or running jobs evaluated/changed.",
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "supersedes": {
+    "revision": "0.2",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/11_Project_report_v0.5/rating_enrichment_protocol_v0_2.json",
+    "sha256": "83412a6b4af5046ef119b8d1993837c7d9c43f01b5dff4ffd6b60a6637f2ed2a",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "route_boundary": "Upstream rank-v2 and ZWIN0.6 are unchanged; no retuning of rating or accepted Z-window from adaptive/stitch predictions. Enrichment rows identify the downstream route/generation without replacing frozen ranking evidence.",
+  "preparation_compatibility": {
+    "raw_Q_H_unchanged": true,
+    "source": "Use immutable original rating and raw Z-window evidence, not W/V re-scoring.",
+    "reuse": "Enrichment dependent on changed model/mask/prep generations is stale; independent raw ranking can remain intact."
+  },
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P18",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

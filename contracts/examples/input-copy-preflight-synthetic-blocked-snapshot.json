@@ -1,0 +1,129 @@
+{
+  "blockers": [],
+  "data": {
+    "biological_assignment": "NOT_VERIFIED_BY_PREFLIGHT",
+    "capacity": {
+      "copy_metadata_reserve_bytes": 262144,
+      "declared_source_bytes": 40,
+      "observed_available_bytes": 0,
+      "qualification": "OBSERVATION_ONLY_NO_RESERVATION",
+      "requested_destination_reserve_bytes": 17,
+      "required_free_bytes": 262201,
+      "reusable_bytes": 0,
+      "reuse_evaluation": "NOT_PERFORMED",
+      "selected_file_count": 2,
+      "state": "BLOCKED_LOCAL_STORAGE_CAPACITY"
+    },
+    "copy_execution": "NOT_RUN",
+    "current_original_source_freshness": "NOT_REVALIDATED",
+    "input_manifest_validation": "DECLARATION_ONLY",
+    "native_reader": "NOT_RUN",
+    "physical_destination": {
+      "filesystem": "ext4",
+      "mount_read_only": false,
+      "root_binding": "PATH_DEVICE_INODE_NOT_ATOMIC_RESERVATION",
+      "root_identity": {
+        "device": 2050,
+        "inode": 1501370
+      }
+    },
+    "plan_sha256s": [
+      "99dbad2faab7406aeb935806bb86f5f4fed8eee2aef7a10a15dcd7be1065e28c",
+      "883e4594d2f96611ba7b4b5f2d0a0b53b270ea410dbb2967c44f516531808175"
+    ],
+    "quota_and_future_space": "NOT_ESTABLISHED",
+    "request": {
+      "expected_registry_revision": "14e0206dd8f691725b2bf7126a669430be940d2b49ff20806a3425046e477161",
+      "plans": [
+        {
+          "biological_project_id": "SYNTHETIC-preflight-project",
+          "chunk_bytes": 3,
+          "destination_reserve_bytes": 17,
+          "destination_root": "/home/ivan/.cache/compass-czi63x/dev-tests/tmpk8d256b2/cache",
+          "destination_root_identity": {
+            "device": 2050,
+            "inode": 1501370
+          },
+          "environment_kind": "SYNTHETIC",
+          "execution_generation": "SYNTHETIC-copy-1",
+          "expected_sha256": "549649c4b22725879b75e039da2b219329650b311621e9d774a24ed7918a8f57",
+          "input_manifest_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "max_file_bytes": 1048576,
+          "max_step_bytes": 7,
+          "namespace_id": "compass-czi63x-bcc73b80-4b83-4550-86e4-03ee4aa349f9",
+          "schema_version": "input-cache-copy-plan/1",
+          "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+          "source_record": {
+            "eligibility": "ELIGIBLE",
+            "identity": {
+              "ctime_ns": 1792632949572613076,
+              "device": 2050,
+              "inode": 1501371,
+              "mtime_ns": 1792632949572613076,
+              "size_bytes": 31
+            },
+            "kind": "FILE",
+            "reason": "FILENAME_ONLY_NOT_CZI_VALIDATION",
+            "relative_path": "SYNTHETIC63X.CZI"
+          },
+          "source_root": "/home/ivan/.cache/compass-czi63x/dev-tests/tmpk8d256b2/raw",
+          "source_root_identity": {
+            "device": 2050,
+            "inode": 1501369
+          }
+        },
+        {
+          "biological_project_id": "SYNTHETIC-preflight-project",
+          "chunk_bytes": 3,
+          "destination_reserve_bytes": 17,
+          "destination_root": "/home/ivan/.cache/compass-czi63x/dev-tests/tmpk8d256b2/cache",
+          "destination_root_identity": {
+            "device": 2050,
+            "inode": 1501370
+          },
+          "environment_kind": "SYNTHETIC",
+          "execution_generation": "SYNTHETIC-copy-1",
+          "expected_sha256": null,
+          "input_manifest_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "max_file_bytes": 1048576,
+          "max_step_bytes": 7,
+          "namespace_id": "compass-czi63x-bcc73b80-4b83-4550-86e4-03ee4aa349f9",
+          "schema_version": "input-cache-copy-plan/1",
+          "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+          "source_record": {
+            "eligibility": "ELIGIBLE",
+            "identity": {
+              "ctime_ns": 1792632949850304139,
+              "device": 2050,
+              "inode": 1501380,
+              "mtime_ns": 1792632949850304139,
+              "size_bytes": 9
+            },
+            "kind": "FILE",
+            "reason": "FILENAME_ONLY_NOT_CZI_VALIDATION",
+            "relative_path": "SYNTHETIC-second63x.czi"
+          },
+          "source_root": "/home/ivan/.cache/compass-czi63x/dev-tests/tmpk8d256b2/raw",
+          "source_root_identity": {
+            "device": 2050,
+            "inode": 1501369
+          }
+        }
+      ],
+      "schema_version": "input-copy-preflight-request/1",
+      "workspace_revision": "8a9e71ff180791f0014d0cf163b20fbf8092bec4fc8a58a28851a0a3561ca95a"
+    },
+    "request_sha256": "1f1c71fdf815331155974368639a2d1f13bf7d034be5ac4c57fe1a3c1d5cbfba",
+    "schema_version": "input-copy-preflight/1",
+    "scientific_execution": "NOT_RUN",
+    "source_io": "NOT_RUN",
+    "source_registration": "NOT_PERFORMED",
+    "unselected_scope": "NOT_EVALUATED",
+    "worker_admission": "NOT_GRANTED"
+  },
+  "environment_kind": "SYNTHETIC",
+  "resource_id": "input-copy-preflight/SYNTHETIC-preflight-project",
+  "revision": "b770374536c8eca594449414a01085430f23e1b9e172eecad488eb27bbacf4cc",
+  "schema_version": "snapshot/1",
+  "state": "READY"
+}

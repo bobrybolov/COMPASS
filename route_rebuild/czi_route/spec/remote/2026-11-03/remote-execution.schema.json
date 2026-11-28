@@ -1,0 +1,579 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:compass:czi63x:remote-execution:1",
+  "title": "Remote execution design DTOs — NOT_IMPLEMENTED",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/TransferPartEntry"
+    },
+    {
+      "$ref": "#/$defs/TransferFileEntry"
+    },
+    {
+      "$ref": "#/$defs/TransferManifest"
+    },
+    {
+      "$ref": "#/$defs/QualificationRecord"
+    },
+    {
+      "$ref": "#/$defs/RemoteServerSnapshot"
+    },
+    {
+      "$ref": "#/$defs/TransferCreateCommand"
+    },
+    {
+      "$ref": "#/$defs/TransferSession"
+    },
+    {
+      "$ref": "#/$defs/TransferPartReceipt"
+    },
+    {
+      "$ref": "#/$defs/TransferFinalizeCommand"
+    }
+  ],
+  "$defs": {
+    "TransferPartEntry": {
+      "type": "object",
+      "properties": {
+        "part_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "part_index",
+        "size_bytes",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "TransferFileEntry": {
+      "type": "object",
+      "properties": {
+        "file_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relative_name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/\\\\\\x00-\\x1f]+$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 65536,
+          "items": {
+            "$ref": "#/$defs/TransferPartEntry"
+          }
+        }
+      },
+      "required": [
+        "file_id",
+        "relative_name",
+        "size_bytes",
+        "sha256",
+        "parts"
+      ],
+      "additionalProperties": false
+    },
+    "TransferManifest": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "transfer-manifest/1"
+        },
+        "whole_sha256_kind": {
+          "const": "FILE_BYTES_SHA256"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/TransferFileEntry"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "whole_sha256_kind",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "QualificationRecord": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_RUN",
+            "FAILED",
+            "QUALIFIED_FOR_DECLARED_SCOPE"
+          ]
+        },
+        "declared_scope": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "execution_profile_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "application_build": {
+          "type": "string",
+          "minLength": 1
+        },
+        "overlay_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "runtime_lock_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "model_load_receipt_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "status",
+        "declared_scope",
+        "evidence_ids",
+        "execution_profile_sha256",
+        "application_build",
+        "overlay_manifest_sha256",
+        "source_fingerprint",
+        "runtime_lock_sha256",
+        "model_load_receipt_ids"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "QUALIFIED_FOR_DECLARED_SCOPE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "RemoteServerSnapshot": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "remote-server/1"
+        },
+        "server_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service_instance_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workspace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "application_build": {
+          "type": "string",
+          "minLength": 1
+        },
+        "overlay_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "api_schema_range": {
+          "type": "string",
+          "minLength": 1
+        },
+        "execution_profile_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "runtime_lock_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "gpu_uuid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gpu_qualification": {
+          "enum": [
+            "NOT_RUN",
+            "FAILED",
+            "QUALIFIED_FOR_DECLARED_SCOPE"
+          ]
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC",
+            "DOCUMENT_ONLY"
+          ]
+        },
+        "qualification_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QualificationRecord"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "server_id",
+        "service_instance_id",
+        "boot_id",
+        "project_id",
+        "workspace_id",
+        "application_build",
+        "overlay_manifest_sha256",
+        "source_fingerprint",
+        "api_schema_range",
+        "execution_profile_sha256",
+        "runtime_lock_sha256",
+        "gpu_uuid",
+        "gpu_qualification",
+        "observed_at_utc",
+        "environment_kind",
+        "qualification_records"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "gpu_qualification": {
+                "const": "QUALIFIED_FOR_DECLARED_SCOPE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "gpu_uuid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "qualification_records": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/QualificationRecord"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TransferCreateCommand": {
+      "type": "object",
+      "properties": {
+        "command_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC",
+            "DOCUMENT_ONLY"
+          ]
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "enum": [
+            "UPLOAD",
+            "DOWNLOAD"
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "RAW_IMPORT",
+            "GT_IMPORT",
+            "MODEL_IMPORT",
+            "ARTIFACT_EXPORT"
+          ]
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifact_or_source_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "part_size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "expires_at_utc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifest": {
+          "$ref": "#/$defs/TransferManifest"
+        }
+      },
+      "required": [
+        "command_id",
+        "expected_revision",
+        "environment_kind",
+        "project_id",
+        "direction",
+        "purpose",
+        "manifest_sha256",
+        "artifact_or_source_id",
+        "total_bytes",
+        "part_size_bytes",
+        "expires_at_utc",
+        "manifest"
+      ],
+      "additionalProperties": false
+    },
+    "TransferSession": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "transfer-session/1"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "enum": [
+            "UPLOAD",
+            "DOWNLOAD"
+          ]
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "part_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "verified_parts": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        },
+        "state": {
+          "enum": [
+            "CREATED",
+            "TRANSFERRING",
+            "VERIFIED",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED",
+            "EXPIRED"
+          ]
+        },
+        "whole_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "expires_at_utc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scientific_acceptance": {
+          "const": "NOT_IMPLIED_BY_TRANSFER"
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "project_id",
+        "direction",
+        "manifest_sha256",
+        "total_bytes",
+        "part_count",
+        "verified_parts",
+        "state",
+        "whole_sha256",
+        "expires_at_utc",
+        "reason",
+        "scientific_acceptance"
+      ],
+      "additionalProperties": false
+    },
+    "TransferPartReceipt": {
+      "type": "object",
+      "properties": {
+        "transfer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "part_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "verified": {
+          "const": true
+        }
+      },
+      "required": [
+        "transfer_id",
+        "part_index",
+        "size_bytes",
+        "sha256",
+        "verified"
+      ],
+      "additionalProperties": false
+    },
+    "TransferFinalizeCommand": {
+      "type": "object",
+      "properties": {
+        "command_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC",
+            "DOCUMENT_ONLY"
+          ]
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "whole_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "command_id",
+        "expected_revision",
+        "environment_kind",
+        "manifest_sha256",
+        "whole_sha256"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$comment": "Transport completion is separate from scientific artifact acceptance. Server identity, quota/permissions, manifest file inventory, part-index bounds, full-content SHA equality, expiry, exact command replay and source/profile compatibility require authoritative runtime assertions in T04/T05/T06; JSON Schema alone does not prove them."
+}

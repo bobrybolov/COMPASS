@@ -1,0 +1,606 @@
+{
+  "protocol_id": "CZI63X-REPORT-001",
+  "revision": "0.6",
+  "created_moscow": "2026-10-20",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "title_ru": "Отчёт проекта: обработка при исходной cpsam_v2 и основной YX/ZX/ZY маршрут",
+  "main_decision": "One report for primary product C on all files/scenes/channels, with separately named full-project A/B processing controls and paired CHECK accuracy. Every arm uses the same YX/ZX/ZY-flow plus common3D-dynamics route.",
+  "scope": "Use actual registered project inventory, not an assumed 12x12 count or the entire archive. Cover every expected source/scene/target and every processing stage, including partial/failure states. No scientific data or illustrative charts are fabricated in this research package.",
+  "route": {
+    "charts": "Version-pinned Plotly.js, bundled locally; source/scene/target/model/ID keys drive linked hover/click/selection. Plotly supports chart events and standalone export; the project-specific report/controller is future implementation.",
+    "volume": "A separately qualified read-only orthogonal viewer component, integrated in the same local report. Source/native raw and working/presentation caches and each model label array retain their own exact transforms. OME-Zarr 0.5 is the proposed derived viewing-cache contract after reader/codec qualification, not a current dependency migration.",
+    "large_data": "Serve detailed arrays through a read-only loopback service bound to 127.0.0.1, same origin as the report, with per-scene chunk loading and a bounded cache. This avoids file:// fetch/CORS assumptions and avoids loading every CZI/volume at once. No uploads, network CDN or automatic segmentation/measurement from report navigation.",
+    "shareable_export": "Self-contained overview HTML bundles chart JS/summary data, plus SVG/PDF figures and candidate-case orthogonal PNG atlases with manifests. Static/open-file export does not promise the live full-volume reader; detailed spatial inspection requires the local dataset/service.",
+    "no_new_environment": "No packages installed or upgraded and no viewer started by publishing this research. Exact JS/reader/codec versions will be pinned and qualified during implementation against the existing isolated environment."
+  },
+  "panels": [
+    {
+      "id": "coverage",
+      "title_ru": "Полнота проекта",
+      "view": "Expected-versus-completed inventory and file × scene × target status matrix; empty/blocked/missing distinct.",
+      "data": "Expected task ledger; stage/QC states; actual acquired/core/halo coverage.",
+      "interaction": "Select a cell to open its source scene and per-stage evidence.",
+      "scientific_rule": "Never show a partial run as a complete project, and never treat failure as zero objects.",
+      "chart_ids": [
+        "G01",
+        "G02"
+      ]
+    },
+    {
+      "id": "acquisition",
+      "title_ru": "Метаданные и сопоставимость",
+      "view": "Per-file acquisition table and compatibility matrix; physical field size, native pitch, Z steps, units and calibration status.",
+      "data": "CZI metadata + source registry + normalization/calibration registry.",
+      "interaction": "Filter by target/source and inspect exact settings.",
+      "scientific_rule": "Metadata differences/unknown identities stay visible; nominal 63x or equal 512 dimensions do not establish comparability.",
+      "chart_ids": [
+        "G03",
+        "G04",
+        "G05",
+        "G12"
+      ]
+    },
+    {
+      "id": "rating_z",
+      "title_ru": "Рейтинг и выбранное Z-окно",
+      "view": "Acquired-Z suitability heatmap with frozen core/halo bands; scene rank dot plot.",
+      "data": "Actual per-layer rating, source-Z coordinates, fixed window selection.",
+      "interaction": "Click a Z location to synchronize the scene viewer.",
+      "scientific_rule": "488 priority is labeled. Do not replace the frozen rating with fine-tuned results or silently plot missing layers as low scores.",
+      "chart_ids": [
+        "G06",
+        "G07",
+        "G08",
+        "G09",
+        "G10",
+        "G11"
+      ]
+    },
+    {
+      "id": "rating_enrichment",
+      "title_ru": "Обогащение по рейтингу выбранного Z-окна",
+      "view": "G58 scene-paired scatter; G59 threshold survival curves; G60 enrichment fold",
+      "data": "Frozen full acquired per-layer ratings and accepted common-window indices; same paired scene cohort per channel",
+      "interaction": "Link scene toG06 and threshold to the paired count table",
+      "scientific_rule": "Descriptive result of rating-based selection, not model accuracy or biological enrichment; preserve negative secondary effects and missing coverage.",
+      "chart_ids": [
+        "G58",
+        "G59",
+        "G60"
+      ]
+    },
+    {
+      "id": "training",
+      "title_ru": "Обучение и выбор весов",
+      "view": "TRAIN-only learning/inner-validation curves with LR changes, chosen cycle and terminal reason.",
+      "data": "Training adapter ledger, two source folds, selected checkpoint exposure.",
+      "interaction": "Inspect a recorded cycle/checkpoint without changing selection.",
+      "scientific_rule": "CHECK is absent from epoch selection. Plot source/orientation exposure and distinguish plateau, limit, failure and no inner gain.",
+      "chart_ids": [
+        "G13",
+        "G14"
+      ]
+    },
+    {
+      "id": "paired_accuracy",
+      "title_ru": "Исходная модель → дообученная",
+      "view": "Paired dot/line plots for AP50/AP75, split fraction, merges per100 GT and VI components; all four CHECK rows per target.",
+      "data": "Frozen GT, both exact matched inference profiles and paired source-level metrics.",
+      "interaction": "Select one source to open its synchronized base/GT/fine-tuned volume.",
+      "scientific_rule": "No model-model agreement as accuracy, no 12 channel results as 12 independent sources, no misleading population CI from four source units. AP and error deltas have explicitly opposite improvement directions.",
+      "chart_ids": [
+        "G15",
+        "G16",
+        "G17",
+        "G18",
+        "G19",
+        "G20"
+      ]
+    },
+    {
+      "id": "processing_comparison",
+      "title_ru": "Обработка при исходной модели и три варианта конвейера",
+      "view": "G61–G70 exact arm/contrast graph specifications",
+      "data": "Immutable A/B/C inputs/labels, one common raw source, same CHECK GT, exact paired support and expected inventory",
+      "scientific_rule": "Keep processing and training effects separate. All variants3orientation3D; productC covers all project scenes/targets. Candidate/measurement shifts outsideGT are not accuracy.",
+      "chart_ids": [
+        "G61",
+        "G62",
+        "G63",
+        "G64",
+        "G65",
+        "G66",
+        "G67",
+        "G68",
+        "G69",
+        "G70"
+      ]
+    },
+    {
+      "id": "priority_qc",
+      "title_ru": "QC сцен по объектам priority488",
+      "data": "Priority object/scene QC ledger and optional exact original-flow cache",
+      "scientific_rule": "Four states, full expected denominator, logical missing-case bounds and no silent scene deletion.",
+      "chart_ids": [
+        "G21",
+        "G22",
+        "G23",
+        "G24",
+        "G25",
+        "G26",
+        "G27",
+        "G28",
+        "G57"
+      ]
+    },
+    {
+      "id": "risk_atlas",
+      "title_ru": "Атлас подобъёмов split/merge",
+      "view": "Scene × channel evidence/coverage map, typed event table, and spatial bbox/point overlays; candidate and GT-supported labels visually distinct.",
+      "data": "Per-model candidates, graph events, exact physical boxes/IDs, unknown-test coverage.",
+      "interaction": "Choose an event to center all views at its physical coordinates; show reasons, profiles and acquired Z.",
+      "scientific_rule": "No error probabilities without calibration, no inferred error on non-GT scenes. Keep overlapping events unique and distinguish candidate-region volume from erroneous-voxel fraction.",
+      "chart_ids": [
+        "G29",
+        "G30",
+        "G31",
+        "G32"
+      ]
+    },
+    {
+      "id": "counts_density",
+      "title_ru": "Число, плотность и заполненность",
+      "view": "Separate aligned plots of N, volume denominator and density; three target facets, paired channel ratios, occupancy/complement bars.",
+      "data": "Common ROI and qualified tissue/complement metrics + source unit IDs.",
+      "interaction": "Switch physical metric/denominator while preserving source selection; reveal numerator and volume.",
+      "scientific_rule": "Always label ROI/tissue/complement denominator. Unqualified tissue fields unavailable. Source-level points primary; pooled descriptive summaries labeled.",
+      "chart_ids": [
+        "G33",
+        "G34",
+        "G35",
+        "G36",
+        "G37",
+        "G38"
+      ]
+    },
+    {
+      "id": "fluorescence",
+      "title_ru": "Флуоресценция на raw",
+      "view": "Per-source points/ECDF for q and J, separate equal-object/volume-weighted summaries, whole-ROI signal and saturation/background coverage.",
+      "data": "Qualified raw-transfer measurements, local background, instrument/control values and exclusions.",
+      "interaction": "Inspect physical raw/net vs available reference-normalized scale and an object.",
+      "scientific_rule": "No per-scene intensity equalization, no cross-channel intensity ratio interpreted as concentration. Negative net values remain visible; log axes only for positive compatible metrics.",
+      "chart_ids": [
+        "G39",
+        "G40",
+        "G41",
+        "G42",
+        "G43",
+        "G44"
+      ]
+    },
+    {
+      "id": "morphometry",
+      "title_ru": "Размер и форма",
+      "view": "Per-source size summaries with source-faceted ECDF; volume–q scatter/hexbin with source selector; physical XYZ extents and surface support.",
+      "data": "Voxel morphology and qualified mesh descriptors with N_Z/anisotropy flags.",
+      "interaction": "Selecting an object highlights its unchanged 3D ID in the viewer.",
+      "scientific_rule": "Censored fragments and complete objects are distinguished; no pooled-cell p values or surfaces for unsupported objects.",
+      "chart_ids": [
+        "G45",
+        "G46",
+        "G47",
+        "G48"
+      ]
+    },
+    {
+      "id": "depth_guards",
+      "title_ru": "Глубина и guard zones",
+      "view": "Physical-Z density/intensity profiles and orthogonal core/context/guard overlays with retained/guarded/censored inventories.",
+      "data": "Actual acquired Z, fixed guards, volume per bin, anchor counts and per-plane raw descriptors.",
+      "interaction": "Synchronize crosshairs and show actual axial sampling.",
+      "scientific_rule": "No interpolated planes as acquisitions, no MIP as depth evidence, no extrapolation from selected core to full anatomical tissue.",
+      "chart_ids": [
+        "G49",
+        "G50"
+      ]
+    },
+    {
+      "id": "normalization_qc",
+      "title_ru": "Нормализация и ограничения",
+      "view": "Metric × source qualification matrix; raw/net/calibrated/control-relative values side by side where supported.",
+      "data": "Reference registries, calibration coefficients, model/guard/tissue hashes, missing reasons.",
+      "interaction": "Open coefficient/reference provenance from a displayed value.",
+      "scientific_rule": "Null is not zero. No invented reference, per-project z-scoring, candidate-driven volume exclusions or hidden batch correction.",
+      "chart_ids": [
+        "G51",
+        "G52",
+        "G53",
+        "G54",
+        "G55"
+      ]
+    },
+    {
+      "id": "exports",
+      "title_ru": "Таблицы и воспроизводимость",
+      "view": "Version/manifest summary and exact table/figure export list.",
+      "data": "Snapshot IDs, counts, hashes, parameter definitions and stable row keys.",
+      "interaction": "Export the displayed cohort and its selection manifest.",
+      "scientific_rule": "Exported figures/table denominators and rounding must match the interactive view; old releases immutable.",
+      "chart_ids": [
+        "G56"
+      ]
+    }
+  ],
+  "volume_inspector": {
+    "layout": "One physical YX/ZX/ZY cursor. Product C is default. Controlled comparison exposes A/B/C inputs and predictions and one frozenGT where available; geometry, source-Z and raw reference are the same. No scenario becomes another biological replicate.",
+    "layers": [
+      "immutable native/raw reference with exact transform",
+      "A matched-geometry unprocessed model input",
+      "B/C exact shared prepared working model input",
+      "presentation-only MCLAHE with explicit role",
+      "A/B/C immutable contours and GT where available",
+      "core/halo/guard/tissue/support boundaries",
+      "arm/contrast-qualified candidate and GT-supported boxes"
+    ],
+    "physical_scale": "Render aspect ratio from actual micrometers/voxel; for the observed example dz/sxy is about12.62, not 1. Z stretch is display geometry, never added anatomical detail. Mark any display interpolation and retain acquired-plane indices. Nearest-neighbor label rendering preserves categorical IDs.",
+    "brightness": "One fixed channel/scale LUT for simultaneously compared models on the same source. Display contrast is presentation only; cursor/raw tables expose original units and no report gesture changes fluorescence measurements.",
+    "selection": "Scene/event/object selection uses stable namespaced IDs and physical-coordinate transforms, never arbitrary equal integer labels between models. Read-only; no edit/accept/reject/annotation required to complete the pipeline.",
+    "MIP_and_3D": "MIP only as navigation thumbnail labeled projection. Optional 3D rendering is secondary; unresolved Z/surface details are not invented. XY/ZX/ZY and numeric support stay primary for split/merge interpretation.",
+    "raw_coordinates": "A working-mask coordinate maps to native raw footprints/source Z; the viewer must not imply one-to-one high-resolution boundaries or fabricate unacquired planes. Verify landmark round trips before use."
+  },
+  "data_contract": {
+    "keys": [
+      "project_release_id",
+      "source_unit_id_or_unknown",
+      "CZI_sha256",
+      "scene_id",
+      "target",
+      "model_role_and_sha256",
+      "global_3D_label_id",
+      "event_id",
+      "metric_id",
+      "support_hash",
+      "profile_hash",
+      "arm_id",
+      "input_preparation_role",
+      "contrast_id_when_paired",
+      "route_id",
+      "route_revision",
+      "route_profile_sha256",
+      "route_plan_sha256",
+      "prediction_grid_sha256",
+      "D_reference_sha256",
+      "link_profile_sha256",
+      "model_sha256",
+      "input_normalization_support_sha256",
+      "code_runtime_sha256",
+      "qualification_status"
+    ],
+    "metric_value": [
+      "value_or_null",
+      "unit",
+      "numerator",
+      "denominator_value_and_type",
+      "eligible_n",
+      "numeric_n",
+      "total_n",
+      "qualification_status",
+      "missing_reason",
+      "source_artifact_and_hash"
+    ],
+    "risk_region": [
+      "event_type",
+      "evidence_and_unknown_features",
+      "bbox_ZYX_edges",
+      "bbox_physical_bounds_and_units",
+      "source_Z_indices",
+      "implicated_model_label_IDs",
+      "GT_support_status",
+      "clip_flags",
+      "size_profile_hash"
+    ],
+    "derived_cache": "Read-only presentation/label cache with schema version, axes/order, units, scale/translation, interpolation, source/hash and unchanged global IDs. CSV/JSONL/Parquet style tables are proposed logical products, not written actual measurement results in this package.",
+    "hierarchy": "An individual-object display is descriptive; uncertainty/biological summaries aggregate by known independent source/specimen. Unknown source identities remain unknown. Selection subsets keep the same hierarchy and contributing-source denominator.",
+    "comparison_fields": [
+      "source_arm_id",
+      "destination_arm_id",
+      "input_hash_by_arm",
+      "checkpoint_sha256_by_arm",
+      "shared_support_hash",
+      "paired_source_scene_IDs",
+      "contrast_delta_and_unit",
+      "paired/expected coverage and unavailable reasons"
+    ],
+    "route_display": "Show selected route and qualification in project/report headings, planned/actual sections and link ambiguity/coverage. Compare routes in separate method-study views, keep all original 101 view IDs and metric semantics."
+  },
+  "visual_rules": [
+    "Stable target palette: 488 green, 647 magenta, DAPI blue, always accompanied by target text. Separate model role by position/line style; error type by shape/text, not by confusing channel colors.",
+    "One scale per metric within simultaneously compared facets; separate intensity scales per channel unless a qualified shared calibration supports otherwise.",
+    "Show four CHECK source points/paired lines per channel. Do not display a precise-looking CI or a winner badge in place of the per-source outcomes.",
+    "Show distributions and denominators, not only bars of means. For dense object plots use source selection or hexbin/ECDF without treating masks as independent replicates.",
+    "Gray/hatched unavailable values remain distinct from true zero, empty prediction, zero complement and unprocessed stage.",
+    "All views expose units, model/profile version, snapshot time, numeric/eligible/expected denominator, and active filters.",
+    "Candidate labels say possible split/merge; GT-supported labels name the frozen overlap rule. No heatmap color legend called error probability."
+  ],
+  "automatic_case_atlas": "Keep all arm/contrast-qualified events in a paginated index. Automatically export PREPARATION_AB and FINETUNING_BC cases in the same physical YX/ZX/ZY position with source/destination predictions and the same GT where available; an optional A/B/C overview is labeled combined context. No new adjudication, GT edits, favorable-case selection or feedback into training/window/preparation.",
+  "implementation_plan": [
+    "Freeze the report schema and snapshot manifest against the new measurement/evaluation outputs",
+    "Build the read-only data adapter with strict null/support/cohort semantics",
+    "Generate overview completeness/ratings/metric charts and paired CHECK views",
+    "Implement/qualify same-origin lazy orthogonal viewer and event links",
+    "Generate automatic case atlases and frozen publication figures/tables",
+    "Reconcile every plotted value with its authoritative rows and run visual/geometry/performance checks"
+  ],
+  "qualification_plan": [
+    "empty/partial/failed/zero-versus-null projects",
+    "same object IDs in different namespaces never conflated",
+    "native/working/physical cursor and bbox round trips",
+    "anisotropic ZX/ZY physical aspect and acquired-Z markers",
+    "candidate overlap deduplication and checked/unchecked evidence legend",
+    "source-level aggregation and exact count/volume ratio reconciliation",
+    "raw/net/calibrated/control-relative units and missing reference display",
+    "base/GT/fine-tuned same-source synchronized comparison and LUT",
+    "responsive readable charts and no color-only labels",
+    "offline summary works without CDN; local volume service remains loopback/read-only",
+    "memory bounded by current scene/cache, deterministic exports and immutable source artifacts",
+    "same-scene nested full/core rating identity and matching profiles",
+    "linearP20/equal-plane weighting and nonnumeric status rules",
+    "paired scene denominators and all expected scene coverage",
+    "threshold gain-loss reconciliation and zero baseline tail handling",
+    "488-priority same-window evaluation in every channel",
+    "no QC/GT/TRAIN-only subset or best-threshold feedback",
+    "same A/B checkpoint and exact B/C normalized input identity",
+    "same physical ROI/GT/window support across arms",
+    "raw full-core quantity invariance and per-arm mask transfer",
+    "AB/BC contrast attribution and opposite AP/error improvement direction",
+    "one scene counted once despite A/B/C ledgers",
+    "exact input identity cache alias without invented reruns",
+    "separate product/comparison partial completion"
+  ],
+  "artifacts_proposed": [
+    "report_release.json",
+    "report.html",
+    "report_summary_data.json",
+    "volume_view_cache/",
+    "candidate_case_atlas/",
+    "figures_svg/",
+    "figures_pdf/",
+    "tables/",
+    "report_validation.json",
+    "chart_catalogue.json",
+    "metric_to_chart_map.json",
+    "priority_scene_QC.jsonl",
+    "priority_QC_project_summary.json",
+    "rating_enrichment_profile.json",
+    "scene_full_vs_window_rating.jsonl",
+    "rating_enrichment_coverage.json",
+    "rating_enrichment_by_threshold.jsonl",
+    "rating_enrichment_by_source.jsonl",
+    "rating_enrichment_common_channel_cohort.json",
+    "rating_enrichment_summary.json",
+    "experiment_arm_manifest.json",
+    "arm_input_and_normalization_manifest.json",
+    "per_arm_inference_and_measurement_ledger.jsonl",
+    "AB_paired_scene_measurements.jsonl",
+    "AB_processing_deltas.jsonl",
+    "BC_training_deltas.jsonl",
+    "per_CHECK_three_arm_metrics.jsonl",
+    "per_CHECK_contrast_deltas.jsonl",
+    "priority_QC_by_arm.json",
+    "priority_QC_AB_transitions.json",
+    "arm_pair_coverage_and_missing.json",
+    "product_vs_comparison_completion.json"
+  ],
+  "limits": "Documentation/source feasibility research only. No live project report, spatial viewer, plots from real project values, packages or computations are created by this publication.",
+  "sources": [
+    {
+      "id": "PLOTLY_HTML",
+      "url": "https://plotly.com/python/interactive-html-export/",
+      "support": "Official self-contained HTML export; bundled JS can make charts usable offline. This does not load local CZI or provide a volume viewer."
+    },
+    {
+      "id": "PLOTLY_EVENTS",
+      "url": "https://plotly.com/javascript/plotlyjs-events/",
+      "support": "Official hover/click/selection events can link charts to a selected source/scene/object. Application-specific stable-ID and spatial linking must be implemented."
+    },
+    {
+      "id": "NGFF_05",
+      "url": "https://ngff.openmicroscopy.org/0.5/",
+      "support": "Pin a reader-qualified OME-Zarr 0.5 contract for derived viewing caches: named axes, units, scale/translation, integer labels and source-image linkage. No claim that any chosen browser reader already supports the full profile."
+    },
+    {
+      "id": "NAPARI_SCALE",
+      "url": "https://napari.org/stable/gallery/anisotropic_scale.html",
+      "support": "Official demonstration that physical scale is required for anisotropic microscopy visualization. It is evidence for a rendering requirement, not a tested web-viewer implementation."
+    },
+    {
+      "id": "SPLITMERGE",
+      "url": "https://arxiv.org/abs/1704.00848",
+      "support": "Primary candidate-localization research; transfer to these targets must be qualified."
+    },
+    {
+      "id": "PLOTLY_HEATMAP",
+      "url": "https://plotly.com/python/heatmaps/",
+      "support": "Official heatmap construction. The report supplies its own stable physical axes, missing-state semantics and linked keys."
+    },
+    {
+      "id": "PLOTLY_ECDF",
+      "url": "https://plotly.com/python/ecdf-plots/",
+      "support": "Official empirical cumulative distribution chart support. Object-level distributions here are descriptive, not independent biological replicates."
+    },
+    {
+      "id": "PLOTLY_ERRORBARS",
+      "url": "https://plotly.com/python/error-bars/",
+      "support": "Official interval/error-bar drawing capability. Whether an interval is a quantile range or logical missing-data bound must be supplied by the analysis; no confidence interval is implied by the renderer."
+    },
+    {
+      "id": "CP_3D",
+      "url": "https://cellpose.readthedocs.io/en/latest/do3d.html",
+      "support": "Required annotation of the 3D flow_threshold limitation in QC views."
+    },
+    {
+      "id": "CP_MODELS_PINNED",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/models.py",
+      "support": "Pinned model/eval semantics and exact checkpoint loading require guarding; all comparison arms use the same3D resample/normalization/inference route. Scientific control definitions here are proposed, not validated by the package."
+    }
+  ],
+  "supersedes": {
+    "revision": "0.5",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/11_Project_report_v0.5/report_protocol_v0_5.json",
+    "sha256": "58c9d2d93ae01785c85f5bc3c8523947f0ef4827d06909e4f744b50bfb8512b8",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "chart_catalogue_file": "chart_catalogue_v0_4.json",
+  "metric_to_chart_file": "metric_to_chart_map.json",
+  "chart_specification_required_fields": [
+    "exact chart type",
+    "both axes and units",
+    "source aggregation/cohort",
+    "facets/model roles",
+    "scale and reference lines",
+    "missing states and valid denominators",
+    "selection links",
+    "frozen exports"
+  ],
+  "new_priority_QC_protocol": {
+    "file": "../10_Measurements_v0.7/priority_object_scene_QC_v0_4.json",
+    "revision": "0.4",
+    "priority": "488_soma"
+  },
+  "general_chart_rules": {
+    "primary_levels": "Known independent source/specimen summaries first; scene/object plots descriptive. Do not turn every mask/Z/tile into an independent replicate.",
+    "scales": "Use identical physical scale for simultaneously compared models/channels where units permit; channel fluorescence axes separate. All choices and bounds recorded in report release. No per-project rescaling of values.",
+    "uncertainty": "Draw a CI only when its estimator and independent sampling unit are declared/supported. The four-CHECK paired plots show all source values, no invented CI. QC unresolved intervals and object P10-P90 ranges are labeled as such, never CI.",
+    "denominators": "Every ratio/fraction exposes both terms and the eligible/expected source/scene counts. Empty, zero, failed, unknown and unprocessed have different states.",
+    "no_posthoc_selection": "No candidate/QC-driven change of the scientific primary cohort; any display filter or secondary QC stratum carries its exact source IDs/volumes.",
+    "fixed_types": "Each analysis has one specified chart type in the catalogue. These are not competing design alternatives or additional model probes.",
+    "performance": "Paginate object/risk tables; load one selected source/scene volume and bounded cache. ECDFs use exact event counts/compressed ordered unique values; visual decimation is view-only and labeled, not recalculation of metrics.",
+    "rating_selection_bias": {
+      "selection_bias": "For488 the window was selected to optimize the same rating, so enrichment is expected selection behavior and can be optimistic. It describes the fixed selection policy, not out-of-sample validation, causal improvement, better final masks or biological enrichment in neurons.",
+      "secondary_channels": "647 andDAPI use the unchanged488-priority window and may lose suitability. Retain negative DeltaH/Delta_p and ER<1 without resetting the window or hiding scenes.",
+      "length": "Equal-plane normalized H avoids a sum-of-more-planes artifact, but shorter subsets and optimization still alter quantiles/selection variability. Report depths and this limitation; do not claim that different lengths are statistically controlled.",
+      "domain": "The full-stack comparison concerns the original suitability2D plane ratings. It does not imply a full-stack fine-tuned3D segmentation was executed or compare prepared-window images with differently processed raw stacks."
+    },
+    "arm_attribution": "PREPARATION_AB=B−A at same weights; FINETUNING_BC=C−B at identical prepared input. C−A combines both. Only CHECK/GT gives accuracy; whole-project mask/QC changes are descriptive. Primary biological graphs use C, controls are not pooled.",
+    "normalization_roles": "Use the same external P1/P99.8 algorithm, finite/valid support policy and exactly declared physical normalization domain Omega_norm in all arms; one bound pair per scene-target-arm is shared across Z/orientations/tiles, normalize=False inside Cellpose. Bounds are recomputed from A orB input values; B/C share identical bound values and normalized bytes. The AB contrast measures preparation inside the fixed complete input pipeline, not an isolated denoiser effect with manually fixed bounds."
+  },
+  "rating_enrichment_protocol": {
+    "file": "rating_enrichment_protocol_v0_3.json",
+    "revision": "0.3",
+    "source_window_protocol_id": "CZI63X-ZWIN-001",
+    "source_window_protocol_revision": "0.2"
+  },
+  "metric_dictionaries": [
+    "measurement_metric_dictionary_v0_5.json",
+    "rating_enrichment_metric_dictionary.json"
+  ],
+  "primary_product": {
+    "arm_id": "C_FT3ORI_PREPARED",
+    "coverage": "All channels, all scenes and all63x CZI in the frozen project manifest, including annotation scenes and later QC FAIL/UNKNOWN scenes. The source scope is the project, not a recursive expansion into unrelated archived experiments.",
+    "file_filter": "CZI extension and63x in basename case-insensitive; exclude ._ resource files. Expected selectors remain listed if a dimension/channel/window/model prerequisite is blocked.",
+    "model": "One final target-specific model per488 soma,647 soma andDAPI all nuclei, fine-tuned on YX plus automatically derived ZX/ZY from the same corrected3D TRAIN labels under the existing protocol.",
+    "image": "Processed working_images512 of preparation2.1, full field and every acquired plane of the fixed common analysis core, with actual observed halo for inference context.",
+    "route": "Explicit frozen selected route: planned adaptive orthogonal + common 3D dynamics, optional separately qualified anisotropic YX-profile stitching, dense orthogonal reference. C still requires actual fine-tuned target weights.",
+    "no_fallback": "Missing/unready final checkpoint or processing prerequisite blocks C for that target/scene. A or B is never silently published as the primary product.",
+    "route_definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json"
+  },
+  "processing_comparison_protocol": {
+    "file": "../10_Measurements_v0.7/processing_comparison_protocol_v0_3.json",
+    "id": "CZI63X-PREPARATION-COMPARE-001",
+    "revision": "0.3"
+  },
+  "arms": [
+    {
+      "arm_id": "A_BASE_UNPROCESSED",
+      "label_ru": "A · исходная cpsam_v2, без обработки сигнала",
+      "model_role": "BASE_PRETRAINED",
+      "preparation_role": "NO_ADDITIONAL_SIGNAL_PREPARATION",
+      "checkpoint_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+      "primary_product": false,
+      "scope": "All expected project files/scenes/three target channels in the frozen window; control arm."
+    },
+    {
+      "arm_id": "B_BASE_PREPARED",
+      "label_ru": "B · та же исходная cpsam_v2, с обработкой",
+      "model_role": "BASE_PRETRAINED",
+      "preparation_role": "PREPARATION_2.1_WORKING",
+      "checkpoint_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+      "primary_product": false,
+      "scope": "The same full expected project universe; processing control and frozen reference for fine-tuning comparison."
+    },
+    {
+      "arm_id": "C_FT3ORI_PREPARED",
+      "label_ru": "C · дообученные YX/ZX/ZY модели, с обработкой",
+      "model_role": "TARGET_FINETUNED_THREE_ORIENTATION",
+      "preparation_role": "PREPARATION_2.1_WORKING",
+      "checkpoint_sha256": null,
+      "checkpoint_resolution": "Resolve actual frozen target-specific checkpoints from target_specific_finetuned_checkpoints; never substitute base hash",
+      "primary_product": true,
+      "scope": "PRIMARY PRODUCT: all expected files/scenes and AF488/AF647/DAPI in the frozen project; no rating/QC scene exclusion."
+    }
+  ],
+  "planned_contrasts": [
+    {
+      "contrast_id": "PREPARATION_AB",
+      "source_arm": "A_BASE_UNPROCESSED",
+      "destination_arm": "B_BASE_PREPARED",
+      "meaning_ru": "Эффект обработки при неизменных исходных весах cpsam_v2",
+      "only_factor": "Input signal preparation under the same deterministic normalization policy, including its data-derived bound recalculation. Same base checkpoint bytes; inference geometry/profile/runtime are identical.",
+      "GT_scope": "Four frozen CHECK scenes per channel.",
+      "project_scope": "All expected matching project scenes/targets for descriptive measurements/QC/candidates."
+    },
+    {
+      "contrast_id": "FINETUNING_BC",
+      "source_arm": "B_BASE_PREPARED",
+      "destination_arm": "C_FT3ORI_PREPARED",
+      "meaning_ru": "Эффект дообучения на уже обработанных изображениях",
+      "only_factor": "Network weights. Exact prepared input bytes and resolved normalization bounds/support reused between B and C; same inference/measurement/QC settings.",
+      "GT_scope": "The same four frozen CHECK scenes per channel.",
+      "project_scope": "All expected matching scenes available for descriptive differences; formal accuracy remains CHECK-only."
+    }
+  ],
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "processing_diagnostic_panel": {
+    "fields": [
+      "actual per-channel lambda/sigma/kernels/gains/LU",
+      "stage/source/domain/reference hashes",
+      "identity reasons",
+      "preclip exceeds vs mapped endpoint fractions",
+      "MCLAHE symmetric support and extrema",
+      "constant/low bin/noise/qualification flags"
+    ],
+    "limits": "Processed-image improvement and mask/GT accuracy separate. Never label strong processing or a successful export as biological PASS."
+  },
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P11",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

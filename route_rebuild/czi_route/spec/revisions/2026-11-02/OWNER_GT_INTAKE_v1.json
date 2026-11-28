@@ -1,0 +1,78 @@
+{
+  "protocol_id": "CZI63X-OWNER-CORRECTED-GT-INTAKE",
+  "revision": "1.0",
+  "status": "OWNER_REQUEST_2026_11_02_IMPLEMENTATION",
+  "scope": "codex/gui-route-rebuild",
+  "source": {
+    "format": "Mac5 data/tasks.json plus workspace current snapshots",
+    "roles": {
+      "TRAIN": 2,
+      "CHECK": 4
+    },
+    "targets": [
+      "488_soma",
+      "647_soma",
+      "DAPI_nucleus"
+    ],
+    "authoritative_grid": "ACQUIRED_ZYX_9_512_512",
+    "label_dtype": "uint32",
+    "review": "PRESERVE_SOURCE_BOOL_FLAGS",
+    "support": "SEPARATE_UNKNOWN_NOT_BACKGROUND",
+    "global_IDs": "PRESERVE_GLOBAL_LABELS_AND_ID_COUNTER_HIGHWATER",
+    "images": "W_FOR_MODEL_V_FOR_DISPLAY_NO_EXTRA_XY_RESAMPLE"
+  },
+  "import_policy": {
+    "current_only": true,
+    "initial_prelabels_as_truth": false,
+    "snapshot_content_addressed": true,
+    "original_journal_preserved": true,
+    "prior_project_edits_overwritten": false,
+    "CHECK_reference_freeze": "ONLY_WHEN_ALL_ACTUAL_SOURCE_REVIEW_FLAGS_TRUE",
+    "scientific_validation": "NOT_ESTABLISHED_BY_FREEZE",
+    "Mac_CHECK_releases": "VERIFY_ALL_CURRENT_SNAPSHOT_MATCHING_RELEASES_ARRAY_EXACT_AND_PRESERVE_ORIGINAL_MANIFESTS"
+  },
+  "training": {
+    "P07": "0.4",
+    "P08": "0.4",
+    "method_changed": false,
+    "TRAIN_only_projection": true,
+    "CHECK_payloads_in_projection": false,
+    "existing_run_replay": false,
+    "compatibility": "MATCH_ALL_6_CURRENT_MASKS_W_CONTEXT_PREPARATION_AND_TASK_BINDINGS",
+    "CHECK_may_tune": false
+  },
+  "checking": {
+    "role": "INDEPENDENT_POST_TRAINING",
+    "prerequisites": [
+      "ALL_3_LAST_MODELS_AFTER_EPOCH_50",
+      "FROZEN_P09_O15_INFERENCE_PROFILE",
+      "COMPLETE_ACTUAL_INFERENCE",
+      "EXACT_GT_MODEL_WINDOW_GRID_SUPPORT_BINDINGS"
+    ],
+    "interim_checkpoint_is_final": false,
+    "missing_metrics": null,
+    "biological_n": 1,
+    "GT_summary_is_accuracy": false
+  },
+  "surfaces": {
+    "T": [
+      "ANNOTATION_IMPORT",
+      "TRAIN_INPUT_BINDING",
+      "CHECK_REFERENCE_INVENTORY",
+      "TRAINING_PROGRESS",
+      "CHECK_READINESS_REPORT"
+    ],
+    "UI": [
+      "STEP_6_IMPORTED_OWNER_ANNOTATION",
+      "STEP_8_REAL_DATA_TAB"
+    ],
+    "artifacts": [
+      "bundle.json",
+      "train_input.json",
+      "analysis.json",
+      "GT_manifest.json",
+      "workflow_report.json",
+      "workflow_report.html"
+    ]
+  }
+}

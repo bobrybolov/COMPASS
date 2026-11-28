@@ -1,0 +1,11 @@
+{
+  "schema": "czi-route.scoring-profile/1",
+  "probe_set": "FULL8",
+  "scientific_qualification": false,
+  "scope": "EXPLICIT_RESEARCH_PROFILE_NOT_ADMITTED_FOR_FINAL_SELECTION",
+  "targets": {
+    "488_soma": {"working_spacing_um":0.6,"cellprob_threshold":-0.5,"flow_threshold":0.8,"dynamics_iterations":200,"profile_id":"REBUILD_RESEARCH_488_FULL8_V1"},
+    "647_soma": {"working_spacing_um":0.6,"cellprob_threshold":-0.5,"flow_threshold":0.8,"dynamics_iterations":200,"profile_id":"REBUILD_RESEARCH_647_FULL8_V1"},
+    "DAPI_nucleus": {"working_spacing_um":0.26,"cellprob_threshold":-0.5,"flow_threshold":0.8,"dynamics_iterations":200,"profile_id":"REBUILD_RESEARCH_DAPI_FULL8_V1"}
+  }
+}

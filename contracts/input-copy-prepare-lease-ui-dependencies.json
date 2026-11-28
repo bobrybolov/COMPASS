@@ -1,0 +1,15 @@
+{
+  "schema_version": "exact-ui-backend-adoption-manifest/1",
+  "backend_commit": "635ad7e08309faccc58840ba46885aa47e964f89",
+  "required_prior_manifest": "24afa365d20231e8e2e592e93e1117f48a282384:contracts/input-copy-prepare-ui-dependencies.json",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "files": [
+    {
+      "path": "src/compass_czi63x/input_copy_prepare.py",
+      "expected_preimage_sha256": "b9d8012a4e47ac5104baff42e3a515ddf8dca5cd8f9049eadf44bc9c54f30888",
+      "new_sha256": "a122a1122225e43dfeddd471e57506a31349df37194ef3df280a09d20b9e4956"
+    }
+  ],
+  "scope": "Only enforce already published3600second PrepareInputCopyJobRequest bound; no generic JobSpec/CLI/schema changes",
+  "verification": "Fresh terminal22e5ffbe one targeted metadataHTTP case PASS; no source/cache/worker/state mutation"
+}

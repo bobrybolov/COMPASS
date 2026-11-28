@@ -1,0 +1,10 @@
+{
+  "schema": "compass.adaptive-protocol-sources/1",
+  "protocols": {
+    "P08": {
+      "path": "revisions/2026-11-04/P08_v0_5_adaptive_two_train.json",
+      "sha256": "5d96ead49495febbdc8084bdd830f2923c6811ead6843406e5aef657ddf2df36"
+    }
+  },
+  "fixed50_parent_preserved": true
+}

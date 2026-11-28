@@ -1,0 +1,306 @@
+{
+  "blockers": [],
+  "data": {
+    "array_delivery": "NOT_INCLUDED",
+    "artifact_id": "native-plane-proof-c5880e8b31cfe0630cb4268f180d696c718c8c98f73b9f571cc5d7d71dadba65",
+    "artifact_state": "COMMITTED",
+    "content_sha256": "1449d59851297e19fe8e2ec4287a609898bd407fb7f7e706094891ecb34e6a0b",
+    "current_input_freshness": "NOT_REVALIDATED",
+    "current_process_presence": "NOT_REVALIDATED",
+    "current_resource_enforcement": "NOT_REVALIDATED",
+    "environment_kind": "SYNTHETIC",
+    "format": "declared-native-plane-report+json/1",
+    "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "payload": {
+      "plan": {
+        "execution_generation": "SYNTHETIC-native-plane-1",
+        "max_metadata_bytes": 65536,
+        "operation": "observe-declared-source-native-plane/1",
+        "plane_limits": {
+          "decoder_cores": 1,
+          "max_array_bytes": 12,
+          "max_dimension_sets": 10
+        },
+        "reader_identity": {
+          "identity_evidence": "OBSERVED_INSTALLED_FILE_DIGESTS",
+          "native_extension_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "package": "aicspylibczi",
+          "scientific_qualification": "NOT_QUALIFIED",
+          "version": "3.3.1",
+          "wrapper_sha256": "25a577c11db818d7f82f9a1b024d162e7ed5d2a0cface031f60967170638f6d8"
+        },
+        "schema_version": "declared-native-plane-observation-plan/1",
+        "selector": {
+          "C": 2,
+          "H": 4,
+          "S": 6,
+          "T": 8,
+          "Z": 10
+        },
+        "source_plan": {
+          "chunk_bytes": 31,
+          "max_file_bytes": 10000,
+          "namespace_id": "compass-czi63x-bcc73b80-4b83-4550-86e4-03ee4aa349f9",
+          "project_id": "bio-project",
+          "registry_revision": "879974622567d9f35fef784dd2002367d46c982c8e1a5c1ee7f7c6d88b69d51f",
+          "root": "/home/ivan/.cache/compass-czi63x/dev-tests/tmpapadtcvh",
+          "schema_version": "declared-source-byte-plan/1",
+          "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+          "source_manifest_revision": "003dc8996a96bd1b7746701b2bd9a0f23fc9222fd2ce2c4fc14d468fac9a5575",
+          "source_record": {
+            "content_sha256": "73ddbd01833df38f9d01c7a4f5de3b8c0c1b1752da2c90344836db2b2e73ffe4",
+            "environment_kind": "SYNTHETIC",
+            "id": "src-r1",
+            "locator": "/home/ivan/.cache/compass-czi63x/dev-tests/tmpapadtcvh/nested/sample63X.CZI",
+            "mtime_ns": 1792627023947196078,
+            "read_receipt_id": null,
+            "read_status": "PROVISIONAL",
+            "reader": {
+              "name": "aicspylibczi",
+              "version": "3.3.1"
+            },
+            "reason_code": null,
+            "registry_id": "original-registry-id",
+            "relative_path": "nested/sample63X.CZI",
+            "schema_version": "raw-source/1",
+            "size_bytes": 1700
+          }
+        }
+      },
+      "result": {
+        "application_worker_admission": "NOT_IMPLEMENTED",
+        "array_export": "NOT_PERFORMED",
+        "array_hash_representation": "NUMPY_ARRAY_C_ORDER_BYTES_NO_CAST",
+        "array_sha256": "8dafd9ea1a27b187f94b24eca679f57f479314d766c0ddf6e88747d97022bb92",
+        "artifact_acceptance": "NOT_PERFORMED",
+        "byte_after": {
+          "bytes_read": 1700,
+          "environment_kind": "SYNTHETIC",
+          "expected_sha256": "73ddbd01833df38f9d01c7a4f5de3b8c0c1b1752da2c90344836db2b2e73ffe4",
+          "format_validation": "NOT_RUN",
+          "metadata_extraction": "NOT_RUN",
+          "namespace_id": "compass-czi63x-bcc73b80-4b83-4550-86e4-03ee4aa349f9",
+          "observed_file_identity": {
+            "ctime_ns": 1792627023947196078,
+            "device": 2050,
+            "inode": 1500692,
+            "mtime_ns": 1792627023947196078,
+            "size_bytes": 1700
+          },
+          "observed_root_identity": {
+            "device": 2050,
+            "inode": 1500678
+          },
+          "observed_sha256": "73ddbd01833df38f9d01c7a4f5de3b8c0c1b1752da2c90344836db2b2e73ffe4",
+          "pixel_read": "NOT_RUN",
+          "plan_sha256": "08e9cafffeacb3b8fc8c5989c4e70a9b09aa758b8e6b460d1fd333bc54e65cac",
+          "project_id": "bio-project",
+          "raw_mutation": "NOT_PERFORMED",
+          "reason": null,
+          "registry_revision": "879974622567d9f35fef784dd2002367d46c982c8e1a5c1ee7f7c6d88b69d51f",
+          "schema_version": "declared-source-byte-result/1",
+          "scientific_execution": "NOT_RUN",
+          "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+          "source_manifest_revision": "003dc8996a96bd1b7746701b2bd9a0f23fc9222fd2ce2c4fc14d468fac9a5575",
+          "source_registration": "NOT_PERFORMED",
+          "source_revision_id": "src-r1",
+          "status": "VERIFIED_DECLARED_BYTES",
+          "verified_sha256": "73ddbd01833df38f9d01c7a4f5de3b8c0c1b1752da2c90344836db2b2e73ffe4"
+        },
+        "byte_before": {
+          "bytes_read": 1700,
+          "environment_kind": "SYNTHETIC",
+          "expected_sha256": "73ddbd01833df38f9d01c7a4f5de3b8c0c1b1752da2c90344836db2b2e73ffe4",
+          "format_validation": "NOT_RUN",
+          "metadata_extraction": "NOT_RUN",
+          "namespace_id": "compass-czi63x-bcc73b80-4b83-4550-86e4-03ee4aa349f9",
+          "observed_file_identity": {
+            "ctime_ns": 1792627023947196078,
+            "device": 2050,
+            "inode": 1500692,
+            "mtime_ns": 1792627023947196078,
+            "size_bytes": 1700
+          },
+          "observed_root_identity": {
+            "device": 2050,
+            "inode": 1500678
+          },
+          "observed_sha256": "73ddbd01833df38f9d01c7a4f5de3b8c0c1b1752da2c90344836db2b2e73ffe4",
+          "pixel_read": "NOT_RUN",
+          "plan_sha256": "08e9cafffeacb3b8fc8c5989c4e70a9b09aa758b8e6b460d1fd333bc54e65cac",
+          "project_id": "bio-project",
+          "raw_mutation": "NOT_PERFORMED",
+          "reason": null,
+          "registry_revision": "879974622567d9f35fef784dd2002367d46c982c8e1a5c1ee7f7c6d88b69d51f",
+          "schema_version": "declared-source-byte-result/1",
+          "scientific_execution": "NOT_RUN",
+          "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+          "source_manifest_revision": "003dc8996a96bd1b7746701b2bd9a0f23fc9222fd2ce2c4fc14d468fac9a5575",
+          "source_registration": "NOT_PERFORMED",
+          "source_revision_id": "src-r1",
+          "status": "VERIFIED_DECLARED_BYTES",
+          "verified_sha256": "73ddbd01833df38f9d01c7a4f5de3b8c0c1b1752da2c90344836db2b2e73ffe4"
+        },
+        "channel_role_mapping": "NOT_RESOLVED",
+        "environment_kind": "SYNTHETIC",
+        "execution_generation": "SYNTHETIC-native-plane-1",
+        "freshness": "CONTROLLER_CURRENT_PLAN_RECHECK_REQUIRED",
+        "mask_array_io": "NOT_RUN",
+        "namespace_id": "compass-czi63x-bcc73b80-4b83-4550-86e4-03ee4aa349f9",
+        "native_allocation_bound": "EXTERNAL_ADMITTED_PROCESS_REQUIRED",
+        "native_array_state": "HASH_REPORTED_NO_ARRAY_EXPORT",
+        "operation": "observe-declared-source-native-plane/1",
+        "physical_geometry": "NOT_QUALIFIED",
+        "pixel_read": "PERFORMED_NO_ARRAY_EXPORT",
+        "plan_sha256": "c5880e8b31cfe0630cb4268f180d696c718c8c98f73b9f571cc5d7d71dadba65",
+        "plane_metadata": {
+          "application_worker_admission": "NOT_IMPLEMENTED",
+          "array_nbytes": 12,
+          "array_writeable": false,
+          "compression_codec_qualification": "NOT_ESTABLISHED_BY_HELPER",
+          "dtype": "<u2",
+          "environment_kind": "SYNTHETIC",
+          "limits": {
+            "decoder_cores": 1,
+            "max_array_bytes": 12,
+            "max_dimension_sets": 10
+          },
+          "native_allocation_bound": "EXTERNAL_ADMITTED_PROCESS_REQUIRED",
+          "physical_transform": "NONE_ADDED",
+          "predicted_native_plane_bytes": 12,
+          "processing": "NOT_PERFORMED",
+          "reader_identity": {
+            "identity_evidence": "OBSERVED_INSTALLED_FILE_DIGESTS",
+            "native_extension_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "package": "aicspylibczi",
+            "scientific_qualification": "NOT_QUALIFIED",
+            "version": "3.3.1",
+            "wrapper_sha256": "25a577c11db818d7f82f9a1b024d162e7ed5d2a0cface031f60967170638f6d8"
+          },
+          "returned_axes": "HSTCZYX",
+          "returned_shape": [
+            [
+              "H",
+              1
+            ],
+            [
+              "S",
+              1
+            ],
+            [
+              "T",
+              1
+            ],
+            [
+              "C",
+              1
+            ],
+            [
+              "Z",
+              1
+            ],
+            [
+              "Y",
+              2
+            ],
+            [
+              "X",
+              3
+            ]
+          ],
+          "schema_version": "native-plane/1",
+          "scientific_execution": "NOT_RUN",
+          "scope": "NATIVE_NONMOSAIC_GRAY16_SINGLE_PLANE",
+          "selector": {
+            "C": 2,
+            "H": 4,
+            "S": 6,
+            "T": 8,
+            "Z": 10
+          },
+          "source_header": {
+            "axes": "HSTCZYX",
+            "dimension_ranges": [
+              {
+                "C": [
+                  2,
+                  3
+                ],
+                "H": [
+                  4,
+                  5
+                ],
+                "S": [
+                  6,
+                  7
+                ],
+                "T": [
+                  8,
+                  9
+                ],
+                "X": [
+                  0,
+                  3
+                ],
+                "Y": [
+                  0,
+                  2
+                ],
+                "Z": [
+                  10,
+                  11
+                ]
+              }
+            ],
+            "mosaic": false,
+            "native_sizes": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              3
+            ],
+            "pixel_type": "gray16",
+            "range_semantics": "HALF_OPEN_START_END",
+            "shape_is_consistent": true
+          },
+          "xy512": "NOT_APPLIED"
+        },
+        "plane_metadata_sha256": "5be4c7b2050ae3a2129703feec163f7e35fe7dde581274ab734315c59371b6df",
+        "preparation": "NOT_RUN",
+        "project_id": "bio-project",
+        "raw_mutation": "NOT_PERFORMED",
+        "reason": null,
+        "registry_revision": "879974622567d9f35fef784dd2002367d46c982c8e1a5c1ee7f7c6d88b69d51f",
+        "schema_version": "declared-native-plane-observation/1",
+        "scientific_execution": "NOT_RUN",
+        "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+        "source_manifest_revision": "003dc8996a96bd1b7746701b2bd9a0f23fc9222fd2ce2c4fc14d468fac9a5575",
+        "source_plan_sha256": "08e9cafffeacb3b8fc8c5989c4e70a9b09aa758b8e6b460d1fd333bc54e65cac",
+        "source_registration": "NOT_PERFORMED",
+        "source_revision_id": "src-r1",
+        "status": "OBSERVED_NATIVE_PLANE"
+      },
+      "schema_version": "declared-native-plane-report/1"
+    },
+    "payload_sha256": "b773c1474916c84179064a3c5da1efec4439ef03073dea0bb56641b6db925001",
+    "payload_size_bytes": 7243,
+    "producer": {
+      "attempt_id": "SYNTHETIC-report-attempt",
+      "fencing_token": 1,
+      "job_id": "SYNTHETIC-report-job"
+    },
+    "producer_evidence": "RECORDED_COMMITTED_ARTIFACT_PRODUCER",
+    "read_scope": "COMMITTED_REPORT_ONLY",
+    "schema_version": "native-plane-report-view/1",
+    "scientific_qualification": "NOT_RUN",
+    "task_spec_sha256": "c4c2062d3c11fb0f0b0051e183d682e11b304fb5569893e00ab42116c6e97d62"
+  },
+  "environment_kind": "SYNTHETIC",
+  "resource_id": "artifact-report/native-plane-proof-c5880e8b31cfe0630cb4268f180d696c718c8c98f73b9f571cc5d7d71dadba65",
+  "revision": "97de9cfc0adb5f904787bf7ec7dd29898865adf64dbf7524315200f73c22d4b0",
+  "schema_version": "snapshot/1",
+  "state": "READY"
+}

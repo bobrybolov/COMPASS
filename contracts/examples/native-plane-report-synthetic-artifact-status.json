@@ -1,0 +1,72 @@
+{
+  "schema_version": "artifact-storage/1",
+  "state": "COMMITTED",
+  "reason_code": null,
+  "spec": {
+    "byte_limit": 164864,
+    "expected_unit_key": "native-plane-plan-c5880e8b31cfe0630cb4268f180d696c718c8c98f73b9f571cc5d7d71dadba65",
+    "geometry": {
+      "domains": [],
+      "grid": null,
+      "related_grids": [],
+      "transforms": []
+    },
+    "logical_key": "declared-native-plane-observation",
+    "metadata": {
+      "axes": [],
+      "dependency_ids": [
+        "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+        "879974622567d9f35fef784dd2002367d46c982c8e1a5c1ee7f7c6d88b69d51f",
+        "003dc8996a96bd1b7746701b2bd9a0f23fc9222fd2ce2c4fc14d468fac9a5575",
+        "c5880e8b31cfe0630cb4268f180d696c718c8c98f73b9f571cc5d7d71dadba65"
+      ],
+      "domain_ids": [],
+      "dtype": "json",
+      "environment_kind": "SYNTHETIC",
+      "format": "declared-native-plane-report+json/1",
+      "grid_id": null,
+      "id": "native-plane-proof-c5880e8b31cfe0630cb4268f180d696c718c8c98f73b9f571cc5d7d71dadba65",
+      "role": "REPORT",
+      "transform_ids": [],
+      "unit": "not_applicable"
+    },
+    "schema_version": "artifact-spec/1",
+    "task_spec_sha256": "c4c2062d3c11fb0f0b0051e183d682e11b304fb5569893e00ab42116c6e97d62",
+    "validator_id": "declared-native-plane-report-json-v1"
+  },
+  "descriptor": {
+    "schema_version": "artifact-descriptor/1",
+    "artifact": {
+      "axes": [],
+      "dependency_ids": [
+        "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+        "879974622567d9f35fef784dd2002367d46c982c8e1a5c1ee7f7c6d88b69d51f",
+        "003dc8996a96bd1b7746701b2bd9a0f23fc9222fd2ce2c4fc14d468fac9a5575",
+        "c5880e8b31cfe0630cb4268f180d696c718c8c98f73b9f571cc5d7d71dadba65"
+      ],
+      "domain_ids": [],
+      "dtype": "json",
+      "environment_kind": "SYNTHETIC",
+      "format": "declared-native-plane-report+json/1",
+      "grid_id": null,
+      "id": "native-plane-proof-c5880e8b31cfe0630cb4268f180d696c718c8c98f73b9f571cc5d7d71dadba65",
+      "role": "REPORT",
+      "transform_ids": [],
+      "unit": "not_applicable",
+      "commit_state": "COMMITTED",
+      "content_sha256": "1449d59851297e19fe8e2ec4287a609898bd407fb7f7e706094891ecb34e6a0b",
+      "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "grid": null,
+    "related_grids": [],
+    "transforms": [],
+    "domains": [],
+    "binary_readable": false,
+    "byte_limit": 0,
+    "reason_code": "BINARY_TRANSPORT_NOT_IMPLEMENTED"
+  },
+  "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "job_id": "SYNTHETIC-report-job",
+  "attempt_id": "SYNTHETIC-report-attempt",
+  "fencing_token": 1
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "compass.remote-sources/1",
+  "scope": "OWNER_IMPLEMENT_R1_R5_20261103",
+  "operations": [
+    "SUITABILITY_RANK3",
+    "FINETUNE_FIXED_50"
+  ],
+  "documents": [
+    {
+      "source": "docs/design/12_REMOTE_GPU_EXECUTION_RU.md",
+      "path": "remote/2026-11-03/12_REMOTE_GPU_EXECUTION_RU.md",
+      "sha256": "765936a514cb591eef194caf0e7019a70a4d490f8d31d315df168c527bc866f0",
+      "bytes": 32709
+    },
+    {
+      "source": "docs/REMOTE_EXECUTION_RU.md",
+      "path": "remote/2026-11-03/REMOTE_EXECUTION_RU.md",
+      "sha256": "558328fbfa6bc548ffa3da314e2449b953aa4c301ab88ff06e0c10e23cb3a03d",
+      "bytes": 5395
+    },
+    {
+      "source": "docs/design/registers/execution_targets.proposed.json",
+      "path": "remote/2026-11-03/execution_targets.proposed.json",
+      "sha256": "808ed21afaf46dd3594c0d960ec7e109efeb7b7840596d7ddd0441c8c639b967",
+      "bytes": 1928
+    },
+    {
+      "source": "docs/design/contracts/remote-execution.schema.json",
+      "path": "remote/2026-11-03/remote-execution.schema.json",
+      "sha256": "1e67c7db498f68c7e7abf5ce3fcd46c9c269968f2420bba3c56623de12f383c5",
+      "bytes": 13448
+    }
+  ],
+  "server_configured": false,
+  "GPU_qualification": "NOT_RUN",
+  "historical_source_manifest_unchanged": true
+}

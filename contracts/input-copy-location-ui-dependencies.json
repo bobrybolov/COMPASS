@@ -1,0 +1,43 @@
+{
+  "schema_version": "exact-ui-backend-adoption-manifest/1",
+  "backend_commit": "4168308e3ae664e8ae9aab2eed692a71f7a8158f",
+  "API": "1.43.0",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "prerequisite_manifests": [
+    "24afa365d20231e8e2e592e93e1117f48a282384:contracts/input-copy-prepare-ui-dependencies.json",
+    "64955b8a959c2141b815eaf04967ab4ccd5d757d:contracts/input-copy-prepare-openapi-description-ui-dependencies.json",
+    "6f50231ca47d0f400451ae84efcfb7accf5d23ba:contracts/input-copy-prepare-lease-ui-dependencies.json"
+  ],
+  "files": [
+    {
+      "path": "src/compass_czi63x/input_copy_location.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "d0bebe57e6dc02cd1108558a8c18a6e64b1304cb816093da6fd4fe2be03d5184"
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_location_contract.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "7dbeffc6f253c0ec2acfed906a06fa74004975aa0e4cf230345d08c1be82820f"
+    },
+    {
+      "path": "src/compass_czi63x/api.py",
+      "expected_preimage_sha256": "cdc4472cd375ff6a70110b4cb40591383bf9f5352d4c47e632f620852ecc0c1e",
+      "new_sha256": "1c9feca8336c560f61bd7d8e504d933268362b61f068f60b214392ce51729371"
+    },
+    {
+      "path": "contracts/foundation.openapi.json",
+      "expected_preimage_sha256": "4a8d990d5c440014a4d3fcc3b353566be0765e96a8a4dcb0469261ce7dc102d6",
+      "new_sha256": "00a769f782291fb04340b2347104bc6d58e73e26177c0430d0e9d918e8dfdd7a"
+    }
+  ],
+  "scope": "Only exact report/task/plan-bound cached-file stat observation; no CZI open/read/hash/import/science grant",
+  "adoption": "After current UIAPI142boundary; verify every host/guest preimage and backup; no whole-main merge/sharedpaths in UI commits",
+  "limits": [
+    "Historical REPORT expected hash only; cache content and current completion receipt NOT_REVALIDATED",
+    "Readonly mount metadata is not copy or import admission",
+    "Source registration/import/raw arrays/masks/native format/science NOT_GRANTED_OR_NOT_RUN",
+    "Zero bytes not valid-empty CZI; no filename-based biology",
+    "No real owner14copy or locator probe; capacityBLOCKED",
+    "No UI locator/import assembly in backend changeset"
+  ]
+}

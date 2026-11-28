@@ -1,0 +1,346 @@
+{
+  "schema_version": "exact-ui-backend-adoption-manifest/1",
+  "backend_commit": "ec0008be7507322504feba3ad888cabac4dcdfec",
+  "expected_backend_baseline": "4547ccca5b6ad8118b6f171ac23dcb6668e9c3fe",
+  "source_fingerprint": "8fb49a3411b901d961b84dad1c3f87d847ac388296e656a9f6bdd9a58f36071c",
+  "instruction_revision": "compass-czi63x-instructions/2026-10-21.1",
+  "API": "1.41.0",
+  "scope": "Copy preflight/primitive/owned task/worker/report/queue plus conflict-envelope fix; UI source excluded",
+  "adoption": "Only after current UI original-capture boundary; verify every host and guest preimage, backup before copy; no shared paths staged in UI commits, no whole-main merge",
+  "files": [
+    {
+      "path": "contracts/examples/input-copy-preflight-synthetic-blocked-snapshot.json",
+      "expected_preimage_sha256": null,
+      "new_sha256": "f146bf619a947fcf4556b9a8fd360d9f95a1013a11f137d2a8f1db07c9d672d6",
+      "allowed_preimage_sha256s": [
+        null,
+        "f146bf619a947fcf4556b9a8fd360d9f95a1013a11f137d2a8f1db07c9d672d6"
+      ]
+    },
+    {
+      "path": "contracts/examples/input-copy-preflight-synthetic-observed-snapshot.json",
+      "expected_preimage_sha256": null,
+      "new_sha256": "b59daab1861a0f49d2c3d23f03b32d4137e26b100db59cbaf97adf04a5ccd956",
+      "allowed_preimage_sha256s": [
+        null,
+        "b59daab1861a0f49d2c3d23f03b32d4137e26b100db59cbaf97adf04a5ccd956"
+      ]
+    },
+    {
+      "path": "contracts/examples/input-copy-preflight-synthetic-request.json",
+      "expected_preimage_sha256": null,
+      "new_sha256": "a40e39b0f3d98ca7d130f094d1191548bbdc1ae7b4206ad3d7755b8bd0347c11",
+      "allowed_preimage_sha256s": [
+        null,
+        "a40e39b0f3d98ca7d130f094d1191548bbdc1ae7b4206ad3d7755b8bd0347c11"
+      ]
+    },
+    {
+      "path": "contracts/examples/input-copy-synthetic-complete-outcome.json",
+      "expected_preimage_sha256": null,
+      "new_sha256": "c0efe2d8f1a1d56420a13bac379789baca1588104f31c393d512219596a8b9ee",
+      "allowed_preimage_sha256s": [
+        null,
+        "c0efe2d8f1a1d56420a13bac379789baca1588104f31c393d512219596a8b9ee"
+      ]
+    },
+    {
+      "path": "contracts/examples/input-copy-synthetic-plan.json",
+      "expected_preimage_sha256": null,
+      "new_sha256": "7d05ac88b1f9dc48bb5d32be2e688021f95bbaf24a94e54d5385732a629d9254",
+      "allowed_preimage_sha256s": [
+        null,
+        "7d05ac88b1f9dc48bb5d32be2e688021f95bbaf24a94e54d5385732a629d9254"
+      ]
+    },
+    {
+      "path": "contracts/foundation.openapi.json",
+      "expected_preimage_sha256": "23a8daf26c31a185d5a2f45d67703d8c86b0847c83a7b3228eaabf8e4758bfed",
+      "new_sha256": "e7069c9675fb0aad3fac3bfcbfbd688213ecbac5e5c8acf8b74c891892abc4ba",
+      "allowed_preimage_sha256s": [
+        "23a8daf26c31a185d5a2f45d67703d8c86b0847c83a7b3228eaabf8e4758bfed",
+        "d2eaa0bf788c1d6c798f8c53d3096dbc140e87e231fc983717e1af762bfb782c"
+      ]
+    },
+    {
+      "path": "contracts/input-cache-copy.schema.json",
+      "expected_preimage_sha256": null,
+      "new_sha256": "481c441df5488567554aac7c6c1a373c76c78d517d9c61bd92fb87bad2d1772b",
+      "allowed_preimage_sha256s": [
+        null,
+        "481c441df5488567554aac7c6c1a373c76c78d517d9c61bd92fb87bad2d1772b"
+      ]
+    },
+    {
+      "path": "contracts/input-cache-preflight.schema.json",
+      "expected_preimage_sha256": null,
+      "new_sha256": "a2679d2a9350a8743cfd8db5fce1b15ea0012e9248d2ae35478d7134c9db133c",
+      "allowed_preimage_sha256s": [
+        null,
+        "a2679d2a9350a8743cfd8db5fce1b15ea0012e9248d2ae35478d7134c9db133c"
+      ]
+    },
+    {
+      "path": "contracts/input-copy-operation.schema.json",
+      "expected_preimage_sha256": null,
+      "new_sha256": "0ce6d403a948bfb2b8e22c26db19e51a0377a983956b73281aec98c7150ee147",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/__main__.py",
+      "expected_preimage_sha256": "8fbe0d2d5fb50e4bd0c361a57e1a17c7c4e648b85462d3e59b1a18d1832bb978",
+      "new_sha256": "a73e2cb31da217806070067e74ca3ecf888158b7f7faacfb341381db9afbd582",
+      "allowed_preimage_sha256s": [
+        "8fbe0d2d5fb50e4bd0c361a57e1a17c7c4e648b85462d3e59b1a18d1832bb978"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/api.py",
+      "expected_preimage_sha256": "d9908d574b796700a189cb93caf55756d72ed9749b1361d43e004807948da7f5",
+      "new_sha256": "87a3ab7ac6ca71955719c9ea3729a468a74cfa58d6346a16a907f89299806dff",
+      "allowed_preimage_sha256s": [
+        "d9908d574b796700a189cb93caf55756d72ed9749b1361d43e004807948da7f5",
+        "d9724a752b511271dbdf5f1c6ec3f09d38f1c0e84f790a52bbe2945d77b83461"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/artifact_report.py",
+      "expected_preimage_sha256": "742b81c3b75e419911b14d951c4d6d28dbbf8027c6c261b43a76506e2fdf8ab0",
+      "new_sha256": "8183ff0f61eea2be0951bbc568ed83275b3650d89113750cde5f14aeec897f1f",
+      "allowed_preimage_sha256s": [
+        "742b81c3b75e419911b14d951c4d6d28dbbf8027c6c261b43a76506e2fdf8ab0"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "11c464291e2baa7b653e853e9d889e064932d4c3e4031ea2210e55f758b3a7cf",
+      "allowed_preimage_sha256s": [
+        null,
+        "633bf8b888aa7bb2ab95edc362a7d62cd44e33da06eb51e14e54947eaf5967e9"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_admission.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "3b4b6b0a349967bd613bce31c8e06ffd367d56ec7736358cecb2a7fb38d2575b",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_contract.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "afa8709d909db8c696f0eaa9f7f5784247c55e6fa6aa18d512f94bb7327a5e0d",
+      "allowed_preimage_sha256s": [
+        null,
+        "afa8709d909db8c696f0eaa9f7f5784247c55e6fa6aa18d512f94bb7327a5e0d"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_controller.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "fcbb6f864067a0f66fe7e16b1d1c1b36c9312a7200db58ccba2f44efc28e8801",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_dispatcher.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "6fcc8553bc685a34d13fef7ef218b381e1290c04b771617564b35b9ed0661874",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_entry.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "c144fbf5be5c58287d1b843421a77c606435234c680eb8b0444cd90dae831dac",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_job.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "9ec5d42fad62163860b120a346e755bacc635474fae14a6fee3e4bdfed0a0bcb",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_preflight.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "8f74f519dc526ea34b8b215fdbb0e7920aac0cc16dd31536052a00c0ccd1f1f5",
+      "allowed_preimage_sha256s": [
+        null,
+        "8f74f519dc526ea34b8b215fdbb0e7920aac0cc16dd31536052a00c0ccd1f1f5"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_profile.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "665b07155923cad572812c2c3d067827f554dd089fac80b643200c88e3a5dc55",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_queue_status.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "80b4f86f7f6da1393b4fc02a7579a181b0c2833a76f5c842665b8b155dcf6697",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_report.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "dbf85b7f479f6a578c71fb37162fd31114137322af5bbd477d3f4fbf1de089ac",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_report_contract.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "1baee2825d12fad868d35086b2005ad5e6d6b18bee255129d197c1a2709af1b9",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/input_copy_worker.py",
+      "expected_preimage_sha256": null,
+      "new_sha256": "33b55ea1737a8766dd50a7f085115324f9e0a197e799b62e4daecc46502fca9b",
+      "allowed_preimage_sha256s": [
+        null
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/job_attempt_view.py",
+      "expected_preimage_sha256": "fa5fae00212583ec5473c2ae77a16b5aa4199dfa6792248309461229fe84635a",
+      "new_sha256": "014df7ab26344ea9c68cad8dd5f1b19af0c03d5cae45d212aa9cc0cd40797e3d",
+      "allowed_preimage_sha256s": [
+        "fa5fae00212583ec5473c2ae77a16b5aa4199dfa6792248309461229fe84635a"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/job_leases.py",
+      "expected_preimage_sha256": "d25e13a7e72b5ec10ffb7c0246a59e040f0d2e9812ecf894268367e06b02c5fe",
+      "new_sha256": "bcdc576aafcaf242c8ab49d3bd0b1b3a2682f53f2453e71a9acb40fff16fccc1",
+      "allowed_preimage_sha256s": [
+        "d25e13a7e72b5ec10ffb7c0246a59e040f0d2e9812ecf894268367e06b02c5fe"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/job_store.py",
+      "expected_preimage_sha256": "1bbaf2fcd9dad0aabe523714b158d7017c1e49bd2bcd1a7f33c0d8735597bfe6",
+      "new_sha256": "f468f6f84694070138404babdffd079744f754741b43671060ebe5c00fcfb684",
+      "allowed_preimage_sha256s": [
+        "1bbaf2fcd9dad0aabe523714b158d7017c1e49bd2bcd1a7f33c0d8735597bfe6"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/queue_contract.py",
+      "expected_preimage_sha256": "1eea85862554b0ca0f7f03f00f1e6a8975587e58892f62b7f6fb4e7c1533dac3",
+      "new_sha256": "d3647399b1941f638708ab621dccc805fa10066d9b94519cddeb681de77b4ffa",
+      "allowed_preimage_sha256s": [
+        "1eea85862554b0ca0f7f03f00f1e6a8975587e58892f62b7f6fb4e7c1533dac3"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/report_file_contract.py",
+      "expected_preimage_sha256": "66eda718223c82c25ba25fe547026a72fa011bf32a95edb329905311b9c138b3",
+      "new_sha256": "cd87d74282f03ea283195c5c2925f8ea55cf89cec17dc5feba4e6621f14c01c1",
+      "allowed_preimage_sha256s": [
+        "66eda718223c82c25ba25fe547026a72fa011bf32a95edb329905311b9c138b3"
+      ]
+    },
+    {
+      "path": "src/compass_czi63x/resource_contract.py",
+      "expected_preimage_sha256": "f81a377218029713595ad0b9b31b3887f1996f8ab20145b4768301aa622eaca8",
+      "new_sha256": "4dd2450905f62732df3863e1a24eece1d66998c6ffe68cb21eb66aac4da85b3a",
+      "allowed_preimage_sha256s": [
+        "f81a377218029713595ad0b9b31b3887f1996f8ab20145b4768301aa622eaca8"
+      ]
+    }
+  ],
+  "unchanged_dependency_verification": [
+    {
+      "path": "src/compass_czi63x/native_plane.py",
+      "sha256": "519c53b4bd2f39e3af4af8bec52c2226b6d530164c37117bf974f0d2eea8e929"
+    },
+    {
+      "path": "src/compass_czi63x/native_metadata.py",
+      "sha256": "5f262d9ae2ac07f260f2cd4e61fb3319b23ffa164763d376125bb0c47ac470ac"
+    },
+    {
+      "path": "src/compass_czi63x/native_metadata_contract.py",
+      "sha256": "3e4db1e44497f857c3daf5a056dc31b4170c8e99fdc205b25892a4efc1933f8b"
+    },
+    {
+      "path": "src/compass_czi63x/byte_io_profile.py",
+      "sha256": "210ee260d3685ff2915eb9974bd441722a59bd065f7ec4470845e45ded239ab3"
+    },
+    {
+      "path": "src/compass_czi63x/artifact_staging.py",
+      "sha256": "fbcb2b8769e3550a9582240d2e82b7c7c81aae4b7955615179332004187a7aee"
+    },
+    {
+      "path": "src/compass_czi63x/artifact_storage_contract.py",
+      "sha256": "cd65353da60d27ee550462652749c82c5d13fc053b390922f8aeae00b0bae9d7"
+    },
+    {
+      "path": "src/compass_czi63x/source_byte_binding.py",
+      "sha256": "fdcdeed6180e03c13d2261363dac31b16bad8f525cdfedaad29f31590c7c9857"
+    },
+    {
+      "path": "src/compass_czi63x/source_registry.py",
+      "sha256": "84a97fc6b03605e3526349b689ad971905cc8d2473cd3d5063ba86b1c65f451f"
+    },
+    {
+      "path": "src/compass_czi63x/source_contract.py",
+      "sha256": "7df8c898af8104c0d416726a580314d90da6bffbb0ea4e25191887ff02cd4d67"
+    },
+    {
+      "path": "src/compass_czi63x/contracts.py",
+      "sha256": "93011c2a19ffb78ef6726a731356312a5befaf6a595fc5dbe1d48fac993e5e5e"
+    },
+    {
+      "path": "src/compass_czi63x/records.py",
+      "sha256": "bbd5fed1162bf2a9274f4a3242ba121d686dacd6cd2ba9ac2f2a28877ae39e5f"
+    },
+    {
+      "path": "src/compass_czi63x/sources.py",
+      "sha256": "1a38ae0f5867a7cf9a177334fb76322675f2cbbfd1b465adfef66b2f9da63e71"
+    },
+    {
+      "path": "src/compass_czi63x/error_contract.py",
+      "sha256": "f4ca1b5ebc9c18cd764eda067b2ee3ea4e2f4a986f3591c1bd2bf2b59bd2d44c"
+    },
+    {
+      "path": "src/compass_czi63x/job_contract.py",
+      "sha256": "fd93562a02e0eb3b040d0909a2d3fbb33857aa48a690e4c545019fa22fc2f4d3"
+    },
+    {
+      "path": "src/compass_czi63x/worker_identity.py",
+      "sha256": "ef16cd33cd6a321fdaebe1e81364e52a8db86a4aeea74fb8531fceb205ba1d94"
+    }
+  ],
+  "limits": [
+    "No implicit queue configuration, source/plan/selector/runtime/library default",
+    "No real owner14 copy: BLOCKED_LOCAL_STORAGE_CAPACITY",
+    "UI Copy Run/prepared command/input-set form not connected by this source transfer",
+    "No new actual scientific computation/T09 whole acceptance/T63",
+    "Current original/cache freshness NOT_REVALIDATED when reading stored report",
+    "Existing UI forms priority; do not interrupt its current changeset"
+  ],
+  "allowed_preimage_sources": [
+    "4547ccca5b6ad8118b6f171ac23dcb6668e9c3fe",
+    "e6aba30ef78d27641419213318d87571d4f6125b"
+  ]
+}

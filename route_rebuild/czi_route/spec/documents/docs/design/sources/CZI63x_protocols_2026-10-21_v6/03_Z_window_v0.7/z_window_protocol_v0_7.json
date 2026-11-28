@@ -1,0 +1,164 @@
+{
+  "revision": "0.7",
+  "coordinates": {
+    "measurement_grid": "Исходная нативная сетка uint16; в проекте YX=1024x1024; вычисление метрик на float32, перцентилей на float64.",
+    "indices": "Исходные индексы Z включительно от zlo до zlo+N-1; нумерация для пользователя начинается с 1.",
+    "geometry_formula": "k=ceil(20/dz)+1; h=2; a in [zlo+h, zlo+N-k-h]; b=a+k-1; N>=k+2h.",
+    "user_layers": "[a-zlo+1,b-zlo+1]",
+    "relative_z_um": "[(a-zlo)*dz,(b-zlo)*dz]",
+    "processing_indices": "[a-2,b+2], inclusive",
+    "center_span_um": "(k-1)*dz, at least 20 um; current project exactly 20 um",
+    "nominal_voxel_support_um": "k*dz, current project 22.5 um",
+    "current_project": {
+      "N": 18,
+      "dz_um": 2.5,
+      "k": 9,
+      "halo_layers_each_side": 2,
+      "processing_layers": 13,
+      "candidate_windows": 6,
+      "candidate_user_layer_intervals": [
+        [
+          3,
+          11
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          6,
+          14
+        ],
+        [
+          7,
+          15
+        ],
+        [
+          8,
+          16
+        ]
+      ],
+      "central_geometric_prior": [
+        5,
+        13
+      ]
+    },
+    "native_focus_positions": "Требуются полное непрерывное покрытие Z и одинаковый положительный шаг внутри каждого канала; abs(step-dz)<=1e-5 в нативных числах FocusPosition. Абсолютные единицы Zeiss сохраняются отдельно и независимо не калиброваны.",
+    "no_resampling": true
+  },
+  "noise": {
+    "plane_estimator": "HH=(I00-I01-I10+I11)/2 на неперекрывающихся 2x2-блоках; MAD=median(abs(HH-median(HH))); sigma=MAD/0.6744897501960817.",
+    "eligible_blocks": "Все четыре значения конечны; для uint16 каждое строго между 0 и 65535. Неполная последняя строка/колонка исключается.",
+    "minimum_eligible_blocks": 1024,
+    "valid_estimate": "Конечная sigma>0; иначе исходная оценка null с причиной.",
+    "missing_model": "Если у слоя нет положительной sigma, использовать медиану положительных оценок этого же канала в этом же стеке; basis=STACK_POOLED_MODEL. Если таких оценок нет, basis=UNCALIBRATED_PROFILE.",
+    "preserve_source_null": true,
+    "interpretation": "Однокадровая оценка и модель белого некоррелированного шума; не независимая калибровка камеры и не доказательство применимости к шуму детектора."
+  },
+  "raw_metrics": {
+    "scales_um": [
+      0.3,
+      0.5,
+      1.0
+    ],
+    "gradient": "G_s,t(z)=mean_YX[|gradient_physical(gaussian_filter(float32(I_t,z), sigma=(s/sy,s/sx), mode=reflect, truncate=4))|^2].",
+    "gradient_edge_order": 1,
+    "contrast": "D_t(z)=P99(I_t,z)-P1(I_t,z); линейные перцентили по всем нативным пикселям.",
+    "noise_gain": "A_d=Gaussian1D_s/step(I_identity); B_d=gradient(A_d,step,axis=0). L(M)=mean_rows(sum_columns(M^2)). b_s=L(B_y)*L(A_x)+L(A_y)*L(B_x).",
+    "noise_power": "V_s,t(z)=sigma_model_t(z)^2*b_s, если модель шума доступна; иначе V=0 только как отсутствие коррекции, а не измеренная нулевая sigma.",
+    "positive_reference": "medpos(x)=median конечных x>0 по всем исходным слоям данного канала и масштаба; если их нет, reference=0.",
+    "focus_excess": "E_s,t(z)=max(G_s,t(z)-V_s,t(z),0).",
+    "focus_component": "F_s,t(z)=E/(E+medpos(E)) * E/(E+V); первый множитель 0 при reference=0; второй 1 при V=0.",
+    "normal_noise_contrast_factor": 4.6526957480816815,
+    "contrast_excess": "J_t(z)=max(D_t(z)-K*sigma_model_t(z),0), K=4.6526957480816815; если модели нет, J=D.",
+    "contrast_component": "C_t(z)=J/(J+medpos(J)) * J/(J+K*sigma_model); первый множитель 0 при reference=0; второй 1 при отсутствии модели.",
+    "plane_score": "P_t(z)=(2/3)*mean_s(F_s,t(z))+(1/3)*C_t(z).",
+    "window_score": "H_raw_t([a,b])=sum(P_t(z),z=a..b)/(b-a+1). Наблюдаемый ноль включается в среднее. Недостающий слой или недопустимые метрики не заменяются нулём.",
+    "bounded_scores": [
+      0,
+      1
+    ],
+    "no_cross_channel_brightness_comparison": true
+  },
+  "selection": {
+    "epsilon": 1e-12,
+    "primary_band": 0.02,
+    "primary_family": "F488={w: H488_raw(w)>=max(H488_raw)-0.02-epsilon}. Последующие шаги не выходят за F488.",
+    "object_tie": "Только если осталось >1 окна, все имеют допустимый eligible H488_objects из зафиксированной версии 0.4, и max(H488_objects)>0. Оставить окна в epsilon от объектного максимума, только если семейство действительно сузилось.",
+    "auxiliary_tie": "Для оставшихся >1 окон вычислить A(w)=min(H647_raw(w),HDAPI_raw(w)); оставить окна в epsilon от max(A). Это нормированные оценки соответствующих каналов, не их абсолютная яркость.",
+    "central_tie": "Из оставшегося семейства выбрать ближайший к центру стека центр ядра (a+b)/2; при равенстве выбрать меньший a.",
+    "low_information_override": "Если для каждого из трёх каналов max(H_raw)-min(H_raw)<=0.02+epsilon и объектные данные не сузили F488, отменить вспомогательное численное разрешение ничьей и выбрать центральный представитель F488.",
+    "basis_precedence": [
+      "GEOMETRIC_ALL_CHANNELS_UNINFORMATIVE",
+      "AF488_RAW_OBJECT_TIE",
+      "AF488_RAW_AUXILIARY_TIE",
+      "AF488_RAW_CENTRAL_TIE",
+      "AF488_RAW"
+    ],
+    "ambiguous_family_retained": true,
+    "band_meaning": "Заданный допуск метода; не вероятность, доверительный интервал или доказанное равенство биологического качества."
+  },
+  "sensitivity": {
+    "focus_weights": [
+      0.5,
+      0.8
+    ],
+    "primary_bands": [
+      0.0,
+      0.01,
+      0.04
+    ],
+    "omit_scales_um": [
+      0.3,
+      0.5,
+      1.0
+    ],
+    "without_object_tie": true,
+    "scenario_count": 9,
+    "recompute": "Для каждого сценария повторить всю процедуру выбора со своим семейством F488; не менять глубину и halo.",
+    "shift": "max(abs(a_scenario-a_default)); в микрометрах умножить на dz.",
+    "sensitive_flag": "BOUNDARIES_SENSITIVE_TO_DECLARED_PARAMETERS при max_start_shift_layers>1; сохранять сдвиги и все альтернативы.",
+    "interpretation": "Проверка зависимости от объявленных параметров; не статистический доверительный интервал."
+  },
+  "statuses": {
+    "GEOMETRIC_PRIOR_PENDING_RAW": {
+      "decision_status": "WAITING_FOR_RAW_EVIDENCE",
+      "evidence_complete": false,
+      "meaning": "Имеется геометрическое предварительное окно; измерения ещё не готовы; не засчитывается как завершённый анализ."
+    },
+    "AF488_RAW*": {
+      "decision_status": "MEASURED_PROVISIONAL_SELECTION",
+      "evidence_complete": true,
+      "meaning": "Окно выбрано по полному набору нативных измерений; маски могли уточнить выбор; научная приёмка остаётся отдельной."
+    },
+    "GEOMETRIC_ALL_CHANNELS_UNINFORMATIVE": {
+      "decision_status": "PRIOR_NEEDS_REVIEW",
+      "evidence_complete": true,
+      "meaning": "Все необходимые изображения измерены, но метод не различает границы; геометрический резерв не считается обоснованным биологическим оптимумом."
+    },
+    "ERROR_INVALID_OR_CHANGED_INPUT": {
+      "decision_status": "ERROR",
+      "evidence_complete": false,
+      "selected_window": null,
+      "meaning": "Недоступный, изменённый, повреждённый источник или неподдержанная геометрия; данные и окно не выдумываются."
+    }
+  },
+  "confidence_flags": {
+    "AF488_EQUIVALENT_WINDOW_FAMILY": "В F488 более одного окна.",
+    "AF488_NOT_DISCRIMINATING_WITHIN_TOLERANCE": "Размах H488_raw по всем кандидатам <=band+epsilon.",
+    "AF488_OBJECT_EVIDENCE_USED_FOR_TIE": "Допустимый положительный H_objects действительно сузил семейство.",
+    "AUXILIARY_CHANNELS_USED_WITHIN_AF488_FAMILY": "Дополнительные каналы сузили оставшееся семейство; флаг удаляется при low-information override.",
+    "CENTRAL_PRIOR_RESOLVES_REMAINING_TIE": "Окончательный представитель выбран центральным правилом.",
+    "ALL_CHANNELS_UNINFORMATIVE_FOR_Z_BOUNDARIES": "Сработал low-information override; это не отсутствие биологических объектов.",
+    "POOLED_AF488_NOISE_MODEL_USED": "В профиле AF488 использована общая модель шума стека.",
+    "AF488_NOISE_CALIBRATION_UNAVAILABLE": "В профиле AF488 нет доступной модели шума.",
+    "DIGITAL_MIN_CENSORING_POSSIBLE": "В хотя бы одном выбранном слое AF488 доля нулей >0.01.",
+    "DIGITAL_MAX_SATURATION_POSSIBLE": "В хотя бы одном выбранном слое AF488 доля uint16 digital max >0.01; неизвестный аппаратный порог насыщения не подменяется этим уровнем.",
+    "BOUNDARIES_SENSITIVE_TO_DECLARED_PARAMETERS": "Сдвиг начала окна более одного слоя в девяти сценариях."
+  },
+  "distribution_scope": "METHOD_DEFINITION_ONLY"
+}

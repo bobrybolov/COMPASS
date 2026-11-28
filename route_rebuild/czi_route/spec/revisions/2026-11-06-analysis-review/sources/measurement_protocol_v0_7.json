@@ -1,0 +1,522 @@
+{
+  "protocol_id": "CZI63X-MEASURE3D-001",
+  "revision": "0.7",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "created_moscow": "2026-10-20",
+  "title_ru": "3D-измерения: основной обработанный маршрут и сравнение обработки при исходной cpsam_v2",
+  "requires": {
+    "id": "CZI63X-APPLY3D-001",
+    "revision": "0.3",
+    "controlled_comparison_extension": "The existing product-application0.1 remains the C route; PREPARATION-COMPARE0.1 adds explicit A/B control jobs with the same3D route, without editing the old application release.",
+    "sha256_resolution": "Exact current release protocol_registry.json by protocol family; avoids recursive embedded hash cycles."
+  },
+  "scope": {
+    "targets": {
+      "488_soma": "Neuronal somas; stain may also show neurites",
+      "647_soma": "Neuronal somas",
+      "DAPI_nucleus": "All cell nuclei, not a neuron-only label"
+    },
+    "volume": "Every acquired plane of the already selected Z core, full XY field, with its observed halo used to establish complete object support. This does not expand analysis to original Z outside the accepted window.",
+    "automation": "One automatic measurement/diagnostic chain after the existing segmentation. No new manual stage, mask editing or candidate-driven removal. Reference GT is only the already planned annotation on six stacks (four CHECK).",
+    "current_action": "New versioned specifications and invented contrast/identity/count checks only; no project inputs, models, segmentation, processing, measurements or existing running computation executed or changed.",
+    "primary_product": {
+      "arm_id": "C_FT3ORI_PREPARED",
+      "coverage": "All channels, all scenes and all63x CZI in the frozen project manifest, including annotation scenes and later QC FAIL/UNKNOWN scenes. The source scope is the project, not a recursive expansion into unrelated archived experiments.",
+      "file_filter": "CZI extension and63x in basename case-insensitive; exclude ._ resource files. Expected selectors remain listed if a dimension/channel/window/model prerequisite is blocked.",
+      "model": "One final target-specific model per488 soma,647 soma andDAPI all nuclei, fine-tuned on YX plus automatically derived ZX/ZY from the same corrected3D TRAIN labels under the existing protocol.",
+      "image": "Processed working_images512 of preparation2.1, full field and every acquired plane of the fixed common analysis core, with actual observed halo for inference context.",
+      "route": "Explicit frozen selected route: planned adaptive orthogonal + common 3D dynamics, optional separately qualified anisotropic YX-profile stitching, dense orthogonal reference. C still requires actual fine-tuned target weights.",
+      "no_fallback": "Missing/unready final checkpoint or processing prerequisite blocks C for that target/scene. A or B is never silently published as the primary product.",
+      "route_definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json"
+    },
+    "comparison_coverage": "All expected scenes/three targets have separate A/B/C diagnostic and measurement ledgers. AB is now an explicitly required full-project control comparison; exact compatible cached artifacts can satisfy a job. This supersedes earlier statements that project-wide base outputs were unnecessary."
+  },
+  "input_contract": {
+    "required": [
+      "Frozen labels_context and labels_core with shared 3D IDs",
+      "Exact source-CZI scene/channel/Z mapping and native raw data",
+      "Valid-support maps and all core/context/source edge coordinates",
+      "Native and XY512 spacing/origins/transforms",
+      "Model/inference/preparation manifests and hashes",
+      "Acquisition metadata and already qualified detector encoding if available",
+      "Frozen expected scene-target-arm manifest with primary product role C",
+      "Actual per-arm input/preparation/normalization manifests; verify A/B checkpoint identity and B/C normalized input identity"
+    ],
+    "raw_authority": "Read the original CZI intensity values in their native grid/declared digital units. Do not quantify fluorescence from SPITFIR, MCLAHE, resampled viewing images or model-normalized arrays.",
+    "identity": "Keep each channel/global 3D ID unchanged. Logical unions for volume accounting/diagnostic calculations do not join label identities or infer cell associations.",
+    "failure": "Missing/mismatched raw geometry or incomplete segmentation is an explicit unavailable measurement, not an empty mask count. Continue independent valid tasks and preserve the expected-task denominator.",
+    "priority_QC_extension": "Dense/adaptive fused logits use THREE_ORIENTATION_SUM; stitching uses YX_SINGLE with separate declared QC profile. Missing/inapplicable features remain null/UNKNOWN or NOT_APPLICABLE_ROUTE; never trigger inference or fabricate fused logits.",
+    "arm_identity": "Add arm_id/image-preparation role and contrast identity; B/C normalized bytes identical, A/B checkpoint bytes identical. Raw measurement source remains original CZI.",
+    "route_identity": [
+      "route_id",
+      "route_revision",
+      "route_profile_sha256",
+      "route_plan_sha256",
+      "prediction_grid_sha256",
+      "D_reference_sha256",
+      "link_profile_sha256",
+      "model_sha256",
+      "input_normalization_support_sha256",
+      "code_runtime_sha256",
+      "qualification_status"
+    ]
+  },
+  "domains_and_volume": {
+    "core": "Omega_core = the full valid XY × all accepted acquired Z-core voxels.",
+    "observed": "Omega_obs = actual valid core+observed halo; no reflected, padded, interpolated or unacquired Z is treated as observed support.",
+    "voxel_support": "Use physical voxel footprints with half-voxel edge conventions. On a regular grid, V_full=N_valid*sx*sy*dz. Nine planes at dz=2.5 um have 22.5 um nominal voxel support but 20 um first-to-last-center span; store both.",
+    "meaning": "Volume is nominal physical occupancy of the acquired voxel representation, not measured tissue thickness or a tissue-shrinkage correction.",
+    "irregular": "Preserve actual support holes and boundaries. Nonuniform/ambiguous Z or unqualified physical volume geometry is blocked rather than approximated by one dz.",
+    "core_halo": "A mask crossing the core boundary may be complete in Omega_obs. Its full-object measurement can use observed halo, but core totals use its core intersection only. Halo-only objects are outside the core object inventory."
+  },
+  "guard_calibration": {
+    "linear_dimensions": "For each 3D ID use the physical axis-aligned bounding box on labels_context: Dx=x_max_edge-x_min_edge, likewise Dy,Dz. Use actual XYZ extents, not one equivalent diameter or the longest PCA axis for all directions.",
+    "anchor": "Use the center of that physical bounding box a_i=(lower_edge+upper_edge)/2. This makes the directional half-extents exactly D_i/2; do not substitute the mass centroid in the guard inequalities.",
+    "reference_population": "Use complete known-support reference masks, preserving the earlier small-reference flags and no-reference unavailability. Guard-source registration is required; this proposal does not select a cohort from unavailable reference data.",
+    "reference_dimensions": "Use the same frozen comparison-release D95_c,j across projects, from predeclared registered reference masks. Independent per-project refitting is not allowed in comparative mode.",
+    "small_reference": "Compute with a GUARD_LOW_SUPPORT flag if fewer than 20 complete objects or 3 contributing scenes. If none exist, guarded measurements are unavailable (NO_COMPLETE_GUARD_REFERENCE); full-volume and observed-fragment results remain.",
+    "coordinate_margin": "epsilon_scene,j = 0.5*max(label_grid_pitch_j,native_raw_pitch_j) + admitted_coordinate_error_bound_j. Use zero extra error only for an exact verified shared transform. Unknown transform error blocks transfer qualification. This margin describes raster/coordinate support, not optical PSF or segmentation-boundary uncertainty.",
+    "common_guard": "g_ref_c,j = 0.5*D95_c,j + epsilon_scene,j, in um, separately for all six faces.",
+    "individual_guard": "g_i,j = max(g_ref_c,j, 0.5*D_i,j + epsilon_scene,j). A large object is never assumed safe merely because it is below a typical channel margin.",
+    "frame": "F_c=Omega_core intersect erosion_box(Omega_obs,g_ref_c). For a rectangular observed interval [o_lo,o_hi] and core [c_lo,c_hi], per-axis bounds are [max(c_lo,o_lo+g_ref), min(c_hi,o_hi-g_ref)).",
+    "individual_frame": "F_i=Omega_core intersect erosion_box(Omega_obs,g_i). Save the individual margins/frame/available volume as well as the common F_c volume.",
+    "eligibility": "A guarded object must intersect the core, have its bbox-center anchor in F_i, and its full context mask plus the coordinate safety margin be supported inside Omega_obs. It cannot touch an actual observed/invalid boundary. Its mask may extend into guard space; requiring the entire object to lie inside F_c would apply the margin twice.",
+    "halo_effect": "Observed halo reduces the additional exclusion required inside the core. It is not added to the analysis-volume denominator. A core-boundary contact alone is not outer-support truncation.",
+    "empty_frame": "If any frame axis has nonpositive length, V_guard=0 and guarded metrics are null with EMPTY_GUARD_DOMAIN; do not shrink margins, shorten masks or move/expand the Z window to manufacture a result.",
+    "volume": "V_guard is the actual physical volume of F_c; V_guard_removed=V_full-V_guard. For irregular valid geometry use qualified physical erosion/intersection and fractional footprint volumes, not only a rendered binary preview.",
+    "no_feedback": "Added project/reference/model data require a new explicit comparison/guard generation; earlier profiles/results remain immutable."
+  },
+  "counts": {
+    "N_intersect": "Number of unique context IDs with nonempty core intersection. Count a 3D ID once regardless of how many Z planes it occupies.",
+    "N_anchor": "Number of observed bbox-center anchors inside the full core; save censoring because a truncated-mask anchor can itself be biased.",
+    "N_censored": "Intersecting objects touching an actual observed boundary or lacking complete support.",
+    "N_guard": "Number satisfying the individual guard/support rule. Publish with V_full, common V_guard, individual available volumes, removed-volume fraction and reasons.",
+    "partition": "Every intersecting object has one priority status: CENSORED_OR_UNKNOWN; else COMPLETE_ANCHOR_OUTSIDE_CORE; else GUARD_EXCLUDED; else GUARDED. These four counts sum to N_intersect. Additional flags may overlap.",
+    "descriptive_density": "N_intersect/V_full is an intersection-detection density; N_guard/V_guard is a descriptive density of the accepted complete-mask cohort. Both are explicitly conditional. Neither is certified unbiased cell-number density; never divide N_guard by V_full or extrapolate an absolute full-field count from it.",
+    "size_bias": "Complete-object exclusion favors small objects and individual frames differ for large tails. Reference P95 plus actual extent checks prevents known truncation, but does not eliminate size-dependent selection or recover invisible/out-of-window cells.",
+    "no_stereology_claim": "This is image-volume mask quantification. Guard zones at image edges do not by themselves provide an optical disector, tissue lost-cap/penetration calibration, randomized sampling fractions or total neuronal number.",
+    "primary_comparison_density": "1e9*N_c_common/V_common_um3 after recounting all channels on the one common support.",
+    "relative_density": {
+      "primary": [
+        "R_488_647=rho_488/rho_647",
+        "R_647_DAPI=rho_647/rho_DAPI"
+      ],
+      "same_support": "Numerator and denominator use the same source units, common ROI/windows, exact scene subset and exclusion provenance. Display both component densities/counts and common volume.",
+      "not_cell_fraction": "Density ratio is not double-positive fraction or validated soma/nucleus pairing; may exceed 1. DAPI labels all nuclei, so R647/DAPI can change because either term changes.",
+      "zero": "Positive volume with numerator N=0 and denominator N>0 yields 0. Denominator=0 yields null with ZERO_DENOMINATOR; 0/0 is undefined. No pseudocount, forced infinity or +1.",
+      "aggregation": "Within each independent unit pool paired counts first; then compute its ratio. Report project ratio-of-pooled-counts separately from an equal-unit mean of unit ratios. Do not average scene ratios by default."
+    }
+  },
+  "raw_transfer": {
+    "geometry": "Invert the recorded XY512 pixel-footprint map in physical coordinates. For each acquired source-Z plane, intersect each object footprint with native raw-pixel footprints. Z is an exact source-plane lookup, never an interpolated intensity plane.",
+    "weights": "w_i,p = area(native_pixel_p intersect object_512_footprint_i)/area(native_pixel_p), in [0,1]. On unchanged Z, retain the corresponding native voxel thickness. Adjacent object weights may share a native pixel, but sum_i(w_i,p)<=1.",
+    "purpose": "Use fractional boundary weights for measurement; do not interpolate or renormalize raw intensities. Integer scale ratios reduce to exact footprint replication/aggregation; fractional ratios preserve physical support.",
+    "resolution": "A 512 mask transferred to finer raw pixels retains 512-derived boundary information. If several predicted objects share one coarse native pixel, fractional signal allocation is unresolved mixing and gets a COARSE_RAW_MIXING flag; it is not recovered subpixel fluorescence.",
+    "conservation": "For matching uniform Z, sum_p(w_i,p*v_native_p) equals the physical volume of the measured 512-mask portion within qualified numerical tolerance. Check summed object weights, field coverage and per-plane/source IDs before accepting fluorescence.",
+    "scope": "Compute separately for the observed core intersection and full context object. Full-object metrics are labelled complete only for qualified complete objects; censored entries retain explicitly observed-fragment metrics."
+  },
+  "fluorescence": {
+    "own_channel": "Quantify each mask in its own native channel. No automatic multi-channel cell matching, colocalization or neuronal classification is inferred.",
+    "raw_per_object": [
+      "weighted native raw mean",
+      "weighted median, P10/P90/P95, min/max with support counts",
+      "weighted digital sum S_raw=sum(w*I_raw)",
+      "physical intensity-volume integral J_raw=sum(w*I_raw*v_native)",
+      "known detector saturation fraction or digital endpoint fraction, with the distinction explicit"
+    ],
+    "units": "Mean/quantiles remain declared raw digital units (typically ADU). S_raw is a weighted native-voxel digital sum, not a pitch-invariant molecule/photon total. J_raw has units digital-unit*um3 and is a spatial integral convention, still acquisition dependent.",
+    "background_method": "One object-specific physical 3D shell. Let Dbox=(Dx*Dy*Dz)^(1/3), sxy=max(label_sx,label_sy), rin=max(sxy,0.1*Dbox), rout=rin+max(2*sxy,0.25*Dbox). Shell distance is physical Euclidean distance from the 3D mask boundary, with anisotropic sampling accounted for.",
+    "background_support": "Use only native observed valid voxels in the shell; exclude the union of all target-channel object masks, unknown support and qualified saturated/censored pixels. Record overlap with unsegmented neurites/neuropil as an unmeasured background-model limitation.",
+    "background_qualification": "Require >=50% of the theoretical shell volume covered by usable observed support, weighted effective voxel count (sum w)^2/sum(w^2)>=100 and >=3 distinct acquired Z planes. These are proposed engineering checks, not an independent-sample count or optical-noise calibration.",
+    "background_value": "b_i=weighted median of usable native shell values. Store shell size/coverage, b_i and weighted MAD. The result is an operational local tissue-background estimate, not proven fluorophore-free detector background.",
+    "corrected": "mean_net=mean_raw-b_i; S_net=sum(w*(I_raw-b_i)); J_net=sum(w*(I_raw-b_i)*v_native). Preserve negative values. If shell support fails, corrected metrics are null with BACKGROUND_UNSUPPORTED; raw metrics remain. No global/zero-background fallback.",
+    "saturation": "Use a detector saturation ceiling only when the effective bit encoding/scaling and linear response are admitted. uint16 maximum alone gives only a digital-endpoint fraction. Censored-high signals are flagged; lost fluorescence is not reconstructed.",
+    "whole_stack": "On the full raw core also report valid physical volume, raw mean/quantiles, total digital sum and spatial integral, mask-union fraction, object-core integral and complement integral. These use core intersections only and reconcile without adding halo signal.",
+    "comparability": "Attach exposure/dwell/averaging, laser power, gain/offset, pinhole, digitization and acquisition history. Cross-file fluorescence comparison requires a declared compatible acquisition/calibration family; metadata alone do not justify photon conversion or gain/laser normalization.",
+    "per_physical_volume": {
+      "definition": "J_net_i=sum[w*(I_raw-b_i)*v_native], V_i=sum[w*v_native] on identical support, q_i=J_net_i/V_i. This equals the volume-weighted net mean raw intensity on that mask.",
+      "native_sum_warning": "S_raw=sum(w*I_raw) divided by physical volume is pitch dependent. Use the physical spatial integral for the required volume-normalized metric and retain S_raw for provenance.",
+      "cohort": "Complete guard-qualified objects with valid background and raw transfer. Store full-object values and common-ROI-intersection values under distinct names; do not mix full-object signal with intersection volume.",
+      "two_summaries": "Equal-object mean/median describes a typical object. sum(J_net)/sum(V) is a volume-weighted mean. Both have explicit identical J/V eligibility sets.",
+      "molecular_limit": "Per-volume fluorescence is relative staining intensity, not calibrated molecular concentration. Negative net values remain in physical outputs; invalid background is unavailable, not zero."
+    }
+  },
+  "morphometry": {
+    "primary_representation": "The frozen 3D label as a union of calibrated voxel cuboids; no new smoothing, interpolation to acquired Z, filling, repair or mask splitting/merging.",
+    "all_objects": "Observed core/context voxel volume, Dx/Dy/Dz, bbox, centroid, occupied acquired-Z count, border flags and component count. For censored objects these describe the observed fragment only.",
+    "full_object_cohort": "Use GUARDED complete objects for the primary full-object morphometry and fluorescence summaries; keep all remaining object rows and observed values available with their status.",
+    "volume": "V=sum occupied voxel volumes; equivalent diameter d_eq=(6V/pi)^(1/3); bbox extent=V/(Dx*Dy*Dz).",
+    "moments": "Compute volume-weighted physical covariance including each voxel cuboid's internal diag(sx^2,sy^2,dz^2)/12 term. Principal equivalent-solid-ellipsoid axis lengths are Lk=2*sqrt(5*lambda_k), ordered L1>=L2>=L3; record L1/L2, L2/L3 and orientation in the verified local coordinate frame.",
+    "surface": "For complete supported objects with >=3 acquired occupied Z planes, build one level-0.5 closed triangulated isosurface from the binary sampled mask using actual XYZ spacing (no prior isotropic resampling). Require surrounding observed background and verify closedness/orientation; do not cap a truncated source boundary.",
+    "secondary_surface_metrics": "Store mesh area A_mesh, enclosed mesh volume V_mesh and mesh sphericity psi=pi^(1/3)*(6V_mesh)^(2/3)/A_mesh. Keep V_mesh separate from primary voxel V to avoid silently mixing representations. Invalid mesh/psi yields explicit null, never repair/clipping.",
+    "sampling_flags": "Record anisotropy and N_Z per object. N_Z<3 gives LOW_AXIAL_SUPPORT and no surface/sphericity estimate. Coarse axial sampling flags all affected axial/surface descriptors; virtual Z or finer raw XY does not increase anatomical resolution."
+  },
+  "linear_pipeline": [
+    {
+      "id": "ARM_AND_PRODUCT_INPUT_AUDIT",
+      "action": "Resolve complete expected A/B/C scene-target inventory, same frozen geometry/profiles, base/final checkpoint hashes and product C. Generate/reuse control and processed inputs only in a future authorized execution.",
+      "n": 1
+    },
+    {
+      "n": 2,
+      "id": "VERIFY",
+      "action": "Verify frozen inputs, native raw map, models, source and acquired support."
+    },
+    {
+      "n": 3,
+      "id": "WHOLE_VOLUME_INVENTORY",
+      "action": "Inventory every 3D ID, raw core volume and observed completeness."
+    },
+    {
+      "n": 4,
+      "id": "LOAD_FROZEN_REFERENCE_AND_GUARDS",
+      "action": "Load the registered shared comparison-release guard/size reference, never refit to per-project or per-model CHECK predictions; derive only geometry-dependent scene/individual margins."
+    },
+    {
+      "n": 5,
+      "id": "CLASSIFY_AND_COMMON_DOMAIN",
+      "action": "Apply existing fixed guard classifications and common channel support. Attach qualified tissue presence or explicit missing status."
+    },
+    {
+      "n": 6,
+      "id": "TRANSFER_RAW",
+      "action": "Compute exact native footprint/source-Z transfer and conservation checks."
+    },
+    {
+      "n": 7,
+      "id": "FLUORESCENCE",
+      "action": "Compute raw/full/core J/V and one qualified local-shell background correction."
+    },
+    {
+      "n": 8,
+      "id": "MORPHOMETRY",
+      "action": "Compute unchanged calibrated voxel moments and qualified mesh features."
+    },
+    {
+      "n": 9,
+      "id": "DENSITIES_AND_COMPLEMENTS",
+      "action": "Compute common-ROI and qualified tissue densities, mask unions, complement volumes and channel ratios with explicit denominator scopes."
+    },
+    {
+      "n": 10,
+      "id": "LOCAL_CANDIDATES",
+      "action": "Compute immutable split/merge candidate evidence and source-addressable subvolume marks once, without extra inference or label edits."
+    },
+    {
+      "n": 11,
+      "id": "PAIRED_CHECK_EVALUATION",
+      "action": "Evaluate A/B/C against the same four CHECK GT volumes; report PREPARATION_AB=B−A and FINETUNING_BC=C−B without changing the AP/graph/VI matcher or feeding back into profiles."
+    },
+    {
+      "n": 12,
+      "id": "REFERENCE_SUPPORTED_NORMALIZATION",
+      "action": "Retain physical values and derive only registered calibration/control-supported normalization. Do not normalize candidate/accuracy flags as biology."
+    },
+    {
+      "n": 13,
+      "id": "PRIORITY_OBJECT_AND_SCENE_QC",
+      "action": "Run frozen QC per arm; headline expected-scene partition is C, with separate AB all-project and BC CHECK transitions. Keep unknown/failed rows and unfiltered measurement cohorts."
+    },
+    {
+      "n": 14,
+      "id": "AGGREGATE_COMMIT_REPORT",
+      "action": "Publish complete per-object/region/scene/source/project ledgers, metric-specific coverage and immutable interactive report release."
+    }
+  ],
+  "aggregation": {
+    "levels": "Object -> scene/target -> file/source unit -> project. Channels stay separate. Metadata uncertainty about animal identity remains explicit.",
+    "counts_volume": "Sum declared counts/volumes only with compatible scope/guard profile. A pooled descriptive density uses sum(N)/sum(V), not the unweighted mean of unequal-volume densities.",
+    "object_features": "Report scene/source-level medians/IQR and object count/support before project summaries. Many masks or Z planes are not independent biological replicates.",
+    "overlap": "Check verified physical scene/source overlap where geometry permits. Without demonstrated disjointness or a qualified identity map, a project sum is field-instance count and summed sampled volume, not unique cells or unique tissue volume. Do not deduplicate by proximity or sum neuronal channel counts as unique neurons.",
+    "missing": "Missing/unsupported fluorescence, geometry and surface values are null with reasons, not zeros. Report metric-specific numeric/eligible/total counts.",
+    "reconciliation": "N_intersect equals the four exclusive status counts; core object plus complement intensity/volume partitions reconcile with whole-core totals; raw footprint volumes agree with label geometry.",
+    "comparative_extension": {
+      "hierarchy": "Objects -> scene -> known specimen/source unit -> project/group. Preserve actual alias/source links and unknown animal identity.",
+      "unit_weighting": "Within a unit use sum counts/sum actual common volume and ratio of paired count sums. For between-project biological contrasts show equal-independent-unit summaries alongside explicitly volume-weighted descriptive pooled metrics.",
+      "uncertainty": "When specimen identity and enough independent units support it, estimate paired/cluster uncertainty by resampling complete source units, keeping all channels, both ratio terms and their volumes together. Many masks or slices do not increase biological N.",
+      "control_uncertainty": "If control-normalized uncertainty is reported, resample reference control units as well; a fixed estimated control denominator otherwise understates uncertainty.",
+      "confounding": "Batch/biology confounding, different anatomy, model generations, selected Z windows and detector nonlinearity cannot be resolved by scalar normalization. Mark restricted/unsupported comparisons rather than force batch removal.",
+      "overlap": "Retain the prior scene-overlap and size-selection caveats. Project field-instance totals do not become unique cells or total tissue volume."
+    }
+  },
+  "persistence_and_outputs": {
+    "artifacts": [
+      "measurement_profile.json",
+      "channel_guard_profile.json",
+      "object_geometry_and_eligibility.jsonl",
+      "raw_transfer_manifest.json",
+      "object_fluorescence_morphometry.jsonl",
+      "scene_channel_summary.jsonl",
+      "file_source_summary.json",
+      "project_summary.json",
+      "measurement_QC.json",
+      "measurement_report.html",
+      "tissue_support_manifest.json",
+      "tissue_complement_metrics.jsonl",
+      "split_merge_profile.json",
+      "object_candidate_evidence.jsonl",
+      "candidate_events.jsonl",
+      "candidate_regions.jsonl",
+      "subvolume_QC_grid.json",
+      "paired_model_topology.jsonl",
+      "GT_overlap_edges.jsonl",
+      "GT_split_merge_events.jsonl",
+      "per_CHECK_stack_split_merge_metrics.jsonl",
+      "paired_split_merge_deltas.jsonl",
+      "candidate_yield_and_coverage.json",
+      "candidate_audit_QC.json",
+      "priority_object_QC_profile.json",
+      "priority_object_QC_rows.jsonl",
+      "priority_scene_QC.jsonl",
+      "priority_QC_by_CZI.json",
+      "priority_QC_project_summary.json",
+      "priority_QC_primary_reasons.json",
+      "paired_CHECK_priority_QC_transitions.json",
+      "cellpose_YX_flow_QC_manifest.json",
+      "experiment_arm_manifest.json",
+      "arm_input_and_normalization_manifest.json",
+      "per_arm_inference_and_measurement_ledger.jsonl",
+      "AB_paired_scene_measurements.jsonl",
+      "AB_processing_deltas.jsonl",
+      "BC_training_deltas.jsonl",
+      "per_CHECK_three_arm_metrics.jsonl",
+      "per_CHECK_contrast_deltas.jsonl",
+      "priority_QC_by_arm.json",
+      "priority_QC_AB_transitions.json",
+      "arm_pair_coverage_and_missing.json",
+      "product_vs_comparison_completion.json"
+    ],
+    "namespaces": "Versioned measurement run under project/model/label/guard/raw/metric-profile hashes. No source raw, prediction or human annotation overwrite. All new rows and reuse manifests also include arm_id and processing-role identity; arm payload aliases never merge logical cohorts.",
+    "recovery": "Per scene/target staged atomic commits; preserve object cursors and reusable geometry/weights. Resume only exact-matching inputs. Changed guard profile invalidates eligibility/cohort aggregates; unchanged raw object measurements can be reused with explicit provenance.",
+    "completeness": "Every expected scene/target remains in the ledger, including empty, blocked, guard-empty and background-unsupported states. Technical completion is separate from quantitative qualification.",
+    "qualification_before_implementation": "Qualify fractional-mask conservation, unequal XY scales, exact source-Z mapping, halo/core boundaries, non-square geometry, zero/negative background results, calibrated 3D moments and closed-mesh units on synthetic geometry before using real measurements.",
+    "diagnostic_reuse": "Key all diagnostics by model/labels/image/support/reference/profile/GT hashes. Atomic per scene-target-model commits with exact-match resume; candidate failure remains explicit while independent measurements may complete. Changed heuristics regenerate diagnostic outputs only; never overwrite source masks, old evaluations or previous report releases."
+  },
+  "sources": [
+    {
+      "id": "CALIBRATION",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1111/j.1365-2818.2011.03514.x",
+      "support": "Primary calibration study: digital fluorescence units need measured intensity standards/response qualification for instrumental calibration. The simple multiplicative transfer below is conditional on validated linear response."
+    },
+    {
+      "id": "WATERS",
+      "url": "https://dash.harvard.edu/entities/publication/73120378-9ac4-6bd4-e053-0100007fdf3b",
+      "support": "Acquisition-dependent accuracy and precision in quantitative fluorescence microscopy; normalization cannot be inferred solely from appearance."
+    },
+    {
+      "id": "BRAY",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5223290/",
+      "support": "Primary image-profiling protocol uses controls for feature normalization. It does not validate the proposed numerical normalization on these neuronal CZI."
+    },
+    {
+      "id": "DEPTH",
+      "url": "https://journals.sagepub.com/doi/10.1369/jhc.2009.954164",
+      "support": "Primary fluorescence-IHC study: nonuniform labeling depth can affect cell quantification. Depth profiles are diagnostic; their automatic equalization is not justified."
+    },
+    {
+      "id": "GUIDED_PROOFREADING",
+      "url": "https://arxiv.org/abs/1704.00848",
+      "support": "Primary research proposes candidate split/merge locations for guided proofreading in EM connectomics. It supports the distinction between a candidate and a verified error, not accuracy or transfer of these proposed soma/nucleus heuristics."
+    },
+    {
+      "id": "VI_API",
+      "url": "https://scikit-image.org/docs/stable/api/skimage.metrics.html#skimage.metrics.variation_of_information",
+      "support": "Official definition and return order: with GT first, H(prediction|GT) is over-segmentation and H(GT|prediction) is under-segmentation. Background/ignore support must be explicit."
+    },
+    {
+      "id": "SUSHI",
+      "url": "https://www2.neuroscience.umn.edu/eanwebsite/T%C3%B8nnesen%20et%20al%202018.pdf",
+      "support": "Primary ECS imaging study uses extracellular labeling and super-resolution. Complement of target soma/nucleus masks in these CZI is not an ECS measurement."
+    },
+    {
+      "id": "SHRINKAGE",
+      "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/cne.22652",
+      "support": "Primary study of differential shrinkage in brain sections. Physical field volumes do not supply an unmeasured pre-processing tissue volume."
+    },
+    {
+      "id": "CP_3D",
+      "url": "https://cellpose.readthedocs.io/en/latest/do3d.html",
+      "support": "Official 3D guidance explicitly states that flow_threshold is ignored for do_3D. Do not apply the stock 2D flow rejection rule to fused 3D fields."
+    },
+    {
+      "id": "CP_SETTINGS",
+      "url": "https://cellpose.readthedocs.io/en/latest/settings.html",
+      "support": "Official definitions of cellprob as pre-sigmoid outputs, ROI-flow consistency and the zero placeholder style vector in Cellpose-SAM. These are not calibrated correctness probabilities."
+    },
+    {
+      "id": "CP_DYNAMICS_PINNED",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/dynamics.py",
+      "support": "Pinned source: flow_error divides original 2D network flow by 5, compares with mask-derived diffusion flow; masks_to_flows_gpu unpacks a 2D shape. compute_masks skips remove_bad_flow_masks in 3D."
+    },
+    {
+      "id": "CP_CORE_PINNED",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/core.py",
+      "support": "Pinned run_3D adds orientation logits and the corresponding flow components. Fused cellprob cannot be interpreted as one calibrated orientation-independent probability."
+    },
+    {
+      "id": "OME",
+      "url": "https://github.com/ome/ome-model/blob/master/specification/src/main/resources/released-schema/2016-06/ome.xsd",
+      "support": "Physical voxel calibration, explicit source plane/channel and dimensional metadata. Exact XY footprint inversion is the proposed project geometry contract."
+    },
+    {
+      "id": "MEASURE",
+      "url": "https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.regionprops",
+      "support": "Region measurements support physical spacing; volume, moments and surface definitions must be explicitly adapted to 3D and calibrated axes."
+    },
+    {
+      "id": "MESH",
+      "url": "https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.marching_cubes",
+      "support": "Physical-spacing-aware 3D isosurface and mesh area. Such a surface is a model of the sampled mask, not extra optical resolution."
+    },
+    {
+      "id": "DISSECTOR_LIMITS",
+      "url": "https://journals.sagepub.com/doi/10.1369/jhc.2009.954164",
+      "support": "Primary study: depth-dependent immunolabel penetration can compromise optical-disector counts. Image-edge margins alone do not qualify design-based stereology."
+    },
+    {
+      "id": "CP_MODELS_PINNED",
+      "url": "https://github.com/MouseLand/cellpose/blob/v4.2.1.1/cellpose/models.py",
+      "support": "Pinned model/eval semantics and exact checkpoint loading require guarding; all comparison arms use the same3D resample/normalization/inference route. Scientific control definitions here are proposed, not validated by the package."
+    }
+  ],
+  "evidence_limit": "This is a proposed numerical protocol. Guard P95, margins, shell geometry and support checks are explicitly proposed engineering conventions. No biological correctness, unbiased stereology or calibrated fluorescence was established by publishing it. Version 0.2 adds proposed reference-based comparative analysis, not demonstrated cross-project equivalence. Version 0.3 specifies unqualified heuristic candidates and added denominators, not implemented/validated error detection or measured tissue presence.",
+  "supersedes": {
+    "revision": "0.6",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/10_Measurements_v0.6/measurement_protocol_v0_6.json",
+    "sha256": "078b455d2209f3790928fd94a1519879bfdbe186889afdda1af23bf3beebc525",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "comparison_protocol": {
+    "id": "CZI63X-COMPARE-001",
+    "revision": "0.6",
+    "file": "comparison_protocol_v0_6.json"
+  },
+  "shared_comparison_domain": {
+    "guard_reference_change": "Supersedes the 0.1 practice of refitting channel P95 independently per project. Freeze one set D95_c,j from a predeclared comparison calibration/reference cohort, with object/source/model IDs. Reuse across projects; added references require a new release, not silent refitting.",
+    "reference_support": "Use complete known-support reference masks, preserving the earlier small-reference flags and no-reference unavailability. Guard-source registration is required; this proposal does not select a cohort from unavailable reference data.",
+    "formula": "Omega_common_s = Omega_core_s intersect intersection_c erosion_box(Omega_obs_s,c, g_ref_c). Thus each scene has one actual valid physical volume common to all three channels.",
+    "object_eligibility": "Recount each target on this shared domain: observed bbox-center anchor inside Omega_common plus its existing complete-support and individual-size guard checks. Preserve any extra exclusion of large/censored objects. Per-channel masks/IDs are unchanged.",
+    "density": "rho_c=1e9*N_c_common/V_common_um3; save own-channel guarded density separately as secondary, never substitute it into primary shared-domain ratios.",
+    "missing": "Missing required channel/common support produces unavailable paired primary metrics with reasons. Standalone available-channel measurements remain. Do not silently use different scene sets or different volumes for the two ratio terms.",
+    "empty": "If V_common=0, primary density/ratios are null (EMPTY_COMMON_DOMAIN); do not relax guards or shift Z windows.",
+    "interpretation": "These are conditional detected-mask densities with possible remaining size/completeness/model bias, not validated design-based neuronal totals."
+  },
+  "normalization_chain": [
+    {
+      "n": 1,
+      "id": "PHYSICAL_AND_SEMANTIC",
+      "action": "Preserve native raw measurements and standardize units, support, model/recipe and cohort definitions. Density in masks/mm3; object volume in um3; q from physical J/V. No per-project recentering."
+    },
+    {
+      "n": 2,
+      "id": "INSTRUMENT_REFERENCE",
+      "action": "If a registered measured channel/session intensity standard and linear-response qualification exist, map net intensity onto a fixed master standard. k_inst(b,c)=M_master(c)/M_standard(b,c); q_cal=k_inst*q_net; J_cal=k_inst*J_net.",
+      "requirements": "Standard/background metrics and specimen must share or have an admitted transfer between acquisition settings and detector encoding. Require stable, unsaturated, positive standard signal and documented preparation/measurement. Multiplicative correction needs linear response; spatial/nonlinear differences require an independently qualified calibration, not a guessed coefficient.",
+      "scope": "This corrects admitted instrumental scale only, not antibody penetration, staining yield, cell loss or segmentation detection rate. It is not a density or geometry rescaling.",
+      "missing": "Without a measured standard preserve uncalibrated net values and UNCALIBRATED_INSTRUMENT. Gain, laser percentage and exposure metadata alone do not define k_inst; never insert identity and call it calibrated."
+    },
+    {
+      "n": 3,
+      "id": "MATCHED_BIOLOGICAL_CONTROL",
+      "action": "For each metric m, first aggregate each independent biological control unit. Register its matched control condition/batch. Set C_b,m=median of those unit metrics and FC_u,m=m_u/C_b,m when admissible; log2FC only if both numerator and denominator are positive.",
+      "input_scale": "Use instrument-calibrated fluorescence when available. With only matched controls, within-batch control-relative fluorescence is allowed only under the declared shared measurement/linear-scale compatibility; it is not absolute instrument calibration. Physical densities/ratios retain their direct values and gain a separate control-relative effect.",
+      "meaning": "FC measures effect relative to the explicitly matched biological control. It does not force control populations from different ages/timepoints to be biologically identical. Always publish C_b,m, its unit count and definition.",
+      "control_identity": "Control roles require an explicit registry; do not infer from NaCl, folder names, DAPI intensity, lowest score or project-wide median.",
+      "ratios": "Normalize an already computed paired unit ratio by the corresponding control-unit ratio reference. Do not apply unrelated independently fitted scaling constants to its two terms.",
+      "missing": "No eligible shared/matched biological control => NO_SHARED_CONTROL and FC is null; physical and other qualified values remain.",
+      "positive_reference": "FC requires a strictly positive qualified reference and a metric for which division is meaningful. Preserve signed net intensity in physical outputs; do not form a misleading FC/log2FC from a zero/negative reference. Error candidates/accuracy are reported directly and are not biological-control normalized."
+    },
+    {
+      "n": 4,
+      "id": "REFERENCE_FEATURE_SCALE",
+      "action": "For combined feature displays only, z_ref=(m-median_ref)/(1.4826*MAD_ref) using one frozen common reference on the same defined metric scale. Positive reference MAD and documented reference population required.",
+      "limits": "Reference-feature scale does not replace physical values, density ratios or FC. No within-project z-score, histogram equalization, per-project P1/P99 normalization, quantile matching or model fit to all project data to erase differences. Zero MAD => null; ratios of z-scores are not defined comparison metrics."
+    }
+  ],
+  "additional_metrics_file": "metric_dictionary.json",
+  "evaluation_protocol": {
+    "id": "CZI63X-ANNSET-001-EVAL",
+    "revision": "0.7",
+    "file": "model_evaluation_contract_v0_7.json"
+  },
+  "split_merge_protocol": {
+    "id": "CZI63X-SPLITMERGE-001",
+    "revision": "0.4",
+    "file": "split_merge_protocol_v0_4.json"
+  },
+  "tissue_and_complement": {
+    "id": "TISSUE_AND_COMPLEMENT",
+    "scope": "Every eligible acquired Z plane and the fixed common channel-safe domain. No new Z selection, annotation crop, inferred anatomy or tissue thickness.",
+    "reference_domain": "T = Omega_common intersect tissue_presence_mask; V_T=physical volume(T). The common support, masks and source-Z geometry must be the same for the compared channel terms.",
+    "tissue_mask_authority": "Use an independently qualified tissue-presence map or a verified declaration that the whole common domain is tissue. The present three target channels do not by themselves guarantee that this map is identifiable. Do not infer a tissue hole from low 488/647/DAPI fluorescence, or estimate tissue as the union of target masks.",
+    "automation_and_missing": "The future tissue-map route must be registered and qualified before automatic use; no new manual review gate or annotation is added here. Without qualified tissue support, tissue-specific fields are null/TISSUE_SUPPORT_UNKNOWN. Retain rho_common and common-ROI complement descriptors with their ROI names; do not silently call the ROI tissue.",
+    "counts": "N_c,T counts each existing complete/guard-qualified 3D object once if its fixed bbox-center anchor lies in T, preserving all previous individual-size and observed-support rules. No object label is edited. The tissue map changes analysis support, not the full-object raw measurement.",
+    "tissue_boundaries": "A qualified tissue-presence boundary is an anatomical support boundary, not an arbitrary extra image edge. Keep the existing observed-completeness/censoring tests. Do not apply a second object-containment erosion at every tissue-map boundary, which would introduce extra edge loss; tissue-map uncertainty gets an explicit qualification flag.",
+    "occupancy": "V_M_c,T=volume(T intersect union of ALL observed predicted mask portions in channel c), including portions of censored/non-counted objects. It is not the sum of full guarded-object volumes or halo volumes.",
+    "per_channel_complement": "V_out_c,T=V_T-V_M_c,T. rho_T_c=1e9*N_c,T/V_T_um3; phi_T_c=V_M_c,T/V_T; rho_out_c=1e9*N_c,T/V_out_c,T_um3=rho_T_c/(1-phi_T_c).",
+    "shared_complement": "V_out_all,T=volume(T minus (M488 union M647 union MDAPI)); never subtract the sum of overlapping channel volumes. rho_out_all_c=1e9*N_c,T/V_out_all,T_um3.",
+    "meaning": "Outside-mask volume may contain neuropil, neurites, unlabeled somas/cytoplasm, extracellular space and detection misses. It is not empty tissue, porosity, extracellular volume or a cell-free fraction. rho_out is a derived packing descriptor, not an independent count-density estimate.",
+    "ratios": "Primary channel ratios use the same V_T and paired N_c,T. The same shared-complement denominator cancels and supplies no independent channel-ratio metric. Channel-specific complement ratios include occupancy differences and are not substituted for the primary density ratios.",
+    "zero": "V_T<=0: tissue metrics null/EMPTY_TISSUE_DOMAIN. V_out=0: outside-volume density null/ZERO_COMPLEMENT_VOLUME. N=0 with positive qualified volume is zero; unknown volume/count is never zero. All unions and differences must reconcile within declared volume tolerance.",
+    "aggregation": "Within an independent source/specimen use sum(N)/sum(V_T), or sum(N)/sum(V_out) respectively, over exactly the same contributing scenes. Retain field-instance/overlap limitations. Across units keep equal-unit and pooled descriptive summaries distinct.",
+    "comparison": "Freeze tissue-presence semantics/route, tissue-map hashes, target models, guards, physical units and denominator type across projects. Show N and both volume terms beside the density. Keep shrinkage/acquisition/anatomy caveats; control-relative normalization never repairs an unknown tissue boundary or segmentation bias."
+  },
+  "diagnostic_policy": "Do not delete candidate masks, adjust fluorescence/counts, join/split objects, subtract candidate regions from tissue volume or replace the primary full-cohort measurements. Attach flags and optional clearly named flagged/unflagged descriptive strata only.",
+  "priority_object_scene_QC": {
+    "file": "priority_object_scene_QC_v0_4.json",
+    "protocol_id": "CZI63X-PRIORITY-OBJECT-QC-001",
+    "revision": "0.4"
+  },
+  "priority_QC_policy": "No QC-based deletion, mask editing, replacement of failed scenes, Z-window shift or subtraction of failed-scene volume. Primary unfiltered project measurements and every scene status remain. QC-stratified summaries are secondary, with their exact new contributing IDs/volumes; do not compare model-specific PASS-only cohorts as a paired accuracy experiment.",
+  "processing_comparison_protocol": {
+    "file": "processing_comparison_protocol_v0_3.json",
+    "id": "CZI63X-PREPARATION-COMPARE-001",
+    "revision": "0.3"
+  },
+  "arm_measurement_policy": {
+    "raw_authority": "Every arm transfers its own unchanged mask footprints to the SAME original native CZI intensities. Fluorescence remains raw/net with the existing local-shell method, never measured on denoised/model-normalized/MCLAHE pixels.",
+    "common_domain": "For a valid paired comparison use the same pre-frozen physical core/common channel-safe ROI, actual acquired support, guard reference, tissue-presence map and reference/control registries. Arm-specific invalid support makes a pair unavailable, not a silently re-cropped domain. Keep per-object individual-size/completeness flags and cohort counts.",
+    "quantities": "Compute the existing counts, density/relative density, occupancy/complement volumes, raw J/q/ROI signal, morphology, Cellpose diagnostics, priority488 scene QC and candidate regions separately per arm.",
+    "raw_invariant": "On identical full-core source support, whole-core raw mean/J_raw/native sum are the same source quantities for A/B/C and may be referenced once. Their arm equality is a geometry/source QC check. Mask-associated fluorescence can change because the masks/cohorts and local shells change; do not claim processing increased raw fluorophore abundance.",
+    "namespace": "Object/event keys add arm_id and input-preparation role to the existing source/scene/target/model/profile identifiers. Equal numeric IDs across arms do not prove correspondence; immutable prediction/GT labels stay separate.",
+    "object_pairing": "Optional per-object correspondence uses the same declared3D one-to-one IoU matcher on common support. Matched-only feature deltas are secondary; always retain unmatched/split/merge events and full scene-level distributions. No per-arm label union or automatic mask corrections.",
+    "normalization": "Keep physical/raw values in every arm; apply the same admitted instrument/control references only when available. Never fit separate project/arm mean/histogram scalings to erase differences. Primary cross-project biological comparison uses product C under one common model generation, not pooled A/B/C counts."
+  },
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "preparation_lineage": {
+    "fluorescence": "Always original native raw with declared geometry/support; no W/gain/N/M/V intensity substitution.",
+    "masks": "Only later committed inference masks; preparation metadata is not new segmentation.",
+    "reuse": "Changed W or predictions invalidates dependent measurements. View-only change preserves raw quantities only when W/masks/domains hashes are identical."
+  },
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P10",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

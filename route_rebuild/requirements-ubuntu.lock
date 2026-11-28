@@ -1,0 +1,16 @@
+# Verified core runtime: Ubuntu 26.04.1, CPython 3.12.15, x86_64.
+PySide6==6.11.2
+numpy==2.5.3
+scipy==1.18.1
+scikit-image==0.26.0
+tifffile==2026.9.9
+aicspylibczi==3.3.1
+# Resolved transitive runtime dependencies, kept explicit for reproduction.
+PySide6-Addons==6.11.2
+PySide6-Essentials==6.11.2
+shiboken6==6.11.2
+imageio==2.38.1
+lazy-loader==0.6
+networkx==3.7
+packaging==26.3
+pillow==13.0.0

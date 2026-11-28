@@ -1,0 +1,16 @@
+:root{font-family:system-ui,sans-serif;color:#173249;background:#eef3f6;line-height:1.5}
+body{margin:0}header{background:#15334b;color:white;padding:2.5rem max(2rem,calc((100vw - 1180px)/2));border-top:7px solid #2ba291}
+.kicker{color:#8cd7c9;font-size:.82rem;letter-spacing:.12em;font-weight:700}h1{font-size:clamp(1.65rem,4vw,2.7rem);line-height:1.18;margin:.5rem 0}
+nav,.controls{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}nav a{color:white}a{color:#155b77;text-underline-offset:3px}
+main,footer{max-width:1180px;margin:1.25rem auto;padding:0 1rem}
+.card{background:#fff;border:1px solid #d5e0e8;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem}
+.card h2{margin:.15rem 0 1rem}.selectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+label{display:flex;flex-direction:column;gap:.35rem;font-size:.9rem;font-weight:650}input,select,button{font:inherit;color:inherit;border:1px solid #a9bdcc;border-radius:6px;background:#f7fafc;padding:.5rem .65rem;min-width:0}
+button{cursor:pointer;font-weight:650}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #167e85;outline-offset:3px}
+#sections button[aria-pressed="true"]{background:#14675f;color:#fff;border-color:#14675f}
+figure{margin:1.5rem 0;border-top:1px solid #d5e0e8;padding-top:.8rem}figure svg{display:block;max-width:100%;height:auto}
+figcaption{font-weight:700;font-size:1.15rem}figure p{margin:.2rem 0 .8rem;color:#4d6376}details{margin:.35rem 0}
+summary{cursor:pointer}pre{max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7fa;padding:.8rem;border-radius:6px}
+code{overflow-wrap:anywhere}output{display:block;background:#edf7f5;padding:.7rem;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}td,th{border-bottom:1px solid #dbe5eb;text-align:left;padding:.4rem;vertical-align:top}
+footer{color:#52677a;margin-bottom:2rem}@media(max-width:670px){.selectors{grid-template-columns:1fr}.card{padding:1rem}header{padding:1rem}}

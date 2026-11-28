@@ -1,0 +1,145 @@
+{
+  "protocol_id": "CZI63X-FINETUNE-ADAPTER-001",
+  "revision": "0.5",
+  "mode": "ADAPTIVE_TWO_TRAIN",
+  "status": "OWNER_ACCEPTED_IMPLEMENTATION_NOT_SCIENTIFICALLY_QUALIFIED",
+  "created_moscow": "2026-11-04",
+  "parent_fixed50_sha256": "3bc7d1f619ad5f2d819ccd764a2f4d7b7c202783d2af75f4026903a027c09405",
+  "sources": 2,
+  "targets": [
+    "488_soma",
+    "647_soma",
+    "DAPI_nucleus"
+  ],
+  "base_model_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+  "sections_per_source": {
+    "YX": 9,
+    "ZX": 8,
+    "ZY": 8
+  },
+  "fold_sections_per_epoch": 25,
+  "final_sections_per_epoch": 50,
+  "batch_size": 1,
+  "optimizer": {
+    "name": "AdamW",
+    "peak_lr": 1e-05,
+    "weight_decay": 0.1,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "warmup_epochs": 10,
+    "warmup_start_lr": 1e-06,
+    "warmup_formula": "start+(peak-start)*min(1,zero_based_update/(10*sections_per_epoch-1))",
+    "after_warmup": "PAIRED_TRAIN_ONLY_PLATEAU",
+    "gradient_global_norm_clip": 1.0,
+    "foreach": false,
+    "fused": false
+  },
+  "normalization": {
+    "input": "W_ADU",
+    "domain": "CORE_PLUS_OBSERVED_HALO_2",
+    "padding_in_quantiles": false,
+    "percentiles": [
+      1.0,
+      99.8
+    ],
+    "estimator": "LINEAR_FLOAT64",
+    "clip": true,
+    "model_normalize": false,
+    "bounds": "ONE_PAIR_PER_SOURCE_AND_TARGET_SHARED_BY_ALL_SECTIONS_AND_CROPS",
+    "inference": "SAME_RULE_NEW_STACK_OWN_QUANTILES",
+    "degenerate": "BLOCKED_NOT_SCORABLE",
+    "scope": "Explicit numeric recipe for 0.4; historical global O06 registry not retrospectively resolved"
+  },
+  "loss": {
+    "flow": "sum(M*((pred_y-5*gt_y)^2+(pred_x-5*gt_x)^2))/(4*sum(M))",
+    "foreground": "sum(M*BCEWithLogits(pred_fg,gt_fg))/sum(M)",
+    "total": "flow+foreground",
+    "padding_support": 0,
+    "known_background_support": 1,
+    "unknown_support": "BLOCKED_UNSUPPORTED_O07",
+    "all_invalid": "BLOCKED_WITH_REASON"
+  },
+  "controller": {
+    "check_every_epochs": 10,
+    "max_epochs_per_fold": 100,
+    "min_improvement": 0.005,
+    "plateau_checks": 3,
+    "reduction_factor": 0.5,
+    "max_reductions": 2,
+    "min_lr": 2.5e-06,
+    "deterioration": 0.03,
+    "deterioration_checks": 2,
+    "max_AP50_regression": 0.02,
+    "max_AP75_regression": 0.02,
+    "score": "MEAN_OF_TWO_STACK_AP50_EQUAL_WEIGHTS",
+    "missing_metric": "ERROR_NOT_PLATEAU",
+    "empty_positive_support": "BLOCKED",
+    "best_reference": "BEST_ADMISSIBLE_OR_BASELINE"
+  },
+  "selection": {
+    "policy": "EARLIEST_VERIFIED_WITHIN_0_005_OF_BEST_ADMISSIBLE_WITH_GAIN",
+    "minimum_gain": 0.005,
+    "tolerance": 0.005,
+    "exposure_transfer": "SAME_EPOCH_PASSES_PER_STACK",
+    "LR_transfer": "SAME_EPOCH_AXIS_PREFIX",
+    "final_initialize": "ORIGINAL_BASE_NEW_ADAMW_NEW_FINAL_SAMPLER",
+    "no_gain": "NO_INNER_GAIN_NO_AUTOMATIC_FINAL",
+    "CHECK_arrays_read": 0
+  },
+  "validation": {
+    "space": "ACQUIRED_CORE_3D",
+    "thresholds": [
+      0.5,
+      0.75
+    ],
+    "matching": "MAXIMUM_CARDINALITY_THEN_IOU",
+    "AP": "TP/(TP+FP+FN)",
+    "unknown_support": "BLOCKED_UNSUPPORTED_O07",
+    "route": "FROZEN_TRAIN_ONLY_PROFILE_BEFORE_BASELINE",
+    "preserve_training_RNG": true,
+    "diagnostic_split_merge": "ANY_POSITIVE_VOXEL_OVERLAP_CANDIDATES_NOT_BIOLOGICAL_CLASSIFICATION"
+  },
+  "storage": {
+    "last_full_checkpoints_per_fold": 2,
+    "last_full_checkpoints_final": 2,
+    "best_fold_weight_pairs": 1,
+    "keep_masks": [
+      "BASELINE",
+      "BEST_ADMISSIBLE"
+    ],
+    "keep_metrics_and_matches": true,
+    "release_intermediate_fields_after_verified_metric": true,
+    "release_optimizer_states_after_verified_final": true,
+    "protect_inputs": true,
+    "peak_estimate": "5*C+7*W+CACHE+DISK_RESERVE",
+    "target_execution": "SEQUENTIAL_DEFAULT",
+    "disk_full": "PAUSE_DURABLE_PREFIX_NO_SILENT_LOSS"
+  },
+  "interpretation": {
+    "biological_n": 1,
+    "two_folds_are_not_independent_biological_replicates": true,
+    "scientific_model_C": false,
+    "CHECK_independent_selection": false,
+    "limit_means": "SEARCH_CAPPED_NOT_CONVERGED"
+  },
+  "runtime": {
+    "checkpoint_every_epochs": 10,
+    "first_update_checkpoint": true,
+    "pause_checkpoint": true,
+    "full_state": [
+      "MODEL",
+      "ADAMW",
+      "CPU_RNG",
+      "ACTIVE_CUDA_RNG",
+      "HASHED_SAMPLER_SEED_UPDATE",
+      "PAIRED_CONTROLLER"
+    ],
+    "resume": "EXACT_INPUT_PROTOCOL_PROFILE_RUNTIME_NO_IMPLICIT_CROSS_DEVICE",
+    "maximum_updates_per_target": 10000,
+    "maximum_updates_all_targets": 30000,
+    "validation_cost_included_in_update_cap": false
+  }
+}

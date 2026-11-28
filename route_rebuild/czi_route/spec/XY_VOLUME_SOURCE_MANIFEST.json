@@ -1,0 +1,13 @@
+{
+  "files": {
+    "revisions/2026-11-05/USEG_CPU_ENVIRONMENT_v1.json": "1ac064328b82bebdc836745ffcb3e9cc8aba53193a3b0fe2f8504f786005fd31",
+    "revisions/2026-11-05/USEG_LICENSE.md": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "revisions/2026-11-05/XY_VOLUME_v0_1.json": "9d75f3c660d4e07d818335f192e99f311d444d9d4e8bdb1628b1f64c0072781c"
+  },
+  "legacy_protocols_replaced": false,
+  "original_GT": "PERSISTENT_ORIGINAL_ACQUIRED_3D_IDS",
+  "owner_instruction": "IMPLEMENT_ACCEPTED_PLAN_2026_11_05",
+  "schema": "compass.xy-volume-source-manifest/1",
+  "scientific_qualification": false,
+  "scope": "ADDITIVE_XY_TO_3D_G0_G1_U0"
+}

@@ -1,0 +1,17 @@
+"""Explicit immutable native metadata job specification; no dispatch/default budget."""
+from .queue_contract import JobSpec
+from .native_metadata_profile import task_spec,report_spec
+from .native_metadata_admission import SCOPE,WORKER_PROFILE,RUNTIME_PROFILE
+
+
+def native_metadata_job_spec(profile, plan, job_id, *, heartbeat_seconds,
+                             lease_expiry_seconds, max_attempts):
+    return JobSpec.from_dict(dict(schema_version="job-spec/1",id=job_id,
+        logical_key="native-metadata-"+plan.plan_sha256,namespace_id=profile.project_id,scope=SCOPE,
+        environment_kind=plan.source_plan.to_dict()["source_record"]["environment_kind"],
+        source_fingerprint=profile.source_fingerprint,task_spec=task_spec(plan),
+        worker_profile_id=WORKER_PROFILE,runtime_profile_id=RUNTIME_PROFILE,
+        dependencies=[],expected_artifacts=[report_spec(plan)],
+        lease_policy=dict(heartbeat_seconds=heartbeat_seconds,expiry_seconds=lease_expiry_seconds),
+        retry_policy=dict(max_attempts=max_attempts,transient_error_codes=[]),
+        parent_id=None,expected_child_ids=[])).to_dict()

@@ -1,0 +1,258 @@
+{
+  "protocol_id": "CZI63X-GENERALIZATION-001",
+  "revision": "0.3",
+  "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+  "question": "How does the fixed fine-tuning procedure transfer to a biological project, timepoint or exposure not represented in its local training and tuning?",
+  "evidence_levels": [
+    {
+      "id": "WITHIN_PROJECT_CHECK",
+      "meaning": "New registered CHECK scenes, but the same biological n contributed TRAIN/tuning sources. Tests scene transfer within that n; not new-animal generalization."
+    },
+    {
+      "id": "UNSEEN_BIOLOGICAL_PROJECT",
+      "meaning": "Entire biological n absent from gradients, inner model selection, learned references/policy fitting and local development; all derived axes/tiles/source aliases stay excluded."
+    },
+    {
+      "id": "UNSEEN_TIMEPOINT",
+      "meaning": "Both NaCl and MPTP projects of that timepoint absent from all local fitting; evaluates the two held-out projects, not a time-population effect."
+    },
+    {
+      "id": "UNSEEN_EXPOSURE",
+      "meaning": "All four projects of one exposure absent from local fitting; evaluate all four, report both directions separately."
+    },
+    {
+      "id": "UNKNOWN_OR_CONTAMINATED",
+      "meaning": "Lineage or test-use history missing/incompatible; publish descriptively, no unseen-domain claim."
+    }
+  ],
+  "checkpoint_vs_procedure": {
+    "exact_C_checkpoint": "If the common final target checkpoint used all eight projects in local fitting/development, it has no entirely unseen biological n inside this experiment. Its CHECK score is within-project scene-holdout evidence.",
+    "outer_cv": "Outer fold models estimate transfer of the registered fine-tuning procedure trained on 7/6/4 project cohorts. They are different checkpoints from final C; not an independent external validation of its exact weights.",
+    "exact_C_unseen_subset": "If actual provenance proves a project was wholly excluded from C fitting/development, its locked CHECK may also evaluate transfer of the exact C checkpoint. Determine from manifests, never filenames.",
+    "pretraining": "Unseen refers to local fine-tuning/development. Upstream foundation-model training overlap is unknown unless independently documented."
+  },
+  "data_budget": {
+    "manual_annotations_added": 0,
+    "roles": "Keep existing rating-only TRAIN/CHECK membership unchanged in every project.",
+    "counts": "Read actual registered scene/source/GT counts. Do not assume that every one of the 8 projects already has 2 TRAIN+4 CHECK just because that was specified for the original six-stack set.",
+    "required_for_full_plan": "Each outer training cohort must have adequate resolved target-specific TRAIN support; every tested project needs qualified frozen CHECK GT for accuracy.",
+    "missing": "Mark missing target/project/fold INSUFFICIENT_TRAIN_SUPPORT or NO_CHECK_GT; retain expected rows. No automatic new annotation, promotion of CHECK to TRAIN, scene substitution or pseudo-GT from predictions."
+  },
+  "fixed_linear_program": [
+    {
+      "step": 1,
+      "id": "LINEAGE_AND_TRANSFER_MATRIX",
+      "action": "Audit existing per-project/common model checkpoints and train/tuning/source identities. Apply registered existing local checkpoints to all existing CHECK projects on prepared inputs, only if lineage is available. No extra local-model training solely to fill the matrix. Diagonal is not intrinsically seen and off-diagonal is not intrinsically unseen; actual lineage determines the label."
+    },
+    {
+      "step": 2,
+      "id": "LOPO",
+      "outer_folds": 8,
+      "training_projects_per_fold": 7,
+      "test_projects_per_fold": 1,
+      "action": "Train from the pinned base using only TRAIN of the other seven biological n; evaluate excluded project CHECK once after freeze."
+    },
+    {
+      "step": 3,
+      "id": "LOTO",
+      "outer_folds": 4,
+      "training_projects_per_fold": 6,
+      "test_projects_per_fold": 2,
+      "action": "Exclude a complete timepoint with both exposures; train on remaining six projects; score both excluded projects individually."
+    },
+    {
+      "step": 4,
+      "id": "LOEO",
+      "outer_folds": 2,
+      "training_projects_per_fold": 4,
+      "test_projects_per_fold": 4,
+      "action": "Train only on NaCl TRAIN and evaluate MPTP CHECK; then independently restart from base, train only on MPTP TRAIN and evaluate NaCl CHECK."
+    },
+    {
+      "step": 5,
+      "id": "BASE_PAIRING_AND_STRATA",
+      "action": "Compare each held-out result with the same fixed base-prepared B on identical test inputs; quantify transfer across suitability/size/contrast strata without choosing scenes."
+    },
+    {
+      "step": 6,
+      "id": "REPORT_AND_KEEP_PRODUCT",
+      "action": "Publish metric-specific full coverage, all fold/project rows and limitations; primary biological results remain the single common C model set."
+    }
+  ],
+  "training_extension_to_adapter_0_1": {
+    "status": "Explicit proposed group-aware extension; original two-source adapter is not asserted to support it already.",
+    "initialization": "Each inner/final run restarts from exact pinned cpsam_v2 base, never final C or a checkpoint trained on an outer test project.",
+    "inner_design": "Within each outer training cohort, use the two deterministic project-disjoint groups in the fold plan. Run two complementary inner models A→B and B→A, using TRAIN sources only on both sides. No biological project straddles those groups.",
+    "score": "At a synchronized exposure, compute full-3D AP50 per held-out inner project by pooled TP/FP/FN across its registered TRAIN validation sources, then average equally across all K outer-training projects. S=mean_j(AP50_j). Undefined/inadequate required support is not a zero or plateau.",
+    "controller": "Retain the registered TRAIN-only LR/plateau controller and per-source AP50/AP75 non-deterioration guards from adapter 0.1 as proposed engineering controls. Here validation coverage/guards are checked per held-out inner project, not per CHECK. The score aggregation above explicitly replaces the original two-source mean.",
+    "loss_balance": "Preserve stock-supported foreground/flow loss scaling. Average supervised loss project → source within project → orientation YX/ZX/ZY → valid tiles. Many cells, large scenes and DAPI counts do not dominate another project/channel. Each target remains separately trained.",
+    "exposure": "Use one registered per-source/orientation exposure definition, tile manifest and maximum tile-pool M across the outer training cohort for both inner and final runs. Gradient accumulation preserves the defined project-weighted objective; do not rescale LR from a changed memory batch.",
+    "final_outer_fit": "After inner selection, restart at the pinned base with fresh optimizer and fit all allowed outer TRAIN sources using selected dose/LR prefix; freeze weights/profile/normalization and source manifests.",
+    "policy_freeze": "Freeze all scenario memberships, algorithms, thresholds and seeds before any outer CHECK result is used. Freeze all planned outer models before releasing their CHECK comparison results; no scenario selection or iteration based on a winning test result.",
+    "runtime": "Reuse existing pause/resume/cancel/crash-recovery and resource-control contracts only after qualifying this group extension. This is a protocol change, not delivered training software."
+  },
+  "leakage_firewall": {
+    "whole_project": "An outer-held-out biological unit is excluded in all channels, files, scenes, YX/ZX/ZY sections, crops, overlapping volumes, pseudo-label caches, preprocessing fitting, size/reference fitting, stopping and checkpoint selection.",
+    "CHECK_global": "Existing CHECK of every project remains outside all gradient/inner-policy streams, even when that project belongs to an outer training cohort. Do not recycle CHECK into TRAIN between folds.",
+    "deployment_transforms": "Frozen per-stack functions using that stack metadata/image (including established stack percentile normalization) may run at inference exactly as in deployment. This is distinct from learning a shared transform/reference on the held-out cohort; no GT feedback or test-time weight adaptation.",
+    "reference_contamination": "Audit learned size/filter/preparation/reference provenance. A fixed external independent reference is allowed; otherwise fit required model-affecting references only on outer TRAIN. A full-data learned reference prevents a strict end-to-end unseen-project claim and is explicitly marked.",
+    "different_estimands": "The strict pipeline outer test may use training-only references and therefore is not the weights-only B→C contrast of product analysis. Base-prepared is paired under that same outer profile. Label scope as PIPELINE_PROCEDURE_TRANSFER; do not silently substitute its outputs into C biological estimates.",
+    "development_history": "Record prior opening/use of CHECK and test metrics. Locking an already used set again does not erase adaptive reuse. If outcomes influenced the current recipe, mark REUSED_DEVELOPMENT_TEST and restrict the claim; no new manual data are requested here.",
+    "GT": "Frozen human-corrected model-assisted reference, with its original baseline-family anchoring and uncertainty limitations. No edits to GT after seeing transfer predictions."
+  },
+  "inference_and_evaluation": {
+    "input": "Prepared working images, same exact per-case normalized bytes for paired base/fold models; MCLAHE presentation images are not model input.",
+    "route": "Same selected frozen route and per-case plan for base/fold models. D/link reference fit only on outer TRAIN; held-out/CHECK never picks route/stride/threshold. Route study separate from procedure/checkpoint transfer and primary C.",
+    "contract": "Inherit model_evaluation_contract_v0_6.json exact 3D matching, unknown/censoring/negative-volume support and split/merge/VI definitions.",
+    "negative_stacks": "Keep GT-empty CHECK stacks, FP count/density and their contribution to project micro-AP. If all GT and predictions empty, AP is null, not a perfect positive-object score.",
+    "no_QC_filter": "Do not exclude low rating, QC FAIL, small/large targets or candidate errors from the accuracy domain. Measurement guards do not delete hard objects from CHECK accuracy.",
+    "technical_diagnostics": "Without GT, only priority QC, Cellpose support and candidate burden are diagnostics, not accuracy or proof of generalization."
+  },
+  "strata": {
+    "rating": "Use the frozen original window rating, with fixed bins [0,25),[25,50),[50,75),[75,100]. Show expected/evaluable scene counts. No new rating-only subsample.",
+    "size": "Compute GT equivalent-diameter cutpoints P25/P75 from outer TRAIN only per target and freeze them. Match globally first, then stratify GT recall/FN by GT size; separately classify unmatched FP by predicted size. Size-stratum AP is not invented from GT-only filtering.",
+    "contrast": "When qualified raw GT background is available, weak local contrast can be defined by TRAIN-only P25 of (mean_GT−median_shell)/MAD_shell, requiring positive MAD. This is an operational contrast descriptor, not detector SNR. Record actual cutpoints and support; no fallback to predicted-mask contrast as GT.",
+    "depth": "Keep original source Z and object anchors; any fixed depth bins use only one GT-anchor contribution/object. Unknown tissue surface is not inferred.",
+    "metadata": "Annotate acquisition/staining batches, scale, anisotropy and native sampling. Unseen time/exposure does not imply unseen batch; claim a new batch only when the entire batch is absent from fitting and lineage proves it.",
+    "coverage_limit": "Existing rating-selected GT does not establish accuracy in unannotated low-quality or absent morphology regimes. Sparse/absent strata stay flagged and are not filled by simulation."
+  },
+  "aggregation_and_claims": {
+    "per_project": "First micro-AP and TP/FP/FN per held-out project, with an optional equal-stack GT-positive macro score separately. Keep target channels separate.",
+    "across_projects": "LOPO primary summary: eight individual paired base/FT project outcomes, equal-project mean/median delta, minimum AP, range and number with observed negative/zero/positive delta. Show every point; no dominant cell-count pooling.",
+    "missing": "Full-design summary requires all its expected numeric project outcomes; otherwise null plus available-subset summary and exact coverage. A technical failure is not AP=0.",
+    "dependence": "Outer train cohorts overlap. Four time folds/two exposure folds reuse the same eight biological units and are not independent extra n. No fold-wise biological SEM/CI or scene/object p-value.",
+    "within_vs_new": "A score difference between same-project CHECK and held-out-project CHECK can also reflect case difficulty and training-cohort size; do not call it pure overfitting.",
+    "domain_stress": "LOTO trains on 6 and LOEO on 4 projects, versus LOPO on 7. Their differences combine domain novelty and training-cohort size; no causal attribution to time/exposure shift alone.",
+    "acceptance": "Report continuous metrics and descriptive deterioration. No universal pass threshold or calibrated failure probability is asserted. Same-sign biological contrasts or high Cellpose logits do not validate transfer.",
+    "external_limit": "This tests observed domains inside the experiment. It does not certify a different laboratory, stain, acquisition platform or exact final checkpoint on a new biological population."
+  },
+  "cost": {
+    "outer_scenarios": 14,
+    "outer_target_checkpoints": 42,
+    "inner_fits_per_outer_target": 2,
+    "inner_target_fits": 84,
+    "nominal_total_training_runs": 126,
+    "excludes": "Actual cost depends on eligible data and early stopping; counts exclude existing common C training, already available local models, inference and retries. No runtime/ETA or support is fabricated.",
+    "launch": "No training, inference or queued job is started by publication. This is a substantive future compute addition."
+  },
+  "output_files": [
+    "generalization_scenario_registry.json",
+    "model_training_provenance.json",
+    "leakage_audit.json",
+    "heldout_project_predictions_manifest.json",
+    "generalization_metrics.jsonl",
+    "generalization_project_summary.jsonl",
+    "transfer_matrix.json",
+    "generalization_subgroup_metrics.jsonl",
+    "generalization_coverage.json",
+    "generalization_report.html"
+  ],
+  "row_fields": [
+    "experiment_release_id",
+    "scenario_id",
+    "scenario_kind",
+    "model_role",
+    "checkpoint_hash",
+    "target",
+    "train_project_ids",
+    "inner_validation_project_ids",
+    "excluded_project_ids",
+    "test_project_id",
+    "biological_unit_id",
+    "training_provenance_hash",
+    "test_use_history_status",
+    "novelty_class",
+    "preparation_reference_fit_scope",
+    "input_geometry_hash",
+    "GT_release_hash",
+    "metric_id",
+    "value",
+    "unit",
+    "status",
+    "reason",
+    "TP",
+    "FP",
+    "FN",
+    "expected_sources",
+    "numeric_sources",
+    "stratum_id",
+    "stratum_cutpoint_reference_hash",
+    "route_id",
+    "route_revision",
+    "route_profile_sha256",
+    "route_plan_sha256",
+    "prediction_grid_sha256",
+    "D_reference_sha256",
+    "link_profile_sha256",
+    "model_sha256",
+    "input_normalization_support_sha256",
+    "code_runtime_sha256",
+    "qualification_status"
+  ],
+  "nulls": "All actual identities/checkpoints/results unresolved until authoritative registration; no NaN/infinity, pseudo-results or implied completed folds.",
+  "sources": [
+    {
+      "id": "GROUP_CV",
+      "title": "scikit-learn: Grouped cross-validation",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data",
+      "support": "Принцип разделения зависимых измерений по группам. Биологический проект, срок или воздействие задают группу исключения. Конкретный план 8+4+2 ниже является нашим предложением, а не готовой функцией обучения Cellpose."
+    },
+    {
+      "id": "LOGO",
+      "title": "scikit-learn: LeaveOneGroupOut",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.LeaveOneGroupOut.html",
+      "support": "Тестовая группа целиком исключается из обучающих индексов; документация не валидирует биологические результаты этого эксперимента."
+    },
+    {
+      "id": "LEAKAGE",
+      "title": "scikit-learn: Data leakage",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage",
+      "support": "Проверочные данные не выбирают параметры модели; обучаемые преобразования и подбор параметров ограничиваются обучающей частью."
+    }
+  ],
+  "created_moscow": "2026-10-20",
+  "scientific_status": "PENDING_ROUTE_QUALIFICATION",
+  "supersedes": {
+    "revision": "0.2",
+    "project_path": "docs/design/sources/CZI63x_protocols_2026-10-20_v5/12_Experiment_comparison_v0.3/generalization_protocol_v0_2.json",
+    "sha256": "7f6c3b2a5c4aa46304b6a7927bcdf5713d4209e8eb4cb94c895e1c4e20166f66",
+    "scope": "Versioned definition/consumer-interface revision; old bytes and numerical evidence remain immutable."
+  },
+  "project_update": "ADAPTIVE-PREPARATION-20261021-v1",
+  "segmentation_routes": {
+    "definition": "../../CZI63x_protocols_2026-10-20_v5/segmentation_routes_v0_3.json",
+    "revision": "0.3",
+    "status": "SPECIFIED_PROVISIONAL_NOT_IMPLEMENTED_NOT_EXECUTED",
+    "selected_route_required": true,
+    "planned_preferred": "ADAPTIVE_ORTHOGONAL_3D",
+    "alternative": "SLICE_2D_STITCH_ANISOTROPIC",
+    "dense_reference": "DENSE_ORTHOGONAL_3D_REFERENCE",
+    "implementation_and_qualification": "NOT_RUN; requires independent route-specific receipts",
+    "CHECK_firewall": "TRAIN/calibration-frozen rule and common per-scene plan; no CHECK/arm/checkpoint-specific D or link tuning"
+  },
+  "change_scope": "P05 changes the preparation method explicitly. Other families integrate versioned input/provenance/firewall semantics; their independent scoring, selection, loss, measurement and QC formulas are unchanged.",
+  "preparation_compatibility": {
+    "freeze": "Each research fold freezes P05 rule/reference from its permitted gradient-side TRAIN/calibration only.",
+    "heldout": "Held-out biological project/CHECK masks or metrics do not fit coefficients/reference. Metadata/raw-stage deployment statistics use frozen function only.",
+    "P28": "Previously development-exposed; no independent generalization claim.",
+    "cost": "Record full observed preparation_context/padded MCLAHE memory separately; no CPU/GPU equivalence from this document."
+  },
+  "preparation_revision_amendment": {
+    "update_id": "ADAPTIVE-PREPARATION-20261021-v1",
+    "source_id": "P19",
+    "definition_status": "OWNER_REQUESTED_NEW_SPECIFICATION",
+    "publication_state": "STAGED_EXTERNAL_PENDING_REGISTERED_PROJECT_ADOPTION",
+    "numerical_formula_changes": false,
+    "P05_source_id": "P05",
+    "P05_revision": "3.0",
+    "working_input": "W after D/G/softZ in ADU",
+    "presentation": "N/M/V only, never model or fluorescence input",
+    "model_normalization_O06": "UNRESOLVED_BLOCKER_RETAINED",
+    "CHECK_firewall": "Fixed deployment function may use current raw/image metadata; no tuning of rule/coefficient/reference on CHECK. P28 remains development exposure.",
+    "runtime_implementation": "NOT_IMPLEMENTED_BY_THIS_DOCUMENT_REVISION",
+    "scientific_qualification": "NOT_RUN",
+    "source_history": "Prior publications and completed receipts remain immutable; compatibility is re-evaluated by actual stage lineage."
+  },
+  "publication_note": "New definition staged for registered source adoption; no historical array/mask/runtime or source publication was modified.",
+  "dependency_resolution": "Family IDs/revisions resolve through this release protocol_registry.json; embedded old paths inside provenance are historical. No recursive self-hashes."
+}

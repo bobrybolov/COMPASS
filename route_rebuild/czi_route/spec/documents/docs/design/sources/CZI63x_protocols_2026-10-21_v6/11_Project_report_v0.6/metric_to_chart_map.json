@@ -1,0 +1,204 @@
+{
+  "rho_common": [
+    "G35"
+  ],
+  "R_488_647": [
+    "G36"
+  ],
+  "R_647_DAPI": [
+    "G36"
+  ],
+  "q_object": [
+    "G39"
+  ],
+  "q_object_mean": [
+    "G40"
+  ],
+  "q_volume_weighted": [
+    "G40"
+  ],
+  "J_object": [
+    "G41"
+  ],
+  "phi_common": [
+    "G37"
+  ],
+  "R_phi_488_647": [
+    "G38"
+  ],
+  "R_phi_647_DAPI": [
+    "G38"
+  ],
+  "E_ROI_raw": [
+    "G42"
+  ],
+  "E_ROI_net": [
+    "G42"
+  ],
+  "V_distribution": [
+    "G45"
+  ],
+  "V_q_association": [
+    "G46"
+  ],
+  "Z_profiles": [
+    "G49"
+  ],
+  "qualification_yield": [
+    "G50"
+  ],
+  "rho_tissue": [
+    "G35"
+  ],
+  "phi_tissue": [
+    "G37"
+  ],
+  "V_outside_channel": [
+    "G37"
+  ],
+  "rho_outside_channel": [
+    "G35"
+  ],
+  "V_outside_all": [
+    "G37"
+  ],
+  "rho_outside_all": [
+    "G35"
+  ],
+  "candidate_object_fraction": [
+    "G29"
+  ],
+  "candidate_region_coverage": [
+    "G30"
+  ],
+  "GT_split_fraction": [
+    "G19"
+  ],
+  "GT_merge_fraction_pred": [
+    "G19"
+  ],
+  "GT_merge_per100": [
+    "G19"
+  ],
+  "VI_split_bits": [
+    "G20"
+  ],
+  "VI_merge_bits": [
+    "G20"
+  ],
+  "priority_scene_counts": [
+    "G21",
+    "G22"
+  ],
+  "priority_without_PASS": [
+    "G22"
+  ],
+  "priority_fail_fraction_expected": [
+    "G23"
+  ],
+  "priority_fail_fraction_decisive": [
+    "G23"
+  ],
+  "priority_fail_bounds": [
+    "G23"
+  ],
+  "priority_reason_scene_counts": [
+    "G24"
+  ],
+  "priority_object_bad_bounds": [
+    "G25"
+  ],
+  "cp_fg_support": [
+    "G26"
+  ],
+  "cp_logit_margin": [
+    "G26"
+  ],
+  "cp_flow_error_yx": [
+    "G27"
+  ],
+  "priority_scene_transition": [
+    "G28"
+  ],
+  "cp_unassigned_foreground": [
+    "G57"
+  ],
+  "processing_delta_AP50": [
+    "G61",
+    "G62"
+  ],
+  "processing_delta_AP75": [
+    "G61",
+    "G62"
+  ],
+  "training_delta_AP50": [
+    "G16",
+    "G61"
+  ],
+  "processing_GT_error_deltas": [
+    "G63"
+  ],
+  "processing_delta_count": [
+    "G64"
+  ],
+  "processing_delta_density": [
+    "G64"
+  ],
+  "processing_delta_occupancy": [
+    "G64"
+  ],
+  "processing_delta_raw_signal": [
+    "G64"
+  ],
+  "processing_delta_candidate_burden": [
+    "G66"
+  ],
+  "processing_priority_QC_transition": [
+    "G65"
+  ],
+  "processing_delta_QC_fail_fraction": [
+    "G65"
+  ],
+  "arm_completeness": [
+    "G68"
+  ],
+  "processing_image_descriptor_change": [
+    "G69"
+  ],
+  "normalization_bounds_by_arm": [
+    "G70"
+  ],
+  "raw_core_invariance": [
+    "G55"
+  ],
+  "rating_H_full": [
+    "G58"
+  ],
+  "rating_H_window": [
+    "G58"
+  ],
+  "rating_DeltaH": [
+    "G58"
+  ],
+  "rating_retained_Z_fraction": [
+    "G58"
+  ],
+  "rating_paired_coverage": [
+    "G58"
+  ],
+  "rating_high_scene_counts": [
+    "G59"
+  ],
+  "rating_high_scene_fractions": [
+    "G59"
+  ],
+  "rating_scene_enrichment": [
+    "G60"
+  ],
+  "rating_Delta_high_fraction": [
+    "G60"
+  ],
+  "rating_gain_loss_counts": [
+    "G59"
+  ]
+}

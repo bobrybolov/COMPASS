@@ -1,0 +1,26 @@
+{
+  "archive": "confocal_compass_approved_logo_assets_hq.zip",
+  "archive_sha256": "c5e460080367779188a90a470df632403ac14cb47d728b06c7bcbfb0a4863401",
+  "assets": {
+    "header.svg": {
+      "source": "recommended/command-center-header.svg",
+      "sha256": "d59764dbc781ae8ecea72ad8c55e38cf7009d0771cfc8981b3cdd67c77cbe120"
+    },
+    "symbol.svg": {
+      "source": "recommended/symbol.svg",
+      "sha256": "19c75cca42066c9513645fcb56f36c8f5e0929ebdf448cbff638c73f3313c473"
+    },
+    "icon-128.png": {
+      "source": "png/confocal-compass-app-icon-dark/confocal-compass-app-icon-dark-128w.png",
+      "sha256": "c2e77073b443dfe2e4794425f86d7faad03782e8f4ba960322be6a9c41b5b72b"
+    },
+    "icon-256.png": {
+      "source": "png/confocal-compass-app-icon-dark/confocal-compass-app-icon-dark-256w.png",
+      "sha256": "a11bed6469a8331068183e94799ce278fe81ede4f3a14fbf9e551cc1cc214805"
+    },
+    "icon-512.png": {
+      "source": "png/confocal-compass-app-icon-dark/confocal-compass-app-icon-dark-512w.png",
+      "sha256": "b0b1c8cd81835c523e30fb6f58dd95032f94d4c4f09af1d943ea098500415c44"
+    }
+  }
+}

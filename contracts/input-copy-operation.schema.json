@@ -1,0 +1,734 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:compass:input-copy-operation:1",
+  "description": "Exact owned cache-copy IO only. Semantic task/spec/result/receipt/current-registry and live process checks remain mandatory. No source registration or native/scientific qualification.",
+  "$defs": {
+    "Plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "namespace_id",
+        "biological_project_id",
+        "environment_kind",
+        "source_fingerprint",
+        "input_manifest_revision",
+        "source_root",
+        "source_root_identity",
+        "source_record",
+        "expected_sha256",
+        "destination_root",
+        "destination_root_identity",
+        "max_file_bytes",
+        "chunk_bytes",
+        "max_step_bytes",
+        "destination_reserve_bytes",
+        "execution_generation"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "input-cache-copy-plan/1"
+        },
+        "namespace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "biological_project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC"
+          ]
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "input_manifest_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_root": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 4096
+        },
+        "source_root_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "device",
+            "inode"
+          ],
+          "properties": {
+            "device": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inode": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "source_record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "relative_path",
+            "kind",
+            "eligibility",
+            "reason",
+            "identity"
+          ],
+          "properties": {
+            "relative_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "const": "FILE"
+            },
+            "eligibility": {
+              "const": "ELIGIBLE"
+            },
+            "reason": {},
+            "identity": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "device",
+                "inode",
+                "size_bytes",
+                "mtime_ns",
+                "ctime_ns"
+              ],
+              "properties": {
+                "device": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "inode": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "mtime_ns": {
+                  "type": "integer"
+                },
+                "ctime_ns": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "expected_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destination_root": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 4096
+        },
+        "destination_root_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "device",
+            "inode"
+          ],
+          "properties": {
+            "device": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inode": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "max_file_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "chunk_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8388608
+        },
+        "max_step_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 268435456
+        },
+        "destination_reserve_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "execution_generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "Capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "state",
+        "declared_files",
+        "unknown_size_files",
+        "known_source_bytes",
+        "reusable_verified_bytes",
+        "remaining_copy_bytes",
+        "explicit_reserve_bytes",
+        "metadata_reserve_bytes",
+        "required_free_bytes",
+        "observed_available_bytes",
+        "capacity_qualification",
+        "source_io",
+        "native_reader",
+        "application_import",
+        "scientific_execution"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "input-copy-capacity/1"
+        },
+        "state": {
+          "enum": [
+            "BLOCKED_INPUT_SIZE_UNKNOWN",
+            "BLOCKED_LOCAL_STORAGE_CAPACITY",
+            "CAPACITY_OBSERVED_SUFFICIENT"
+          ]
+        },
+        "declared_files": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "unknown_size_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "known_source_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reusable_verified_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remaining_copy_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "explicit_reserve_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metadata_reserve_bytes": {
+          "const": 131072
+        },
+        "required_free_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_available_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capacity_qualification": {
+          "const": "OBSERVATION_ONLY_NO_RESERVATION"
+        },
+        "source_io": {
+          "const": "NOT_RUN"
+        },
+        "native_reader": {
+          "const": "NOT_RUN"
+        },
+        "application_import": {
+          "const": "NOT_PERFORMED"
+        },
+        "scientific_execution": {
+          "const": "NOT_RUN"
+        }
+      }
+    },
+    "Complete": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "plan",
+        "plan_sha256",
+        "file",
+        "source_stream_sha256",
+        "destination_sha256",
+        "source_registration",
+        "native_reader",
+        "scientific_execution"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "input-cache-copy-complete/1"
+        },
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "file": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "size_bytes",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "source_stream_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "destination_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_registration": {
+          "const": "NOT_PERFORMED"
+        },
+        "native_reader": {
+          "const": "NOT_RUN"
+        },
+        "scientific_execution": {
+          "const": "NOT_RUN"
+        }
+      }
+    },
+    "Task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "plan",
+        "resume",
+        "registry_revision",
+        "request_generation",
+        "restart_policy",
+        "cpu_time_limit_seconds"
+      ],
+      "properties": {
+        "operation": {
+          "const": "copy-declared-source-to-input-cache/1"
+        },
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        },
+        "resume": {
+          "type": "boolean"
+        },
+        "registry_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "restart_policy": {
+          "const": "CONFIRMED_ABSENCE_EXACT_CACHE_OR_SOURCE_RESTART"
+        },
+        "cpu_time_limit_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        }
+      }
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "reason",
+        "plan_sha256",
+        "environment_kind",
+        "verified_bytes",
+        "total_bytes",
+        "bytes_copied_this_step",
+        "bytes_recovered_this_step",
+        "complete_receipt",
+        "capacity",
+        "current_original_source_freshness",
+        "application_worker_admission",
+        "source_registration",
+        "native_reader",
+        "source_format_validation",
+        "scientific_execution",
+        "physical_geometry",
+        "channel_role_mapping",
+        "raw_mutation",
+        "biological_assignment"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "input-cache-copy-step/2"
+        },
+        "status": {
+          "enum": [
+            "COPIED_BYTES_VERIFIED",
+            "RECOVERED_VERIFIED_COPY",
+            "CACHED_VERIFIED_COPY"
+          ]
+        },
+        "reason": {
+          "type": "null"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC"
+          ]
+        },
+        "verified_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_copied_this_step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_recovered_this_step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "complete_receipt": {
+          "$ref": "#/$defs/Complete"
+        },
+        "capacity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Capacity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_original_source_freshness": {
+          "enum": [
+            "COPY_PLAN_STAT_IDENTITY_CHECKED",
+            "NOT_REVALIDATED"
+          ]
+        },
+        "application_worker_admission": {
+          "const": "NOT_GRANTED_BY_PRIMITIVE"
+        },
+        "source_registration": {
+          "const": "NOT_PERFORMED"
+        },
+        "native_reader": {
+          "const": "NOT_RUN"
+        },
+        "source_format_validation": {
+          "const": "NOT_RUN"
+        },
+        "scientific_execution": {
+          "const": "NOT_RUN"
+        },
+        "physical_geometry": {
+          "const": "NOT_QUALIFIED"
+        },
+        "channel_role_mapping": {
+          "const": "NOT_RESOLVED"
+        },
+        "raw_mutation": {
+          "const": "NOT_PERFORMED"
+        },
+        "biological_assignment": {
+          "const": "NOT_VERIFIED_BY_COPY"
+        }
+      }
+    },
+    "Report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task",
+        "result",
+        "completed_copy_steps"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "input-cache-copy-report/1"
+        },
+        "task": {
+          "$ref": "#/$defs/Task"
+        },
+        "result": {
+          "$ref": "#/$defs/Result"
+        },
+        "completed_copy_steps": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "RecordedCaps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "python",
+        "prefix",
+        "cpu_ids",
+        "address_space_limit_bytes",
+        "peak_rss_bytes",
+        "thread_environment",
+        "scope",
+        "cpu_time_limit_seconds",
+        "interpreter_sha256"
+      ],
+      "properties": {
+        "python": {
+          "const": "3.12.15"
+        },
+        "prefix": {
+          "type": "string",
+          "pattern": "^/.*/controller-py312-document-v1$"
+        },
+        "cpu_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "address_space_limit_bytes": {
+          "type": "integer",
+          "minimum": 134217728
+        },
+        "peak_rss_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "thread_environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "OMP_NUM_THREADS",
+            "OPENBLAS_NUM_THREADS",
+            "MKL_NUM_THREADS",
+            "NUMEXPR_NUM_THREADS"
+          ],
+          "properties": {
+            "OMP_NUM_THREADS": {
+              "const": "1"
+            },
+            "OPENBLAS_NUM_THREADS": {
+              "const": "1"
+            },
+            "MKL_NUM_THREADS": {
+              "const": "1"
+            },
+            "NUMEXPR_NUM_THREADS": {
+              "const": "1"
+            }
+          }
+        },
+        "scope": {
+          "const": "INPUT_CACHE_COPY_ADDRESS_BOUND_NO_CZI_OR_SCIENCE"
+        },
+        "cpu_time_limit_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "interpreter_sha256": {
+          "const": "eaaa308032c4aa063df5880c4c293cd458b4629d503fbc2c03ec163d71f7f790"
+        }
+      }
+    },
+    "View": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "input-copy-report-view/1"
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "const": "input-cache-copy-report+json/1"
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC"
+          ]
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_spec_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "payload_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "payload_size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 131072
+        },
+        "payload": {
+          "$ref": "#/$defs/Report"
+        },
+        "read_scope": {
+          "const": "COMMITTED_REPORT_ONLY"
+        },
+        "current_input_freshness": {
+          "const": "NOT_REVALIDATED"
+        },
+        "scientific_qualification": {
+          "const": "NOT_RUN"
+        },
+        "producer": {
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "attempt_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "fencing_token": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9223372036854775807
+            }
+          },
+          "required": [
+            "job_id",
+            "attempt_id",
+            "fencing_token"
+          ],
+          "additionalProperties": false
+        },
+        "artifact_state": {
+          "const": "COMMITTED"
+        },
+        "current_process_presence": {
+          "const": "NOT_REVALIDATED"
+        },
+        "current_resource_enforcement": {
+          "const": "NOT_REVALIDATED"
+        },
+        "producer_evidence": {
+          "const": "RECORDED_COMMITTED_ARTIFACT_PRODUCER"
+        },
+        "current_cache_freshness": {
+          "const": "NOT_REVALIDATED"
+        }
+      },
+      "required": [
+        "schema_version",
+        "artifact_id",
+        "format",
+        "environment_kind",
+        "manifest_sha256",
+        "content_sha256",
+        "task_spec_sha256",
+        "payload_sha256",
+        "payload_size_bytes",
+        "payload",
+        "read_scope",
+        "current_input_freshness",
+        "scientific_qualification",
+        "producer",
+        "artifact_state",
+        "current_process_presence",
+        "current_resource_enforcement",
+        "producer_evidence",
+        "current_cache_freshness"
+      ],
+      "additionalProperties": false,
+      "description": "Full immutable accepted owned-copy REPORT only. Exact task/job/artifact/recorded-attempt binding; current original/cache/process/resources NOT_REVALIDATED. No native decode, registration, copy/replay or science."
+    }
+  }
+}

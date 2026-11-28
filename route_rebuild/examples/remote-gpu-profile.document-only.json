@@ -1,0 +1,46 @@
+[
+  {
+    "id": "cuda-float32-fixed50",
+    "title": "GPU · требуется настройка и preflight",
+    "environment_kind": "REAL",
+    "device": "cuda",
+    "device_index": 0,
+    "gpu_uuid": null,
+    "driver_version": null,
+    "python": null,
+    "python_version": null,
+    "runtime_lock": null,
+    "dtype": "float32",
+    "AMP": false,
+    "TF32": false,
+    "compile": false,
+    "batch_size": 1,
+    "inference_tile_batch": null,
+    "CPU_threads": 2,
+    "operations": [
+      "SUITABILITY_RANK3",
+      "FINETUNE_FIXED_50"
+    ],
+    "qualification_wall_seconds": 600,
+    "numerical_tolerances": {
+      "rtol": 1e-05,
+      "atol": 1e-06
+    },
+    "resources": {
+      "SUITABILITY_RANK3": {
+        "min_available_RAM_bytes": null,
+        "min_free_disk_bytes": null,
+        "min_free_VRAM_bytes": null,
+        "max_RSS_bytes": null
+      },
+      "FINETUNE_FIXED_50": {
+        "min_available_RAM_bytes": null,
+        "min_free_disk_bytes": null,
+        "min_free_VRAM_bytes": null,
+        "max_RSS_bytes": null
+      }
+    },
+    "native_stack_budget_bytes": null,
+    "relative_position_backend": "CPU_FLOAT32_REFERENCE"
+  }
+]

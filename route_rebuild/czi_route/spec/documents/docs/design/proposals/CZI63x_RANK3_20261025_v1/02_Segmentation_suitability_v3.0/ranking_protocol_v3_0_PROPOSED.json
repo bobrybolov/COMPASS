@@ -1,0 +1,343 @@
+{
+  "protocol_id": "CZI63X-RANK-001",
+  "revision": "3.0",
+  "title_ru": "Оценка пригодности к сегментации: калибровка размера, минимальный размер и необходимые пробы",
+  "scope": {
+    "input_filter": "CZI filename contains63x, case-insensitive",
+    "targets": [
+      "488_soma",
+      "647_soma",
+      "DAPI_nucleus"
+    ],
+    "manual_annotation": false,
+    "main_rating": "2D optical-layer suitability; 3D linking only supplies context and size guards, not a newly validated Q3D",
+    "independent_channels": true,
+    "biological_group_tuning": false
+  },
+  "model": {
+    "package": "cellpose",
+    "version": "4.2.1.1",
+    "model_name": "cpsam_v2",
+    "model_sha256": "0f1cc3f7ecdd8a037a57c6c48d9d8921391be4cbce3fa9f13c3e3a2e1253c667",
+    "model_revision": "7c61431b5fbb078f3296754bd15d9f51b320f837",
+    "device_for_current_environment": "CPUfloat32",
+    "channels": "[target,0,0]",
+    "diameter": null,
+    "normalization": "P1 to P99.8 over the entire scene/channel stack, valid coverage only; same bounds for all Z; normalize=False in Cellpose after external normalization; degenerate range => NOT_SCORABLE",
+    "no_style_vector_scoring": true
+  },
+  "invariants": {
+    "native_raw_measurements": true,
+    "physical_units": "um,um2,um3",
+    "Z_interpolation_for_measurements": false,
+    "labels": "integer IDs, nearest-center mapping",
+    "FOV_preserved": true,
+    "raw_noise_and_ring_policy_recorded": true,
+    "current_live_v1_run_modified": false
+  },
+  "stages": [
+    "META_VALIDATE",
+    "SCALE_CALIBRATE",
+    "MIN_SIZE_CALIBRATE",
+    "FULL8_REFERENCE",
+    "MINIMAL_PROBES_QUALIFY",
+    "FROZEN_PROFILE",
+    "PER_PLANE_EVALUATE",
+    "RANK_AND_REPORT"
+  ],
+  "size_calibration": {
+    "unit": "Per target and acquisition/sampling stratum; no treatment-specific settings",
+    "working_spacing_um_proposals": {
+      "488_soma": [
+        0.2,
+        0.4,
+        0.6
+      ],
+      "647_soma": [
+        0.2,
+        0.4,
+        0.6
+      ],
+      "DAPI_nucleus": [
+        0.1,
+        0.2,
+        0.3
+      ]
+    },
+    "grid_rule": "max(native_sampling,proposed_spacing); preserveFOV; record rounded actual grid; no upsampling claim",
+    "SAM_diameter": "Optional API scale control; do not simultaneously apply a hidden second diameter rescale",
+    "independent_soma_nomination_diameters_um": [
+      2,
+      4,
+      6,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64
+    ],
+    "size_anchors": "Maximum cross-section of tentative linked3Dobjects, raw support and independent nominations; not median of all2Dcaps",
+    "ambiguous_or_censored_objects": "Retain; exclude only from untruncated size-anchor estimation",
+    "cellprob_threshold_candidates": [
+      -0.5,
+      0,
+      0.5
+    ],
+    "flow_threshold_candidates": [
+      0.4,
+      0.6,
+      0.8
+    ],
+    "diagnostic_flow_0": "Shows pre-flow-filter candidate pool, not accepted objects",
+    "minimum_generation_size": -1,
+    "max_size_fraction": 1.0,
+    "threshold_semantics": "Lowercellprob -> more pixels eligible for dynamics; higherflow -> weakerflowQC. Final object count may be nonmonotonic because merging and flow rejection interact.",
+    "pilot_sufficiency_proposal": {
+      "distinct_scenes_per_channel": 3,
+      "robust_distinct_3Danchors": 20,
+      "sampling_strata": "Native256/512/1024/1437 and materially different optical/processing settings represented; one scene cannot qualify global profile"
+    },
+    "selection": "Pareto balance of supported candidate coverage, geometry stability and raw B/C; neither maxQ nor maxcount alone",
+    "failure": "SIZE_CALIBRATION_REQUIRED; conditional scores only, no final priority488window"
+  },
+  "minimum_size_filter": {
+    "policy": "Mandatory calibration; enable a nonzero postgeneration filter only when supported by calibration evidence",
+    "minimum_area_um2_candidates": [
+      0,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "minimum_volume_um3_candidates": [
+      0,
+      5,
+      10,
+      20,
+      40,
+      80
+    ],
+    "values_status": "Pilot search grid, not biological cell-size norms or already chosen thresholds",
+    "generation_min_size": -1,
+    "application_stage": "After physical mapping and adjacentZcontext/3Dlinking over the whole observed scene stack, before final Zwindowselection; same qualified rule applied to baseline and every probe volume",
+    "probe_context": "Use adjacent masks from the SAME probe transformation acrossZ; never combine a perturbed center plane with baseline neighbors for filtering",
+    "3D_API_note": "flow_threshold is a2DQC parameter; do_3D ignores it. A voxel-volume minimum and a per-plane area minimum are different settings.",
+    "2D_area_pixels": "ceil(Amin/(sx*sy)) in the actual mask grid",
+    "3D_volume_voxels": "ceil(Vmin/(sx*sy*sz)) on observed source-Z grid",
+    "cap_guard": [
+      "Small2Dsection belonging to a retained3Dcandidate is retained",
+      "Ambiguous linkage, window-edge truncation or positive raw support -> keep andflag rather than delete",
+      "No per-layer soma-diameter cutoff before3Dcontext",
+      "If context unavailable, do not turn the isolated-object biological minimum into a hard per-slice cutoff"
+    ],
+    "unsupported_isolated_candidates": "Eligible for size rejection only under a qualified profile; size alone does not label a mask biologically irrelevant",
+    "selection_rule": [
+      "Use the smallest threshold giving a defensible reduction of small unstable unsupported candidates",
+      "Provisional calibration constraint: >=99%retention of supported3Danchors and zero proven cap deletions on synthetic fixtures",
+      "Record all raw-supported or q-positive candidates removed by each threshold",
+      "Select on calibration scenes, verify on different scenes",
+      "If separation is not supported, choose0/disabled with FILTER_CALIBRATION_UNRESOLVED; do not invent a positive threshold"
+    ],
+    "rejection_records": [
+      "objectID",
+      "rawmask",
+      "physicalarea/volume",
+      "reason",
+      "linkage/censoring",
+      "rawB/C",
+      "referenceq",
+      "thresholdprofileID"
+    ],
+    "upper_limit": "Large candidates flagged for mergers, not automatically discarded",
+    "cellprob_sensitivity_control": "For every trial sensitivity threshold, report unfiltered/flow-filtered/size-filtered counts and distributions; distinguish noise-like fragments from supported weak candidates",
+    "current_trial_limit": "Area-only retrospective trial lacks cap protection and changes only set membership; its Q_selection_only is not Qv2"
+  },
+  "probe_plan": {
+    "reference_name": "FULL8",
+    "reference_probes": [
+      "90-degree rotation",
+      "horizontal reflection",
+      "segmentation input size factor 0.8",
+      "segmentation input size factor 1.2",
+      "cellprob threshold baseline -0.5",
+      "cellprob threshold baseline +0.5",
+      "scene normalization P0.5 to P99.5",
+      "Gaussian smoothing sigma 0.3 micrometres on probe copy"
+    ],
+    "generation": "Baseline plus6image-networkreruns; two cellprob threshold probes reconstruct masks from same baseline flows",
+    "threshold_probe_parameters": "chosen_cellprob±0.5 with fixed chosenflow,sizefilter,normalization and workinggrid",
+    "reuse_guard": "Verify threshold=chosenbaseline exact mask equality before reuse; retain prefilter masks and flowfields",
+    "candidate_minimal_profiles": {
+      "FULL8": [
+        "rotate90",
+        "reflect_x",
+        "scale08",
+        "scale12",
+        "threshold_minus",
+        "threshold_plus",
+        "normalization_alt",
+        "smooth03um"
+      ],
+      "THRESHOLD2": [
+        "threshold_minus",
+        "threshold_plus"
+      ],
+      "CORE3_SCALE08": [
+        "threshold_minus",
+        "threshold_plus",
+        "scale08"
+      ],
+      "CORE3_SCALE12": [
+        "threshold_minus",
+        "threshold_plus",
+        "scale12"
+      ],
+      "CORE3_NORM": [
+        "threshold_minus",
+        "threshold_plus",
+        "normalization_alt"
+      ],
+      "CORE4_FAST": [
+        "threshold_minus",
+        "threshold_plus",
+        "normalization_alt",
+        "scale08"
+      ],
+      "CORE4_SCALES": [
+        "threshold_minus",
+        "threshold_plus",
+        "scale08",
+        "scale12"
+      ],
+      "CORE5": [
+        "threshold_minus",
+        "threshold_plus",
+        "scale08",
+        "scale12",
+        "normalization_alt"
+      ]
+    },
+    "search": "Distinct subsets containing threshold± and at least one explicit scale probe; compare two-sidedscale coverage before dropping one direction",
+    "qualification_after": "Recalibrate scale/size first; current old-profile ablation is evidence, not qualification of the new profile",
+    "qualification_unit": "Freeze one probe-set perchannel/profile across scenes/files; do not opportunistically vary denominator by scene",
+    "provisional_noninferiority_limits": {
+      "max_abs_plane_Q_difference": 2.0,
+      "object_abs_q_difference_p95": 5.0,
+      "object_abs_S_difference_p95": 0.05,
+      "rank_spearman_min": 0.95,
+      "missed_unmatched_event_fraction_max": 0.05,
+      "missed_observed_splitmerge_event_count_max": 0,
+      "missed_baseline_blindspot_plane_count_max": 0,
+      "additional_required": "Check new unmatched candidates, cap preservation, raw-supported omissions, Z-window boundaries within1observedplane, and independent scenes",
+      "Qdegeneracy": "Constant or >=80%identicalQ: rank correlation and Q agreement insufficient; require component/mask/event and blindspot evidence"
+    },
+    "limits_status": "Proposed operational tolerances, not statistically demonstrated equivalence or user-approved biological accuracy bounds",
+    "minimization_rule": "Among profiles satisfying ALL applicable criteria on heldoutscenes, select lowest measured end-to-end cost; report probe count secondarily",
+    "when_no_subset_passes": "KeepFULL8; do not reduce by roundingQ or removing unstable candidates solely to make probes look redundant",
+    "escalation": "Low candidate count, contradictory scales, threshold sensitivity, unmatched independent nominations or drift -> FULL8audit; audit flags can block final use even if COREscore exists",
+    "score_uniformity": "Always rank using the same qualifiedCOREset within profile. OptionalFULL8audit is a separate score; do not replace only selected rows by FULL8scores",
+    "sentinel_audit_proposal": "After qualification, FULL8on prespecified >=10%scenes peracquisitionstratum and all drift cases; no overall reduction claim before sentinel sensitivity is checked",
+    "current_recommendation": {
+      "488_soma": "KeepFULL8; no reduced subset passed the proposed descriptive screen",
+      "647_soma": "A7probe profile omitting smooth03um passed descriptive screen; independent-scene qualification absent, so not yet activated",
+      "DAPI_nucleus": "KeepFULL8; scale12 and normalization reveal unique failures"
+    }
+  },
+  "score_contract": {
+    "object_formula": "q3=100*((0.25*B+0.20*C)/0.45)^0.45*((0.40*S+0.15*D)/0.55)^0.55",
+    "weights": {
+      "S": 0.4,
+      "B": 0.25,
+      "C": 0.2,
+      "D": 0.15
+    },
+    "components": {
+      "S": {
+        "weight": 0.4,
+        "definition": "Mean matched IoU over all scheduled probes for baseline object; unmatched object contributes 0; failed probe is missing data, never 0."
+      },
+      "B": {
+        "weight": 0.25,
+        "definition": "Fraction of usable contour segments whose median inner-band intensity exceeds median outer-band intensity by 2*estimated noise sigma. Contour segments 1 micrometre long, bands 0.5 micrometre wide on each side, >=4 native valid pixels per band, >=50% usable contour required; sigma estimator and provenance must be recorded."
+      },
+      "C": {
+        "weight": 0.2,
+        "definition": "max(c,0)/(max(c,0)+3), c=(median object-median surrounding ring)/(1.4826*MAD ring). Ring begins 0.1 equivalent diameter from contour and ends at 0.4 diameter; exclude other nominated compact objects and invalid coverage, retain neurites; >=64 valid ring pixels and >=25% nominal ring coverage; zero MAD => missing."
+      },
+      "D": {
+        "weight": 0.15,
+        "definition": "1 - fraction of probes in which baseline object participates in a split or merge. Build overlap graph using intersection/min(area_a,area_b)>=0.2; degree>1 indicates split or merge. All probes must complete."
+      }
+    },
+    "S_D_probe_denominator": "Only the fixed scheduled set for that named scoreprofile; unexecuted probes are missing, never identical by assumption",
+    "Q_all": "All candidates of the chosen generation configuration, before minimum-size postfilter; bias/coverage diagnostic",
+    "Q_target": "Candidates retained by a qualified context-aware size rule; main operational target score with both denominators",
+    "paired_scores": "PublishQall,Qtarget and before/aftercandidate counts, exceptions, rejected-qdistribution and status",
+    "aggregation": "0.5median+0.5linearP20 objects->plane->scene->file; equal child weights; no missing-zero imputation",
+    "excluded_policy": "No exclusion because q is low or B/C missing; only the frozen physical/context rule may remove a mask from the targetset",
+    "missing_policy": "Any missing component=>exactq3null; preserve conditional complete-case summaries, labelled fixed-roster identification bounds and all denominators. Empty candidates unavailable, not0. No epsilon/imputation/available-weight renormalization.",
+    "artifact_policy": "Metadata set units, target identity, physical-grid transforms and acquisition strata; neither pinhole, exposure, laser power nor raw brightness directly assigns a score. Publish main absolute score plus metadata-stratified context; never normalize by biological group.",
+    "3D_scope": "Existing2Dformula is not automatically a3Dqualityscore",
+    "legacy_object_formula": "q_i = 100 * S_i^0.40 * B_i^0.25 * C_i^0.20 * D_i^0.15",
+    "grouping": {
+      "R": "(0.25*B+0.20*C)/0.45",
+      "T": "(0.40*S+0.15*D)/0.55",
+      "q_information": "100*(0.40*S+0.25*B+0.20*C+0.15*D), diagnostic only",
+      "weight_basis": "Inherited group totals; no fitted coefficient or epsilon."
+    },
+    "distribution_contract": {
+      "levels": [
+        "object",
+        "plane",
+        "scene",
+        "file"
+      ],
+      "domains": [
+        "full_acquired",
+        "selected_common_core"
+      ],
+      "fields": [
+        "mean",
+        "min",
+        "P10",
+        "P20",
+        "P50",
+        "P80",
+        "P90",
+        "max",
+        "expected_count",
+        "numeric_count",
+        "zero_count",
+        "missing_count",
+        "reason_counts"
+      ],
+      "components": [
+        "S",
+        "B",
+        "C",
+        "D",
+        "R",
+        "T"
+      ],
+      "no_pooled_biological_N": true
+    },
+    "rank_contract": "Q3/H3 alone inside fixed channel/profile/domain; exact ties equal rank. P06 uses unchanged percentile midranks and assignment; diagnostics not extra selection features."
+  },
+  "statuses": [
+    "META_FAILED",
+    "SIZE_CALIBRATION_REQUIRED",
+    "FILTER_CALIBRATION_UNRESOLVED",
+    "PROBE_PROFILE_UNQUALIFIED",
+    "MODEL_CONFIGURATION_SENSITIVE",
+    "COMPLETE",
+    "PARTIAL",
+    "NO_BASELINE_CANDIDATES",
+    "NO_TARGET_CANDIDATES_AFTER_FILTER",
+    "FAILED"
+  ],
+  "final_eligibility": "Metadata, size, filter and probeprofile qualified; all plannedprobes complete and components available. Conditional exploratory scores remain separately visible.",
+  "distribution_scope": "METHOD_DEFINITION_ONLY"
+}

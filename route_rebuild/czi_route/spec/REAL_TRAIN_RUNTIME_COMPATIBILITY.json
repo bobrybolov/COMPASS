@@ -1,0 +1,12 @@
+{
+  "schema": "czi-route.training-resource-compatibility/1",
+  "old_supervisor_sha256": "961d01fb5f188bbf70fd326354a200063177edd894d6bee9f624bb092ab876f6",
+  "new_supervisor_sha256": "949835abfdc3e999620d9176ec1693d79255d84f916f86487cddaba34ed66736",
+  "resource_helper_sha256": "54e3eb1d51462cb779e360e62f3f1f168d1c0bae0cc8ee561908bf69c6d22a57",
+  "allowed_difference": "SUPERVISOR_RESOURCE_ADMISSION_AND_LIMIT_REPORTING_ONLY",
+  "all_other_bound_modules": "BYTE_IDENTICAL",
+  "P07": "0.4_UNCHANGED",
+  "P08": "0.4_UNCHANGED",
+  "checkpoint_model_optimizer_RNG": "UNCHANGED",
+  "fixed_dose": 2500
+}

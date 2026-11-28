@@ -1,0 +1,87 @@
+"""Frozen XY→3D CHECK with the same declared roster as the XY branch."""
+from pathlib import Path
+import numpy as np
+from .core import atomic_json,file_hash,RouteError
+from .remote_contracts import read_json,digest,require,RemoteError
+from .learning_check_metrics import evaluate,summarize,POLICY,number
+from .learning_reports import publish
+
+UNIT='compass.experiment-check3d-unit/2'
+REPORT='compass.experiment-check3d-report/2'
+
+
+def location(root,xy,authority):
+    return Path(root)/'check3d'/digest(dict(assembly=authority,check_selection=xy['selection_sha256']))
+
+
+def token(row,source,authority):
+    return dict(xy_unit_sha256=row['unit_sha256'],assembly_sha256=digest(authority),source_id=source['id'],
+        data_sha256=source['data']['sha256'],weights_sha256=row['weights_sha256'],route='XY_ASSEMBLED_3D',metric_policy=POLICY)
+
+
+def collect(root,xy,authority):
+    from .learning_check3d import read_unit
+    from .learning_results import read_unit as read_xy
+    root=Path(root);folder=location(root,xy,authority);folder.mkdir(parents=True,exist_ok=True)
+    by_key={(r['source_id'],r['variant']):r for r in xy['rows']};missing=[];rows=[]
+    for slot in xy['roster']:
+        row=by_key.get((slot['source_id'],slot['variant']))
+        if row is None:
+            reason=next((r for r in xy['missing'] if r.get('source_id')==slot['source_id'] and r.get('variant')==slot['variant']),{})
+            missing.append(dict(slot,state=reason.get('state','WAIT_XY_CHECK'),reason=reason.get('reason','Нет XY CHECK этой единицы.')));continue
+        source=read_xy(root/row['unit_file'])['source']
+        if not source['provenance'].get('volume_IDs_confirmed'):
+            missing.append(dict(slot,state='GT_3D_ID_SCOPE_UNCONFIRMED',reason='Связь исходных GT ID между Z не подтверждена.'));continue
+        if authority is None:
+            missing.append(dict(slot,state='WAIT_ASSEMBLY',reason='Выберите ранее замороженный комплект сборки. CHECK не подбирает метод.'));continue
+        path=folder/'units'/digest(token(row,source,authority))/'result.json'
+        if not (path.parent/'commit.json').exists():
+            failure=path.parent/'failure.json';reason=read_json(failure) if failure.exists() else dict(state='WAIT_ASSEMBLY_RESULT',reason='Объёмная сборка не получена.')
+            missing.append(dict(slot,**reason));continue
+        value=read_unit(path)
+        require(value['binding']==token(row,source,authority),'LEARNING_CHECK3D_CHANGED','Чужая единица CHECK 3D.')
+        rows.append(dict(row,state='COMPLETE' if all(number(value['metrics'],k) is not None for k in ('AP50','AP75')) else 'COMPLETE_UNDEFINED_METRIC',
+            unit_file=str(path.relative_to(root)),unit_sha256=file_hash(path),metrics=value['metrics'],method=value['method'],label_space='GLOBAL_3D'))
+    missing.extend(xy.get('unknown_rosters',[]));summary=summarize(rows,xy['roster'],unknown=xy.get('unknown_rosters',[]))
+    value=dict(schema=REPORT,selection_sha256=xy['selection_sha256'],assembly_sha256=digest(authority),roster=xy['roster'],
+        rows=rows,missing=missing,unknown_rosters=xy.get('unknown_rosters',[]),summary=summary,metric_policy=POLICY,
+        expected_rows=xy['expected_rows'],known_expected_rows=xy['known_expected_rows'],completed_rows=len(rows),
+        numeric_complete=not missing and bool(rows) and all(r['state']=='COMPLETE' for r in rows),
+        CHECK_selection=False,scientific_qualification=False)
+    return publish(root,folder,'CHECK3D_HEAD.json',value)
+
+
+def execute(root,authority,*,python=None,boundary=lambda:None,progress=lambda **kw:None,xy=None):
+    from .learning_results import latest_check,read_unit as read_xy
+    from .learning_check3d import read_unit
+    from .learning_data import arrays,require_volume_reference
+    from .learning_assembly import assemble,validate_authority
+    from .full_route_data import save_npz
+    import tifffile
+    root=Path(root);xy=xy or latest_check(root)
+    require(xy and xy.get('schema')=='compass.experiment-check-report/2','WAIT_XY_CHECK','Нужен CHECK v2.')
+    if authority is None:return collect(root,xy,None)
+    validate_authority(authority);folder=location(root,xy,authority);folder.mkdir(parents=True,exist_ok=True);atomic_json(folder/'assembly.json',authority)
+    for row in xy['rows']:
+        boundary();original=read_xy(root/row['unit_file']);source=original['source']
+        unit=folder/'units'/digest(token(row,source,authority));path=unit/'result.json'
+        if (unit/'commit.json').exists():read_unit(path)
+        else:
+            try:
+                require_volume_reference(source);image,truth,support=arrays(root/'pool',source)
+                with np.load((root/row['unit_file']).parent/'labels.npz',allow_pickle=False) as data:mask=data['labels']
+                labels,diagnostics=assemble(mask,image,support,source,authority,unit/'assembly',python=python,boundary=boundary,progress=progress)
+                require(diagnostics['state']=='COMPLETE','PARTIAL_ASSEMBLY','Частичная сборка не получает численную CHECK-оценку.')
+                metric=evaluate(truth,labels,support,source['geometry']['spacing_zyx_um'],'ORTHOGONAL')
+                save_npz(unit/'labels.npz',dict(labels=labels));g=source['geometry']
+                tifffile.imwrite(unit/'labels.ome.tif',labels,ome=True,compression='zlib',metadata=dict(axes='ZYX',PhysicalSizeZ=g['spacing_zyx_um'][0],PhysicalSizeY=g['spacing_zyx_um'][1],PhysicalSizeX=g['spacing_zyx_um'][2]))
+                value=dict(schema=UNIT,binding=token(row,source,authority),source=source,geometry=g,metrics=metric,
+                    method=diagnostics['method'],state='COMPLETE',label_space='GLOBAL_3D',CHECK_selection=False,scientific_qualification=False,
+                    files={n:file_hash(unit/n) for n in ('labels.npz','labels.ome.tif','assembly/binding.json','assembly/authority.json','assembly/runtime.json','assembly/diagnostics.json','assembly/objects.json')})
+                atomic_json(path,value);atomic_json(unit/'commit.json',dict(sha256=file_hash(path),binding_sha256=digest(value['binding'])))
+                (unit/'failure.json').unlink(missing_ok=True)
+            except (OSError,ValueError,RouteError,RemoteError) as error:
+                atomic_json(unit/'failure.json',dict(state=getattr(error,'code','WAIT_GT'),reason=str(error)))
+        value=collect(root,xy,authority)
+        progress(stage='CHECK_3D',target=source['target'],completed=value['completed_rows'],total=value['expected_rows'] or value['known_expected_rows'])
+    return collect(root,xy,authority)
