@@ -56,7 +56,7 @@ def main(run):
             original_output_sha256=file_hash(root/'original'/animal/(scene+'.json.gz')),fast_output_sha256=file_hash(root/'fast'/animal/(scene+'.json.gz')),
             RAW={t:c['raw']['state'] for t,c in records['fast']['channels'].items()},
             observed_backgrounds={t:sum(o['background'].get('state')=='OBSERVED' for o in c['objects']) for t,c in records['fast']['channels'].items()})
-        samples.append(sample);seen.add(shape);atomic_json(root/'progress.json',dict(samples=samples,required_shapes=[512,1024,1437]));print('FULL_FIELD_FAST_PARITY',shape,sample,flush=True)
+        samples.append(sample);seen.add(shape);atomic_json(root/'progress.json',dict(samples=samples,required_shapes=[512,1024,study_value('common_fast_parity.l58c127')]));print('FULL_FIELD_FAST_PARITY',shape,sample,flush=True)
         if seen=={study_value('common_fast_parity.l59c18'),study_value('common_fast_parity.l59c22'),study_value('common_fast_parity.l59c27')}:break
     assert seen=={study_value('common_fast_parity.l60c18'),study_value('common_fast_parity.l60c22'),study_value('common_fast_parity.l60c27')}
     result=dict(schema='article.common-fast-whole-field-parity/1',state='WHOLE_FIELD_DEEP_EQUALITY_PASSED',source=SOURCE,

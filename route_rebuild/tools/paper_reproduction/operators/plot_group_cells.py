@@ -91,9 +91,9 @@ def render():
 
     panel_info = (
         (study_value('plot_group_cells.l92c9'), study_value('plot_group_cells.l92c15'), study_value('plot_group_cells.l92c80'), "density",
-         (0, 25_000, 50_000, 75_000, 100_000), 0, 0),
+         (0, study_value('plot_group_cells.l93c13'), study_value('plot_group_cells.l93c21'), study_value('plot_group_cells.l93c29'), 100_000), 0, 0),
         (study_value('plot_group_cells.l94c9'), study_value('plot_group_cells.l94c15'), study_value('plot_group_cells.l94c63'), "volume_um3",
-         (0, 300, 600, 900, 1200), 0, 0),
+         (0, 300, 600, 900, study_value('plot_group_cells.l95c28')), 0, 0),
         (study_value('plot_group_cells.l96c9'), study_value('plot_group_cells.l96c15'), study_value('plot_group_cells.l96c75'), "sphericity",
          (.60, .65, .70, .75, .80), 2, 3),
     )

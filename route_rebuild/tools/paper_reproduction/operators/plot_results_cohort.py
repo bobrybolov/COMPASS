@@ -109,7 +109,7 @@ def render():
         def pos(value):
             return LEFT + value * (RIGHT-LEFT) / limit
 
-        ticks = (0, 25, 50, 75, 100) if percent else (0, 25_000, 50_000, 75_000, 100_000)
+        ticks = (0, 25, 50, 75, 100) if percent else (0, study_value('plot_results_cohort.l111c57'), study_value('plot_results_cohort.l111c65'), study_value('plot_results_cohort.l111c73'), 100_000)
         for tick in ticks:
             x = pos(tick)
             label(x, tick_y, f"{tick:.0f}" if percent else number(tick, False),

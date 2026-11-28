@@ -112,8 +112,8 @@ def render():
     row_top, row_height = .687, .127
     bottom = row_top - len(WEEKS) * row_height
     axes = (
-        (left_density, right_density, 100_000, (0, 50_000, 100_000)),
-        (left_volume, right_volume, 1500, (0, 500, 1000, 1500)),
+        (left_density, right_density, 100_000, (0, study_value('plot_results_animals.l114c51'), 100_000)),
+        (left_volume, right_volume, study_value('plot_results_animals.l115c36'), (0, 500, 1000, study_value('plot_results_animals.l115c57'))),
     )
     for start, stop, maximum, ticks in axes:
         for tick in ticks:
@@ -137,7 +137,7 @@ def render():
             label(density_number, yy, integer(d), 8.25, color, ha="right")
             q = volume[week, channel]
             q25, med, q75 = [float(q[k]) for k in ("q25", "median", "q75")]
-            pos = [left_volume + val / 1500 * (right_volume-left_volume) for val in (q25, med, q75)]
+            pos = [left_volume + val / study_value('plot_results_animals.l139c39') * (right_volume-left_volume) for val in (q25, med, q75)]
             line(pos[0], pos[2], yy, color, 1.45)
             ax.scatter(pos[1], yy, s=26, marker=marker, c=color, linewidths=0, zorder=3)
             label(volume_number, yy, integer(med), 8.25, color, ha="right")

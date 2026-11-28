@@ -471,6 +471,51 @@ def emit(path, rows):
         writer.writerows(rows)
 
 
+def aggregate_objects(all_objects, by_field):
+    animals = []
+    reason = []
+    sizes = []
+    for animal, week in WEEKS.items():
+        fields = [f for f in by_field if f["animal"] == animal]
+        objects = [o for o in all_objects if o["animal"] == animal]
+        additive = [
+            k
+            for k in fields[0]
+            if k not in ("animal", "week", "case", "scene", "czi_sha256")
+        ]
+        animals.append(
+            dict(
+                animal=animal,
+                week=week,
+                **{k: sum(f[k] for f in fields) for k in additive},
+            )
+        )
+        never_matched = [o for o in objects if o["transition"] == "neither"]
+        animals[-1]["neither_no_voxel_overlap_either_model"] = sum(
+            o["base_positive_contacts"] == 0 and o["local_positive_contacts"] == 0
+            for o in never_matched
+        )
+        reason.extend(reasons(objects, animal))
+        for transition in TRANSITIONS:
+            selected = [o for o in objects if o["transition"] == transition]
+            sizes.append(
+                dict(
+                    animal=animal,
+                    week=week,
+                    transition=transition,
+                    n_gt=len(selected),
+                    median_gt_volume_um3=median(o["gt_volume_um3"] for o in selected)
+                    if selected
+                    else "",
+                    median_occupied_planes=median(o["gt_occupied_z"] for o in selected)
+                    if selected
+                    else "",
+                    touches_z_bound=sum(o["touches_z_bound"] for o in selected),
+                )
+            )
+    return animals, reason, sizes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--returned", type=Path, default=RETURNED)
@@ -530,47 +575,7 @@ def main():
         all_objects.extend(objects)
         by_field.append(field)
         sources.append(source)
-    animals = []
-    reason = []
-    sizes = []
-    for animal, week in WEEKS.items():
-        fields = [f for f in by_field if f["animal"] == animal]
-        objects = [o for o in all_objects if o["animal"] == animal]
-        additive = [
-            k
-            for k in fields[0]
-            if k not in ("animal", "week", "case", "scene", "czi_sha256")
-        ]
-        animals.append(
-            dict(
-                animal=animal,
-                week=week,
-                **{k: sum(f[k] for f in fields) for k in additive},
-            )
-        )
-        never_matched = [o for o in objects if o["transition"] == "neither"]
-        animals[-1]["neither_no_voxel_overlap_either_model"] = sum(
-            o["base_positive_contacts"] == 0 and o["local_positive_contacts"] == 0
-            for o in never_matched
-        )
-        reason.extend(reasons(objects, animal))
-        for transition in TRANSITIONS:
-            selected = [o for o in objects if o["transition"] == transition]
-            sizes.append(
-                dict(
-                    animal=animal,
-                    week=week,
-                    transition=transition,
-                    n_gt=len(selected),
-                    median_gt_volume_um3=median(o["gt_volume_um3"] for o in selected)
-                    if selected
-                    else "",
-                    median_occupied_planes=median(o["gt_occupied_z"] for o in selected)
-                    if selected
-                    else "",
-                    touches_z_bound=sum(o["touches_z_bound"] for o in selected),
-                )
-            )
+    animals, reason, sizes = aggregate_objects(all_objects, by_field)
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     tables = {

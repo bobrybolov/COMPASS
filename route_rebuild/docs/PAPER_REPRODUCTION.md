@@ -4,7 +4,7 @@ The Software contains the operators used for the manuscript and a verifier for t
 
 ## Tables and panels
 
-Use the plotting environment separately from the desktop/GPU installation. From the root of this checkout, install the pinned analysis packages in Python 3.10 (reference interpreter 3.10.11). Plots use the DejaVu fonts distributed with Matplotlib.
+Use the plotting environment separately from the desktop/GPU installation. From the root of this checkout, install the pinned analysis packages in Python 3.10 (reference interpreter 3.10.11). Original export figures use Matplotlib’s bundled DejaVu fonts. The approved manuscript layouts use Arial and DejaVu. The Dataset records the exact font checksums and font-engine version. Provide a licensed installation of those Arial faces for byte-exact rendering.
 
 ```sh
 python3.10 -m venv .venv-paper
@@ -17,7 +17,7 @@ python3.10 -m venv .venv-paper
 
 Use a new output directory for each invocation. The first command reconstructs the whole-soma and radial TH summaries from the NeuN object tables. Comparisons pair objects at identical acquired Z depth within a field, then weight depths, fields within each CZI, and CZIs within each animal equally. The image operator selects the example pair by shared acquired planes and volume, reads the original CZI and masks, and renders both crops on a common field intensity scale. The descriptive locator in the example record preserves the historical source name. Input verification uses its content digest at the current location.
 
-The article command also recomputes profile representation from object assignments, physical morphology from per-field object records, and the DAPI shape/brightness comparison. Renderers cross-check registered field and object denominators before drawing the six main figures and the supplementary figures. The private manuscript manifest identifies measured inputs, regenerated outputs, and the source of each supporting table. Stage output includes figures under `06_figures/export`, PDFs under `build`, tables under `07_tables/data` and a verified `replay.json`. The verifier checks literal output digests. For a different OS, font engine or numerical environment, a drawing mismatch must be investigated before claiming exact replay.
+Both commands export the approved manuscript plates to `06_figures/style_a` and their print PDFs to `build/style_a`. The article command also reconstructs paired CHECK counts and signal strata from matched objects and per-field records, recomputes profile representation from object assignments, physical morphology from per-field object records, and the DAPI shape/brightness comparison. Renderers cross-check registered field and object denominators before drawing the six main figures and the supplementary figures. The private manuscript manifest identifies measured inputs, regenerated outputs, and the source of each supporting table. Stage output includes figures under `06_figures/export`, PDFs under `build`, tables under `07_tables/data` and a verified `replay.json`. The verifier checks literal output digests. For a different OS, font engine or numerical environment, a drawing mismatch must be investigated before claiming exact replay.
 
 ## One acquired scene
 

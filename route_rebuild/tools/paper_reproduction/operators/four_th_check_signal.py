@@ -95,6 +95,38 @@ def measure(truth, signal, clipped, pitch):
                    grid_pixels_with_saturated_native_input=int(np.count_nonzero(clipped[window][mask])))
 
 
+def aggregate_objects(objects, cases):
+    fields = []
+    for row in objects:
+        row["net_adu_unsaturated"] = row["net_adu"] if row["grid_pixels_with_saturated_native_input"] == 0 else None
+    for case in cases:
+        rows = [r for r in objects if r["case"] == case["case"]]
+        for feature in ("net_adu", "raw_adu", "volume_um3", "net_adu_unsaturated"):
+            valid = [r for r in rows if r[feature] is not None]
+            if not valid:
+                continue
+            cut = float(np.median([r[feature] for r in valid]))
+            for half, subset in (("low", [r for r in valid if r[feature] < cut]),
+                                 ("high", [r for r in valid if r[feature] > cut])):
+                if not subset:
+                    raise ValueError(f"No comparison in {case['case']} for {feature}")
+                for model in ("base", "local"):
+                    hits = sum(r["transition"] in ("both", model + "_only") for r in subset)
+                    fields.append(dict(week=rows[0]["week"], animal=case["animal"], case=case["case"],
+                                       feature=feature, half=half, field_median=cut, model=model, matched=hits,
+                                       n=len(subset), rate=hits/len(subset)))
+    groups = defaultdict(list)
+    for r in fields:
+        groups[r["week"], r["animal"], r["feature"], r["model"], r["half"]].append(r)
+    animal = []
+    for (week, mouse, feature, model, half), rows in sorted(groups.items()):
+        assert len(rows) == study_value('four_th_check_signal.l152c28')
+        animal.append(dict(week=week, animal=mouse, feature=feature, model=model, half=half,
+                           fields=len(rows), n=sum(r["n"] for r in rows), matched=sum(r["matched"] for r in rows),
+                           mean_field_rate=mean(r["rate"] for r in rows)))
+    return fields, animal
+
+
 def analyze(args):
     import sys
     sys.path.insert(0, str(args.compass))
@@ -126,34 +158,7 @@ def analyze(args):
     assert len(objects) == len(transitions)
     for row in objects:
         row["transition"] = transitions[row["case"], row["gt_id"]]
-    fields = []
-    for row in objects:
-        row["net_adu_unsaturated"] = row["net_adu"] if row["grid_pixels_with_saturated_native_input"] == 0 else None
-    for case in cases:
-        rows = [r for r in objects if r["case"] == case["case"]]
-        for feature in ("net_adu", "raw_adu", "volume_um3", "net_adu_unsaturated"):
-            valid = [r for r in rows if r[feature] is not None]
-            if not valid:
-                continue
-            cut = float(np.median([r[feature] for r in valid]))
-            for half, subset in (("low", [r for r in valid if r[feature] < cut]),
-                                 ("high", [r for r in valid if r[feature] > cut])):
-                if not subset:
-                    raise ValueError(f"No comparison in {case['case']} for {feature}")
-                for model in ("base", "local"):
-                    hits = sum(r["transition"] in ("both", model + "_only") for r in subset)
-                    fields.append(dict(week=rows[0]["week"], animal=case["animal"], case=case["case"],
-                                       feature=feature, half=half, field_median=cut, model=model, matched=hits,
-                                       n=len(subset), rate=hits/len(subset)))
-    groups = defaultdict(list)
-    for r in fields:
-        groups[r["week"], r["animal"], r["feature"], r["model"], r["half"]].append(r)
-    animal = []
-    for (week, mouse, feature, model, half), rows in sorted(groups.items()):
-        assert len(rows) == study_value('four_th_check_signal.l152c28')
-        animal.append(dict(week=week, animal=mouse, feature=feature, model=model, half=half,
-                           fields=len(rows), n=sum(r["n"] for r in rows), matched=sum(r["matched"] for r in rows),
-                           mean_field_rate=mean(r["rate"] for r in rows)))
+    fields, animal = aggregate_objects(objects, cases)
     output.mkdir(parents=True, exist_ok=True)
     destinations = {"object.csv":objects, "field.csv":fields, "animal.csv":animal}
     for fname, rows in destinations.items():
