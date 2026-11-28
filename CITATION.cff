@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this software when using COMPASS or its article reproduction tools."
+title: "COMPASS: confocal microscopy analysis and article reproduction tools"
+type: software
+authors:
+  - family-names: "Rybolovlev"
+    given-names: "Ivan Nikitich"
+license: MIT
+repository-code: "https://github.com/bobrybolov/COMPASS"
+version: "scientific-reports-repro-v0.1.0-rc.1"
