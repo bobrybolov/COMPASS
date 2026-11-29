@@ -35,6 +35,22 @@ python route_rebuild/tools/paper_reproduction/replay_scene.py \
 
 The first preflight reads `profiles.json` in the qualification directory. Set the profile's Python and lock paths to the local qualified installation. The Dataset includes the example configuration and reference output. The scene verifier reads the requested CZI series, channel and acquired planes, checks the normalized array, runs new XY inference and G0 assembly, and compares every voxel and ID to the registered masks. It checks per-label native-signal sums, common-frame counts, physical volume and archived CHECK metrics. Inspect `native-objects.csv`, `masks.npz` and `result.json`. Signal is in native detector ADU and volume in cubic micrometres. The specimen in the photometry micrograph and the verification scene have separate scene selectors.
 
+## Current manuscript update
+
+Download the base manuscript Dataset tarball, the current manuscript update ZIP and the figures ZIP from the companion Dataset draft or version cited by the article. Extract the tarball to obtain `Dataset/` and the update ZIP to obtain `current-manuscript/`. Each has its own manifest. The update contains the frozen input point and correspondence tables, the figure and printed-table crosswalk, study-specific values and the expected results. Raw CZI files are delivered under their acquisition filenames. The native inventory in the update matches those names to their registered source paths and SHA-256 checksums.
+
+First run the original table and figure workflow above with `--target article`. Then run the edition-specific calculation below in a fresh output directory. The lock adds the table-processing dependencies to the original plotting environment.
+
+```sh
+.venv-paper/bin/python -m pip install -r route_rebuild/requirements-paper-edition.lock
+.venv-paper/bin/python -m pip check
+.venv-paper/bin/python route_rebuild/tools/paper_reproduction/replay_current.py \
+  --dataset /path/to/Dataset --edition /path/to/current-manuscript \
+  --output /path/to/new-current-results
+```
+
+The calculation rebuilds the NeuN profile comparisons, conditional DAPI brightness tests, paired TH detection summary, nearest-neighbour distances, random thinning and shared-field sensitivity. It regenerates both SVG and PDF for each revised or new figure. The edition's figure index identifies the unchanged original outputs. All byte comparisons use SHA-256. For the thinning audit, the named source digest is checked separately for the original study operator and its portable binding. All other fields of that receipt must agree. `replay-verification.json` is written only when the full check succeeds.
+
 ## Interpretation and access
 
 The Dataset passport preserves per-channel model/build history, including the historical project measurements and the later paired comparisons. The software release version identifies this reproduction toolkit. It does not assign a new desktop version to archived results. The historical CHECK references are model-assisted. Independent accuracy requires the separate blinded V03 protocol and its adjudicated reference.
