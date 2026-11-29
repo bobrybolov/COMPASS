@@ -5,6 +5,7 @@ The MIT license at the repository root covers original COMPASS software. Each ex
 | Component | Use and license information |
 | --- | --- |
 | NumPy and SciPy | Numerical computation. Each ships BSD terms and notices for bundled libraries. |
+| pandas | Tabular calculations for the manuscript update. The distribution includes its BSD licence and dependency notices. |
 | Arial | The approved manuscript layout uses faces from a separately licensed operating-system installation. Only font identifiers and checksums are in the Dataset. |
 | pypdf, ReportLab and scikit-learn | Optional editorial PDF assembly and historical Gaussian-mixture analysis. Consult the installed distributions for BSD terms and associated component notices. |
 | Matplotlib and DejaVu fonts | Plot rendering. Preserve the Matplotlib license and the font notices in its distribution. |
