@@ -174,10 +174,10 @@ class AnatomicalSceneQCDialog(QDialog):
         self.tabs=QTabWidget();layout.addWidget(self.tabs,1);self._source_tab();self._review_tab(actor);self._confirm_tab()
         self.status=QLabel(ui('Проверяется рабочий запуск…'));self.status.setWordWrap(True);layout.addWidget(self.status)
         self.progress=QProgressBar();self.progress.setVisible(False);layout.addWidget(self.progress)
-        actions=QHBoxLayout();self.stop=QPushButton(ui('Пауза подготовки'));self.stop.setObjectName('aqPause');self.save=QPushButton(ui('Сохранить черновик'));self.save.setObjectName('aqSaveDraft');self.approve=QPushButton(ui('Подтвердить редакцию'));self.approve.setObjectName('aqConfirm');self.close_btn=QPushButton(ui('Закрыть'))
-        for w in (self.stop,self.save,self.approve):actions.addWidget(w)
+        actions=QHBoxLayout();self.stop=QPushButton(ui('Пауза подготовки'));self.stop.setObjectName('aqPause');self.save=QPushButton(ui('Сохранить черновик'));self.save.setObjectName('aqSaveDraft');self.approve=QPushButton(ui('Подтвердить редакцию'));self.approve.setObjectName('aqConfirm');self.transfer=QPushButton(ui('Передать в MARIA…'));self.transfer.setObjectName('aq03FromSelection');self.close_btn=QPushButton(ui('Закрыть'))
+        for w in (self.stop,self.save,self.approve,self.transfer):actions.addWidget(w)
         actions.addStretch();self.language=LanguageSelector(application_language());actions.addWidget(self.language);actions.addWidget(self.close_btn);layout.addLayout(actions)
-        self.stop.clicked.connect(self.cancel_task);self.save.clicked.connect(lambda:self.safe(lambda:self.write(False)));self.approve.clicked.connect(lambda:self.safe(lambda:self.write(True)));self.close_btn.clicked.connect(self.close)
+        self.stop.clicked.connect(self.cancel_task);self.save.clicked.connect(lambda:self.safe(lambda:self.write(False)));self.approve.clicked.connect(lambda:self.safe(lambda:self.write(True)));self.close_btn.clicked.connect(self.close);self.transfer.clicked.connect(lambda:self.safe(self.open_transfer))
         self.progressPosted.connect(self.on_progress);fit_available(self,1450,920);guard_form_wheels(self)
         self.update_actions();QTimer.singleShot(0,lambda:self.start_task(lambda boundary:R.catalogue(self.root),self.catalog_ready))
 
@@ -546,7 +546,7 @@ class AnatomicalSceneQCDialog(QDialog):
         self.summary_note.setText(ui('Исходный состав: {0}; кандидаты: {1}; выбранный состав: {2}; новых исключений: {3}; нерешённых: {4}; ошибок входа: {5}.',len(s['baseline_included_scenes']),s['candidate_scenes'],len(s['effective_included_scenes']),len(s['anatomical_excluded_scenes']),s['unresolved_scenes'],s['blocked_scenes']))
         def side(x):return [num(x['N']),num(x['V_um3']),num(x['rho_per_mm3']),str(x['measured'])+'/'+str(x['expected'])+' · '+reason(x['state'])]
         fill(self.totals,[[CHANNELS[r['target']],*side(r['baseline']),*side(r['anatomical_selected'])] for r in s['channels']]);fill(self.section_table,[[r['section'] or ui('Неизвестно'),r['side'] or '—',r['expected'],r['baseline'],r['selected'],ui('Весь срез исключён') if r['fully_excluded'] else ui('Группировка неизвестна') if not r['grouping_known'] else '—'] for r in s['sections']]);self.charts.set_data(q,s,list(self.rows.values()))
-        self.confirm_notice.setText(ui('Решения применяются ко всем каналам. Геометрия MARIA только по явному запросу; анатомический допуск отсутствует.')+'\n'+(ui('Исходный отчёт ещё не сформирован; передача в MARIA требует AQ03.') if base['report']['state']!='COMMITTED' else ui('Исходный отчёт закреплён: ')+base['report']['report_id'][:12])+(('\n'+ui('Редакция: ')+b['selection']['id'][:16]) if b.get('selection') else ''))
+        self.confirm_notice.setText(ui('Решения применяются ко всем каналам. Геометрия MARIA только по явному запросу; анатомический допуск отсутствует.')+'\n'+(ui('Исходный отчёт ещё не сформирован; его можно подготовить в диалоге передачи из принятых измерений.') if base['report']['state']!='COMMITTED' else ui('Исходный отчёт закреплён: ')+base['report']['report_id'][:12])+(('\n'+ui('Редакция: ')+b['selection']['id'][:16]) if b.get('selection') else ''))
     def write(self,confirm):
         if not self.editable():return
         actor=self.author.text().strip();b=self.bundle;d=b['draft'];rows=sorted(deepcopy(list(self.rows.values())),key=lambda r:r['scene_id']);nav=deepcopy(self.nav);empty=not self.summary['effective_included_scenes']
@@ -563,8 +563,14 @@ class AnatomicalSceneQCDialog(QDialog):
     def update_actions(self,*_):
         if self.restoring:return
         busy=self.task is not None or self.viewer is not None;self.tabs.setEnabled(not busy);self.stop.setEnabled(self.task is not None);o=self.option();ready=bool(not busy and o and o['compatible'] and self.baseline.currentData());verified=bool(ready and (o['z_step_um']==2.5 or self.z_ack.isChecked()))
-        self.freeze.setEnabled(verified);self.preview.setEnabled(verified);self.prepare.setEnabled(verified and self.frozen_profile is not None);self.train_btn.setEnabled(ready);self.train_use.setEnabled(not busy and self.train is not None and self.train.get('suggested_V_min_um3') is not None);self.open_saved.setEnabled(not busy and self.drafts.currentData() is not None);self.new_from.setEnabled(not busy and bool(self.bundle and self.bundle.get('selection') and self.current_fresh))
+        self.freeze.setEnabled(verified);self.preview.setEnabled(verified);self.prepare.setEnabled(verified and self.frozen_profile is not None);self.train_btn.setEnabled(ready);self.train_use.setEnabled(not busy and self.train is not None and self.train.get('suggested_V_min_um3') is not None);self.open_saved.setEnabled(not busy and self.drafts.currentData() is not None);self.new_from.setEnabled(not busy and bool(self.bundle and self.bundle.get('selection') and self.current_fresh));self.transfer.setEnabled(not busy and bool(self.bundle and self.bundle.get('selection') and self.current_fresh))
         s=self.selected_scene();edit=self.editable() and not busy;actor=bool(self.author.text().strip());has=bool(s and self.bundle and not self.fact(s)['blocked']);view=bool(has and self.rows[s]['view'] and self.rows[s]['view']['actor']==self.author.text().strip());self.inspect.setEnabled(not busy and has and (not edit or actor));self.inspect_object.setEnabled(self.inspect.isEnabled() and self.evidence is not None and self.objects.currentRow()>=0);self.inspect_neighbor.setEnabled(self.inspect_object.isEnabled() and self.object_rows[self.objects.currentRow()]['nearest_small_id'] is not None);self.next.setEnabled(bool(self.bundle) and not busy);self.manual.setEnabled(edit and has and actor);self.keep.setEnabled(edit and view);self.exclude.setEnabled(edit and view);self.review.setEnabled(edit and has and actor);self.save.setEnabled(edit);self.approve.setEnabled(edit and actor and not any(self.pending(s) for s in self.rows))
+    def open_transfer(self):
+        if not self.bundle or not self.bundle.get('selection') or not self.current_fresh or self.task is not None:return
+        from .analysis_maria_transfer_ui import MariaTransferDialog
+        dialog=MariaTransferDialog(self,root=self.root,selection_id=self.bundle['selection']['id'])
+        dialog.exec();dialog.deleteLater()
+
     def closeEvent(self,event):
         if self.viewer is not None:
             self.close_pending=True;self.viewer.close();event.ignore();return

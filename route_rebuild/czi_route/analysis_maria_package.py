@@ -10,7 +10,7 @@ from .analysis_contracts import *
 SCHEMA='compass.maria-package/1'
 
 
-def qc_comparison(report_path,payload,add,boundary):
+def qc_comparison(report_path,payload,add,boundary,*,typed_evidence=False,report_files=None):
     """Close both immutable cohorts, not just the currently displayed subset."""
     cohort=payload['cohort'];baseline_id=cohort.get('baseline_cohort_id')
     if not baseline_id:return None
@@ -31,8 +31,13 @@ def qc_comparison(report_path,payload,add,boundary):
         for item in row.get('evidence',[]):
             binding=item.get('binding')
             if not binding:continue
-            name='qc-evidence/'+binding['sha256']+'.json';add(name,check_binding(binding),'AF488_REVIEW_EVIDENCE',binding['sha256'])
-            evidence.append(dict(scene_id=row['scene_id'],file=name,sha256=binding['sha256']))
+            if typed_evidence:
+                # The /2 writer decides after the existing mask/RAW inventory
+                # is known whether to reference, include or externalize bytes.
+                evidence.append(dict(scene_id=row['scene_id'],binding=binding,role=item.get('role','AF488_REVIEW_EVIDENCE')))
+            else:
+                name='qc-evidence/'+binding['sha256']+'.json';add(name,check_binding(binding),'AF488_REVIEW_EVIDENCE',binding['sha256'])
+                evidence.append(dict(scene_id=row['scene_id'],file=name,sha256=binding['sha256']))
     # route_qc is a sealed value, not a {path,sha256,bytes} file binding.
     # Keep it in the sealed package as well as the exact SourcePlan, so a
     # compatible TRAIN-derived profile needs no invented external file.
@@ -44,8 +49,16 @@ def qc_comparison(report_path,payload,add,boundary):
         # profile file. Do not send v2 through its legacy v1 inline interpreter.
         source=Path(report_path).parent/'qc_diagnostics/profile.json'
         require(read(source)==profile,'MARIA_QC_PROFILE','Нет точного замыкания профиля /2.')
-        name='analysis/qc_diagnostics/profile.json';add(name,source,'AF488_QC_PROFILE',file_hash(source))
-        profile_ref=dict(file=name,sha256=file_hash(source));inline=None
+        name='analysis/qc_diagnostics/profile.json';digest=file_hash(source)
+        # Already in the byte-exact committed Analysis. Do not index the
+        # same report member a second time under a different role.
+        declared=(report_files or {}).get('qc_diagnostics/profile.json')
+        if declared is not None:
+            require(declared==digest,'MARIA_QC_PROFILE','Нет точного замыкания профиля /2.')
+        else:
+            require(not typed_evidence,'MARIA_QC_PROFILE','Нет точного замыкания профиля /2.')
+            add(name,source,'AF488_QC_PROFILE',digest)
+        profile_ref=dict(file=name,sha256=digest);inline=None
     return dict(schema='compass.analysis-qc-comparison/1',priority_target='488_soma',
         baseline=dict(report='baseline-analysis/report.json',sha256=file_hash(path),report_id=base['id'],cohort_id=base['cohort']['id']),
         selected=dict(report='analysis/report.json',sha256=file_hash(report_path),report_id=payload['id'],cohort_id=cohort['id']),
@@ -54,22 +67,19 @@ def qc_comparison(report_path,payload,add,boundary):
         low_count_policy='FLAG_ONLY; N_ANCHOR_LT_5; EMPTY_SEPARATE',upstream_roster_unchanged=True)
 
 
-def export_package(report_path,destination,*,include_raw=False,maximum_MiB=2048,boundary=lambda:None,progress=lambda **kw:None):
+def collect_data_closure(report_path,add,*,include_raw=False,boundary=lambda:None,typed_evidence=False):
+    """Exact existing data closure. /2 uses typed references, not disguised RAW.
+
+    /1 calls this with the legacy policy; its paths and fields do not change.
+    """
     from .analysis_report import validate_report
     from .analysis_received import Package,find_index
-    report_path=Path(report_path);destination=Path(destination)
-    require(destination.suffix.lower()=='.zip' and not destination.exists(),'ANALYSIS_EXPORT_EXISTS','Выберите имя нового ZIP-комплекта MARIA.')
-    p=validate_report(report_path);root=report_path.parent;source_commit=verify_commit(root,kind='REPORT');entries={};folded={}
-    def add(name,path,role,expected=None):
-        boundary();name=str(PurePosixPath(name));parts=PurePosixPath(name).parts
-        require(parts and not name.startswith('/') and all(v not in ('..','.') for v in parts) and '\\' not in name,'MARIA_PACKAGE_PATH','Небезопасный путь комплекта.')
-        key=unicodedata.normalize('NFC',name).casefold();require(key not in folded or folded[key]==name,'MARIA_PACKAGE_PATH','Несовместимые с переносом имена файлов.')
-        b=file_binding(path);require(expected is None or b['sha256']==expected,'MARIA_PACKAGE_SOURCE','Изменились исходные файлы комплекта.')
-        if name in entries:require(entries[name]['binding']==b,'MARIA_PACKAGE_DUPLICATE','Разные источники одного файла.');return
-        entries[name]=dict(binding=b,role=role);folded[key]=name
+    from .analysis_maria_transfer_archive import media_type
+    report_path=Path(report_path)
+    p=validate_report(report_path);root=report_path.parent;source_commit=verify_commit(root,kind='REPORT')
     for name,sha in source_commit['files'].items():add('analysis/'+name,inside(root,name),'COMMITTED_ANALYSIS',sha)
     add('analysis/commit.json',root/'commit.json','ANALYSIS_COMMIT')
-    comparison=qc_comparison(report_path,p,add,boundary)
+    comparison=qc_comparison(report_path,p,add,boundary,typed_evidence=typed_evidence,report_files=source_commit["files"])
     masks=[];omissions=[]
     for source in p['source_plan']['sources']:
         marker=find_index(source['source_path']);require(marker,'MARIA_PACKAGE_MASK_SOURCE','Для этого экспорта нужен индекс полученного XY-пакета; legacy отчёт можно передать отдельно.')
@@ -85,33 +95,64 @@ def export_package(report_path,destination,*,include_raw=False,maximum_MiB=2048,
             allowed=allowed and Path(name).suffix.lower() in ('.json','.jsonl','.csv','.html','.tif')
             if pack.native and name.startswith('project/units/'):
                 allowed=allowed and Path(name).name!='image.ome.tif'
+            if typed_evidence and Path(name).suffix.lower()=='.tif':
+                allowed=allowed and Path(name).name in ('labels_core.ome.tif','labels_context.ome.tif','observation_support.ome.tif','labels.ome.tif')
             if allowed and pack._safe(name).is_file():add(prefix+name,pack.checked(name),'EXISTING_MASK_OR_PROVENANCE',row['sha256'])
             else:omissions.append(dict(source_index=package_key,file=name,reason='NOT_REQUIRED_DATA_ONLY_CLOSURE; WEIGHTS_GT_AND_W_EXCLUDED' if not allowed else 'NOT_RETURNED_BY_SOURCE'))
         masks.append(dict(index=prefix+'RETURN_INDEX.json',index_sha256=package_key,project_id=report['project_id'],expected_units=report['expected_units'],declared_complete=pack.index['complete'],scope='EXACT_ANALYSIS_AND_MASK_CONSUMER_SUBSET'))
-    rows=[];raw={}
+    rows=[];raw={};raw_eligible=set()
     for u in p['source_plan']['units']:
         native=u.get('native') or {};prep=native.get('preparation_manifest');prepared=None
         if prep:
             prepared='preparation/'+prep['sha256']+'.json';add(prepared,check_binding(prep),'ORIGINAL_PUBLISHED_PREPARATION',prep['sha256'])
         n=native.get('file')
         if n:
+            # Only explicitly registered original CZI bytes may be included
+            # in the /2 payload. Synthetic RAW or any other binary stays a ref.
+            is_czi=Path(n['path']).suffix.lower()=='.czi' and native.get('kind')=='ORIGINAL_CZI'
+            if is_czi:raw_eligible.add(n['sha256'])
             raw[n['sha256']]=n
-            if include_raw:add('raw/'+n['sha256']+'.czi',check_binding(n),'NATIVE_RAW_CZI',n['sha256'])
+            if include_raw and (not typed_evidence or is_czi):add('raw/'+n['sha256']+'.czi',check_binding(n),'NATIVE_RAW_CZI',n['sha256'])
         rows.append(dict(source_unit_key=u['key'],scene_id=u['scene_id'],target=u['target'],state=u['state'],reason=u.get('reason'),
             upstream_sha256=(u.get('upstream') or {}).get('sha256'),source_CZI_sha256=u.get('source_file_id'),
             native_scene=(native.get('scene') or {}).get('selectors'),preparation=prepared,preparation_sha256=u.get('preparation_sha256'),
             native_registration=native.get('preparation_binding'),source_ID_scope='ACQUIRED_CONTEXT_IDS; ANALYSIS_ROWS_INTERSECT_CORE',
             analysis_included=u['scene_id'] in p['cohort']['included_scenes']))
+    fields=dict(schema=SCHEMA,project_id=p['project_id'],biological_n=1,report_id=p['id'],plan_id=p['plan_id'],cohort_id=p['cohort']['id'],
+        report='analysis/report.json',mask_packages=masks,units=rows,expected_units=p['coverage']['expected'],measured_units=p['coverage']['measured'],
+        upstream_cohort_immutable=True,raw_included=include_raw,raw_sources=[(dict(sha256=h,bytes=b['bytes'],media_type=media_type(b['path']),
+            package_file='raw/'+h+'.czi' if include_raw and h in raw_eligible else None)
+            if typed_evidence else dict(sha256=h,bytes=b['bytes'],alias=b['path'],package_file='raw/'+h+'.czi' if include_raw else None)) for h,b in sorted(raw.items())],
+        omitted=omissions,
+        **({'qc_comparison':comparison} if comparison else {}),
+        scientific_qualification=False,training_performed=False,segmentation_performed=False,
+        ZIP_timestamps='DOS_RANGE_CLAMP_ONLY; SCIENTIFIC_FILE_SHA_UNCHANGED')
+    return fields,p
+
+
+def export_package(report_path,destination,*,include_raw=False,maximum_MiB=2048,boundary=lambda:None,progress=lambda **kw:None):
+    report_path=Path(report_path);destination=Path(destination)
+    require(destination.suffix.lower()=='.zip' and not destination.exists(),'ANALYSIS_EXPORT_EXISTS','Выберите имя нового ZIP-комплекта MARIA.')
+    entries={};folded={}
+    def add(name,path,role,expected=None):
+        boundary();name=str(PurePosixPath(name));parts=PurePosixPath(name).parts
+        require(parts and not name.startswith('/') and all(v not in ('..','.') for v in parts) and '\\' not in name,'MARIA_PACKAGE_PATH','Небезопасный путь комплекта.')
+        key=unicodedata.normalize('NFC',name).casefold();require(key not in folded or folded[key]==name,'MARIA_PACKAGE_PATH','Несовместимые с переносом имена файлов.')
+        b=file_binding(path);require(expected is None or b['sha256']==expected,'MARIA_PACKAGE_SOURCE','Изменились исходные файлы комплекта.')
+        if name in entries:
+            # Different scene-specific evidence paths can legitimately have
+            # identical bytes. The old content-addressed member is unchanged;
+            # preserve each separate scene reference in qc_comparison.
+            prev=entries[name]
+            require(prev['role']==role and all(prev['binding'][k]==b[k] for k in ('sha256','bytes')),
+                    'MARIA_PACKAGE_DUPLICATE','Разные источники одного файла.')
+            return
+        entries[name]=dict(binding=b,role=role);folded[key]=name
+    fields,_=collect_data_closure(report_path,add,include_raw=include_raw,boundary=boundary)
     total=sum(v['binding']['bytes'] for v in entries.values());limit=int(maximum_MiB*1024**2)
     require(0<maximum_MiB<=65536 and total<=limit,'MARIA_PACKAGE_BUDGET','Комплект превышает выбранный бюджет.',required_bytes=total)
     destination.parent.mkdir(parents=True,exist_ok=True);require(shutil.disk_usage(destination.parent).free>total+64*1024**2,'MARIA_PACKAGE_DISK','Недостаточно места для атомарного ZIP.')
-    manifest=sealed(dict(schema=SCHEMA,project_id=p['project_id'],biological_n=1,report_id=p['id'],plan_id=p['plan_id'],cohort_id=p['cohort']['id'],
-        report='analysis/report.json',mask_packages=masks,units=rows,expected_units=p['coverage']['expected'],measured_units=p['coverage']['measured'],
-        upstream_cohort_immutable=True,raw_included=include_raw,raw_sources=[dict(sha256=h,bytes=b['bytes'],alias=b['path'],package_file='raw/'+h+'.czi' if include_raw else None) for h,b in sorted(raw.items())],
-        omitted=omissions,files={n:dict(sha256=v['binding']['sha256'],bytes=v['binding']['bytes'],role=v['role']) for n,v in sorted(entries.items())},
-        **({'qc_comparison':comparison} if comparison else {}),
-        scientific_qualification=False,training_performed=False,segmentation_performed=False,
-        ZIP_timestamps='DOS_RANGE_CLAMP_ONLY; SCIENTIFIC_FILE_SHA_UNCHANGED'))
+    manifest=sealed(dict(fields,files={n:dict(sha256=v['binding']['sha256'],bytes=v['binding']['bytes'],role=v['role']) for n,v in sorted(entries.items())}))
     staging=destination.with_name('.maria-building-'+str(uuid.uuid4())+'.zip')
     try:
         with zipfile.ZipFile(staging,'x',allowZip64=True,strict_timestamps=False) as z:

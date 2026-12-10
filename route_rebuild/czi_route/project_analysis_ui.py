@@ -281,7 +281,16 @@ class ProjectAnalysisDialog(QDialog):
 
     def show_report(self,file):
         from .analysis_dataset_ui import ReportWindow
-        dialog=ReportWindow(file,self,Path(file).parent);self.page.dialogs.append(dialog);dialog.show()
+        source=Path(file);numeric=source if source.name=='report.json' else source.parent/'report.json'
+        html=source.parent/'report.html' if source.name=='report.json' else source
+        dialog=ReportWindow(html if html.is_file() else source,self,source.parent)
+        if numeric.is_file():
+            from .analysis_maria_transfer_ui import MariaTransferDialog
+            handoff=QPushButton(ui('Передать в MARIA…'),dialog);handoff.setObjectName('aq03FromProjectReport')
+            def transfer():
+                editor=MariaTransferDialog(dialog,report_path=numeric);editor.exec();editor.deleteLater()
+            handoff.clicked.connect(transfer);dialog.layout().insertWidget(0,handoff)
+        self.page.dialogs.append(dialog);dialog.show()
 
     def closeEvent(self,event):
         self.close_pending=True;self.pending_reload=False;self.pending_input=False
