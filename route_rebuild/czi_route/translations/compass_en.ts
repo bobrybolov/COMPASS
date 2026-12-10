@@ -27287,10 +27287,6 @@ The new generation will retain the old masks, QC and summaries. Full return incl
             <translation>New Experiment Catalogue</translation>
         </message>
         <message>
-            <source>Новый комплект Analysis и масок для MARIA</source>
-            <translation>New Analysis kit and masks for MARIA</translation>
-        </message>
-        <message>
             <source>Новый набор</source>
             <translation>New set</translation>
         </message>
@@ -37849,10 +37845,6 @@ Morphometry and spatial coordinates don't stretch. The absence of RAW/reference 
         <message>
             <source>Проверенный возврат </source>
             <translation>Verified returns </translation>
-        </message>
-        <message>
-            <source>Проверенный комплект Analysis → MARIA сохранён: </source>
-            <translation>The tested Analysis → MARIA set is saved: </translation>
         </message>
         <message>
             <source>Проверенный комплект оснований · </source>
@@ -53051,10 +53043,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
             <translation>Baseline V, µm³</translation>
         </message>
         <message>
-            <source>Исходный отчёт ещё не сформирован; передача в MARIA требует AQ03.</source>
-            <translation>The baseline report has not yet been generated; MARIA transfer requires AQ03.</translation>
-        </message>
-        <message>
             <source>Исходный отчёт закреплён: </source>
             <translation>Baseline report pinned: </translation>
         </message>
@@ -53761,6 +53749,706 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         <message>
             <source>Черновик QC</source>
             <translation>QC draft</translation>
+        </message>
+        <message>
+            <source>COMPASS · Передача в MARIA</source>
+            <translation>COMPASS · Transfer to MARIA</translation>
+        </message>
+        <message>
+            <source>ID численного отчёта: </source>
+            <translation>Numerical report ID: </translation>
+        </message>
+        <message>
+            <source>RAW разрешён только явной опцией оригинальных CZI.</source>
+            <translation>RAW requires the explicit original CZI option.</translation>
+        </message>
+        <message>
+            <source>SHA-256 базового ZIP: </source>
+            <translation>Base ZIP SHA-256: </translation>
+        </message>
+        <message>
+            <source>TIFF не соответствует закреплённой физической сетке.</source>
+            <translation>The TIFF does not match the pinned physical grid.</translation>
+        </message>
+        <message>
+            <source>ZIP: {0} МиБ.</source>
+            <translation>ZIP: {0} MiB.</translation>
+        </message>
+        <message>
+            <source>Базовый ZIP нужен только для компактной редакции.</source>
+            <translation>A base ZIP is required only for a compact revision.</translation>
+        </message>
+        <message>
+            <source>В /2 RAW не переносится через доказательства; в delta исходные изображения и маски не копируются. В /1 действуют прежние правила.</source>
+            <translation>In /2, evidence does not carry RAW; delta copies neither source images nor masks. /1 retains its legacy policy.</translation>
+        </message>
+        <message>
+            <source>В новый комплект допускаются только принятые маски и опора.</source>
+            <translation>The new package accepts only admitted masks and support.</translation>
+        </message>
+        <message>
+            <source>В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.</source>
+            <translation>The new package excludes GT, W, weights and unapproved binary files.</translation>
+        </message>
+        <message>
+            <source>Вариант передачи</source>
+            <translation>Transfer mode</translation>
+        </message>
+        <message>
+            <source>Внешних оснований: {0}; повторная проверка этих файлов недоступна.</source>
+            <translation>External references: {0}; these files cannot be rechecked.</translation>
+        </message>
+        <message>
+            <source>Внешняя привязка не должна содержать локальный путь.</source>
+            <translation>External references must not contain local paths.</translation>
+        </message>
+        <message>
+            <source>Выберите редакцию и проверьте основание перед сохранением.</source>
+            <translation>Select a revision and verify the basis before saving.</translation>
+        </message>
+        <message>
+            <source>Выберите существующую папку для ZIP.</source>
+            <translation>Choose an existing folder for the ZIP.</translation>
+        </message>
+        <message>
+            <source>Выберите точный базовый комплект MARIA</source>
+            <translation>Choose the exact MARIA base package</translation>
+        </message>
+        <message>
+            <source>Выбрать новый ZIP…</source>
+            <translation>Choose new ZIP…</translation>
+        </message>
+        <message>
+            <source>Готово к локальному экспорту</source>
+            <translation>Ready for local export</translation>
+        </message>
+        <message>
+            <source>Две сцены имеют один исходный CZI/selector.</source>
+            <translation>Two scenes have the same source CZI/selector.</translation>
+        </message>
+        <message>
+            <source>Для передачи нужны PROJECT-маски.</source>
+            <translation>PROJECT masks are required for transfer.</translation>
+        </message>
+        <message>
+            <source>Для полного основания нужны принятые маски всех ожидаемых единиц поколения.</source>
+            <translation>The complete basis requires admitted masks for every expected unit of the generation.</translation>
+        </message>
+        <message>
+            <source>Доказательство не совпадает с ID и геометрией исходной маски.</source>
+            <translation>Evidence does not match the original mask IDs and geometry.</translation>
+        </message>
+        <message>
+            <source>Доказательство относится к другой исходной маске.</source>
+            <translation>Evidence belongs to another source mask.</translation>
+        </message>
+        <message>
+            <source>Другая маска диагностического канала.</source>
+            <translation>The diagnostic channel mask is different.</translation>
+        </message>
+        <message>
+            <source>Запись ZIP</source>
+            <translation>Writing ZIP</translation>
+        </message>
+        <message>
+            <source>Запрос геометрии</source>
+            <translation>Geometry request</translation>
+        </message>
+        <message>
+            <source>Изменена исходная карта единиц.</source>
+            <translation>The original unit map has changed.</translation>
+        </message>
+        <message>
+            <source>Изменена карта выбранных сцен.</source>
+            <translation>The selected scene map has changed.</translation>
+        </message>
+        <message>
+            <source>Изменена очередь или неполный roster.</source>
+            <translation>The queue has changed or the roster is incomplete.</translation>
+        </message>
+        <message>
+            <source>Изменена переносимая привязка.</source>
+            <translation>A portable reference has changed.</translation>
+        </message>
+        <message>
+            <source>Изменена подтверждённая редакция или численная сводка.</source>
+            <translation>The confirmed revision or numerical summary has changed.</translation>
+        </message>
+        <message>
+            <source>Изменена привязка подготовки.</source>
+            <translation>The preparation binding has changed.</translation>
+        </message>
+        <message>
+            <source>Изменены исходные адреса сцен или масок.</source>
+            <translation>The original scene or mask addresses have changed.</translation>
+        </message>
+        <message>
+            <source>Изменилась физическая сетка или профиль принятой маски.</source>
+            <translation>The physical grid or admitted mask profile has changed.</translation>
+        </message>
+        <message>
+            <source>Изменилась численная сводка или состав при переносе.</source>
+            <translation>The numerical summary or roster changed during transfer.</translation>
+        </message>
+        <message>
+            <source>Изменён состав committed отчёта.</source>
+            <translation>The committed report contents have changed.</translation>
+        </message>
+        <message>
+            <source>Индекс масок не относится к исходному плану.</source>
+            <translation>The mask index does not belong to the source plan.</translation>
+        </message>
+        <message>
+            <source>Источники изменились после предпросмотра. Проверьте комплект заново.</source>
+            <translation>Sources changed after preview. Verify the package again.</translation>
+        </message>
+        <message>
+            <source>Исходный комплект относится к другой редакции Analysis.</source>
+            <translation>The base package belongs to another Analysis revision.</translation>
+        </message>
+        <message>
+            <source>Исходный отчёт ещё не сформирован; его можно подготовить в диалоге передачи из принятых измерений.</source>
+            <translation>The baseline report has not been prepared; it can be created from admitted measurements in the transfer dialog.</translation>
+        </message>
+        <message>
+            <source>Исходный отчёт масок относится к другой сцене.</source>
+            <translation>The source mask report belongs to another scene.</translation>
+        </message>
+        <message>
+            <source>Исходный отчёт относится к другому запуску Analysis.</source>
+            <translation>The baseline report belongs to another Analysis run.</translation>
+        </message>
+        <message>
+            <source>Исходный отчёт сохранён. Повторно проверьте основание передачи.</source>
+            <translation>Baseline report saved. Verify the transfer basis again.</translation>
+        </message>
+        <message>
+            <source>Исходный отчёт: </source>
+            <translation>Baseline report: </translation>
+        </message>
+        <message>
+            <source>Исходный технический QC изменился</source>
+            <translation>The original technical QC changed</translation>
+        </message>
+        <message>
+            <source>Канал: {0}. Исходно {1}; выбранных {2}; исключённых {3}; запросов геометрии {4}. {5}.</source>
+            <translation>Channel: {0}. Baseline {1}; retained {2}; excluded {3}; geometry requests {4}. {5}.</translation>
+        </message>
+        <message>
+            <source>Компактная редакция и базовый ZIP согласованы</source>
+            <translation>Compact revision and base ZIP verified</translation>
+        </message>
+        <message>
+            <source>Компактная редакция не содержит масок, RAW или копии Analysis.</source>
+            <translation>A compact revision contains no masks, RAW or copy of Analysis.</translation>
+        </message>
+        <message>
+            <source>Компактная редакция относится к другому базовому комплекту.</source>
+            <translation>The compact revision belongs to another base package.</translation>
+        </message>
+        <message>
+            <source>Комплект MARIA повреждён или имеет несовместимый состав.</source>
+            <translation>The MARIA package is damaged or has incompatible contents.</translation>
+        </message>
+        <message>
+            <source>Конфликт файла и каталога в ZIP.</source>
+            <translation>File and directory conflict in the ZIP.</translation>
+        </message>
+        <message>
+            <source>Лимит ZIP, МиБ</source>
+            <translation>ZIP limit, MiB</translation>
+        </message>
+        <message>
+            <source>Локальная проверка COMPASS. Для приёма в MARIA требуется AQ04; геометрия не изменена.</source>
+            <translation>Local COMPASS verification. MARIA intake requires AQ04; geometry has not been changed.</translation>
+        </message>
+        <message>
+            <source>Локальный ZIP; программа ничего не отправляет и не меняет реконструкцию MARIA. Новые форматы /2 и delta требуют reader AQ04. Старый /1 сохранён.</source>
+            <translation>Local ZIP only; nothing is sent and MARIA reconstruction is unchanged. New /2 and delta formats require the AQ04 reader. Legacy /1 is retained.</translation>
+        </message>
+        <message>
+            <source>Маски CORE и CONTEXT или опора не согласованы.</source>
+            <translation>CORE and CONTEXT masks or support do not agree.</translation>
+        </message>
+        <message>
+            <source>Не закреплён exact индекс масок поколения.</source>
+            <translation>The exact generation mask index is not pinned.</translation>
+        </message>
+        <message>
+            <source>Не закреплён исходный unit маски.</source>
+            <translation>The original mask unit is not pinned.</translation>
+        </message>
+        <message>
+            <source>Не закреплён точный базовый ZIP.</source>
+            <translation>The exact base ZIP is not pinned.</translation>
+        </message>
+        <message>
+            <source>Не замкнут обязательный файл Analysis или масок.</source>
+            <translation>A required Analysis or mask file is missing.</translation>
+        </message>
+        <message>
+            <source>Не замкнут обязательный член маски.</source>
+            <translation>A required mask member is missing.</translation>
+        </message>
+        <message>
+            <source>Не замкнут полный состав анатомической редакции.</source>
+            <translation>The complete anatomical revision is not closed.</translation>
+        </message>
+        <message>
+            <source>Не замкнута ссылка доказательства.</source>
+            <translation>An evidence reference is missing.</translation>
+        </message>
+        <message>
+            <source>Не замкнута точная привязка маски или опоры.</source>
+            <translation>The exact mask or support reference is not closed.</translation>
+        </message>
+        <message>
+            <source>Не замкнуты технические доказательства QC.</source>
+            <translation>Technical QC evidence is not closed.</translation>
+        </message>
+        <message>
+            <source>Не совпал commit исходного unit маски.</source>
+            <translation>The original mask unit commit does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпал pinned файл unit маски.</source>
+            <translation>A pinned mask unit file does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпал закреплённый выпуск масок.</source>
+            <translation>The pinned mask release does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпал исходный roster масок.</source>
+            <translation>The original mask roster does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпал исходный численный отчёт.</source>
+            <translation>The baseline numerical report does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпал полный roster поколения.</source>
+            <translation>The complete generation roster does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпал полный состав технической выборки.</source>
+            <translation>The complete technical cohort does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпал способ привязки исходного отчёта.</source>
+            <translation>The baseline report attachment method does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпала контрольная сумма Analysis или маски.</source>
+            <translation>An Analysis or mask checksum does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпали измеренные единицы или знаменатель Analysis.</source>
+            <translation>Measured units or the Analysis denominator do not match.</translation>
+        </message>
+        <message>
+            <source>Не совпали исходные единицы комплекта.</source>
+            <translation>The package source units do not match.</translation>
+        </message>
+        <message>
+            <source>Не согласованы включение RAW и список файлов.</source>
+            <translation>RAW inclusion and the file inventory do not agree.</translation>
+        </message>
+        <message>
+            <source>Не упорядочен список привязок.</source>
+            <translation>The reference list is not ordered.</translation>
+        </message>
+        <message>
+            <source>Неверный бюджет комплекта MARIA.</source>
+            <translation>Invalid MARIA package budget.</translation>
+        </message>
+        <message>
+            <source>Неверный тип файла комплекта.</source>
+            <translation>Invalid package file type.</translation>
+        </message>
+        <message>
+            <source>Незарегистрированный файл возврата масок.</source>
+            <translation>Unregistered returned mask file.</translation>
+        </message>
+        <message>
+            <source>Неизвестная версия анатомической редакции.</source>
+            <translation>Unknown anatomical revision version.</translation>
+        </message>
+        <message>
+            <source>Неизвестная версия доказательства.</source>
+            <translation>Unknown evidence version.</translation>
+        </message>
+        <message>
+            <source>Неизвестная версия комплекта MARIA.</source>
+            <translation>Unknown MARIA package version.</translation>
+        </message>
+        <message>
+            <source>Неизвестная область привязки.</source>
+            <translation>Unknown reference scope.</translation>
+        </message>
+        <message>
+            <source>Неизвестная операция передачи MARIA.</source>
+            <translation>Unknown MARIA transfer operation.</translation>
+        </message>
+        <message>
+            <source>Неизвестное поколение или роль единицы.</source>
+            <translation>Unknown unit generation or role.</translation>
+        </message>
+        <message>
+            <source>Неизвестный индекс принятых масок.</source>
+            <translation>Unknown admitted mask index.</translation>
+        </message>
+        <message>
+            <source>Неизвестный контракт технического QC.</source>
+            <translation>Unknown technical QC contract.</translation>
+        </message>
+        <message>
+            <source>Неиспользованный или незамкнутый источник доказательства.</source>
+            <translation>Unused or unclosed evidence source.</translation>
+        </message>
+        <message>
+            <source>Некорректная привязка RAW.</source>
+            <translation>Invalid RAW reference.</translation>
+        </message>
+        <message>
+            <source>Некорректный JSON комплекта.</source>
+            <translation>Invalid package JSON.</translation>
+        </message>
+        <message>
+            <source>Некоторые сохранённые редакции повреждены; они не включены в список.</source>
+            <translation>Some saved revisions are damaged and have been omitted from the list.</translation>
+        </message>
+        <message>
+            <source>Неоднозначный исходный unit маски.</source>
+            <translation>The original mask unit is ambiguous.</translation>
+        </message>
+        <message>
+            <source>Неполная типизированная привязка комплекта.</source>
+            <translation>Incomplete typed package reference.</translation>
+        </message>
+        <message>
+            <source>Нет committed исходного Analysis.</source>
+            <translation>Committed baseline Analysis is missing.</translation>
+        </message>
+        <message>
+            <source>Нет committed исходного отчёта масок.</source>
+            <translation>Committed source mask report is missing.</translation>
+        </message>
+        <message>
+            <source>Нет exact меток или опоры исходной сцены.</source>
+            <translation>Exact source scene labels or support are missing.</translation>
+        </message>
+        <message>
+            <source>Нет готового основания для передачи MARIA.</source>
+            <translation>No ready basis for MARIA transfer.</translation>
+        </message>
+        <message>
+            <source>Нет исходного адреса сцены.</source>
+            <translation>Source scene identity is missing.</translation>
+        </message>
+        <message>
+            <source>Нет исходного технического отчёта.</source>
+            <translation>Baseline technical report is missing.</translation>
+        </message>
+        <message>
+            <source>Нет исходной маски поканальной сводки.</source>
+            <translation>Source mask for channel accounting is missing.</translation>
+        </message>
+        <message>
+            <source>Нет маски для принятой единицы.</source>
+            <translation>Mask for an admitted unit is missing.</translation>
+        </message>
+        <message>
+            <source>Нет обязательного файла комплекта.</source>
+            <translation>Required package file is missing.</translation>
+        </message>
+        <message>
+            <source>Нет принятых масок проекта.</source>
+            <translation>No admitted project masks.</translation>
+        </message>
+        <message>
+            <source>Новый проверенный ZIP для MARIA</source>
+            <translation>New verified ZIP for MARIA</translation>
+        </message>
+        <message>
+            <source>Нужен исходный committed отчёт Analysis</source>
+            <translation>A committed baseline Analysis report is required</translation>
+        </message>
+        <message>
+            <source>Нужен обычный файл ZIP.</source>
+            <translation>A regular ZIP file is required.</translation>
+        </message>
+        <message>
+            <source>Нужен обычный файл комплекта.</source>
+            <translation>A regular package file is required.</translation>
+        </message>
+        <message>
+            <source>Нужен полный базовый комплект, не delta.</source>
+            <translation>A full base package is required, not a delta.</translation>
+        </message>
+        <message>
+            <source>Нужен полный комплект Analysis и масок.</source>
+            <translation>A full Analysis and mask package is required.</translation>
+        </message>
+        <message>
+            <source>Нужен точный ранее принятый базовый ZIP</source>
+            <translation>The exact previously accepted base ZIP is required</translation>
+        </message>
+        <message>
+            <source>Нужен точный ранее принятый базовый комплект MARIA.</source>
+            <translation>The exact previously accepted MARIA base package is required.</translation>
+        </message>
+        <message>
+            <source>Нужны принятые измерения и маски исходного выпуска.</source>
+            <translation>Admitted measurements and masks of the source release are required.</translation>
+        </message>
+        <message>
+            <source>Нужны принятые численные измерения</source>
+            <translation>Admitted numerical measurements are required</translation>
+        </message>
+        <message>
+            <source>Обычный комплект /1 · без анатомической редакции</source>
+            <translation>Legacy /1 package · no anatomical revision</translation>
+        </message>
+        <message>
+            <source>Операция отменена; неполный ZIP не опубликован.</source>
+            <translation>Operation cancelled; no incomplete ZIP was published.</translation>
+        </message>
+        <message>
+            <source>Откройте полный комплект или компактную редакцию для проверки без сервера.</source>
+            <translation>Open a full package or compact revision for offline verification.</translation>
+        </message>
+        <message>
+            <source>Открыть базовый ZIP…</source>
+            <translation>Open base ZIP…</translation>
+        </message>
+        <message>
+            <source>Открыть комплект MARIA…</source>
+            <translation>Open MARIA package…</translation>
+        </message>
+        <message>
+            <source>Открыть проверяемый комплект MARIA</source>
+            <translation>Open MARIA package for verification</translation>
+        </message>
+        <message>
+            <source>Открыть сохранённый комплект…</source>
+            <translation>Open saved package…</translation>
+        </message>
+        <message>
+            <source>Отменить операцию</source>
+            <translation>Cancel operation</translation>
+        </message>
+        <message>
+            <source>Повреждён индекс принятых масок.</source>
+            <translation>The admitted mask index is damaged.</translation>
+        </message>
+        <message>
+            <source>Повреждён индекс файлов комплекта.</source>
+            <translation>The package file index is damaged.</translation>
+        </message>
+        <message>
+            <source>Повтор или чужой индекс масок.</source>
+            <translation>Duplicate or foreign mask index.</translation>
+        </message>
+        <message>
+            <source>Повтор ключа JSON в комплекте.</source>
+            <translation>Duplicate JSON key in the package.</translation>
+        </message>
+        <message>
+            <source>Повтор переносимого имени файла.</source>
+            <translation>Duplicate portable file name.</translation>
+        </message>
+        <message>
+            <source>Повторная сверка редакции</source>
+            <translation>Rechecking the revision</translation>
+        </message>
+        <message>
+            <source>Подменена встроенная численная привязка.</source>
+            <translation>An embedded numerical reference was replaced.</translation>
+        </message>
+        <message>
+            <source>Подменена закреплённая редакция отчёта.</source>
+            <translation>The pinned report revision was replaced.</translation>
+        </message>
+        <message>
+            <source>Подменена исходная выборка или план.</source>
+            <translation>The source cohort or plan was replaced.</translation>
+        </message>
+        <message>
+            <source>Подменена привязка подготовки.</source>
+            <translation>The preparation reference was replaced.</translation>
+        </message>
+        <message>
+            <source>Подменена редакция переносимого доказательства.</source>
+            <translation>The portable evidence revision was replaced.</translation>
+        </message>
+        <message>
+            <source>Подменена строка измеренного отчёта.</source>
+            <translation>A measured report row was replaced.</translation>
+        </message>
+        <message>
+            <source>Подменено доказательство сцены.</source>
+            <translation>Scene evidence was replaced.</translation>
+        </message>
+        <message>
+            <source>Подменены технические решения или полный roster.</source>
+            <translation>Technical decisions or the complete roster were replaced.</translation>
+        </message>
+        <message>
+            <source>Подменён индекс доказательств.</source>
+            <translation>The evidence index was replaced.</translation>
+        </message>
+        <message>
+            <source>Подменён канал или выбранный состав.</source>
+            <translation>The channel or selected roster was replaced.</translation>
+        </message>
+        <message>
+            <source>Подменён профиль технического QC.</source>
+            <translation>The technical QC profile was replaced.</translation>
+        </message>
+        <message>
+            <source>Подменён список исходных RAW.</source>
+            <translation>The source RAW inventory was replaced.</translation>
+        </message>
+        <message>
+            <source>Подтверждение: </source>
+            <translation>Confirmation: </translation>
+        </message>
+        <message>
+            <source>Поканальная сводка не совпадает с принятыми масками.</source>
+            <translation>Channel accounting does not match admitted masks.</translation>
+        </message>
+        <message>
+            <source>Поканальные исходные адреса сцены не согласованы.</source>
+            <translation>Channel source scene addresses do not agree.</translation>
+        </message>
+        <message>
+            <source>Полный комплект /2 · Analysis и маски</source>
+            <translation>Full package /2 · Analysis and masks</translation>
+        </message>
+        <message>
+            <source>Полный комплект проверен</source>
+            <translation>Full package verified</translation>
+        </message>
+        <message>
+            <source>Прежний комплект /1 проверен</source>
+            <translation>Legacy package /1 verified</translation>
+        </message>
+        <message>
+            <source>Прежняя техническая выборка Analysis; анатомических исключений нет.</source>
+            <translation>Original technical Analysis cohort; no anatomical exclusions.</translation>
+        </message>
+        <message>
+            <source>Проверенный исходный отчёт: </source>
+            <translation>Verified baseline report: </translation>
+        </message>
+        <message>
+            <source>Проверить основание и объём</source>
+            <translation>Check basis and size</translation>
+        </message>
+        <message>
+            <source>Проверить с базовым ZIP</source>
+            <translation>Verify with base ZIP</translation>
+        </message>
+        <message>
+            <source>Проверка базового ZIP</source>
+            <translation>Verifying base ZIP</translation>
+        </message>
+        <message>
+            <source>Проверка записанных файлов</source>
+            <translation>Verifying written files</translation>
+        </message>
+        <message>
+            <source>Проверка исходных данных</source>
+            <translation>Checking source data</translation>
+        </message>
+        <message>
+            <source>Проект {0} · выпуск {1} · исходная выборка {2}.</source>
+            <translation>Project {0} · release {1} · baseline cohort {2}.</translation>
+        </message>
+        <message>
+            <source>Путь: </source>
+            <translation>Path: </translation>
+        </message>
+        <message>
+            <source>Редакция изменилась во время экспорта.</source>
+            <translation>The revision changed during export.</translation>
+        </message>
+        <message>
+            <source>Решение QC</source>
+            <translation>QC decision</translation>
+        </message>
+        <message>
+            <source>Свободно: {0} МиБ; нужно с резервом: {1} МиБ.</source>
+            <translation>Free: {0} MiB; required with reserve: {1} MiB.</translation>
+        </message>
+        <message>
+            <source>Сетка маски превышает бюджет RAM проверки.</source>
+            <translation>The mask grid exceeds the verification RAM budget.</translation>
+        </message>
+        <message>
+            <source>Слишком большой JSON комплекта.</source>
+            <translation>Package JSON is too large.</translation>
+        </message>
+        <message>
+            <source>Слишком большой manifest комплекта.</source>
+            <translation>Package manifest is too large.</translation>
+        </message>
+        <message>
+            <source>Слишком много файлов комплекта.</source>
+            <translation>Too many package files.</translation>
+        </message>
+        <message>
+            <source>Сначала подтвердите технический QC AF488</source>
+            <translation>Confirm technical AF488 QC first</translation>
+        </message>
+        <message>
+            <source>Сначала проверьте содержимое комплекта.</source>
+            <translation>Verify the package contents first.</translation>
+        </message>
+        <message>
+            <source>Сохранить проверенный ZIP</source>
+            <translation>Save verified ZIP</translation>
+        </message>
+        <message>
+            <source>Сохранённый Analysis не совпадает с геометрией масок.</source>
+            <translation>Saved Analysis does not match mask geometry.</translation>
+        </message>
+        <message>
+            <source>Сформировать исходный отчёт</source>
+            <translation>Create baseline report</translation>
+        </message>
+        <message>
+            <source>Только новая редакция сцен · delta</source>
+            <translation>Scene revision only · delta</translation>
+        </message>
+        <message>
+            <source>Точный исходный комплект</source>
+            <translation>Exact base package</translation>
+        </message>
+        <message>
+            <source>Файлов: {0}; без сжатия: {1} МиБ.</source>
+            <translation>Files: {0}; uncompressed: {1} MiB.</translation>
+        </message>
+        <message>
+            <source>Формируется исходный отчёт Analysis</source>
+            <translation>Creating baseline Analysis report</translation>
+        </message>
+        <message>
+            <source>Чужое техническое сравнение QC.</source>
+            <translation>Foreign technical QC comparison.</translation>
+        </message>
+        <message>
+            <source>Чужой или неполный исходный unit маски.</source>
+            <translation>Foreign or incomplete original mask unit.</translation>
+        </message>
+        <message>
+            <source>Чужой проект или состав масок.</source>
+            <translation>Foreign project or mask roster.</translation>
+        </message>
+        <message>
+            <source>Этот базовый комплект уже принят в MARIA (заявление пользователя)</source>
+            <translation>This base package has already been accepted by MARIA (user declaration)</translation>
         </message>
     </context>
 </TS>

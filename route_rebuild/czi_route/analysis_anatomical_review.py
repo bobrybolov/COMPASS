@@ -249,7 +249,7 @@ def edit_decision(row,decision,*,actor,reason=None,comment='',request_geometry_e
     return row
 
 
-def _validate_rows(root,q,scope,profile,rows,*,confirm=False,boundary=lambda:None):
+def _validate_rows(root,q,scope,profile,rows,*,confirm=False,boundary=lambda:None,evidence_for=None):
     require(isinstance(rows,list) and [r.get('scene_id') for r in rows]==[r['scene_id'] for r in scope['roster']],
             'AQ02_ROSTER','Решения должны охватывать весь исходный список сцен.')
     by={r['scene_id']:r for r in q['rows']};unresolved=[]
@@ -262,7 +262,7 @@ def _validate_rows(root,q,scope,profile,rows,*,confirm=False,boundary=lambda:Non
                 and isinstance(row['comment'],str) and (row['request_geometry_exclusion'] or not row['geometry_reason']),'AQ02_DECISION','Некорректное решение или чужое доказательство сцены.')
         view=row['view']
         if view is not None:
-            e=scene_record(root,q,scope,profile,scene);_validate_view(row,q,e)
+            e=evidence_for(scene) if evidence_for is not None else scene_record(root,q,scope,profile,scene);_validate_view(row,q,e)
         decision=row['decision'];author=row['author'];reason=row['reason'];stamp=row['decided_at']
         require((author is None and stamp is None) or (nonempty(author) and _timestamp(stamp)),
                 'AQ02_DECISION','Неверная авторская отметка решения.')

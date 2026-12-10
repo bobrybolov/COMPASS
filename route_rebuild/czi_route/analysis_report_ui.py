@@ -26,7 +26,7 @@ class AnalysisReportPanel(QWidget):
         self.svg=QPushButton(ui('SVG графика…'));self.pdf=QPushButton(ui('PDF отчёта…'));row.addWidget(self.svg);row.addWidget(self.pdf);self.svg.clicked.connect(lambda:self.export_figure('svg'));self.pdf.clicked.connect(lambda:self.export_figure('pdf'))
         self.zip.setText(ui('ZIP Анализа и QC…'));self.zip.setToolTip(ui('Переносимый Analysis: таблицы, профиль AF488-QC, диагностика и сохранённые маски. Открывается без сервера.'))
         self.import_budget=QSpinBox();self.import_budget.setRange(32,8192);self.import_budget.setValue(2048);row.addWidget(QLabel(ui('Лимит импорта ZIP, МиБ')));row.addWidget(self.import_budget)
-        layout.addLayout(row);handoff=QHBoxLayout();self.maria_export=QPushButton(ui('Передать в MARIA…'));self.maria_raw=QCheckBox(ui('Включить оригинальные CZI'));self.maria_raw.setToolTip(ui('RAW увеличивает комплект на размер исходных CZI. По умолчанию передаются проверенные ссылки и SHA, маски, Analysis и основания.'));handoff.addWidget(self.maria_export);handoff.addWidget(self.maria_raw);self.maria_budget=QSpinBox();self.maria_budget.setRange(128,65536);self.maria_budget.setValue(2048);handoff.addWidget(QLabel(ui('Комплект MARIA, МиБ')));handoff.addWidget(self.maria_budget);handoff.addStretch();layout.addLayout(handoff);self.maria_export.clicked.connect(self.export_maria);self.packageProgress.connect(self.show_package_progress)
+        layout.addLayout(row);handoff=QHBoxLayout();self.maria_export=QPushButton(ui('Передать в MARIA…'));self.maria_raw=QCheckBox(ui('Включить оригинальные CZI'));self.maria_raw.setToolTip(ui('RAW увеличивает комплект на размер исходных CZI. По умолчанию передаются проверенные ссылки и SHA, маски, Analysis и основания.'));self.maria_open=QPushButton(ui('Открыть комплект MARIA…'));self.maria_open.setObjectName('aq03OpenFromReport');handoff.addWidget(self.maria_export);handoff.addWidget(self.maria_open);handoff.addWidget(self.maria_raw);self.maria_budget=QSpinBox();self.maria_budget.setRange(128,65536);self.maria_budget.setValue(2048);handoff.addWidget(QLabel(ui('Комплект MARIA, МиБ')));handoff.addWidget(self.maria_budget);handoff.addStretch();layout.addLayout(handoff);self.maria_export.clicked.connect(self.export_maria);self.maria_open.clicked.connect(self.open_maria_package);self.packageProgress.connect(self.show_package_progress)
         self.tabs=QTabWidget();layout.addWidget(self.tabs,1);self.container=QWidget();self.visual=QVBoxLayout(self.container);self.tabs.addTab(self.container,ui('Главы и графики'));self.catalogue=QTableWidget(0,4);self.catalogue.setHorizontalHeaderLabels(['ID',ui('Представление'),ui('Состояние'),ui('Причина')]);self.catalogue.setEditTriggers(QTableWidget.NoEditTriggers);self.catalogue.horizontalHeader().setStretchLastSection(True);self.tabs.addTab(self.catalogue,'G01–G70 / ANA01–ANA18');self.provenance=QPlainTextEdit();self.provenance.setReadOnly(True);self.tabs.addTab(self.provenance,ui('Источники и ограничения'))
         self.numbers=QWidget();numbers=QVBoxLayout(self.numbers);line=QHBoxLayout();self.table_kind=QComboBox()
         from .analysis_report_query import TABLE_TITLES
@@ -91,7 +91,7 @@ class AnalysisReportPanel(QWidget):
         free=not self.busy();ready=bool(self.path and self.data)
         self.open.setEnabled(free);self.zip.setEnabled(free);self.export.setEnabled(ready and free)
         renderer=ready and self.browser is not None and hasattr(self.browser,'page')
-        self.maria_export.setEnabled(bool(ready and free));self.maria_raw.setEnabled(bool(ready and free));self.maria_budget.setEnabled(bool(ready and free))
+        self.maria_export.setEnabled(bool(ready and free));self.maria_open.setEnabled(free);self.maria_raw.setEnabled(bool(ready and free));self.maria_budget.setEnabled(bool(ready and free))
         self.svg.setEnabled(bool(renderer and free));self.pdf.setEnabled(bool(renderer and free))
         self.table_export.setEnabled(bool(self.table_query is not None and free))
         i=self.numeric_table.currentRow();row=self.table_query['rows'][i] if self.table_query and 0<=i<len(self.table_query['rows']) else {}
@@ -194,11 +194,14 @@ class AnalysisReportPanel(QWidget):
         if path:self.work(lambda:report_job('export_report',path=self.path,destination=path,progress=lambda **kw:self.packageProgress.emit(kw)),lambda _:self.error.setText(ui('Полный ZIP сохранён; таблицы и хеши проверены.')))
     def export_maria(self):
         if not self.path or self.busy():return
-        path,_=pick.save_file(self,ui('Новый комплект Analysis и масок для MARIA'),str(Path(pick.initial_path())/'COMPASS-MARIA.zip'),ui('Комплект MARIA (*.zip)'))
-        if not path:return
-        raw=self.maria_raw.isChecked();report=self.path
-        limit=self.maria_budget.value()
-        self.work(lambda:report_job('export_package',report_path=report,destination=path,include_raw=raw,maximum_MiB=limit,progress=lambda **kw:self.packageProgress.emit(kw)),lambda output:self.error.setText(ui('Проверенный комплект Analysis → MARIA сохранён: ')+str(output)))
+        from .analysis_maria_transfer_ui import MariaTransferDialog
+        dialog=MariaTransferDialog(self,report_path=self.path,include_raw=self.maria_raw.isChecked(),maximum_MiB=self.maria_budget.value())
+        dialog.exec();dialog.deleteLater()
+    def open_maria_package(self):
+        if self.busy():return
+        from .analysis_maria_transfer_ui import MariaTransferDialog
+        dialog=MariaTransferDialog(self,offline=True,maximum_MiB=self.maria_budget.value())
+        dialog.exec();dialog.deleteLater()
     def export_figure(self,format_):
         if not self.data or self.busy():return
         if self.browser is None or not hasattr(self.browser,'page'):self.error.setText(ui('Нужен локальный графический renderer Qt WebEngine.'));return
