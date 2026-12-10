@@ -51978,5 +51978,701 @@ SHA-256: {3}</translation>
             <source>Шкала интенсивности</source>
             <translation>Intensity scale</translation>
         </message>
+        <message>
+            <source>Analysis ledger изменился во время чтения.</source>
+            <translation>The Analysis ledger changed during reading.</translation>
+        </message>
+        <message>
+            <source>Analysis или диагностика уже выполняется.</source>
+            <translation>Analysis or diagnostics are already running.</translation>
+        </message>
+        <message>
+            <source>C не имеет валидного полного native основания.</source>
+            <translation>C lacks valid, complete native-data evidence.</translation>
+        </message>
+        <message>
+            <source>C не совпал с формулой native RAW.</source>
+            <translation>C does not match the native RAW formula.</translation>
+        </message>
+        <message>
+            <source>CHECK не выбирает профиль.</source>
+            <translation>CHECK must not be used to select the profile.</translation>
+        </message>
+        <message>
+            <source>Ledger/UNIT commit не совпали.</source>
+            <translation>The ledger and UNIT commit do not match.</translation>
+        </message>
+        <message>
+            <source>Native данные чужой TRAIN сцены.</source>
+            <translation>Native data belong to a different TRAIN scene.</translation>
+        </message>
+        <message>
+            <source>Native диапазон измерен на другой опоре.</source>
+            <translation>The native intensity range was measured on a different support.</translation>
+        </message>
+        <message>
+            <source>P09/1 требует full rectangle.</source>
+            <translation>P09/1 requires a full rectangle.</translation>
+        </message>
+        <message>
+            <source>RAW другого источника.</source>
+            <translation>RAW belongs to a different source.</translation>
+        </message>
+        <message>
+            <source>RAW другой сцены, маски или поколения.</source>
+            <translation>RAW belongs to a different scene, mask or generation.</translation>
+        </message>
+        <message>
+            <source>RAW-диапазон вне закреплённого UNIT commit.</source>
+            <translation>The RAW range is not bound to the pinned UNIT commit.</translation>
+        </message>
+        <message>
+            <source>Snapshot другого масштаба.</source>
+            <translation>The snapshot uses a different scale.</translation>
+        </message>
+        <message>
+            <source>TRAIN другого канала или Z-шага.</source>
+            <translation>TRAIN uses a different channel or Z spacing.</translation>
+        </message>
+        <message>
+            <source>TRAIN другого проекта.</source>
+            <translation>TRAIN belongs to a different project.</translation>
+        </message>
+        <message>
+            <source>TRAIN повторяется или имеет разные Z-шаги.</source>
+            <translation>TRAIN is duplicated or uses inconsistent Z spacing.</translation>
+        </message>
+        <message>
+            <source>TRAIN фоновая опора другой сцены/сетки.</source>
+            <translation>The TRAIN background support belongs to a different scene or grid.</translation>
+        </message>
+        <message>
+            <source>Архивная доля digital endpoints изменилась.</source>
+            <translation>The archived digital endpoint fraction has changed.</translation>
+        </message>
+        <message>
+            <source>Архивное поле не соответствует проверенной квитанции.</source>
+            <translation>The archived field does not match the verified receipt.</translation>
+        </message>
+        <message>
+            <source>Архивный C не совпал с исходной native формулой.</source>
+            <translation>The archived C does not match the original native-data formula.</translation>
+        </message>
+        <message>
+            <source>Архивный release не выведен из закреплённой unit.</source>
+            <translation>The archived release was not derived from the pinned unit.</translation>
+        </message>
+        <message>
+            <source>Архивный выпуск/сетка/маска не совпали с подтверждённой единицей.</source>
+            <translation>The archived release, grid or mask does not match the verified unit.</translation>
+        </message>
+        <message>
+            <source>Архивный объект изменил физическую геометрию.</source>
+            <translation>An archived object's physical geometry has changed.</translation>
+        </message>
+        <message>
+            <source>Внешнее основание стало доступно; пересчитайте диагностику.</source>
+            <translation>External evidence is now available; recompute the diagnostics.</translation>
+        </message>
+        <message>
+            <source>Выберите канал, маршрут, группировку и физический Z-шаг.</source>
+            <translation>Select a channel, route, grouping and physical Z spacing.</translation>
+        </message>
+        <message>
+            <source>Выберите один вариант масок канала.</source>
+            <translation>Select one mask variant for the channel.</translation>
+        </message>
+        <message>
+            <source>Выберите одно поколение PROJECT.</source>
+            <translation>Select one PROJECT generation.</translation>
+        </message>
+        <message>
+            <source>Выберите полный исходный архивный roster.</source>
+            <translation>Select the complete original archive roster.</translation>
+        </message>
+        <message>
+            <source>Выбранный вариант канала не зарегистрирован.</source>
+            <translation>The selected channel variant is not registered.</translation>
+        </message>
+        <message>
+            <source>Выпуск сцены изменился.</source>
+            <translation>The scene release has changed.</translation>
+        </message>
+        <message>
+            <source>Для другого Z-шага явно задайте все пороги.</source>
+            <translation>Explicitly specify all thresholds for a different Z spacing.</translation>
+        </message>
+        <message>
+            <source>Для другого приобретённого Z-шага нужен свой профиль.</source>
+            <translation>A different acquired Z spacing requires its own profile.</translation>
+        </message>
+        <message>
+            <source>Для исходного LOCAL нужен SnapshotWitness.</source>
+            <translation>The original LOCAL release requires a SnapshotWitness.</translation>
+        </message>
+        <message>
+            <source>Для неполной опоры нужен исходный support, а не только объём.</source>
+            <translation>Incomplete support requires the original support, not only its volume.</translation>
+        </message>
+        <message>
+            <source>Для неполной опоры требуется точный support.</source>
+            <translation>Incomplete support requires the exact support.</translation>
+        </message>
+        <message>
+            <source>Доказательство другой редакции.</source>
+            <translation>Evidence belongs to a different revision.</translation>
+        </message>
+        <message>
+            <source>Доказательство относится к другой сцене/единице.</source>
+            <translation>Evidence belongs to a different scene or unit.</translation>
+        </message>
+        <message>
+            <source>Доля должна находиться в [0,1].</source>
+            <translation>The fraction must be in [0,1].</translation>
+        </message>
+        <message>
+            <source>Другая архивная маска.</source>
+            <translation>The archived mask is different.</translation>
+        </message>
+        <message>
+            <source>Другой producer закреплённой photometry.</source>
+            <translation>The pinned photometry has a different producer.</translation>
+        </message>
+        <message>
+            <source>Другой тип archive plan.</source>
+            <translation>The archive plan has a different type.</translation>
+        </message>
+        <message>
+            <source>Изменена identity TRAIN.</source>
+            <translation>The TRAIN identity has changed.</translation>
+        </message>
+        <message>
+            <source>Изменена per-field extra receipt.</source>
+            <translation>The per-field extra receipt has changed.</translation>
+        </message>
+        <message>
+            <source>Изменены измерения или знаменатели.</source>
+            <translation>Measurements or denominators have changed.</translation>
+        </message>
+        <message>
+            <source>Изменилась редакция Analysis ledger.</source>
+            <translation>The Analysis ledger revision has changed.</translation>
+        </message>
+        <message>
+            <source>Изменились редакции входов.</source>
+            <translation>Input revisions have changed.</translation>
+        </message>
+        <message>
+            <source>Изменён immutable артефакт диагностики.</source>
+            <translation>An immutable diagnostic artifact has changed.</translation>
+        </message>
+        <message>
+            <source>Изменён shard исходного Analysis.</source>
+            <translation>A shard of the original Analysis has changed.</translation>
+        </message>
+        <message>
+            <source>Изменён snapshot witness.</source>
+            <translation>The snapshot witness has changed.</translation>
+        </message>
+        <message>
+            <source>Изменён профиль, доказательство или состав очереди.</source>
+            <translation>The profile, evidence or queue roster has changed.</translation>
+        </message>
+        <message>
+            <source>Исторический roster или исходная unit отличается.</source>
+            <translation>The historical roster or source unit differs.</translation>
+        </message>
+        <message>
+            <source>Исторический объект другого исходного ID.</source>
+            <translation>The historical object belongs to a different source ID.</translation>
+        </message>
+        <message>
+            <source>Не доказано происхождение whole-CORE RAW range.</source>
+            <translation>Provenance of the whole-CORE RAW range is not established.</translation>
+        </message>
+        <message>
+            <source>Не задан физический Z-шаг.</source>
+            <translation>Physical Z spacing is not specified.</translation>
+        </message>
+        <message>
+            <source>Не заданы TRAIN ссылки.</source>
+            <translation>TRAIN references are not specified.</translation>
+        </message>
+        <message>
+            <source>Не закреплена полнота/причина объекта.</source>
+            <translation>Object completeness or its reason is not pinned.</translation>
+        </message>
+        <message>
+            <source>Не закреплена редакция Analysis ledger.</source>
+            <translation>The Analysis ledger revision is not pinned.</translation>
+        </message>
+        <message>
+            <source>Не закреплён SHA архивного roster.</source>
+            <translation>The archive roster SHA is not pinned.</translation>
+        </message>
+        <message>
+            <source>Не закреплён точный CZI/selector исходной сцены.</source>
+            <translation>The exact CZI/selector of the source scene is not pinned.</translation>
+        </message>
+        <message>
+            <source>Не определена единая среда REAL/SYN.</source>
+            <translation>A single REAL or SYN environment is not defined.</translation>
+        </message>
+        <message>
+            <source>Не подтверждена P09/1 support прежней версии.</source>
+            <translation>Support from the earlier P09/1 revision is not verified.</translation>
+        </message>
+        <message>
+            <source>Не подтверждена acquired P09 support.</source>
+            <translation>Acquired P09 support is not verified.</translation>
+        </message>
+        <message>
+            <source>Не подтверждена форма наблюдаемой опоры.</source>
+            <translation>The shape of the observed support is not verified.</translation>
+        </message>
+        <message>
+            <source>Не подтверждён TRAIN данного проекта, канала и среды.</source>
+            <translation>TRAIN for this project, channel and environment is not verified.</translation>
+        </message>
+        <message>
+            <source>Не подтверждён точный метод/профиль extra LOCAL.</source>
+            <translation>The exact extra LOCAL method or profile is not verified.</translation>
+        </message>
+        <message>
+            <source>Не совпал extra-unit с исходным W/маской/сценой.</source>
+            <translation>The extra unit does not match the original W, mask or scene.</translation>
+        </message>
+        <message>
+            <source>Не совпал исходный BASE unit.</source>
+            <translation>The original BASE unit does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпала контрольная сумма источника.</source>
+            <translation>The source checksum does not match.</translation>
+        </message>
+        <message>
+            <source>Не согласован полный roster CORE-масок.</source>
+            <translation>The complete roster of CORE masks is inconsistent.</translation>
+        </message>
+        <message>
+            <source>Не согласованы raw/net.</source>
+            <translation>Raw and net measurements are inconsistent.</translation>
+        </message>
+        <message>
+            <source>Не согласованы признаки, охват и proposal TRAIN.</source>
+            <translation>TRAIN features, coverage and proposal are inconsistent.</translation>
+        </message>
+        <message>
+            <source>Не указано происхождение порогов.</source>
+            <translation>Threshold provenance is not specified.</translation>
+        </message>
+        <message>
+            <source>Неверная доля digital endpoints.</source>
+            <translation>Invalid digital endpoint fraction.</translation>
+        </message>
+        <message>
+            <source>Неверная доля компоненты.</source>
+            <translation>Invalid component fraction.</translation>
+        </message>
+        <message>
+            <source>Неверная поканальная identity выпуска.</source>
+            <translation>Invalid channel-specific release identity.</translation>
+        </message>
+        <message>
+            <source>Неверная редакция источника.</source>
+            <translation>Invalid source revision.</translation>
+        </message>
+        <message>
+            <source>Неверное описание CORE range.</source>
+            <translation>Invalid CORE range description.</translation>
+        </message>
+        <message>
+            <source>Неверный ID артефакта.</source>
+            <translation>Invalid artifact ID.</translation>
+        </message>
+        <message>
+            <source>Неверный диагностический TRAIN канал.</source>
+            <translation>Invalid diagnostic TRAIN channel.</translation>
+        </message>
+        <message>
+            <source>Неверный объём.</source>
+            <translation>Invalid volume.</translation>
+        </message>
+        <message>
+            <source>Невычислимая координата сетки.</source>
+            <translation>The grid coordinate cannot be computed.</translation>
+        </message>
+        <message>
+            <source>Недопустимый процентиль или контраст.</source>
+            <translation>Invalid percentile or contrast.</translation>
+        </message>
+        <message>
+            <source>Недопустимый целочисленный порог.</source>
+            <translation>Invalid integer threshold.</translation>
+        </message>
+        <message>
+            <source>Незавершённый checkpoint.</source>
+            <translation>Incomplete checkpoint.</translation>
+        </message>
+        <message>
+            <source>Неизвестная photometry запись.</source>
+            <translation>Unknown photometry record.</translation>
+        </message>
+        <message>
+            <source>Неизвестная или смешанная среда единиц.</source>
+            <translation>Unknown or mixed unit environments.</translation>
+        </message>
+        <message>
+            <source>Неизвестная исходная медиана.</source>
+            <translation>Unknown original median.</translation>
+        </message>
+        <message>
+            <source>Неизвестные единицы или пороги.</source>
+            <translation>Unknown units or thresholds.</translation>
+        </message>
+        <message>
+            <source>Неизвестный или неполный архив измерений.</source>
+            <translation>Unknown or incomplete measurement archive.</translation>
+        </message>
+        <message>
+            <source>Неизвестный контракт профиля.</source>
+            <translation>Unknown profile contract.</translation>
+        </message>
+        <message>
+            <source>Неизвестный список доказательств.</source>
+            <translation>Unknown evidence list.</translation>
+        </message>
+        <message>
+            <source>Неизвестный статус.</source>
+            <translation>Unknown status.</translation>
+        </message>
+        <message>
+            <source>Неконечная метрика.</source>
+            <translation>Non-finite metric.</translation>
+        </message>
+        <message>
+            <source>Неконечное расстояние в XYZ.</source>
+            <translation>Non-finite XYZ distance.</translation>
+        </message>
+        <message>
+            <source>Неконечное сохранённое измерение RAW.</source>
+            <translation>Non-finite stored RAW measurement.</translation>
+        </message>
+        <message>
+            <source>Некорректный знаменатель TRAIN reference.</source>
+            <translation>Invalid TRAIN reference denominator.</translation>
+        </message>
+        <message>
+            <source>Нельзя смешивать модели, сборку или режимы одного канала.</source>
+            <translation>Models, assembly methods or modes for one channel must not be mixed.</translation>
+        </message>
+        <message>
+            <source>Неоднозначная единица выбранного канала.</source>
+            <translation>Ambiguous unit for the selected channel.</translation>
+        </message>
+        <message>
+            <source>Неполная closure TRAIN.</source>
+            <translation>Incomplete TRAIN artifact closure.</translation>
+        </message>
+        <message>
+            <source>Неполная committed view-cache.</source>
+            <translation>Incomplete committed view cache.</translation>
+        </message>
+        <message>
+            <source>Неполная таблица snapshot.</source>
+            <translation>Incomplete snapshot table.</translation>
+        </message>
+        <message>
+            <source>Неполная типизированная привязка файла.</source>
+            <translation>Incomplete typed file binding.</translation>
+        </message>
+        <message>
+            <source>Неполный или повторный TRAIN roster.</source>
+            <translation>Incomplete or duplicated TRAIN roster.</translation>
+        </message>
+        <message>
+            <source>Непредставимые физические размеры.</source>
+            <translation>Physical dimensions cannot be represented.</translation>
+        </message>
+        <message>
+            <source>Несогласованная геометрия объекта.</source>
+            <translation>Inconsistent object geometry.</translation>
+        </message>
+        <message>
+            <source>Нет PROJECT unit в исходном snapshot.</source>
+            <translation>The original snapshot has no PROJECT unit.</translation>
+        </message>
+        <message>
+            <source>Нет authority геометрии.</source>
+            <translation>Authoritative geometry evidence is missing.</translation>
+        </message>
+        <message>
+            <source>Нет authority для native RAW.</source>
+            <translation>Authoritative native RAW evidence is missing.</translation>
+        </message>
+        <message>
+            <source>Нет exact native witness для повторно измеренного фона.</source>
+            <translation>The remeasured background lacks an exact native-data witness.</translation>
+        </message>
+        <message>
+            <source>Нет exact returned support.</source>
+            <translation>The exact returned support is missing.</translation>
+        </message>
+        <message>
+            <source>Нет выбранного поколения.</source>
+            <translation>No generation has been selected.</translation>
+        </message>
+        <message>
+            <source>Нет доказательств исходной геометрии.</source>
+            <translation>Evidence of the original geometry is missing.</translation>
+        </message>
+        <message>
+            <source>Нет доказательства исходного фона.</source>
+            <translation>Evidence of the original background is missing.</translation>
+        </message>
+        <message>
+            <source>Нет закреплённого источника roster.</source>
+            <translation>A pinned source for the roster is missing.</translation>
+        </message>
+        <message>
+            <source>Нет зарегистрированного native RAW.</source>
+            <translation>Registered native RAW is missing.</translation>
+        </message>
+        <message>
+            <source>Нет измеренных CORE-вокселей.</source>
+            <translation>No measured CORE voxels.</translation>
+        </message>
+        <message>
+            <source>Нет конечного расстояния.</source>
+            <translation>No finite distance is available.</translation>
+        </message>
+        <message>
+            <source>Нет наблюдаемой CORE-опоры.</source>
+            <translation>No observed CORE support is available.</translation>
+        </message>
+        <message>
+            <source>Нет однозначной archive authority.</source>
+            <translation>No unambiguous archive authority is available.</translation>
+        </message>
+        <message>
+            <source>Нет подтверждённой наблюдаемой опоры.</source>
+            <translation>No verified observed support is available.</translation>
+        </message>
+        <message>
+            <source>Нет точного исходного SHA/selector.</source>
+            <translation>The exact source SHA/selector is missing.</translation>
+        </message>
+        <message>
+            <source>Нужен закреплённый TRAIN reference ID.</source>
+            <translation>A pinned TRAIN reference ID is required.</translation>
+        </message>
+        <message>
+            <source>Нужен один адресованный проект, выпуск и канал.</source>
+            <translation>One addressed project, release and channel are required.</translation>
+        </message>
+        <message>
+            <source>Нужен полный roster сцен выбранного проекта.</source>
+            <translation>The complete scene roster for the selected project is required.</translation>
+        </message>
+        <message>
+            <source>Нужен полный архивный roster.</source>
+            <translation>The complete archive roster is required.</translation>
+        </message>
+        <message>
+            <source>Нужен полный набор численных порогов.</source>
+            <translation>A complete set of numerical thresholds is required.</translation>
+        </message>
+        <message>
+            <source>Нужен положительный физический порог.</source>
+            <translation>A positive physical threshold is required.</translation>
+        </message>
+        <message>
+            <source>Нужна исходная физическая сетка ZYX.</source>
+            <translation>The original physical ZYX grid is required.</translation>
+        </message>
+        <message>
+            <source>Нужна проверенная таблица объектов.</source>
+            <translation>A verified object table is required.</translation>
+        </message>
+        <message>
+            <source>Нужны точные приобретённые Z и корректные физические размеры.</source>
+            <translation>Exact acquired Z positions and valid physical dimensions are required.</translation>
+        </message>
+        <message>
+            <source>Объём не согласуется с целыми acquired вокселями.</source>
+            <translation>The volume is inconsistent with an integer number of acquired voxels.</translation>
+        </message>
+        <message>
+            <source>Очередь должна содержать весь исходный roster.</source>
+            <translation>The queue must contain the complete original roster.</translation>
+        </message>
+        <message>
+            <source>Перемещённый native источник другого формата или размера.</source>
+            <translation>The relocated native source has a different format or size.</translation>
+        </message>
+        <message>
+            <source>Повтор plan roster.</source>
+            <translation>Duplicate plan roster entry.</translation>
+        </message>
+        <message>
+            <source>Повтор архивного объекта.</source>
+            <translation>Duplicate archived object.</translation>
+        </message>
+        <message>
+            <source>Повтор архивного поля.</source>
+            <translation>Duplicate archived field.</translation>
+        </message>
+        <message>
+            <source>Повтор доказательства сцены.</source>
+            <translation>Duplicate scene evidence.</translation>
+        </message>
+        <message>
+            <source>Повтор или недопустимый глобальный ID.</source>
+            <translation>Duplicate or invalid global ID.</translation>
+        </message>
+        <message>
+            <source>Повтор или чужая модельная строка.</source>
+            <translation>Duplicate model row or row belonging to another model.</translation>
+        </message>
+        <message>
+            <source>Повтор сцены или единицы.</source>
+            <translation>Duplicate scene or unit.</translation>
+        </message>
+        <message>
+            <source>Повторный object key.</source>
+            <translation>Duplicate object key.</translation>
+        </message>
+        <message>
+            <source>Повторяемый сбой native чтения.</source>
+            <translation>Repeated native read failure.</translation>
+        </message>
+        <message>
+            <source>Подменено evidence map.</source>
+            <translation>The evidence map has been replaced.</translation>
+        </message>
+        <message>
+            <source>Подменён roster или identity выпуска.</source>
+            <translation>The roster or release identity has been replaced.</translation>
+        </message>
+        <message>
+            <source>Поле/квитанция не закреплены архивом.</source>
+            <translation>The archive does not pin the field or receipt.</translation>
+        </message>
+        <message>
+            <source>Профиль другого канала или маршрута.</source>
+            <translation>The profile belongs to a different channel or route.</translation>
+        </message>
+        <message>
+            <source>Различаются source scene или физическая опора.</source>
+            <translation>The source scene or physical support differs.</translation>
+        </message>
+        <message>
+            <source>Различаются исходные roster.</source>
+            <translation>The original rosters differ.</translation>
+        </message>
+        <message>
+            <source>Размер одного архивного поля превышает лимит.</source>
+            <translation>An archived field exceeds the size limit.</translation>
+        </message>
+        <message>
+            <source>Разрешена только закреплённая TRAIN-опора.</source>
+            <translation>Only pinned TRAIN support is permitted.</translation>
+        </message>
+        <message>
+            <source>Сетка вне RAM-бюджета.</source>
+            <translation>The grid is outside the RAM budget.</translation>
+        </message>
+        <message>
+            <source>Сетка превышает RAM-бюджет.</source>
+            <translation>The grid exceeds the RAM budget.</translation>
+        </message>
+        <message>
+            <source>Синтетический fixture не является реальными данными.</source>
+            <translation>A synthetic fixture is not real data.</translation>
+        </message>
+        <message>
+            <source>Сохранённая геометрия объекта не совпадает с маской.</source>
+            <translation>Stored object geometry does not match the mask.</translation>
+        </message>
+        <message>
+            <source>Сохранённый CORE не совпадает с опорой и масками.</source>
+            <translation>Stored CORE does not match the support and masks.</translation>
+        </message>
+        <message>
+            <source>Сохранённый source count не согласован.</source>
+            <translation>The stored source count is inconsistent.</translation>
+        </message>
+        <message>
+            <source>Сохранённый якорь/полнота не совпали с опорой.</source>
+            <translation>The stored anchor or completeness does not match the support.</translation>
+        </message>
+        <message>
+            <source>Сравниваются разные проекты/каналы/профили.</source>
+            <translation>Different projects, channels or profiles are being compared.</translation>
+        </message>
+        <message>
+            <source>Статус TRAIN не соответствует доказательству.</source>
+            <translation>The TRAIN status does not match the evidence.</translation>
+        </message>
+        <message>
+            <source>Сумма CORE-вокселей не совпадает с foreground.</source>
+            <translation>The sum of CORE voxels does not match the foreground.</translation>
+        </message>
+        <message>
+            <source>У недоступного C нужна причина.</source>
+            <translation>An unavailable C requires a reason.</translation>
+        </message>
+        <message>
+            <source>У недоступной сцены нужна причина.</source>
+            <translation>An unavailable scene requires a reason.</translation>
+        </message>
+        <message>
+            <source>Файл принадлежит другому артефакту.</source>
+            <translation>The file belongs to a different artifact.</translation>
+        </message>
+        <message>
+            <source>Число acquired вокселей непредставимо.</source>
+            <translation>The number of acquired voxels cannot be represented.</translation>
+        </message>
+        <message>
+            <source>Число строк shard изменилось.</source>
+            <translation>The shard row count has changed.</translation>
+        </message>
+        <message>
+            <source>Чужая TRAIN маска фона.</source>
+            <translation>The TRAIN background mask belongs to a different source.</translation>
+        </message>
+        <message>
+            <source>Чужая extra generation.</source>
+            <translation>The extra generation is different.</translation>
+        </message>
+        <message>
+            <source>Чужая source identity.</source>
+            <translation>The source identity is different.</translation>
+        </message>
+        <message>
+            <source>Чужая строка snapshot.</source>
+            <translation>The snapshot row belongs to a different source.</translation>
+        </message>
+        <message>
+            <source>Чужой BASE extra выпуск.</source>
+            <translation>The BASE extra release is different.</translation>
+        </message>
+        <message>
+            <source>Чужой LOCAL extra выпуск.</source>
+            <translation>The LOCAL extra release is different.</translation>
+        </message>
+        <message>
+            <source>Чужой analytic fixture.</source>
+            <translation>The analytic fixture is different.</translation>
+        </message>
+        <message>
+            <source>Чужой checkpoint.</source>
+            <translation>The checkpoint belongs to a different run.</translation>
+        </message>
+        <message>
+            <source>Якорь вышел за физическую сетку.</source>
+            <translation>The anchor lies outside the physical grid.</translation>
+        </message>
     </context>
 </TS>
