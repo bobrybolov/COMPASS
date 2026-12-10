@@ -89,6 +89,38 @@ def display_native(unit,labels,z):
         t=Transfer(unit['grid'],labels.shape,reader);image=reader.plane(z).astype(float);weighted=t.X.T.dot(t.Y.T.dot(image).T).T;mass=np.asarray(t.Y.sum(0)).ravel()[:,None]*np.asarray(t.X.sum(0)).ravel()[None,:]
         return np.divide(weighted,mass,out=np.zeros_like(weighted),where=mass>0).astype(np.float32)
 
+def anatomical_raw_views(unit, labels, position, *, cache_bytes=64*1024**2):
+    """Native footprint display on acquired planes only, with a bounded cache.
+
+    For a large scene retain just XY and two orthogonal sections. A single
+    deterministic intensity scale is sampled independently of the cursor.
+    No W, overview or numerical measurement is consulted.
+    """
+    from .analysis_native import NativeReader,Transfer
+    from .analysis_contracts import check_binding
+    z,y,x=position;zs=unit['grid']['context_source_z'];shape=labels.shape
+    require(unit.get('native'),'NATIVE_RAW_NOT_AVAILABLE',ui('Нужен original CZI/native raw.'))
+    stack=np.full(shape,np.nan,np.float32) if labels.size*4<=cache_bytes else None
+    xy=np.full(shape[1:],np.nan,np.float32);xz=np.full((shape[0],shape[2]),np.nan,np.float32);yz=np.full((shape[0],shape[1]),np.nan,np.float32)
+    samples=[];available=[]
+    with NativeReader(unit['native']) as reader:
+        t=Transfer(unit['grid'],shape,reader)
+        mass=np.asarray(t.Y.sum(0)).ravel()[:,None]*np.asarray(t.X.sum(0)).ravel()[None,:]
+        for i,source_z in enumerate(zs):
+            if source_z not in unit['native']['source_z']:continue
+            raw=reader.plane(source_z).astype(float);weighted=t.X.T.dot(t.Y.T.dot(raw).T).T
+            plane=np.divide(weighted,mass,out=np.full_like(weighted,np.nan),where=mass>0).astype(np.float32)
+            if stack is not None:stack[i]=plane
+            if source_z==z:xy=plane
+            xz[i]=plane[y];yz[i]=plane[:,x];available.append(source_z)
+            sample=plane.ravel()[::max(1,plane.size//4096)];samples.append(sample[np.isfinite(sample)])
+    check_binding(unit['native']['file'])
+    finite=np.concatenate(samples) if samples else np.empty(0,np.float32)
+    require(finite.size>0,'NATIVE_RAW_NOT_AVAILABLE',ui('Нет доступных приобретённых RAW-слоёв.'))
+    low,high=np.percentile(finite,[1,99.8],method='linear')
+    return dict(stack=stack,position=position,sections=(xy,xz,yz),available=available,scale=(float(low),float(high)))
+
+
 class SourceZSpin(QSpinBox):
     """Acquired plane navigation never invents an unobserved Z layer."""
     def setSourceZ(self,values):
@@ -123,15 +155,17 @@ def label_contours(labels):
 
 
 class AnalysisInspector(QDialog):
-    def __init__(self,data,parent=None,*,scene_review=False):
+    reviewAttested=Signal(object)
+    def __init__(self,data,parent=None,*,scene_review=False,anatomical_review=False,navigation=None):
         super().__init__(parent);self.data=data;self.labels=data['labels'];self.rows=data['objects'];self.selected=(data['selected'] or {}).get('id',0);self.native_cache={};self.native_failed=set();self.native_errors={};self.task=None;self.closing=False;self.setWindowTitle(ui('COMPASS · Анализ · объект и физическая область'))
         layout=QVBoxLayout(self);u=data['unit'];self.note=QLabel(u['scene_id']+' · '+u['target']+' · '+u.get('method','')+ui('\nXY/XZ/YZ в мкм. M — маски; [ / ] — Z; G — guard; F — вписать; щелчок — объект. Маски доступны только для просмотра.'));self.note.setWordWrap(True);layout.addWidget(self.note)
         if u.get('received_subset') and not u.get('native'):self.note.setText(self.note.text()+ui('\nNative raw не привязан: показана геометрия полученных масок, не флуоресценция.'))
         row=QHBoxLayout();self.masks=QCheckBox(ui('Маски · M'));self.masks.setChecked(True);self.guard=QCheckBox('Guard · G');self.guard.setChecked(True);self.tissue=QCheckBox(ui('Ткань · T'));self.tissue.setEnabled(data.get('tissue') is not None);self.tissue.setToolTip(data.get('tissue_reason') or ui('Зарегистрированная область ткани'));self.qc=QCheckBox('QC · Q');self.raw=QCheckBox('Native raw · XY');self.z=QSpinBox();self.y=QSpinBox();self.x=QSpinBox();self.zoom=QDoubleSpinBox();self.zoom.setRange(.25,16);self.zoom.setSingleStep(.1);self.zoom.setValue(1);self.fit=QPushButton(ui('Вписать · F'))
         g=u['grid'];self.z.deleteLater();self.z=SourceZSpin();self.z.setSourceZ(g['context_source_z']);self.y.setRange(0,self.labels.shape[1]-1);self.x.setRange(0,self.labels.shape[2]-1)
         for w in (self.masks,self.guard,self.tissue,self.qc,self.raw):row.addWidget(w)
-        self.scene_review=scene_review
-        if scene_review:
+        self.anatomical_review=bool(anatomical_review);self.scene_review=scene_review or anatomical_review
+        self.raw_scene=None;self.raw_scene_error=None;self.raw_seen=False;self.mask_seen=False;self.raw_request=None
+        if scene_review and not anatomical_review:
             self.setWindowTitle('QC AF488 · '+u['scene_id'])
             self.masks.setText(ui('Контуры · M'))
             self.note.setText(u['scene_id']+ui(' · AF488\nNative RAW в XY. Контуры в XY/XZ/YZ. M — показать или скрыть контуры, [ / ] — Z, F — вписать.'))
@@ -140,8 +174,17 @@ class AnalysisInspector(QDialog):
             self.raw.setChecked(self.raw.isEnabled())
             self.core_outline=QCheckBox(ui('Границы CORE'));self.core_outline.setChecked(True);row.addWidget(self.core_outline)
             self.core_outline.toggled.connect(self.render)
+        if self.anatomical_review:
+            self.setObjectName('anatomicalSceneInspector');self.setProperty('compassLiveTranslation',True)
+            self.setWindowTitle(ui('Анатомический QC · отдельная сцена')+' · '+u['scene_id']+' · '+u['target'])
+            self.note.setText(u['scene_id']+' · '+u['target']+ui('\nNative RAW и маски отдельной сцены в XY/XZ/YZ. Исходные Z, физический масштаб. M — маски, [ / ] — Z, F — вписать.'))
+            self.raw.setText(ui('Native RAW · XY/XZ/YZ'))
+            self.raw.setEnabled(bool(data['anatomical_inspection']['raw_available']));self.raw.setChecked(self.raw.isEnabled())
+            self.contours=QCheckBox(ui('Только контуры'));self.contours.setChecked(True);row.addWidget(self.contours);self.contours.toggled.connect(self.render)
+            self.guard.hide();self.guard.setChecked(False);self.tissue.hide();self.qc.hide()
+            self.core_outline=QCheckBox(ui('Границы CORE'));self.core_outline.setChecked(True);row.addWidget(self.core_outline);self.core_outline.toggled.connect(self.render)
         row.addStretch();self.show_details=QCheckBox(ui('Подробности'));row.addWidget(self.show_details);layout.addLayout(row);row=QHBoxLayout()
-        for w in (QLabel('Source Z'),self.z,QLabel('Y'),self.y,QLabel('X'),self.x,QLabel(ui('Масштаб')),self.zoom,self.fit):row.addWidget(w)
+        for w in (QLabel('Source Z'),self.z,QLabel('Y'),self.y,QLabel('X'),self.x,QLabel(ui('Увеличение') if self.anatomical_review else ui('Масштаб')),self.zoom,self.fit):row.addWidget(w)
         layout.addLayout(row);self.canvases=[]
         for name in ('XY','XZ','YZ'):
             layout.addWidget(QLabel(name+ui(' · физические пропорции')));canvas=SliceCanvas();canvas.setMinimumHeight(70 if name!='XY' else 120);self.canvases.append(canvas);layout.addWidget(canvas,2 if name=='XY' else 1);canvas.selected.connect(lambda x,y,n=name:self.pick(n,x,y));canvas.layerRequested.connect(self.z.stepBy);canvas.zoomRequested.connect(self.zoom.setValue)
@@ -151,6 +194,11 @@ class AnalysisInspector(QDialog):
         self.export_image=QPushButton(ui('Сохранить текущий вид PNG с координатами…'))
         self.export_image.clicked.connect(self.save_image)
         actions.addWidget(self.export_image)
+        if self.anatomical_review:
+            self.attest_button=QPushButton(ui('Подтвердить просмотр этой сцены'));self.attest_button.setObjectName('aqSceneViewed');self.attest_button.clicked.connect(self.attest)
+            actions.addWidget(self.attest_button)
+            from .ui_language import LanguageSelector,application_language
+            self.language=LanguageSelector(application_language());actions.addWidget(self.language)
         actions.addStretch()
         close_button=QPushButton(ui('Закрыть'))
         close_button.setObjectName('analysisInspectorClose')
@@ -161,15 +209,19 @@ class AnalysisInspector(QDialog):
             context=data['selected']['context']
             a=np.array(context['anchor_xyz_um']);p=np.array(g['spacing_zyx_um'])[::-1];origin=np.array(g['origin_xyz_um'])
             x,y,z=map(int,np.floor((a-origin)/p))
-            if scene_review and context.get('occupied_source_z'):
+            if self.scene_review and context.get('occupied_source_z'):
                 z=min(context['occupied_source_z'],key=lambda acquired:(abs(acquired-z),acquired))
                 points=np.argwhere(self.labels[g['context_source_z'].index(z)]==self.selected)
                 if len(points):
                     y,x=map(int,points[np.argmin(np.sum((points-[y,x])**2,axis=1))])
             self.z.setValue(z);self.y.setValue(y);self.x.setValue(x)
         else:
-            initial_z=g['core_source_z'] if scene_review else g['context_source_z']
+            initial_z=g['core_source_z'] if self.scene_review else g['context_source_z']
             self.z.setValue(initial_z[len(initial_z)//2]);self.y.setValue(self.labels.shape[1]//2);self.x.setValue(self.labels.shape[2]//2)
+        if self.anatomical_review and navigation:
+            if navigation.get('source_z') in g['context_source_z']:self.z.setValue(navigation['source_z'])
+            for name,spin in (('x',self.x),('y',self.y)):
+                if type(navigation.get(name)) is int:spin.setValue(navigation[name])
         for w in (self.masks,self.guard,self.tissue,self.qc):w.toggled.connect(self.render)
         self.raw.toggled.connect(self.raw_changed)
         for w in (self.z,self.y,self.x):w.valueChanged.connect(self.render)
@@ -182,8 +234,25 @@ class AnalysisInspector(QDialog):
         if isinstance(QApplication.focusWidget(),(QtWidgets.QLineEdit,QAbstractSpinBox,QtWidgets.QPlainTextEdit)):return
         fn()
     def fit_view(self):self.zoom.setValue(1);[c.fit() for c in self.canvases]
-    def raw_changed(self,*_):self.native_failed.clear();self.native_errors.clear();self.render();self.load_raw()
+    def raw_changed(self,*_):
+        self.native_failed.clear();self.native_errors.clear();self.raw_scene_error=None;self.render();self.load_raw()
+    def position(self):return self.z.value(),self.y.value(),self.x.value()
+    def _scene_ready(self):
+        return self.raw_scene is not None and (self.raw_scene['stack'] is not None or self.raw_scene['position']==self.position())
+    def load_scene_raw(self):
+        if not self.raw.isChecked() or not self.raw.isEnabled() or self._scene_ready() or self.raw_scene_error or self.task and self.task.isRunning():return
+        position=self.position();self.raw_request=position
+        self.task=Task(lambda:anatomical_raw_views(self.data['unit'],self.labels,position),self)
+        self.task.done.connect(self.received_scene_raw);self.task.failed.connect(self.failed_scene_raw);self.task.finished.connect(self.finish_raw);self.task.start()
+    def received_scene_raw(self,v):self.raw_scene=v;self.render()
+    def failed_scene_raw(self,error):self.raw_scene_error=str(error);self.render()
+    def attest(self):
+        if not self.anatomical_review or not self.attest_button.isEnabled():return
+        z,y,x=self.position();self.reviewAttested.emit(dict(source_z=z,x=x,y=y,label_id=self.selected if any(r['id']==self.selected for r in self.rows) else None,
+            raw_display_state='NATIVE_RAW_DISPLAYED' if self.raw_seen else 'MASK_ONLY'))
+        self.close()
     def load_raw(self):
+        if self.anatomical_review:self.load_scene_raw();return
         z=self.z.value()
         if not self.raw.isChecked() or z in self.native_cache or z in self.native_failed or self.task and self.task.isRunning():return
         unit=self.data['unit'];labels=self.labels;self.task=Task(lambda:display_native(unit,labels,z),self)
@@ -195,6 +264,8 @@ class AnalysisInspector(QDialog):
         self.render()
     def finish_raw(self):
         if self.closing:self.close()
+        elif self.anatomical_review:
+            self.render();self.load_scene_raw()
         elif self.raw.isChecked() and self.z.value() not in self.native_cache and self.z.value() not in self.native_failed:self.load_raw()
     def pick(self,plane,x,y):
         zs=self.data['unit']['grid']['context_source_z'];z=zs.index(self.z.value());yy=self.y.value();xx=self.x.value()
@@ -203,10 +274,21 @@ class AnalysisInspector(QDialog):
             if acquired not in zs:return
             y=zs.index(acquired)
         coord=(z,y,x) if plane=='XY' else (y,yy,x) if plane=='XZ' else (y,x,xx)
-        if all(0<=i<n for i,n in zip(coord,self.labels.shape)):self.selected=int(self.labels[coord]);self.render()
+        if all(0<=i<n for i,n in zip(coord,self.labels.shape)):
+            self.selected=int(self.labels[coord])
+            if self.anatomical_review:
+                from PySide6.QtCore import QSignalBlocker
+                with QSignalBlocker(self.z),QSignalBlocker(self.y),QSignalBlocker(self.x):
+                    self.z.setValue(zs[coord[0]]);self.y.setValue(coord[1]);self.x.setValue(coord[2])
+            self.render()
     def render(self,*_):
         z=self.z.value();raw_status=''
-        if self.raw.isChecked() and z in self.native_errors:
+        if self.anatomical_review:
+            if not self.raw.isEnabled():raw_status=ui('Native RAW недоступен; просмотр геометрии масок.')
+            elif self.raw_scene_error:raw_status=ui('Ошибка чтения native RAW; доступны маски.')+' · '+self.raw_scene_error
+            elif self.raw.isChecked() and not self._scene_ready():raw_status=ui('Загружается native RAW для трёх ортогональных плоскостей…')
+            elif self.raw.isChecked() and self._scene_ready():raw_status=ui('RAW-слои доступны: {0} из {1}. Масштаб яркости един для сцены.',len(self.raw_scene['available']),self.labels.shape[0])
+        elif self.raw.isChecked() and z in self.native_errors:
             raw_status=ui('Native RAW недоступен · ')+self.native_errors[z]
             if self.scene_review:
                 raw_status+=ui(' · показаны контуры') if self.masks.isChecked() else ui(' · контуры скрыты')
@@ -218,21 +300,36 @@ class AnalysisInspector(QDialog):
             raw_status=ui('К этой сцене не привязан native RAW.')
         self.raw_status.setText(raw_status)
         g=self.data['unit']['grid'];zs=g['context_source_z'];z=zs.index(self.z.value());y=self.y.value();x=self.x.value();pitch=g['spacing_zyx_um'];xz,gaps=physical_section(self.labels,zs,1,y);yz,_=physical_section(self.labels,zs,2,x);planes=[self.labels[z],xz,yz];spacings=[pitch[1:],(pitch[0],pitch[2]),(pitch[0],pitch[1])];frame=self.data['result']['guard'].get('frame');origin=np.array(g['origin_xyz_um']);lo=np.array(frame['lower_xyz_um']) if frame else None;hi=np.array(frame['upper_xyz_um']) if frame else None
+        raw_planes=None
+        if self.anatomical_review and self.raw.isChecked() and self._scene_ready():
+            scene=self.raw_scene;stack=scene['stack']
+            if stack is not None:raw_planes=(stack[z],physical_section(stack,zs,1,y)[0],physical_section(stack,zs,2,x)[0])
+            else:raw_planes=scene['sections']
+            if np.isfinite(raw_planes[0]).any():self.raw_seen=True
+        support_planes=None
+        if self.anatomical_review:
+            support=self.data['support'];support_planes=(support[z],physical_section(support,zs,1,y)[0],physical_section(support,zs,2,x)[0])
+            if self.masks.isChecked():self.mask_seen=True
         for j,(canvas,labels,spacing) in enumerate(zip(self.canvases,planes,spacings)):
             grey=np.full(labels.shape,.12,np.float32)
-            if j==0 and self.raw.isChecked() and self.z.value() in self.native_cache:
+            if raw_planes is not None:
+                low,high=self.raw_scene['scale'];a=raw_planes[j]
+                grey=np.where(np.isfinite(a),np.clip((a-low)/max(high-low,1e-6),0,1),.12)
+            elif j==0 and self.raw.isChecked() and self.z.value() in self.native_cache:
                 a=self.native_cache[self.z.value()];low,high=np.percentile(a,[1,99.8],method='linear');grey=np.clip((a-low)/max(high-low,1e-6),0,1)
             rgb=np.repeat((grey[...,None]*200).astype(np.uint8),3,axis=2)
             if self.tissue.isChecked() and self.data.get('tissue') is not None:
                 tissue=self.data['tissue'];view=tissue[z] if j==0 else physical_section(tissue,zs,1,y)[0] if j==1 else physical_section(tissue,zs,2,x)[0];rgb[view]=(rgb[view]*.75+np.array([70,110,195])*.25).astype(np.uint8)
             if self.masks.isChecked():
-                mask=label_contours(labels) if self.scene_review else labels>0
+                mask=label_contours(labels) if self.scene_review and (not self.anatomical_review or self.contours.isChecked()) else labels>0
                 rgb[mask]=(rgb[mask]*.35+np.array([40,185,120])*.65).astype(np.uint8)
                 if self.qc.isChecked():
                     colors={'BAD':[230,65,70],'UNKNOWN':[140,145,160],'WARN':[220,160,50],'GOOD':[40,185,120]}
                     for r in self.rows:
                         state=r.get('QC',{}).get('state','UNKNOWN');rgb[mask & (labels==r['id'])]=colors[state]
                 if self.selected:rgb[mask & (labels==self.selected)]=[255,194,50]
+            if support_planes is not None:rgb[~support_planes[j].astype(bool)]=[65,45,80]
+            if raw_planes is not None:rgb[~np.isfinite(raw_planes[j]) & (labels==0)]=[65,45,80]
             if j and gaps is not None:rgb[gaps]=[65,45,80]
             image=QImage(np.ascontiguousarray(rgb).data,rgb.shape[1],rgb.shape[0],rgb.shape[1]*3,QImage.Format_RGB888).copy();canvas.set_image(image,labels.shape,spacing);canvas.lines=[]
             if frame and self.guard.isChecked():
@@ -241,9 +338,12 @@ class AnalysisInspector(QDialog):
             if j and self.scene_review and self.core_outline.isChecked():
                 low,high=g['core_source_z'][0]-zs[0]-.5,g['core_source_z'][-1]-zs[0]+.5
                 canvas.lines.extend([((-.5,b),(labels.shape[1]-.5,b),'#8bd5ff') for b in (low,high)])
+            if self.anatomical_review:
+                cx,cy=(x,y) if j==0 else (x,zs[z]-zs[0]) if j==1 else (y,zs[z]-zs[0])
+                canvas.lines.extend([((cx,-.5),(cx,labels.shape[0]-.5),'#d7c1ff'),((-.5,cy),(labels.shape[1]-.5,cy),'#d7c1ff')])
             canvas.update()
         chosen=next((r for r in self.rows if r['id']==self.selected),None)
-        description='ID '+str(self.selected) if self.selected else ui('Обзор сцены')
+        description='ID '+str(self.selected) if self.selected else (ui('Отдельная сцена') if self.anatomical_review else ui('Обзор сцены'))
         if chosen:
             description+=' · '+(ui('полный в наблюдаемом контексте') if chosen['observed_complete'] else ui('наблюдаемый фрагмент'))
             if chosen.get('guard'):description+=' · guard '+str(chosen['guard']['category'])
@@ -258,10 +358,16 @@ class AnalysisInspector(QDialog):
             scope='CORE' if self.z.value() in g['core_source_z'] else ui('CONTEXT вне CORE')
             self.description.setText(self.description.text()+ui(' · {0} · CORE Z {1}–{2}', (scope), (g['core_source_z'][0]), (g['core_source_z'][-1])))
         self.details.setPlainText(json.dumps(chosen or {},ensure_ascii=False,indent=2,sort_keys=True))
-        if self.raw.isChecked() and self.z.value() not in self.native_cache:self.load_raw()
+        if self.anatomical_review:
+            ready=self.mask_seen and (not self.raw.isEnabled() or self.raw_seen or bool(self.raw_scene_error))
+            self.attest_button.setEnabled(ready)
+            self.attest_button.setToolTip(ui('Подтвердите показ масок; доступный RAW также должен быть просмотрен.') if not ready else ui('Просмотр не подтверждает анатомическую принадлежность.'))
+            self.load_scene_raw()
+        elif self.raw.isChecked() and self.z.value() not in self.native_cache:self.load_raw()
     def closeEvent(self,event):
         if self.task and self.task.isRunning():self.closing=True;event.ignore();return
         event.accept()
+        if self.anatomical_review:super().reject()
     def reject(self):
         if self.task and self.task.isRunning():self.closing=True;return
         super().reject()

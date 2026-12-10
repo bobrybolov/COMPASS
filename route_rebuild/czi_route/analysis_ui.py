@@ -68,7 +68,10 @@ class AnalysisPage(QWidget):
         layout.addLayout(row);row=QHBoxLayout()
         for w in (self.compare,self.derive,self.pause,self.resume,self.cancel,self.rebuild_report,self.report):row.addWidget(w)
         layout.addLayout(row);review_row=QHBoxLayout();self.review_notice=QLabel();self.review_notice.setWordWrap(True)
-        review_row.addWidget(self.new_cohort);review_row.addWidget(self.review_notice,1)
+        self.new_cohort.setToolTip(ui('Технический QC AF488 · прежний маршрут подтверждения состава.'))
+        self.anatomical_qc=QPushButton(ui('Анатомический QC сцен…'));self.anatomical_qc.setObjectName('open-anatomical-scene-qc')
+        self.anatomical_qc.clicked.connect(lambda:self.guard(self.open_anatomical_qc))
+        review_row.addWidget(self.new_cohort);review_row.addWidget(self.anatomical_qc);review_row.addWidget(self.review_notice,1)
         self.dataset=QPushButton(ui('Сводка датасета…'));self.dataset.setObjectName('open-dataset-summary')
         self.dataset.clicked.connect(lambda:self.guard(self.open_dataset));review_row.addWidget(self.dataset)
         inputs=QPushButton(ui('Исходные снимки и измерения…'))
@@ -410,6 +413,19 @@ class AnalysisPage(QWidget):
         root=self.root;cohort=self.cohorts.currentData();workspace=SelectionWorkspace(self.workspace)
         self.progress.setText(ui('Готовится новая версия ALL / выбранная выборка; численные единицы переиспользуются после проверки, классификаторы закреплены.'))
         self.root=None;self.task=SelectionTask(workspace,root,self,cohort=cohort);self.connect_analysis_task();self.task.start();self.update_buttons()
+    def open_anatomical_qc(self):
+        require(self.root is not None,'ANALYSIS_SOURCE',ui('Сначала откройте адресованный запуск Analysis.'))
+        if self.busy():return
+        from .analysis_anatomical_review_ui import AnatomicalSceneQCDialog
+        self.reviewing_scenes=True;self.pending_query=False
+        if self.querying() and getattr(self,'query_cancel',None):self.query_cancel.set()
+        dialog=AnatomicalSceneQCDialog(self.root,self,preferred_cohort=self.cohorts.currentData(),actor=getattr(self,'review_actor',None),project_label=getattr(self,'project_analysis_title',None))
+        self.dialogs.append(dialog)
+        try:dialog.exec()
+        finally:
+            self.dialogs.remove(dialog);dialog.deleteLater();self.reviewing_scenes=False
+            if not self.closing:QTimer.singleShot(0,self.refresh_query)
+
     def cohort_dialog(self):
         require(self.root and self.workspace,'ANALYSIS_SOURCE',ui('Сначала подготовьте QC сцен или откройте сохранённый анализ.'))
         if self.busy():return
@@ -537,6 +553,7 @@ class AnalysisPage(QWidget):
         if busy and isinstance(self.task,SelectionTask) and not self.task.created:
             self.pause.setEnabled(True);self.cancel.setEnabled(True)
         for w in (self.ram,self.swap,self.disk,self.minutes,self.export_budget):w.setEnabled(not busy)
+        self.anatomical_qc.setEnabled(root and not busy)
         self.derive.setEnabled(root and not busy and not qc_pending)
         self.rebuild_report.setEnabled(root and not busy and not qc_pending);self.compare.setEnabled(root and not busy)
         if root and (self.root/'latest-report.json').exists():

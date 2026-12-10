@@ -52674,5 +52674,1093 @@ SHA-256: {3}</translation>
             <source>Якорь вышел за физическую сетку.</source>
             <translation>The anchor lies outside the physical grid.</translation>
         </message>
+        <message>
+            <source>
+Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходные Z, физический масштаб. M — маски, [ / ] — Z, F — вписать.</source>
+            <translation>
+Native RAW and masks of a single scene in XY/XZ/YZ. Acquired Z and physical scale. M — masks, [ / ] — Z, F — fit.</translation>
+        </message>
+        <message>
+            <source>
+Несовместимые модели, маршруты или шаги Z: выберите другой выпуск.</source>
+            <translation>
+Incompatible models, routes or Z spacing: select a different release.</translation>
+        </message>
+        <message>
+            <source>1 · Источники и профиль</source>
+            <translation>1 · Sources and profile</translation>
+        </message>
+        <message>
+            <source>2 · Просмотр сцен</source>
+            <translation>2 · Scene review</translation>
+        </message>
+        <message>
+            <source>3 · Состав и подтверждение</source>
+            <translation>3 · Selection and confirmation</translation>
+        </message>
+        <message>
+            <source>COMPASS · Анатомический QC сцен</source>
+            <translation>COMPASS · Anatomical scene QC</translation>
+        </message>
+        <message>
+            <source>CORE-якори</source>
+            <translation>CORE anchors</translation>
+        </message>
+        <message>
+            <source>G: число полных CORE-объектов с достаточным объёмом и числом занятых приобретённых Z. S и F: доли среди полных объектов; C: native RAW относительно локального фона. Порог TH для другого канала не квалифицирован. CHECK не используется.</source>
+            <translation>G: complete CORE objects with sufficient volume and occupied acquired Z planes. S and F: fractions among complete objects; C: native RAW relative to local background. The TH threshold is not qualified for another channel. CHECK is not used.</translation>
+        </message>
+        <message>
+            <source>ID, пересекающие CORE</source>
+            <translation>IDs intersecting CORE</translation>
+        </message>
+        <message>
+            <source>Native RAW недоступен; просмотр геометрии масок.</source>
+            <translation>Native RAW is unavailable; reviewing mask geometry.</translation>
+        </message>
+        <message>
+            <source>RAW-слои доступны: {0} из {1}. Масштаб яркости един для сцены.</source>
+            <translation>RAW planes available: {0} of {1}. One intensity scale is used for the scene.</translation>
+        </message>
+        <message>
+            <source>TRAIN имеет другой приобретённый Z-шаг.</source>
+            <translation>TRAIN has a different acquired Z spacing.</translation>
+        </message>
+        <message>
+            <source>TRAIN относится к другому проекту.</source>
+            <translation>TRAIN belongs to a different project.</translation>
+        </message>
+        <message>
+            <source>TRAIN-основание не приложено.</source>
+            <translation>No TRAIN evidence attached.</translation>
+        </message>
+        <message>
+            <source>TRAIN: {0} полных из {1} ID; Q10/медиана/Q90 = {2} / {3} / {4} мкм³; C {5}/{6}; занятые Z: {7}.</source>
+            <translation>TRAIN: {0} complete of {1} IDs; Q10/median/Q90 = {2} / {3} / {4} µm³; C {5}/{6}; occupied Z: {7}.</translation>
+        </message>
+        <message>
+            <source>Анатомический QC · отдельная сцена</source>
+            <translation>Anatomical QC · single scene</translation>
+        </message>
+        <message>
+            <source>Анатомический QC сцен…</source>
+            <translation>Anatomical scene QC…</translation>
+        </message>
+        <message>
+            <source>Анатомия не подтверждена</source>
+            <translation>Anatomy unverified</translation>
+        </message>
+        <message>
+            <source>Без TRAIN</source>
+            <translation>No TRAIN</translation>
+        </message>
+        <message>
+            <source>Ближайший ID</source>
+            <translation>Nearest ID</translation>
+        </message>
+        <message>
+            <source>В исходном составе отсутствуют ожидаемые сцены.</source>
+            <translation>The baseline selection is missing expected scenes.</translation>
+        </message>
+        <message>
+            <source>В этом фильтре нет сцен.</source>
+            <translation>There are no scenes in this filter.</translation>
+        </message>
+        <message>
+            <source>Валидная пустая CORE-маска</source>
+            <translation>Valid empty CORE mask</translation>
+        </message>
+        <message>
+            <source>Валидный native C, K</source>
+            <translation>Valid native C, K</translation>
+        </message>
+        <message>
+            <source>Вариант масок</source>
+            <translation>Mask variant</translation>
+        </message>
+        <message>
+            <source>Вероятная фрагментация</source>
+            <translation>Probable fragmentation</translation>
+        </message>
+        <message>
+            <source>Вероятно вне целевой зоны по RAW и маскам</source>
+            <translation>Probably outside the target region based on RAW and masks</translation>
+        </message>
+        <message>
+            <source>Весь срез исключён</source>
+            <translation>Entire section excluded</translation>
+        </message>
+        <message>
+            <source>Восстановите повреждённые или отсутствующие входы перед подтверждением.</source>
+            <translation>Repair damaged or missing inputs before confirmation.</translation>
+        </message>
+        <message>
+            <source>Все доступные обязательные сцены решены.</source>
+            <translation>All available required scenes have been resolved.</translation>
+        </message>
+        <message>
+            <source>Все поля исключены. Подтвердить пустой состав? Объём MARIA в этом случае не создаётся.</source>
+            <translation>All fields are excluded. Confirm an empty selection? MARIA will not create a volume in this case.</translation>
+        </message>
+        <message>
+            <source>Всего полей</source>
+            <translation>Total fields</translation>
+        </message>
+        <message>
+            <source>Выберите выпуск, канал и исходный состав.</source>
+            <translation>Select the release, channel and baseline selection.</translation>
+        </message>
+        <message>
+            <source>Выберите закреплённый исходный состав.</source>
+            <translation>Select a pinned baseline selection.</translation>
+        </message>
+        <message>
+            <source>Выберите исходный ID объекта.</source>
+            <translation>Select the original object ID.</translation>
+        </message>
+        <message>
+            <source>Выберите причину исключения</source>
+            <translation>Select an exclusion reason</translation>
+        </message>
+        <message>
+            <source>Выберите совместимый выпуск масок.</source>
+            <translation>Select a compatible mask release.</translation>
+        </message>
+        <message>
+            <source>Выберите только TRAIN данного проекта и канала.</source>
+            <translation>Select only TRAIN references from this project and channel.</translation>
+        </message>
+        <message>
+            <source>Выбранная плотность, мм⁻³</source>
+            <translation>Selected density, mm⁻³</translation>
+        </message>
+        <message>
+            <source>Выбранные маски не получены</source>
+            <translation>Selected masks not returned</translation>
+        </message>
+        <message>
+            <source>Выбранные маски относятся к разным группам анализа.</source>
+            <translation>The selected masks belong to different analysis groups.</translation>
+        </message>
+        <message>
+            <source>Выбранный</source>
+            <translation>Selected</translation>
+        </message>
+        <message>
+            <source>Выбранный N</source>
+            <translation>Selected N</translation>
+        </message>
+        <message>
+            <source>Выбранный V, мкм³</source>
+            <translation>Selected V, µm³</translation>
+        </message>
+        <message>
+            <source>Выбранный состав</source>
+            <translation>Selected roster</translation>
+        </message>
+        <message>
+            <source>Выбрать закреплённые TRAIN…</source>
+            <translation>Select pinned TRAIN references…</translation>
+        </message>
+        <message>
+            <source>Геометрическая опора G</source>
+            <translation>Geometric support G</translation>
+        </message>
+        <message>
+            <source>Группа сравнения: </source>
+            <translation>Comparison group: </translation>
+        </message>
+        <message>
+            <source>Группировка неизвестна</source>
+            <translation>Grouping unknown</translation>
+        </message>
+        <message>
+            <source>Групповое решение доступно только для индивидуально просмотренных полей.</source>
+            <translation>Group decisions are only available for individually viewed fields.</translation>
+        </message>
+        <message>
+            <source>Диагностика сцен</source>
+            <translation>Scene diagnostics</translation>
+        </message>
+        <message>
+            <source>Диагностическая выборка целых сцен · действует на все каналы. Не заменяет технический QC AF488, маски или утверждённый отчёт. ANATOMY_UNVERIFIED.</source>
+            <translation>Diagnostic selection of whole scenes · applies to all channels. Does not replace technical AF488 QC, masks or the approved report. ANATOMY_UNVERIFIED.</translation>
+        </message>
+        <message>
+            <source>Диапазон RAW P95−P10</source>
+            <translation>RAW range P95−P10</translation>
+        </message>
+        <message>
+            <source>Для этого объекта нет зарегистрированного соседнего фрагмента.</source>
+            <translation>No registered neighboring fragment for this object.</translation>
+        </message>
+        <message>
+            <source>Добавить ручную отметку</source>
+            <translation>Add manual review flag</translation>
+        </message>
+        <message>
+            <source>Доказательства выбранной сцены доступны.</source>
+            <translation>Evidence for the selected scene is available.</translation>
+        </message>
+        <message>
+            <source>Доказательство другой сцены.</source>
+            <translation>Evidence belongs to another scene.</translation>
+        </message>
+        <message>
+            <source>Другое обоснованное исключение</source>
+            <translation>Other justified exclusion</translation>
+        </message>
+        <message>
+            <source>Загружается native RAW для трёх ортогональных плоскостей…</source>
+            <translation>Loading native RAW for three orthogonal planes…</translation>
+        </message>
+        <message>
+            <source>Загрузить профиль</source>
+            <translation>Load profile</translation>
+        </message>
+        <message>
+            <source>Закрепить отдельную выборку для всех каналов? Старый технический QC и отчёт останутся неизменными.</source>
+            <translation>Pin a separate selection for all channels? The existing technical QC and report will remain unchanged.</translation>
+        </message>
+        <message>
+            <source>Закреплённые TRAIN объёмные GT</source>
+            <translation>Pinned TRAIN volumetric GT</translation>
+        </message>
+        <message>
+            <source>Закреплённый профиль · </source>
+            <translation>Pinned profile · </translation>
+        </message>
+        <message>
+            <source>Занятость U</source>
+            <translation>Occupancy U</translation>
+        </message>
+        <message>
+            <source>Занятость U / опора G</source>
+            <translation>Occupancy U / support G</translation>
+        </message>
+        <message>
+            <source>Запросить исключение из геометрии MARIA</source>
+            <translation>Request exclusion from MARIA geometry</translation>
+        </message>
+        <message>
+            <source>Зелёный — сохранённые сцены, оранжевый — исключения, серый — нерешённые. Плотность = 10⁹ × сумма CORE-якорей / сумма наблюдаемого CORE, мкм³. Отсутствующие данные не равны нулю.</source>
+            <translation>Green — retained scenes, orange — exclusions, gray — unresolved. Density = 10⁹ × sum of CORE anchors / sum of observed CORE in µm³. Missing data are not zero.</translation>
+        </message>
+        <message>
+            <source>Изменена привязка исходного отчёта.</source>
+            <translation>The baseline report binding has changed.</translation>
+        </message>
+        <message>
+            <source>Изменение геометрии запрашивается только для исключения.</source>
+            <translation>A geometry change can only be requested for an exclusion.</translation>
+        </message>
+        <message>
+            <source>Изменены решения, состав или численная сводка редакции.</source>
+            <translation>The revision's decisions, roster or numerical summary have changed.</translation>
+        </message>
+        <message>
+            <source>Изменилась группа исходного выпуска.</source>
+            <translation>The source release group has changed.</translation>
+        </message>
+        <message>
+            <source>Изменились поканальные измерения или их доступность.</source>
+            <translation>Channel measurements or their availability have changed.</translation>
+        </message>
+        <message>
+            <source>Изменился исходный адрес поканальной сводки.</source>
+            <translation>The source address of the channel summary has changed.</translation>
+        </message>
+        <message>
+            <source>Изменён закреплённый черновик.</source>
+            <translation>The pinned draft has changed.</translation>
+        </message>
+        <message>
+            <source>Изменён исходный отчёт Analysis.</source>
+            <translation>The baseline Analysis report has changed.</translation>
+        </message>
+        <message>
+            <source>Изменён исходный состав Analysis.</source>
+            <translation>The baseline Analysis selection has changed.</translation>
+        </message>
+        <message>
+            <source>Индивидуальный просмотр: </source>
+            <translation>Individual review: </translation>
+        </message>
+        <message>
+            <source>Инженерная проверка</source>
+            <translation>Engineering review</translation>
+        </message>
+        <message>
+            <source>Исключение требует индивидуального просмотра, автора и причины.</source>
+            <translation>Exclusion requires individual viewing, an author and a reason.</translation>
+        </message>
+        <message>
+            <source>Исключено новым QC</source>
+            <translation>Excluded by new QC</translation>
+        </message>
+        <message>
+            <source>Исключить целую сцену</source>
+            <translation>Exclude whole scene</translation>
+        </message>
+        <message>
+            <source>Исследовательское ранжирование внутри проекта</source>
+            <translation>Exploratory ranking within the project</translation>
+        </message>
+        <message>
+            <source>Историческая редакция, только чтение: </source>
+            <translation>Historical revision, read only: </translation>
+        </message>
+        <message>
+            <source>Источник просмотра отличается от доказательства.</source>
+            <translation>The inspection source differs from the evidence.</translation>
+        </message>
+        <message>
+            <source>Истёк лимит диагностики; завершённые поля сохранены.</source>
+            <translation>The diagnostic time limit expired; completed fields are saved.</translation>
+        </message>
+        <message>
+            <source>Исходная плотность, мм⁻³</source>
+            <translation>Baseline density, mm⁻³</translation>
+        </message>
+        <message>
+            <source>Исходная редакция изменилась. Подготовьте новую очередь.</source>
+            <translation>The source revision has changed. Prepare a new queue.</translation>
+        </message>
+        <message>
+            <source>Исходно исключена</source>
+            <translation>Excluded by baseline</translation>
+        </message>
+        <message>
+            <source>Исходные технические решения изменились.</source>
+            <translation>The original technical decisions have changed.</translation>
+        </message>
+        <message>
+            <source>Исходный</source>
+            <translation>Baseline</translation>
+        </message>
+        <message>
+            <source>Исходный / выбранный</source>
+            <translation>Baseline / selected</translation>
+        </message>
+        <message>
+            <source>Исходный N</source>
+            <translation>Baseline N</translation>
+        </message>
+        <message>
+            <source>Исходный V, мкм³</source>
+            <translation>Baseline V, µm³</translation>
+        </message>
+        <message>
+            <source>Исходный отчёт ещё не сформирован; передача в MARIA требует AQ03.</source>
+            <translation>The baseline report has not yet been generated; MARIA transfer requires AQ03.</translation>
+        </message>
+        <message>
+            <source>Исходный отчёт закреплён: </source>
+            <translation>Baseline report pinned: </translation>
+        </message>
+        <message>
+            <source>Исходный состав</source>
+            <translation>Baseline selection</translation>
+        </message>
+        <message>
+            <source>Исходный состав B</source>
+            <translation>Baseline selection B</translation>
+        </message>
+        <message>
+            <source>Исходный состав не входит в список сцен.</source>
+            <translation>The baseline selection is outside the scene roster.</translation>
+        </message>
+        <message>
+            <source>Исходный состав не согласован с решениями.</source>
+            <translation>The baseline roster does not match its decisions.</translation>
+        </message>
+        <message>
+            <source>Исходный состав: {0}; кандидаты: {1}; выбранный состав: {2}; новых исключений: {3}; нерешённых: {4}; ошибок входа: {5}.</source>
+            <translation>Baseline: {0}; candidates: {1}; selected: {2}; new exclusions: {3}; unresolved: {4}; input errors: {5}.</translation>
+        </message>
+        <message>
+            <source>К соседнему фрагменту</source>
+            <translation>Go to neighboring fragment</translation>
+        </message>
+        <message>
+            <source>Канал отсутствует</source>
+            <translation>Channel missing</translation>
+        </message>
+        <message>
+            <source>Контраст и охват</source>
+            <translation>Contrast and coverage</translation>
+        </message>
+        <message>
+            <source>Короткие / скученные маски</source>
+            <translation>Short / crowded masks</translation>
+        </message>
+        <message>
+            <source>Короткие и мелкие S</source>
+            <translation>Short and small S</translation>
+        </message>
+        <message>
+            <source>Максимум геометрически опорных объектов</source>
+            <translation>Maximum geometrically supported objects</translation>
+        </message>
+        <message>
+            <source>Мало CORE-якорей</source>
+            <translation>Few CORE anchors</translation>
+        </message>
+        <message>
+            <source>Манифесты JSON (*.json)</source>
+            <translation>JSON manifests (*.json)</translation>
+        </message>
+        <message>
+            <source>Маски или опора просмотра изменились.</source>
+            <translation>Inspection masks or support have changed.</translation>
+        </message>
+        <message>
+            <source>Маски этой сцены недоступны для просмотра.</source>
+            <translation>Masks of this scene are unavailable for viewing.</translation>
+        </message>
+        <message>
+            <source>Медиана C</source>
+            <translation>Median C</translation>
+        </message>
+        <message>
+            <source>Медиана native q_net</source>
+            <translation>Median native q_net</translation>
+        </message>
+        <message>
+            <source>Медиана native q_raw</source>
+            <translation>Median native q_raw</translation>
+        </message>
+        <message>
+            <source>Менее 20 сопоставимых сцен</source>
+            <translation>Fewer than 20 comparable scenes</translation>
+        </message>
+        <message>
+            <source>Минимальная доля коротких и мелких</source>
+            <translation>Minimum fraction of short and small objects</translation>
+        </message>
+        <message>
+            <source>Минимальная доля скученных фрагментов</source>
+            <translation>Minimum crowded fragment fraction</translation>
+        </message>
+        <message>
+            <source>Минимальная доля слабого контраста</source>
+            <translation>Minimum weak contrast fraction</translation>
+        </message>
+        <message>
+            <source>Минимальный объём, мкм³</source>
+            <translation>Minimum volume, µm³</translation>
+        </message>
+        <message>
+            <source>Минимальный охват полных объектов</source>
+            <translation>Minimum coverage of complete objects</translation>
+        </message>
+        <message>
+            <source>Минимум CORE-якорей</source>
+            <translation>Minimum CORE anchors</translation>
+        </message>
+        <message>
+            <source>Минимум валидных C</source>
+            <translation>Minimum valid C</translation>
+        </message>
+        <message>
+            <source>Минимум приобретённых Z-слоёв</source>
+            <translation>Minimum acquired Z planes</translation>
+        </message>
+        <message>
+            <source>Наблюдаемый CORE, мкм³</source>
+            <translation>Observed CORE, µm³</translation>
+        </message>
+        <message>
+            <source>Нарушен закреплённый исходный состав.</source>
+            <translation>The pinned baseline selection is invalid.</translation>
+        </message>
+        <message>
+            <source>Не просмотрена · сохранена</source>
+            <translation>Not viewed · retained</translation>
+        </message>
+        <message>
+            <source>Неверная авторская отметка решения.</source>
+            <translation>Invalid decision author or timestamp.</translation>
+        </message>
+        <message>
+            <source>Неверная сохранённая позиция просмотра.</source>
+            <translation>Invalid saved viewing position.</translation>
+        </message>
+        <message>
+            <source>Неверный адрес черновика.</source>
+            <translation>Invalid draft address.</translation>
+        </message>
+        <message>
+            <source>Неверный исходный ID объекта.</source>
+            <translation>Invalid original object ID.</translation>
+        </message>
+        <message>
+            <source>Неверный статус нерешённой сцены.</source>
+            <translation>Invalid unresolved scene status.</translation>
+        </message>
+        <message>
+            <source>Неверный числитель, знаменатель или статус сводки.</source>
+            <translation>Invalid numerator, denominator or summary status.</translation>
+        </message>
+        <message>
+            <source>Недостаточная представленность целевого канала</source>
+            <translation>Insufficient target-channel representation</translation>
+        </message>
+        <message>
+            <source>Недостаточный охват измеренного контраста</source>
+            <translation>Insufficient measured contrast coverage</translation>
+        </message>
+        <message>
+            <source>Неизвестный статус исходного отчёта.</source>
+            <translation>Unknown baseline report status.</translation>
+        </message>
+        <message>
+            <source>Некорректное решение или чужое доказательство сцены.</source>
+            <translation>Invalid decision or evidence from another scene.</translation>
+        </message>
+        <message>
+            <source>Нельзя объединять разные поканальные выпуски.</source>
+            <translation>Different channel releases must not be pooled.</translation>
+        </message>
+        <message>
+            <source>Неоднозначный выпуск канала</source>
+            <translation>Ambiguous channel release</translation>
+        </message>
+        <message>
+            <source>Неполное покрытие канала</source>
+            <translation>Incomplete channel coverage</translation>
+        </message>
+        <message>
+            <source>Неполный поканальный состав сводки.</source>
+            <translation>Incomplete channel roster in the summary.</translation>
+        </message>
+        <message>
+            <source>Нерешённые</source>
+            <translation>Unresolved</translation>
+        </message>
+        <message>
+            <source>Нерешённые сцены</source>
+            <translation>Unresolved scenes</translation>
+        </message>
+        <message>
+            <source>Несколько оснований</source>
+            <translation>Multiple reasons</translation>
+        </message>
+        <message>
+            <source>Несохранённый черновик</source>
+            <translation>Unsaved draft</translation>
+        </message>
+        <message>
+            <source>Нет валидного native контраста</source>
+            <translation>No valid native contrast</translation>
+        </message>
+        <message>
+            <source>Нет доступных пар</source>
+            <translation>No available pairs</translation>
+        </message>
+        <message>
+            <source>Нет доступных приобретённых RAW-слоёв.</source>
+            <translation>No acquired RAW planes are available.</translation>
+        </message>
+        <message>
+            <source>Нет полных CORE-объектов</source>
+            <translation>No complete CORE objects</translation>
+        </message>
+        <message>
+            <source>Нет совместимого канала в выпуске</source>
+            <translation>No compatible channel in the release</translation>
+        </message>
+        <message>
+            <source>Новый исследовательский профиль</source>
+            <translation>New exploratory profile</translation>
+        </message>
+        <message>
+            <source>Новый черновик из подтверждённой редакции</source>
+            <translation>New draft from a confirmed revision</translation>
+        </message>
+        <message>
+            <source>Нужен адресованный рабочий запуск Analysis.</source>
+            <translation>An addressed Analysis run is required.</translation>
+        </message>
+        <message>
+            <source>Нужен полный или подтверждённый технический состав.</source>
+            <translation>A complete or confirmed technical selection is required.</translation>
+        </message>
+        <message>
+            <source>Обоснование геометрии при техническом дефекте</source>
+            <translation>Geometry justification for technical defect</translation>
+        </message>
+        <message>
+            <source>Обоснуйте запрос изменения геометрии при техническом дефекте.</source>
+            <translation>Justify the geometry-change request for a technical defect.</translation>
+        </message>
+        <message>
+            <source>Объект не найден в выбранной маске.</source>
+            <translation>Object not found in the selected mask.</translation>
+        </message>
+        <message>
+            <source>Объём масок в CORE, мкм³</source>
+            <translation>Mask volume in CORE, µm³</translation>
+        </message>
+        <message>
+            <source>Ожидается безопасная точка…</source>
+            <translation>Waiting for a safe stopping point…</translation>
+        </message>
+        <message>
+            <source>Оставление кандидата требует индивидуального просмотра.</source>
+            <translation>Keeping a candidate requires individual viewing.</translation>
+        </message>
+        <message>
+            <source>Открыть RAW и маски сцены…</source>
+            <translation>Open scene RAW and masks…</translation>
+        </message>
+        <message>
+            <source>Открыть сохранённую редакцию</source>
+            <translation>Open saved revision</translation>
+        </message>
+        <message>
+            <source>Отметка просмотра не связана с принятыми масками и опорой.</source>
+            <translation>The viewing attestation is not bound to accepted masks and support.</translation>
+        </message>
+        <message>
+            <source>Отметка просмотра относится к другим данным.</source>
+            <translation>The viewing attestation belongs to different data.</translation>
+        </message>
+        <message>
+            <source>Отчёт относится к другой исходной выборке.</source>
+            <translation>The report belongs to a different baseline selection.</translation>
+        </message>
+        <message>
+            <source>Охват B</source>
+            <translation>Coverage B</translation>
+        </message>
+        <message>
+            <source>Охват всех якорей</source>
+            <translation>Coverage of all anchors</translation>
+        </message>
+        <message>
+            <source>Охват выбранного</source>
+            <translation>Coverage of selected scenes</translation>
+        </message>
+        <message>
+            <source>Охват полных объектов</source>
+            <translation>Coverage of complete objects</translation>
+        </message>
+        <message>
+            <source>Ошибка чтения native RAW; доступны маски.</source>
+            <translation>Native RAW read error; masks remain available.</translation>
+        </message>
+        <message>
+            <source>Пауза подготовки</source>
+            <translation>Pause preparation</translation>
+        </message>
+        <message>
+            <source>Плотность якорей, мм⁻³</source>
+            <translation>Anchor density, mm⁻³</translation>
+        </message>
+        <message>
+            <source>Подготовить очередь</source>
+            <translation>Prepare queue</translation>
+        </message>
+        <message>
+            <source>Подготовка приостановлена; завершённые доказательства сохранены.</source>
+            <translation>Preparation paused; completed evidence is saved.</translation>
+        </message>
+        <message>
+            <source>Подтвердите показ масок; доступный RAW также должен быть просмотрен.</source>
+            <translation>Confirm that masks and any available RAW have been viewed.</translation>
+        </message>
+        <message>
+            <source>Подтвердите полностью пустую выборку отдельно.</source>
+            <translation>Confirm a completely empty selection separately.</translation>
+        </message>
+        <message>
+            <source>Подтвердите полный набор порогов для выбранного Z-шага.</source>
+            <translation>Confirm all thresholds for the selected Z spacing.</translation>
+        </message>
+        <message>
+            <source>Подтвердить групповое решение</source>
+            <translation>Confirm group decision</translation>
+        </message>
+        <message>
+            <source>Подтвердить просмотр этой сцены</source>
+            <translation>Confirm viewing of this scene</translation>
+        </message>
+        <message>
+            <source>Подтвердить редакцию</source>
+            <translation>Confirm revision</translation>
+        </message>
+        <message>
+            <source>Подтверждено оператором</source>
+            <translation>Confirmed by operator</translation>
+        </message>
+        <message>
+            <source>Подтверждённая анатомическая редакция сохранена.</source>
+            <translation>Confirmed anatomical revision saved.</translation>
+        </message>
+        <message>
+            <source>Подтверждённые исключения</source>
+            <translation>Confirmed exclusions</translation>
+        </message>
+        <message>
+            <source>Подтверждённый технический состав</source>
+            <translation>Confirmed technical selection</translation>
+        </message>
+        <message>
+            <source>Поканальная сводка</source>
+            <translation>Channel accounting</translation>
+        </message>
+        <message>
+            <source>Поколение масок</source>
+            <translation>Mask generation</translation>
+        </message>
+        <message>
+            <source>Полностью пустая выборка</source>
+            <translation>Completely empty selection</translation>
+        </message>
+        <message>
+            <source>Полные CORE-объекты</source>
+            <translation>Complete CORE objects</translation>
+        </message>
+        <message>
+            <source>Полный исходный состав</source>
+            <translation>Full baseline roster</translation>
+        </message>
+        <message>
+            <source>Полный состав содержит исключения.</source>
+            <translation>The full roster contains exclusions.</translation>
+        </message>
+        <message>
+            <source>Порог native контраста C</source>
+            <translation>Native contrast threshold C</translation>
+        </message>
+        <message>
+            <source>Порог нижнего ранга U</source>
+            <translation>Lower U rank threshold</translation>
+        </message>
+        <message>
+            <source>Пороги не закреплены. Предпросмотр не разрешает исключения.</source>
+            <translation>Thresholds are not pinned. Preview does not permit exclusions.</translation>
+        </message>
+        <message>
+            <source>Предложение TRAIN Q10 → порог объёма</source>
+            <translation>TRAIN Q10 proposal → volume threshold</translation>
+        </message>
+        <message>
+            <source>Предпросмотр очереди</source>
+            <translation>Preview queue</translation>
+        </message>
+        <message>
+            <source>Предпросмотр: решения не сохраняются до закрепления профиля и черновика.</source>
+            <translation>Preview: decisions are not saved before the profile and draft are pinned.</translation>
+        </message>
+        <message>
+            <source>Предыдущая редакция не относится к идентичной диагностике.</source>
+            <translation>The previous revision does not belong to identical diagnostics.</translation>
+        </message>
+        <message>
+            <source>Предыдущая редакция относится к другим доказательствам или исходному составу.</source>
+            <translation>The previous revision belongs to different evidence or baseline selection.</translation>
+        </message>
+        <message>
+            <source>Приоритетный канал</source>
+            <translation>Priority channel</translation>
+        </message>
+        <message>
+            <source>Проверяется рабочий запуск…</source>
+            <translation>Checking the Analysis run…</translation>
+        </message>
+        <message>
+            <source>Продолжить без сохранения последних изменений?</source>
+            <translation>Continue without saving the latest changes?</translation>
+        </message>
+        <message>
+            <source>Проект {0} · {1}. Поля: {2}/{3}; native RAW привязан {4}, локально {5}; Z = {6} мкм. Оценка RAM {7} МиБ, диск {8} МиБ.</source>
+            <translation>Project {0} · {1}. Fields: {2}/{3}; native RAW registered {4}, local {5}; Z = {6} µm. Estimated RAM {7} MiB, disk {8} MiB.</translation>
+        </message>
+        <message>
+            <source>Просмотр должен относиться к отдельной сцене и её исходному слою.</source>
+            <translation>Viewing must refer to a single scene and its acquired plane.</translation>
+        </message>
+        <message>
+            <source>Просмотр не подтверждает анатомическую принадлежность.</source>
+            <translation>Viewing does not verify anatomical identity.</translation>
+        </message>
+        <message>
+            <source>Просмотр отдельной сцены подтверждён. Теперь выберите решение.</source>
+            <translation>Individual scene viewing confirmed. Choose a decision now.</translation>
+        </message>
+        <message>
+            <source>Просмотрена · оставить</source>
+            <translation>Viewed · keep</translation>
+        </message>
+        <message>
+            <source>Профиль диагностики · PROVISIONAL</source>
+            <translation>Diagnostic profile · PROVISIONAL</translation>
+        </message>
+        <message>
+            <source>Профиль сохранён; подготовьте очередь.</source>
+            <translation>Profile saved; prepare the queue.</translation>
+        </message>
+        <message>
+            <source>Радиус соседства, мкм</source>
+            <translation>Neighbor radius, µm</translation>
+        </message>
+        <message>
+            <source>Ранг занятости U</source>
+            <translation>Occupancy rank U</translation>
+        </message>
+        <message>
+            <source>Ранжирование</source>
+            <translation>Ranking</translation>
+        </message>
+        <message>
+            <source>Расстояние, мкм</source>
+            <translation>Distance, µm</translation>
+        </message>
+        <message>
+            <source>Редакция не имеет завершённого подтверждения.</source>
+            <translation>The revision has no completed confirmation.</translation>
+        </message>
+        <message>
+            <source>Редакция подтверждена и сохранена.</source>
+            <translation>Revision confirmed and saved.</translation>
+        </message>
+        <message>
+            <source>Редакция: </source>
+            <translation>Revision: </translation>
+        </message>
+        <message>
+            <source>Редкая геометрическая опора</source>
+            <translation>Sparse geometric support</translation>
+        </message>
+        <message>
+            <source>Решения должны охватывать весь исходный список сцен.</source>
+            <translation>Decisions must cover the full original scene roster.</translation>
+        </message>
+        <message>
+            <source>Решения применяются ко всем каналам. Геометрия MARIA только по явному запросу; анатомический допуск отсутствует.</source>
+            <translation>Decisions apply to all channels. MARIA geometry only by explicit request; anatomy is not qualified.</translation>
+        </message>
+        <message>
+            <source>Решите все обязательные и вручную добавленные сцены.</source>
+            <translation>Resolve all required and manually flagged scenes.</translation>
+        </message>
+        <message>
+            <source>Ручная отметка</source>
+            <translation>Manual review flag</translation>
+        </message>
+        <message>
+            <source>Ручные отметки</source>
+            <translation>Manual review flags</translation>
+        </message>
+        <message>
+            <source>Сводка не совпала с исходным доказательством.</source>
+            <translation>The summary does not match the source evidence.</translation>
+        </message>
+        <message>
+            <source>Сводка относится к другой очереди или области.</source>
+            <translation>The summary belongs to a different queue or domain.</translation>
+        </message>
+        <message>
+            <source>Скученные F</source>
+            <translation>Crowded F</translation>
+        </message>
+        <message>
+            <source>Скученные короткие мелкие маски</source>
+            <translation>Crowded short small masks</translation>
+        </message>
+        <message>
+            <source>Слабый native контраст</source>
+            <translation>Weak native contrast</translation>
+        </message>
+        <message>
+            <source>Слабый контраст L</source>
+            <translation>Weak contrast L</translation>
+        </message>
+        <message>
+            <source>Сначала откройте адресованный запуск Analysis.</source>
+            <translation>Open an addressed Analysis run first.</translation>
+        </message>
+        <message>
+            <source>Сначала просмотрите отдельную сцену под указанным автором.</source>
+            <translation>View the individual scene under the specified author first.</translation>
+        </message>
+        <message>
+            <source>Сначала просмотрите отдельную сцену.</source>
+            <translation>View the individual scene first.</translation>
+        </message>
+        <message>
+            <source>Сначала сохраните профиль для этой очереди.</source>
+            <translation>Save the profile for this queue first.</translation>
+        </message>
+        <message>
+            <source>Сопоставимая съёмка и геометрия</source>
+            <translation>Comparable acquisition and geometry</translation>
+        </message>
+        <message>
+            <source>Состав по срезам</source>
+            <translation>Section composition</translation>
+        </message>
+        <message>
+            <source>Сохранить последние решения и позицию просмотра перед закрытием?</source>
+            <translation>Save the latest decisions and viewing position before closing?</translation>
+        </message>
+        <message>
+            <source>Сохранить профиль</source>
+            <translation>Save profile</translation>
+        </message>
+        <message>
+            <source>Сохранённая позиция не относится к исходной сетке сцены.</source>
+            <translation>The saved position does not belong to the source scene grid.</translation>
+        </message>
+        <message>
+            <source>Срез / сторона</source>
+            <translation>Section / side</translation>
+        </message>
+        <message>
+            <source>Сторона</source>
+            <translation>Side</translation>
+        </message>
+        <message>
+            <source>Сцена / источник</source>
+            <translation>Scene / source</translation>
+        </message>
+        <message>
+            <source>Сцена не входит в закреплённую очередь.</source>
+            <translation>Scene is not in the pinned queue.</translation>
+        </message>
+        <message>
+            <source>Съёмка, геометрия и зарегистрированная страта</source>
+            <translation>Acquisition, geometry and registered stratum</translation>
+        </message>
+        <message>
+            <source>Технический QC AF488 · прежний маршрут подтверждения состава.</source>
+            <translation>Technical AF488 QC · original roster confirmation route.</translation>
+        </message>
+        <message>
+            <source>Технический артефакт съёмки</source>
+            <translation>Technical acquisition artifact</translation>
+        </message>
+        <message>
+            <source>Технический дефект сегментации</source>
+            <translation>Technical segmentation defect</translation>
+        </message>
+        <message>
+            <source>Технический состав больше не является действующим.</source>
+            <translation>The technical selection is no longer current.</translation>
+        </message>
+        <message>
+            <source>Технический состав ещё не подтверждён.</source>
+            <translation>The technical selection is not yet confirmed.</translation>
+        </message>
+        <message>
+            <source>Только контуры</source>
+            <translation>Contours only</translation>
+        </message>
+        <message>
+            <source>Укажите автора и решение по сцене.</source>
+            <translation>Specify the author and scene decision.</translation>
+        </message>
+        <message>
+            <source>Укажите автора подтверждения.</source>
+            <translation>Specify the confirming author.</translation>
+        </message>
+        <message>
+            <source>Укажите конкретную причину исключения.</source>
+            <translation>Specify a concrete exclusion reason.</translation>
+        </message>
+        <message>
+            <source>Усечённые CORE-якори</source>
+            <translation>Censored CORE anchors</translation>
+        </message>
+        <message>
+            <source>Частичное покрытие</source>
+            <translation>Partial coverage</translation>
+        </message>
+        <message>
+            <source>Черновик другого запуска.</source>
+            <translation>Draft belongs to a different run.</translation>
+        </message>
+        <message>
+            <source>Черновик изменён другим редактором или уже подтверждён.</source>
+            <translation>The draft has been changed by another editor or already confirmed.</translation>
+        </message>
+        <message>
+            <source>Черновик открыт; просмотрите все обязательные поля.</source>
+            <translation>Draft opened; review all required fields.</translation>
+        </message>
+        <message>
+            <source>Чужая редакция черновика.</source>
+            <translation>Draft revision mismatch.</translation>
+        </message>
+        <message>
+            <source>Чужой адрес черновика.</source>
+            <translation>Draft address mismatch.</translation>
+        </message>
+        <message>
+            <source>Я проверил полный набор порогов для данного приобретённого Z-шага</source>
+            <translation>I have reviewed the complete threshold set for this acquired Z spacing</translation>
+        </message>
+        <message>
+            <source>Якорь без пересечения CORE</source>
+            <translation>Anchor without CORE intersection</translation>
+        </message>
+        <message>
+            <source>ещё не подтверждён</source>
+            <translation>Not yet confirmed</translation>
+        </message>
+        <message>
+            <source>{0} сопоставимых сцен</source>
+            <translation>{0} comparable scenes</translation>
+        </message>
+        <message>
+            <source>Валидный ноль</source>
+            <translation>Valid zero</translation>
+        </message>
+        <message>
+            <source>Диагностика достигла лимита RAM или swap; завершённые поля сохранены.</source>
+            <translation>Diagnostics reached the RAM or swap limit; completed fields are saved.</translation>
+        </message>
+        <message>
+            <source>Недостаточно места для диагностики; завершённые поля сохранены.</source>
+            <translation>Insufficient disk space for diagnostics; completed fields are saved.</translation>
+        </message>
+        <message>
+            <source>Оставить сцену</source>
+            <translation>Keep scene</translation>
+        </message>
+        <message>
+            <source>Очередь анатомического QC</source>
+            <translation>Anatomical review queue</translation>
+        </message>
+        <message>
+            <source>Подтверждённая редакция</source>
+            <translation>Confirmed revision</translation>
+        </message>
+        <message>
+            <source>Ручная отметка требует явного решения; её нельзя снять вместо просмотра.</source>
+            <translation>A manual review flag requires an explicit decision; it cannot be cleared instead of viewing.</translation>
+        </message>
+        <message>
+            <source>Увеличение</source>
+            <translation>Zoom</translation>
+        </message>
+        <message>
+            <source>Исключена из выборки</source>
+            <translation>Excluded from roster</translation>
+        </message>
+        <message>
+            <source>Ожидает решения</source>
+            <translation>Pending</translation>
+        </message>
+        <message>
+            <source>Отдельная сцена</source>
+            <translation>Single scene</translation>
+        </message>
+        <message>
+            <source>Черновик QC</source>
+            <translation>QC draft</translation>
+        </message>
     </context>
 </TS>
