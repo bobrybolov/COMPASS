@@ -110,7 +110,7 @@ def measurement_code(pins):
         'analysis_selection_ui.py','analysis_compare.py','analysis_compare_ui.py','analysis_query.py',
         'analysis_viewer.py','analysis_plan_cache.py','analysis_gui_reads.py','analysis_selection_worker.py','analysis_reuse.py'}
     presentation.update({'analysis_cohorts.py','analysis_scene_review.py','analysis_scene_triage.py','analysis_cluster_stage.py','analysis_maria_package.py','analysis_selection_execute.py'})
-    return {name:sha for name,sha in pins.items() if name not in presentation and not name.startswith(('analysis_report','analysis_dataset','analysis_anatomical_qc'))}
+    return {name:sha for name,sha in pins.items() if name not in presentation and not name.startswith(('analysis_report','analysis_dataset','analysis_anatomical_qc','analysis_anatomical_review'))}
 
 
 def reuse_unit(root,plan,unit,staging,boundary):

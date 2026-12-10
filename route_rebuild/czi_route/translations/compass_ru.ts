@@ -52677,5 +52677,1093 @@ SHA-256: {3}</translation>
             <source>Якорь вышел за физическую сетку.</source>
             <translation>Якорь вышел за физическую сетку.</translation>
         </message>
+        <message>
+            <source>
+Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходные Z, физический масштаб. M — маски, [ / ] — Z, F — вписать.</source>
+            <translation>
+Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходные Z, физический масштаб. M — маски, [ / ] — Z, F — вписать.</translation>
+        </message>
+        <message>
+            <source>
+Несовместимые модели, маршруты или шаги Z: выберите другой выпуск.</source>
+            <translation>
+Несовместимые модели, маршруты или шаги Z: выберите другой выпуск.</translation>
+        </message>
+        <message>
+            <source>1 · Источники и профиль</source>
+            <translation>1 · Источники и профиль</translation>
+        </message>
+        <message>
+            <source>2 · Просмотр сцен</source>
+            <translation>2 · Просмотр сцен</translation>
+        </message>
+        <message>
+            <source>3 · Состав и подтверждение</source>
+            <translation>3 · Состав и подтверждение</translation>
+        </message>
+        <message>
+            <source>COMPASS · Анатомический QC сцен</source>
+            <translation>COMPASS · Анатомический QC сцен</translation>
+        </message>
+        <message>
+            <source>CORE-якори</source>
+            <translation>CORE-якори</translation>
+        </message>
+        <message>
+            <source>G: число полных CORE-объектов с достаточным объёмом и числом занятых приобретённых Z. S и F: доли среди полных объектов; C: native RAW относительно локального фона. Порог TH для другого канала не квалифицирован. CHECK не используется.</source>
+            <translation>G: число полных CORE-объектов с достаточным объёмом и числом занятых приобретённых Z. S и F: доли среди полных объектов; C: native RAW относительно локального фона. Порог TH для другого канала не квалифицирован. CHECK не используется.</translation>
+        </message>
+        <message>
+            <source>ID, пересекающие CORE</source>
+            <translation>ID, пересекающие CORE</translation>
+        </message>
+        <message>
+            <source>Native RAW недоступен; просмотр геометрии масок.</source>
+            <translation>Native RAW недоступен; просмотр геометрии масок.</translation>
+        </message>
+        <message>
+            <source>RAW-слои доступны: {0} из {1}. Масштаб яркости един для сцены.</source>
+            <translation>RAW-слои доступны: {0} из {1}. Масштаб яркости един для сцены.</translation>
+        </message>
+        <message>
+            <source>TRAIN имеет другой приобретённый Z-шаг.</source>
+            <translation>TRAIN имеет другой приобретённый Z-шаг.</translation>
+        </message>
+        <message>
+            <source>TRAIN относится к другому проекту.</source>
+            <translation>TRAIN относится к другому проекту.</translation>
+        </message>
+        <message>
+            <source>TRAIN-основание не приложено.</source>
+            <translation>TRAIN-основание не приложено.</translation>
+        </message>
+        <message>
+            <source>TRAIN: {0} полных из {1} ID; Q10/медиана/Q90 = {2} / {3} / {4} мкм³; C {5}/{6}; занятые Z: {7}.</source>
+            <translation>TRAIN: {0} полных из {1} ID; Q10/медиана/Q90 = {2} / {3} / {4} мкм³; C {5}/{6}; занятые Z: {7}.</translation>
+        </message>
+        <message>
+            <source>Анатомический QC · отдельная сцена</source>
+            <translation>Анатомический QC · отдельная сцена</translation>
+        </message>
+        <message>
+            <source>Анатомический QC сцен…</source>
+            <translation>Анатомический QC сцен…</translation>
+        </message>
+        <message>
+            <source>Анатомия не подтверждена</source>
+            <translation>Анатомия не подтверждена</translation>
+        </message>
+        <message>
+            <source>Без TRAIN</source>
+            <translation>Без TRAIN</translation>
+        </message>
+        <message>
+            <source>Ближайший ID</source>
+            <translation>Ближайший ID</translation>
+        </message>
+        <message>
+            <source>В исходном составе отсутствуют ожидаемые сцены.</source>
+            <translation>В исходном составе отсутствуют ожидаемые сцены.</translation>
+        </message>
+        <message>
+            <source>В этом фильтре нет сцен.</source>
+            <translation>В этом фильтре нет сцен.</translation>
+        </message>
+        <message>
+            <source>Валидная пустая CORE-маска</source>
+            <translation>Валидная пустая CORE-маска</translation>
+        </message>
+        <message>
+            <source>Валидный native C, K</source>
+            <translation>Валидный native C, K</translation>
+        </message>
+        <message>
+            <source>Вариант масок</source>
+            <translation>Вариант масок</translation>
+        </message>
+        <message>
+            <source>Вероятная фрагментация</source>
+            <translation>Вероятная фрагментация</translation>
+        </message>
+        <message>
+            <source>Вероятно вне целевой зоны по RAW и маскам</source>
+            <translation>Вероятно вне целевой зоны по RAW и маскам</translation>
+        </message>
+        <message>
+            <source>Весь срез исключён</source>
+            <translation>Весь срез исключён</translation>
+        </message>
+        <message>
+            <source>Восстановите повреждённые или отсутствующие входы перед подтверждением.</source>
+            <translation>Восстановите повреждённые или отсутствующие входы перед подтверждением.</translation>
+        </message>
+        <message>
+            <source>Все доступные обязательные сцены решены.</source>
+            <translation>Все доступные обязательные сцены решены.</translation>
+        </message>
+        <message>
+            <source>Все поля исключены. Подтвердить пустой состав? Объём MARIA в этом случае не создаётся.</source>
+            <translation>Все поля исключены. Подтвердить пустой состав? Объём MARIA в этом случае не создаётся.</translation>
+        </message>
+        <message>
+            <source>Всего полей</source>
+            <translation>Всего полей</translation>
+        </message>
+        <message>
+            <source>Выберите выпуск, канал и исходный состав.</source>
+            <translation>Выберите выпуск, канал и исходный состав.</translation>
+        </message>
+        <message>
+            <source>Выберите закреплённый исходный состав.</source>
+            <translation>Выберите закреплённый исходный состав.</translation>
+        </message>
+        <message>
+            <source>Выберите исходный ID объекта.</source>
+            <translation>Выберите исходный ID объекта.</translation>
+        </message>
+        <message>
+            <source>Выберите причину исключения</source>
+            <translation>Выберите причину исключения</translation>
+        </message>
+        <message>
+            <source>Выберите совместимый выпуск масок.</source>
+            <translation>Выберите совместимый выпуск масок.</translation>
+        </message>
+        <message>
+            <source>Выберите только TRAIN данного проекта и канала.</source>
+            <translation>Выберите только TRAIN данного проекта и канала.</translation>
+        </message>
+        <message>
+            <source>Выбранная плотность, мм⁻³</source>
+            <translation>Выбранная плотность, мм⁻³</translation>
+        </message>
+        <message>
+            <source>Выбранные маски не получены</source>
+            <translation>Выбранные маски не получены</translation>
+        </message>
+        <message>
+            <source>Выбранные маски относятся к разным группам анализа.</source>
+            <translation>Выбранные маски относятся к разным группам анализа.</translation>
+        </message>
+        <message>
+            <source>Выбранный</source>
+            <translation>Выбранный</translation>
+        </message>
+        <message>
+            <source>Выбранный N</source>
+            <translation>Выбранный N</translation>
+        </message>
+        <message>
+            <source>Выбранный V, мкм³</source>
+            <translation>Выбранный V, мкм³</translation>
+        </message>
+        <message>
+            <source>Выбранный состав</source>
+            <translation>Выбранный состав</translation>
+        </message>
+        <message>
+            <source>Выбрать закреплённые TRAIN…</source>
+            <translation>Выбрать закреплённые TRAIN…</translation>
+        </message>
+        <message>
+            <source>Геометрическая опора G</source>
+            <translation>Геометрическая опора G</translation>
+        </message>
+        <message>
+            <source>Группа сравнения: </source>
+            <translation>Группа сравнения: </translation>
+        </message>
+        <message>
+            <source>Группировка неизвестна</source>
+            <translation>Группировка неизвестна</translation>
+        </message>
+        <message>
+            <source>Групповое решение доступно только для индивидуально просмотренных полей.</source>
+            <translation>Групповое решение доступно только для индивидуально просмотренных полей.</translation>
+        </message>
+        <message>
+            <source>Диагностика сцен</source>
+            <translation>Диагностика сцен</translation>
+        </message>
+        <message>
+            <source>Диагностическая выборка целых сцен · действует на все каналы. Не заменяет технический QC AF488, маски или утверждённый отчёт. ANATOMY_UNVERIFIED.</source>
+            <translation>Диагностическая выборка целых сцен · действует на все каналы. Не заменяет технический QC AF488, маски или утверждённый отчёт. ANATOMY_UNVERIFIED.</translation>
+        </message>
+        <message>
+            <source>Диапазон RAW P95−P10</source>
+            <translation>Диапазон RAW P95−P10</translation>
+        </message>
+        <message>
+            <source>Для этого объекта нет зарегистрированного соседнего фрагмента.</source>
+            <translation>Для этого объекта нет зарегистрированного соседнего фрагмента.</translation>
+        </message>
+        <message>
+            <source>Добавить ручную отметку</source>
+            <translation>Добавить ручную отметку</translation>
+        </message>
+        <message>
+            <source>Доказательства выбранной сцены доступны.</source>
+            <translation>Доказательства выбранной сцены доступны.</translation>
+        </message>
+        <message>
+            <source>Доказательство другой сцены.</source>
+            <translation>Доказательство другой сцены.</translation>
+        </message>
+        <message>
+            <source>Другое обоснованное исключение</source>
+            <translation>Другое обоснованное исключение</translation>
+        </message>
+        <message>
+            <source>Загружается native RAW для трёх ортогональных плоскостей…</source>
+            <translation>Загружается native RAW для трёх ортогональных плоскостей…</translation>
+        </message>
+        <message>
+            <source>Загрузить профиль</source>
+            <translation>Загрузить профиль</translation>
+        </message>
+        <message>
+            <source>Закрепить отдельную выборку для всех каналов? Старый технический QC и отчёт останутся неизменными.</source>
+            <translation>Закрепить отдельную выборку для всех каналов? Старый технический QC и отчёт останутся неизменными.</translation>
+        </message>
+        <message>
+            <source>Закреплённые TRAIN объёмные GT</source>
+            <translation>Закреплённые TRAIN объёмные GT</translation>
+        </message>
+        <message>
+            <source>Закреплённый профиль · </source>
+            <translation>Закреплённый профиль · </translation>
+        </message>
+        <message>
+            <source>Занятость U</source>
+            <translation>Занятость U</translation>
+        </message>
+        <message>
+            <source>Занятость U / опора G</source>
+            <translation>Занятость U / опора G</translation>
+        </message>
+        <message>
+            <source>Запросить исключение из геометрии MARIA</source>
+            <translation>Запросить исключение из геометрии MARIA</translation>
+        </message>
+        <message>
+            <source>Зелёный — сохранённые сцены, оранжевый — исключения, серый — нерешённые. Плотность = 10⁹ × сумма CORE-якорей / сумма наблюдаемого CORE, мкм³. Отсутствующие данные не равны нулю.</source>
+            <translation>Зелёный — сохранённые сцены, оранжевый — исключения, серый — нерешённые. Плотность = 10⁹ × сумма CORE-якорей / сумма наблюдаемого CORE, мкм³. Отсутствующие данные не равны нулю.</translation>
+        </message>
+        <message>
+            <source>Изменена привязка исходного отчёта.</source>
+            <translation>Изменена привязка исходного отчёта.</translation>
+        </message>
+        <message>
+            <source>Изменение геометрии запрашивается только для исключения.</source>
+            <translation>Изменение геометрии запрашивается только для исключения.</translation>
+        </message>
+        <message>
+            <source>Изменены решения, состав или численная сводка редакции.</source>
+            <translation>Изменены решения, состав или численная сводка редакции.</translation>
+        </message>
+        <message>
+            <source>Изменилась группа исходного выпуска.</source>
+            <translation>Изменилась группа исходного выпуска.</translation>
+        </message>
+        <message>
+            <source>Изменились поканальные измерения или их доступность.</source>
+            <translation>Изменились поканальные измерения или их доступность.</translation>
+        </message>
+        <message>
+            <source>Изменился исходный адрес поканальной сводки.</source>
+            <translation>Изменился исходный адрес поканальной сводки.</translation>
+        </message>
+        <message>
+            <source>Изменён закреплённый черновик.</source>
+            <translation>Изменён закреплённый черновик.</translation>
+        </message>
+        <message>
+            <source>Изменён исходный отчёт Analysis.</source>
+            <translation>Изменён исходный отчёт Analysis.</translation>
+        </message>
+        <message>
+            <source>Изменён исходный состав Analysis.</source>
+            <translation>Изменён исходный состав Analysis.</translation>
+        </message>
+        <message>
+            <source>Индивидуальный просмотр: </source>
+            <translation>Индивидуальный просмотр: </translation>
+        </message>
+        <message>
+            <source>Инженерная проверка</source>
+            <translation>Инженерная проверка</translation>
+        </message>
+        <message>
+            <source>Исключение требует индивидуального просмотра, автора и причины.</source>
+            <translation>Исключение требует индивидуального просмотра, автора и причины.</translation>
+        </message>
+        <message>
+            <source>Исключено новым QC</source>
+            <translation>Исключено новым QC</translation>
+        </message>
+        <message>
+            <source>Исключить целую сцену</source>
+            <translation>Исключить целую сцену</translation>
+        </message>
+        <message>
+            <source>Исследовательское ранжирование внутри проекта</source>
+            <translation>Исследовательское ранжирование внутри проекта</translation>
+        </message>
+        <message>
+            <source>Историческая редакция, только чтение: </source>
+            <translation>Историческая редакция, только чтение: </translation>
+        </message>
+        <message>
+            <source>Источник просмотра отличается от доказательства.</source>
+            <translation>Источник просмотра отличается от доказательства.</translation>
+        </message>
+        <message>
+            <source>Истёк лимит диагностики; завершённые поля сохранены.</source>
+            <translation>Истёк лимит диагностики; завершённые поля сохранены.</translation>
+        </message>
+        <message>
+            <source>Исходная плотность, мм⁻³</source>
+            <translation>Исходная плотность, мм⁻³</translation>
+        </message>
+        <message>
+            <source>Исходная редакция изменилась. Подготовьте новую очередь.</source>
+            <translation>Исходная редакция изменилась. Подготовьте новую очередь.</translation>
+        </message>
+        <message>
+            <source>Исходно исключена</source>
+            <translation>Исходно исключена</translation>
+        </message>
+        <message>
+            <source>Исходные технические решения изменились.</source>
+            <translation>Исходные технические решения изменились.</translation>
+        </message>
+        <message>
+            <source>Исходный</source>
+            <translation>Исходный</translation>
+        </message>
+        <message>
+            <source>Исходный / выбранный</source>
+            <translation>Исходный / выбранный</translation>
+        </message>
+        <message>
+            <source>Исходный N</source>
+            <translation>Исходный N</translation>
+        </message>
+        <message>
+            <source>Исходный V, мкм³</source>
+            <translation>Исходный V, мкм³</translation>
+        </message>
+        <message>
+            <source>Исходный отчёт ещё не сформирован; передача в MARIA требует AQ03.</source>
+            <translation>Исходный отчёт ещё не сформирован; передача в MARIA требует AQ03.</translation>
+        </message>
+        <message>
+            <source>Исходный отчёт закреплён: </source>
+            <translation>Исходный отчёт закреплён: </translation>
+        </message>
+        <message>
+            <source>Исходный состав</source>
+            <translation>Исходный состав</translation>
+        </message>
+        <message>
+            <source>Исходный состав B</source>
+            <translation>Исходный состав B</translation>
+        </message>
+        <message>
+            <source>Исходный состав не входит в список сцен.</source>
+            <translation>Исходный состав не входит в список сцен.</translation>
+        </message>
+        <message>
+            <source>Исходный состав не согласован с решениями.</source>
+            <translation>Исходный состав не согласован с решениями.</translation>
+        </message>
+        <message>
+            <source>Исходный состав: {0}; кандидаты: {1}; выбранный состав: {2}; новых исключений: {3}; нерешённых: {4}; ошибок входа: {5}.</source>
+            <translation>Исходный состав: {0}; кандидаты: {1}; выбранный состав: {2}; новых исключений: {3}; нерешённых: {4}; ошибок входа: {5}.</translation>
+        </message>
+        <message>
+            <source>К соседнему фрагменту</source>
+            <translation>К соседнему фрагменту</translation>
+        </message>
+        <message>
+            <source>Канал отсутствует</source>
+            <translation>Канал отсутствует</translation>
+        </message>
+        <message>
+            <source>Контраст и охват</source>
+            <translation>Контраст и охват</translation>
+        </message>
+        <message>
+            <source>Короткие / скученные маски</source>
+            <translation>Короткие / скученные маски</translation>
+        </message>
+        <message>
+            <source>Короткие и мелкие S</source>
+            <translation>Короткие и мелкие S</translation>
+        </message>
+        <message>
+            <source>Максимум геометрически опорных объектов</source>
+            <translation>Максимум геометрически опорных объектов</translation>
+        </message>
+        <message>
+            <source>Мало CORE-якорей</source>
+            <translation>Мало CORE-якорей</translation>
+        </message>
+        <message>
+            <source>Манифесты JSON (*.json)</source>
+            <translation>Манифесты JSON (*.json)</translation>
+        </message>
+        <message>
+            <source>Маски или опора просмотра изменились.</source>
+            <translation>Маски или опора просмотра изменились.</translation>
+        </message>
+        <message>
+            <source>Маски этой сцены недоступны для просмотра.</source>
+            <translation>Маски этой сцены недоступны для просмотра.</translation>
+        </message>
+        <message>
+            <source>Медиана C</source>
+            <translation>Медиана C</translation>
+        </message>
+        <message>
+            <source>Медиана native q_net</source>
+            <translation>Медиана native q_net</translation>
+        </message>
+        <message>
+            <source>Медиана native q_raw</source>
+            <translation>Медиана native q_raw</translation>
+        </message>
+        <message>
+            <source>Менее 20 сопоставимых сцен</source>
+            <translation>Менее 20 сопоставимых сцен</translation>
+        </message>
+        <message>
+            <source>Минимальная доля коротких и мелких</source>
+            <translation>Минимальная доля коротких и мелких</translation>
+        </message>
+        <message>
+            <source>Минимальная доля скученных фрагментов</source>
+            <translation>Минимальная доля скученных фрагментов</translation>
+        </message>
+        <message>
+            <source>Минимальная доля слабого контраста</source>
+            <translation>Минимальная доля слабого контраста</translation>
+        </message>
+        <message>
+            <source>Минимальный объём, мкм³</source>
+            <translation>Минимальный объём, мкм³</translation>
+        </message>
+        <message>
+            <source>Минимальный охват полных объектов</source>
+            <translation>Минимальный охват полных объектов</translation>
+        </message>
+        <message>
+            <source>Минимум CORE-якорей</source>
+            <translation>Минимум CORE-якорей</translation>
+        </message>
+        <message>
+            <source>Минимум валидных C</source>
+            <translation>Минимум валидных C</translation>
+        </message>
+        <message>
+            <source>Минимум приобретённых Z-слоёв</source>
+            <translation>Минимум приобретённых Z-слоёв</translation>
+        </message>
+        <message>
+            <source>Наблюдаемый CORE, мкм³</source>
+            <translation>Наблюдаемый CORE, мкм³</translation>
+        </message>
+        <message>
+            <source>Нарушен закреплённый исходный состав.</source>
+            <translation>Нарушен закреплённый исходный состав.</translation>
+        </message>
+        <message>
+            <source>Не просмотрена · сохранена</source>
+            <translation>Не просмотрена · сохранена</translation>
+        </message>
+        <message>
+            <source>Неверная авторская отметка решения.</source>
+            <translation>Неверная авторская отметка решения.</translation>
+        </message>
+        <message>
+            <source>Неверная сохранённая позиция просмотра.</source>
+            <translation>Неверная сохранённая позиция просмотра.</translation>
+        </message>
+        <message>
+            <source>Неверный адрес черновика.</source>
+            <translation>Неверный адрес черновика.</translation>
+        </message>
+        <message>
+            <source>Неверный исходный ID объекта.</source>
+            <translation>Неверный исходный ID объекта.</translation>
+        </message>
+        <message>
+            <source>Неверный статус нерешённой сцены.</source>
+            <translation>Неверный статус нерешённой сцены.</translation>
+        </message>
+        <message>
+            <source>Неверный числитель, знаменатель или статус сводки.</source>
+            <translation>Неверный числитель, знаменатель или статус сводки.</translation>
+        </message>
+        <message>
+            <source>Недостаточная представленность целевого канала</source>
+            <translation>Недостаточная представленность целевого канала</translation>
+        </message>
+        <message>
+            <source>Недостаточный охват измеренного контраста</source>
+            <translation>Недостаточный охват измеренного контраста</translation>
+        </message>
+        <message>
+            <source>Неизвестный статус исходного отчёта.</source>
+            <translation>Неизвестный статус исходного отчёта.</translation>
+        </message>
+        <message>
+            <source>Некорректное решение или чужое доказательство сцены.</source>
+            <translation>Некорректное решение или чужое доказательство сцены.</translation>
+        </message>
+        <message>
+            <source>Нельзя объединять разные поканальные выпуски.</source>
+            <translation>Нельзя объединять разные поканальные выпуски.</translation>
+        </message>
+        <message>
+            <source>Неоднозначный выпуск канала</source>
+            <translation>Неоднозначный выпуск канала</translation>
+        </message>
+        <message>
+            <source>Неполное покрытие канала</source>
+            <translation>Неполное покрытие канала</translation>
+        </message>
+        <message>
+            <source>Неполный поканальный состав сводки.</source>
+            <translation>Неполный поканальный состав сводки.</translation>
+        </message>
+        <message>
+            <source>Нерешённые</source>
+            <translation>Нерешённые</translation>
+        </message>
+        <message>
+            <source>Нерешённые сцены</source>
+            <translation>Нерешённые сцены</translation>
+        </message>
+        <message>
+            <source>Несколько оснований</source>
+            <translation>Несколько оснований</translation>
+        </message>
+        <message>
+            <source>Несохранённый черновик</source>
+            <translation>Несохранённый черновик</translation>
+        </message>
+        <message>
+            <source>Нет валидного native контраста</source>
+            <translation>Нет валидного native контраста</translation>
+        </message>
+        <message>
+            <source>Нет доступных пар</source>
+            <translation>Нет доступных пар</translation>
+        </message>
+        <message>
+            <source>Нет доступных приобретённых RAW-слоёв.</source>
+            <translation>Нет доступных приобретённых RAW-слоёв.</translation>
+        </message>
+        <message>
+            <source>Нет полных CORE-объектов</source>
+            <translation>Нет полных CORE-объектов</translation>
+        </message>
+        <message>
+            <source>Нет совместимого канала в выпуске</source>
+            <translation>Нет совместимого канала в выпуске</translation>
+        </message>
+        <message>
+            <source>Новый исследовательский профиль</source>
+            <translation>Новый исследовательский профиль</translation>
+        </message>
+        <message>
+            <source>Новый черновик из подтверждённой редакции</source>
+            <translation>Новый черновик из подтверждённой редакции</translation>
+        </message>
+        <message>
+            <source>Нужен адресованный рабочий запуск Analysis.</source>
+            <translation>Нужен адресованный рабочий запуск Analysis.</translation>
+        </message>
+        <message>
+            <source>Нужен полный или подтверждённый технический состав.</source>
+            <translation>Нужен полный или подтверждённый технический состав.</translation>
+        </message>
+        <message>
+            <source>Обоснование геометрии при техническом дефекте</source>
+            <translation>Обоснование геометрии при техническом дефекте</translation>
+        </message>
+        <message>
+            <source>Обоснуйте запрос изменения геометрии при техническом дефекте.</source>
+            <translation>Обоснуйте запрос изменения геометрии при техническом дефекте.</translation>
+        </message>
+        <message>
+            <source>Объект не найден в выбранной маске.</source>
+            <translation>Объект не найден в выбранной маске.</translation>
+        </message>
+        <message>
+            <source>Объём масок в CORE, мкм³</source>
+            <translation>Объём масок в CORE, мкм³</translation>
+        </message>
+        <message>
+            <source>Ожидается безопасная точка…</source>
+            <translation>Ожидается безопасная точка…</translation>
+        </message>
+        <message>
+            <source>Оставление кандидата требует индивидуального просмотра.</source>
+            <translation>Оставление кандидата требует индивидуального просмотра.</translation>
+        </message>
+        <message>
+            <source>Открыть RAW и маски сцены…</source>
+            <translation>Открыть RAW и маски сцены…</translation>
+        </message>
+        <message>
+            <source>Открыть сохранённую редакцию</source>
+            <translation>Открыть сохранённую редакцию</translation>
+        </message>
+        <message>
+            <source>Отметка просмотра не связана с принятыми масками и опорой.</source>
+            <translation>Отметка просмотра не связана с принятыми масками и опорой.</translation>
+        </message>
+        <message>
+            <source>Отметка просмотра относится к другим данным.</source>
+            <translation>Отметка просмотра относится к другим данным.</translation>
+        </message>
+        <message>
+            <source>Отчёт относится к другой исходной выборке.</source>
+            <translation>Отчёт относится к другой исходной выборке.</translation>
+        </message>
+        <message>
+            <source>Охват B</source>
+            <translation>Охват B</translation>
+        </message>
+        <message>
+            <source>Охват всех якорей</source>
+            <translation>Охват всех якорей</translation>
+        </message>
+        <message>
+            <source>Охват выбранного</source>
+            <translation>Охват выбранного</translation>
+        </message>
+        <message>
+            <source>Охват полных объектов</source>
+            <translation>Охват полных объектов</translation>
+        </message>
+        <message>
+            <source>Ошибка чтения native RAW; доступны маски.</source>
+            <translation>Ошибка чтения native RAW; доступны маски.</translation>
+        </message>
+        <message>
+            <source>Пауза подготовки</source>
+            <translation>Пауза подготовки</translation>
+        </message>
+        <message>
+            <source>Плотность якорей, мм⁻³</source>
+            <translation>Плотность якорей, мм⁻³</translation>
+        </message>
+        <message>
+            <source>Подготовить очередь</source>
+            <translation>Подготовить очередь</translation>
+        </message>
+        <message>
+            <source>Подготовка приостановлена; завершённые доказательства сохранены.</source>
+            <translation>Подготовка приостановлена; завершённые доказательства сохранены.</translation>
+        </message>
+        <message>
+            <source>Подтвердите показ масок; доступный RAW также должен быть просмотрен.</source>
+            <translation>Подтвердите показ масок; доступный RAW также должен быть просмотрен.</translation>
+        </message>
+        <message>
+            <source>Подтвердите полностью пустую выборку отдельно.</source>
+            <translation>Подтвердите полностью пустую выборку отдельно.</translation>
+        </message>
+        <message>
+            <source>Подтвердите полный набор порогов для выбранного Z-шага.</source>
+            <translation>Подтвердите полный набор порогов для выбранного Z-шага.</translation>
+        </message>
+        <message>
+            <source>Подтвердить групповое решение</source>
+            <translation>Подтвердить групповое решение</translation>
+        </message>
+        <message>
+            <source>Подтвердить просмотр этой сцены</source>
+            <translation>Подтвердить просмотр этой сцены</translation>
+        </message>
+        <message>
+            <source>Подтвердить редакцию</source>
+            <translation>Подтвердить редакцию</translation>
+        </message>
+        <message>
+            <source>Подтверждено оператором</source>
+            <translation>Подтверждено оператором</translation>
+        </message>
+        <message>
+            <source>Подтверждённая анатомическая редакция сохранена.</source>
+            <translation>Подтверждённая анатомическая редакция сохранена.</translation>
+        </message>
+        <message>
+            <source>Подтверждённые исключения</source>
+            <translation>Подтверждённые исключения</translation>
+        </message>
+        <message>
+            <source>Подтверждённый технический состав</source>
+            <translation>Подтверждённый технический состав</translation>
+        </message>
+        <message>
+            <source>Поканальная сводка</source>
+            <translation>Поканальная сводка</translation>
+        </message>
+        <message>
+            <source>Поколение масок</source>
+            <translation>Поколение масок</translation>
+        </message>
+        <message>
+            <source>Полностью пустая выборка</source>
+            <translation>Полностью пустая выборка</translation>
+        </message>
+        <message>
+            <source>Полные CORE-объекты</source>
+            <translation>Полные CORE-объекты</translation>
+        </message>
+        <message>
+            <source>Полный исходный состав</source>
+            <translation>Полный исходный состав</translation>
+        </message>
+        <message>
+            <source>Полный состав содержит исключения.</source>
+            <translation>Полный состав содержит исключения.</translation>
+        </message>
+        <message>
+            <source>Порог native контраста C</source>
+            <translation>Порог native контраста C</translation>
+        </message>
+        <message>
+            <source>Порог нижнего ранга U</source>
+            <translation>Порог нижнего ранга U</translation>
+        </message>
+        <message>
+            <source>Пороги не закреплены. Предпросмотр не разрешает исключения.</source>
+            <translation>Пороги не закреплены. Предпросмотр не разрешает исключения.</translation>
+        </message>
+        <message>
+            <source>Предложение TRAIN Q10 → порог объёма</source>
+            <translation>Предложение TRAIN Q10 → порог объёма</translation>
+        </message>
+        <message>
+            <source>Предпросмотр очереди</source>
+            <translation>Предпросмотр очереди</translation>
+        </message>
+        <message>
+            <source>Предпросмотр: решения не сохраняются до закрепления профиля и черновика.</source>
+            <translation>Предпросмотр: решения не сохраняются до закрепления профиля и черновика.</translation>
+        </message>
+        <message>
+            <source>Предыдущая редакция не относится к идентичной диагностике.</source>
+            <translation>Предыдущая редакция не относится к идентичной диагностике.</translation>
+        </message>
+        <message>
+            <source>Предыдущая редакция относится к другим доказательствам или исходному составу.</source>
+            <translation>Предыдущая редакция относится к другим доказательствам или исходному составу.</translation>
+        </message>
+        <message>
+            <source>Приоритетный канал</source>
+            <translation>Приоритетный канал</translation>
+        </message>
+        <message>
+            <source>Проверяется рабочий запуск…</source>
+            <translation>Проверяется рабочий запуск…</translation>
+        </message>
+        <message>
+            <source>Продолжить без сохранения последних изменений?</source>
+            <translation>Продолжить без сохранения последних изменений?</translation>
+        </message>
+        <message>
+            <source>Проект {0} · {1}. Поля: {2}/{3}; native RAW привязан {4}, локально {5}; Z = {6} мкм. Оценка RAM {7} МиБ, диск {8} МиБ.</source>
+            <translation>Проект {0} · {1}. Поля: {2}/{3}; native RAW привязан {4}, локально {5}; Z = {6} мкм. Оценка RAM {7} МиБ, диск {8} МиБ.</translation>
+        </message>
+        <message>
+            <source>Просмотр должен относиться к отдельной сцене и её исходному слою.</source>
+            <translation>Просмотр должен относиться к отдельной сцене и её исходному слою.</translation>
+        </message>
+        <message>
+            <source>Просмотр не подтверждает анатомическую принадлежность.</source>
+            <translation>Просмотр не подтверждает анатомическую принадлежность.</translation>
+        </message>
+        <message>
+            <source>Просмотр отдельной сцены подтверждён. Теперь выберите решение.</source>
+            <translation>Просмотр отдельной сцены подтверждён. Теперь выберите решение.</translation>
+        </message>
+        <message>
+            <source>Просмотрена · оставить</source>
+            <translation>Просмотрена · оставить</translation>
+        </message>
+        <message>
+            <source>Профиль диагностики · PROVISIONAL</source>
+            <translation>Профиль диагностики · PROVISIONAL</translation>
+        </message>
+        <message>
+            <source>Профиль сохранён; подготовьте очередь.</source>
+            <translation>Профиль сохранён; подготовьте очередь.</translation>
+        </message>
+        <message>
+            <source>Радиус соседства, мкм</source>
+            <translation>Радиус соседства, мкм</translation>
+        </message>
+        <message>
+            <source>Ранг занятости U</source>
+            <translation>Ранг занятости U</translation>
+        </message>
+        <message>
+            <source>Ранжирование</source>
+            <translation>Ранжирование</translation>
+        </message>
+        <message>
+            <source>Расстояние, мкм</source>
+            <translation>Расстояние, мкм</translation>
+        </message>
+        <message>
+            <source>Редакция не имеет завершённого подтверждения.</source>
+            <translation>Редакция не имеет завершённого подтверждения.</translation>
+        </message>
+        <message>
+            <source>Редакция подтверждена и сохранена.</source>
+            <translation>Редакция подтверждена и сохранена.</translation>
+        </message>
+        <message>
+            <source>Редакция: </source>
+            <translation>Редакция: </translation>
+        </message>
+        <message>
+            <source>Редкая геометрическая опора</source>
+            <translation>Редкая геометрическая опора</translation>
+        </message>
+        <message>
+            <source>Решения должны охватывать весь исходный список сцен.</source>
+            <translation>Решения должны охватывать весь исходный список сцен.</translation>
+        </message>
+        <message>
+            <source>Решения применяются ко всем каналам. Геометрия MARIA только по явному запросу; анатомический допуск отсутствует.</source>
+            <translation>Решения применяются ко всем каналам. Геометрия MARIA только по явному запросу; анатомический допуск отсутствует.</translation>
+        </message>
+        <message>
+            <source>Решите все обязательные и вручную добавленные сцены.</source>
+            <translation>Решите все обязательные и вручную добавленные сцены.</translation>
+        </message>
+        <message>
+            <source>Ручная отметка</source>
+            <translation>Ручная отметка</translation>
+        </message>
+        <message>
+            <source>Ручные отметки</source>
+            <translation>Ручные отметки</translation>
+        </message>
+        <message>
+            <source>Сводка не совпала с исходным доказательством.</source>
+            <translation>Сводка не совпала с исходным доказательством.</translation>
+        </message>
+        <message>
+            <source>Сводка относится к другой очереди или области.</source>
+            <translation>Сводка относится к другой очереди или области.</translation>
+        </message>
+        <message>
+            <source>Скученные F</source>
+            <translation>Скученные F</translation>
+        </message>
+        <message>
+            <source>Скученные короткие мелкие маски</source>
+            <translation>Скученные короткие мелкие маски</translation>
+        </message>
+        <message>
+            <source>Слабый native контраст</source>
+            <translation>Слабый native контраст</translation>
+        </message>
+        <message>
+            <source>Слабый контраст L</source>
+            <translation>Слабый контраст L</translation>
+        </message>
+        <message>
+            <source>Сначала откройте адресованный запуск Analysis.</source>
+            <translation>Сначала откройте адресованный запуск Analysis.</translation>
+        </message>
+        <message>
+            <source>Сначала просмотрите отдельную сцену под указанным автором.</source>
+            <translation>Сначала просмотрите отдельную сцену под указанным автором.</translation>
+        </message>
+        <message>
+            <source>Сначала просмотрите отдельную сцену.</source>
+            <translation>Сначала просмотрите отдельную сцену.</translation>
+        </message>
+        <message>
+            <source>Сначала сохраните профиль для этой очереди.</source>
+            <translation>Сначала сохраните профиль для этой очереди.</translation>
+        </message>
+        <message>
+            <source>Сопоставимая съёмка и геометрия</source>
+            <translation>Сопоставимая съёмка и геометрия</translation>
+        </message>
+        <message>
+            <source>Состав по срезам</source>
+            <translation>Состав по срезам</translation>
+        </message>
+        <message>
+            <source>Сохранить последние решения и позицию просмотра перед закрытием?</source>
+            <translation>Сохранить последние решения и позицию просмотра перед закрытием?</translation>
+        </message>
+        <message>
+            <source>Сохранить профиль</source>
+            <translation>Сохранить профиль</translation>
+        </message>
+        <message>
+            <source>Сохранённая позиция не относится к исходной сетке сцены.</source>
+            <translation>Сохранённая позиция не относится к исходной сетке сцены.</translation>
+        </message>
+        <message>
+            <source>Срез / сторона</source>
+            <translation>Срез / сторона</translation>
+        </message>
+        <message>
+            <source>Сторона</source>
+            <translation>Сторона</translation>
+        </message>
+        <message>
+            <source>Сцена / источник</source>
+            <translation>Сцена / источник</translation>
+        </message>
+        <message>
+            <source>Сцена не входит в закреплённую очередь.</source>
+            <translation>Сцена не входит в закреплённую очередь.</translation>
+        </message>
+        <message>
+            <source>Съёмка, геометрия и зарегистрированная страта</source>
+            <translation>Съёмка, геометрия и зарегистрированная страта</translation>
+        </message>
+        <message>
+            <source>Технический QC AF488 · прежний маршрут подтверждения состава.</source>
+            <translation>Технический QC AF488 · прежний маршрут подтверждения состава.</translation>
+        </message>
+        <message>
+            <source>Технический артефакт съёмки</source>
+            <translation>Технический артефакт съёмки</translation>
+        </message>
+        <message>
+            <source>Технический дефект сегментации</source>
+            <translation>Технический дефект сегментации</translation>
+        </message>
+        <message>
+            <source>Технический состав больше не является действующим.</source>
+            <translation>Технический состав больше не является действующим.</translation>
+        </message>
+        <message>
+            <source>Технический состав ещё не подтверждён.</source>
+            <translation>Технический состав ещё не подтверждён.</translation>
+        </message>
+        <message>
+            <source>Только контуры</source>
+            <translation>Только контуры</translation>
+        </message>
+        <message>
+            <source>Укажите автора и решение по сцене.</source>
+            <translation>Укажите автора и решение по сцене.</translation>
+        </message>
+        <message>
+            <source>Укажите автора подтверждения.</source>
+            <translation>Укажите автора подтверждения.</translation>
+        </message>
+        <message>
+            <source>Укажите конкретную причину исключения.</source>
+            <translation>Укажите конкретную причину исключения.</translation>
+        </message>
+        <message>
+            <source>Усечённые CORE-якори</source>
+            <translation>Усечённые CORE-якори</translation>
+        </message>
+        <message>
+            <source>Частичное покрытие</source>
+            <translation>Частичное покрытие</translation>
+        </message>
+        <message>
+            <source>Черновик другого запуска.</source>
+            <translation>Черновик другого запуска.</translation>
+        </message>
+        <message>
+            <source>Черновик изменён другим редактором или уже подтверждён.</source>
+            <translation>Черновик изменён другим редактором или уже подтверждён.</translation>
+        </message>
+        <message>
+            <source>Черновик открыт; просмотрите все обязательные поля.</source>
+            <translation>Черновик открыт; просмотрите все обязательные поля.</translation>
+        </message>
+        <message>
+            <source>Чужая редакция черновика.</source>
+            <translation>Чужая редакция черновика.</translation>
+        </message>
+        <message>
+            <source>Чужой адрес черновика.</source>
+            <translation>Чужой адрес черновика.</translation>
+        </message>
+        <message>
+            <source>Я проверил полный набор порогов для данного приобретённого Z-шага</source>
+            <translation>Я проверил полный набор порогов для данного приобретённого Z-шага</translation>
+        </message>
+        <message>
+            <source>Якорь без пересечения CORE</source>
+            <translation>Якорь без пересечения CORE</translation>
+        </message>
+        <message>
+            <source>ещё не подтверждён</source>
+            <translation>ещё не подтверждён</translation>
+        </message>
+        <message>
+            <source>{0} сопоставимых сцен</source>
+            <translation>{0} сопоставимых сцен</translation>
+        </message>
+        <message>
+            <source>Валидный ноль</source>
+            <translation>Валидный ноль</translation>
+        </message>
+        <message>
+            <source>Диагностика достигла лимита RAM или swap; завершённые поля сохранены.</source>
+            <translation>Диагностика достигла лимита RAM или swap; завершённые поля сохранены.</translation>
+        </message>
+        <message>
+            <source>Недостаточно места для диагностики; завершённые поля сохранены.</source>
+            <translation>Недостаточно места для диагностики; завершённые поля сохранены.</translation>
+        </message>
+        <message>
+            <source>Оставить сцену</source>
+            <translation>Оставить сцену</translation>
+        </message>
+        <message>
+            <source>Очередь анатомического QC</source>
+            <translation>Очередь анатомического QC</translation>
+        </message>
+        <message>
+            <source>Подтверждённая редакция</source>
+            <translation>Подтверждённая редакция</translation>
+        </message>
+        <message>
+            <source>Ручная отметка требует явного решения; её нельзя снять вместо просмотра.</source>
+            <translation>Ручная отметка требует явного решения; её нельзя снять вместо просмотра.</translation>
+        </message>
+        <message>
+            <source>Увеличение</source>
+            <translation>Увеличение</translation>
+        </message>
+        <message>
+            <source>Исключена из выборки</source>
+            <translation>Исключена из выборки</translation>
+        </message>
+        <message>
+            <source>Ожидает решения</source>
+            <translation>Ожидает решения</translation>
+        </message>
+        <message>
+            <source>Отдельная сцена</source>
+            <translation>Отдельная сцена</translation>
+        </message>
+        <message>
+            <source>Черновик QC</source>
+            <translation>Черновик QC</translation>
+        </message>
     </context>
 </TS>
