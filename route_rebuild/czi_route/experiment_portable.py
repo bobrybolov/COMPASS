@@ -82,12 +82,19 @@ def preview(root,scope='analysis-portable',*,maximum_bytes=LIMIT,boundary=lambda
         if scope != 'metadata-only':
             from .learning_catalog_contracts import read_evidence
             catalog = manager.get('catalog', {})
+            # L01 history records retain small original plan/report/card evidence.
+            for observation in catalog.get('training_history', {}).get('entries', {}).values():
+                object_refs(observation['files'])
             versioned = catalog.get('collections', {})
             channels = catalog.get('channels', {})
             sources = {sid for row in versioned.get('revisions', {}).values() for sid in row['source_ids']}
             sources.update(sid for series in versioned.get('series', {}).values() for sid in series['draft']['source_ids'])
             models = {ancestor['id'] for row in channels.get('releases', {}).values() for ancestor in row['ancestry']}
             models.update(row['model_id'] for row in channels.get('check_requests', {}).values())
+            for observation in catalog.get('training_history', {}).get('entries', {}).values():
+                if observation.get('model_id'):
+                    from .experiment_manager import lineage
+                    models.update(m['id'] for m in lineage(manager,observation['model_id']))
             sources.update(sid for row in channels.get('releases', {}).values() for sid in row['TRAIN'])
             for row in versioned.get('overlaps', {}).values():
                 object_refs(row['evidence'])

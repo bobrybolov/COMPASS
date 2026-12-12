@@ -5,6 +5,15 @@ from .remote_contracts import read_json,digest,require
 from .xy_protocol import RECIPE,PROFILE,FIXED,ADAPTIVE,targets,Controller,recipe_for
 
 def accept(folder,*,target,mode,input_sha256,environment):
+    return _accept(folder,target=target,mode=mode,input_sha256=input_sha256,environment=environment)
+
+
+def accept_archived_weights(folder,weight,*,target,mode,input_sha256,environment):
+    """Explicit relocated immutable weights; metadata checks are unchanged."""
+    return _accept(folder,target=target,mode=mode,input_sha256=input_sha256,environment=environment,relocated=Path(weight))
+
+
+def _accept(folder,*,target,mode,input_sha256,environment,relocated=None):
     folder=Path(folder).resolve();card=read_json(folder/'model_manifest.json');plan=read_json(folder/'plan.json');report=read_json(folder/'training-report.json')
     require(all(not (folder/n).is_symlink() for n in ('model_manifest.json','plan.json','training-report.json','selection.json')),'XY_MODEL_CHANGED','Model evidence не должен быть symlink.')
     recipe=recipe_for(card['recipe_sha256'])
@@ -28,7 +37,9 @@ def accept(folder,*,target,mode,input_sha256,environment):
     if mode==ADAPTIVE:
         c=Controller.restore(report['controller']);require(c.selection()==card['selection'],'XY_MODEL_SELECTION','Не воспроизводится выбор E.')
     else:require(card['selection']['state']=='FIXED_DOSE' and card['selection']['selected_epochs']==100,'XY_MODEL_SELECTION','Нужна последняя100-я эпоха.')
-    weight=folder/card['file'];require(weight.resolve().is_relative_to(folder) and not weight.is_symlink() and file_hash(weight)==card['sha256'],'XY_MODEL_CHANGED','Изменён checkpoint.')
+    weight=relocated if relocated is not None else folder/card['file']
+    require(card['file']=='last_model.pt' and (relocated is not None or weight.resolve().is_relative_to(folder))
+            and weight.is_file() and not weight.is_symlink() and file_hash(weight)==card['sha256'],'XY_MODEL_CHANGED','Изменён checkpoint.')
     return card
 
 def collection(root,plan):

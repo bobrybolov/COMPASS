@@ -3,7 +3,8 @@ from pathlib import Path
 
 from . import experiment_manager as E
 from .learning_collections import _linked_sources, _physical, _same_region
-from .remote_contracts import read_json, require
+from .remote_contracts import read_json, require, RemoteError
+from .core import RouteError
 
 
 def describe(root, value, model_id):
@@ -16,19 +17,60 @@ def describe(root, value, model_id):
         require(card['target'] == model['target'] and card['sha256'] == model['weights']['sha256'],
                 'LEARNING_MODEL_CHANGED', 'Карта указывает другие веса или канал.')
         ids = set(card.get('source_TRAIN', []))
-        exact = [sources[sid] for sid in sorted(ids & sources.keys()) if sources[sid]['role'] == 'TRAIN']
-        # Legacy D03 cards declare scene IDs. Resolve them only through the
-        # evidence-backed exact exposure recorded by the D03 importer.
-        if ids - sources.keys() or not ids:
-            identities = set(model['exposure']['source_identities'])
-            exact = [s for s in sources.values() if s['role'] == 'TRAIN'
-                     and s['target'] == model['target'] and s['native_identity'] in identities]
+        exact = [sources[sid] for sid in sorted(ids & sources.keys())
+                 if sources[sid]['role'] == 'TRAIN' and sources[sid]['target'] == model['target']]
+        complete = bool(ids) and len(exact) == len(ids)
+        if not complete:
+            # Legacy cards name scenes, not immutable source revisions. Use
+            # archived exact data hashes where they exist. A later GT for
+            # that native field cannot serve as evidence of the older fit.
+            from .learning_catalog_contracts import read_evidence_header
+            evidence = read_evidence_header(root, model) or {}
+            declared = evidence.get('verified_facts', {}).get('current_TRAIN', [])
+            for fact in declared:
+                ref = fact.get('registered_source_id') or fact.get('source_id')
+                matches = [s for s in sources.values() if s['role']=='TRAIN' and s['target']==model['target']
+                           and s['data']['sha256']==fact.get('data_sha256') and
+                           (s['id']==ref or (fact.get('project_id') in value['projects'] and
+                            E.scene_key(value,s['project_id'],s['scene_id'])==
+                            E.scene_key(value,fact['project_id'],fact['scene_id'])))]
+                if matches:
+                    exact.append(min(matches,key=lambda s:s['id']))
+            # Old D03 model rows can prove a physical exposure but lack a
+            # per-revision address. Only an unambiguous registered revision
+            # is an exact observed TRAIN, never all later W/GT revisions.
+            # The original legacy importer must already have proved this
+            # immutable exposure. An unknown exposure or absent modern
+            # source revision cannot gain an exact binding by uniqueness.
+            legacy_native=(model['exposure']['source_identities']
+                           if model['exposure']['history_known'] and card.get('schema')!='compass.experiment-model/1' else [])
+            for native in legacy_native:
+                if any(s['native_identity']==native for s in exact):continue
+                matches = [s for s in sources.values() if s['role']=='TRAIN' and
+                           s['target']==model['target'] and s['native_identity']==native]
+                if len({s['data']['sha256'] for s in matches})==1 and matches:
+                    exact.append(min(matches,key=lambda s:s['id']))
+            complete = bool(exact) and set(model['exposure']['source_identities']) <= {s['native_identity'] for s in exact}
+        exact = list({s['id']:s for s in exact}.values())
+        for source in exact:
+            try:
+                E.checked(root,source['data'])
+                if source.get('catalog_evidence'):
+                    from .learning_catalog_contracts import read_evidence
+                    read_evidence(root,source)
+            except (OSError,ValueError,KeyError,RemoteError,RouteError):
+                complete=False
         parents = [p for p in dict.fromkeys([model.get('parent_model_id'), *model.get('selection_model_ids', [])]) if p]
         require(all(value['models'][p]['target'] == model['target']
                     and value['models'][p]['route'] == model['route']
-                    and value['models'][p]['data_environment'] == model['data_environment'] for p in parents),
+                    and value['models'][p]['data_environment'] == model['data_environment']
+                    and value['models'][p]['model_engine'] == model['model_engine'] for p in parents),
                 'LEARNING_MODEL_PARENT', 'Канал, маршрут или среда предшественника не совпали.')
         run = value['runs'].get(model['run_id'])
+        parent = model.get('parent_model_id')
+        inherited = E.exposures(value, parent) if parent else dict(source_identities=[], biological_units=[],history_known=True)
+        current_n = sorted({s['biological_unit_id'] for s in exact}) or model['exposure']['biological_units']
+        replay = sorted(s['id'] for s in exact if s['native_identity'] in inherited['source_identities'])
         check_history = []
         if run:
             folder = Path(run['path'])
@@ -53,13 +95,18 @@ def describe(root, value, model_id):
             inference_sha256=model['profile_sha256'], training_recipe=card.get('recipe_sha256'),
             initialization_sha256=card.get('initialization_sha256'), mode=card.get('mode'),
             runtime=model.get('runtime'), check_generations=check_history,
+            epochs=card.get('epochs'), updates=card.get('updates'), model_schema=card.get('schema'),
+            gradient_n=current_n, inherited_n=inherited['biological_units'],
+            trained_n=model['trained_biological_units'], replay_TRAIN=replay,
+            CHECK_algorithm_selection=card.get('CHECK_used_for_selection',card.get('CHECK_used')),
+            CHECK_human_use='UNKNOWN', exact_TRAIN_revisions=complete,
             children=sorted(mid for mid, child in value['models'].items()
                 if model['id'] == child.get('parent_model_id') or model['id'] in child.get('selection_model_ids', [])),
             history_known=model['exposure']['history_known']))
     source_ids = sorted({s for row in rows for s in row['TRAIN']})
     # D04 stores TRAIN/selection identities even when it carries a legacy card.
-    known = all(row['history_known'] and row['TRAIN'] and set(row['exposure']) <= {
-        sources[s]['native_identity'] for s in source_ids} for row in rows)
+    known = all(row['history_known'] and row['exact_TRAIN_revisions'] and row['TRAIN'] and set(row['exposure']) <= {
+        sources[s]['native_identity'] for s in row['TRAIN']} for row in rows)
     return dict(model_id=model_id, ancestry=rows, TRAIN=source_ids,
                 history_state='KNOWN' if known else 'ANCESTRY_UNKNOWN')
 

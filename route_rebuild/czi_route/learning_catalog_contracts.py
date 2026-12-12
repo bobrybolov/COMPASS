@@ -61,7 +61,8 @@ def supplement(root,*,kind,original,files,facts,missing):
     return E.capture(root,path)
 
 
-def read_evidence(root,row):
+def read_evidence_header(root,row):
+    """Identity of the closed metadata only; never opens W/GT/weights."""
     ref=row.get('catalog_evidence')
     if not ref:
         closed=row.get('origin')== 'CATALOG_VERIFIED_EVIDENCE_V1' or isinstance(row.get('origin'),dict) and row['origin'].get('kind')==ORIGIN
@@ -69,16 +70,24 @@ def read_evidence(root,row):
         return None
     value=verify_sealed(read_json(E.checked(root,ref)),SUPPLEMENT)
     require(value['kind']==('MODEL' if 'weights' in row else 'SOURCE'),'CATALOG_EVIDENCE_KIND','Дополнение относится к другому типу записи.')
-    for item in value['files']:E.checked(root,item)
     if value['kind']=='MODEL':
-        E.checked(root,row['weights']);E.checked(root,row['card'])
         require(value['original']['weights_sha256']==row['weights']['sha256']
                 and value['original']['card_sha256']==row['card']['sha256'],
                 'MODEL_PROVENANCE_CONFLICT','Дополнение относится к другой модели.')
     else:
-        E.checked(root,row['data'])
         require(value['original']['data_sha256']==row['data']['sha256'],
                  'CATALOG_SOURCE_CHANGED','Дополнение относится к другой W/GT.')
+    return value
+
+
+def read_evidence(root,row):
+    value=read_evidence_header(root,row)
+    if value:
+        for item in value['files']:E.checked(root,item)
+        if value['kind']=='MODEL':
+            E.checked(root,row['weights']);E.checked(root,row['card'])
+        else:
+            E.checked(root,row['data'])
     return value
 
 
@@ -191,3 +200,6 @@ def validate_catalog(value):
     if 'channels' in catalog:
         from .learning_channel_catalog import validate
         validate(value, catalog['channels'])
+    if 'training_history' in catalog:
+        from .learning_route_history import validate
+        validate(value, catalog['training_history'])

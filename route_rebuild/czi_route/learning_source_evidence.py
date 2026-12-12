@@ -143,6 +143,7 @@ def inspect(root,path,project_id,selected=TARGETS,*,boundary=lambda:None,progres
                     expected_source_z=task['source_Z'],provided_source_z=z,scope=role+'_PINNED_ACQUIRED_CORE',
                     volume_IDs_confirmed=volume_confirmed,reference_completion=geometry['reference_completion'],
                     original_reviewed=review.tolist(),release_sha256=[r['manifest']['sha256'] for r in old.get('releases',[])])
+                if sample_ref:facts['sample_binding']=sample_ref
                 row['catalog_evidence']=supplement(root,kind='SOURCE',original=dict(data_sha256=row['data']['sha256'],manifest_sha256=origin['sha256']),
                     files=captured+[E.capture(root,path,expected_sha256=origin['sha256'])]+([sample_ref] if sample_ref else []),facts=facts,missing=[] if volume_confirmed else ['GT_3D_ID_SCOPE_UNCONFIRMED'])
                 rows.append(row)
