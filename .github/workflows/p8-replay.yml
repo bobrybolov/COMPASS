@@ -1,0 +1,19 @@
+name: P8 measurement and replay fixture
+on:
+  pull_request:
+    paths:
+      - "route_rebuild/tools/paper_reproduction/p8/**"
+      - ".github/workflows/p8-replay.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: python -m pip install -r route_rebuild/tools/paper_reproduction/p8/requirements-replay.txt
+      - run: python route_rebuild/tools/paper_reproduction/p8/test_replay.py
