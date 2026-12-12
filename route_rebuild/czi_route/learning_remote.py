@@ -318,6 +318,10 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
     require(known_dispatch or all(q['id'] in {v['id'] for v in available} for q in profiles),'LEARNING_REMOTE_PROFILE','Несовместимый профиль.')
     binding=dict(server_id=client.expected_server,workspace_id=client.expected_workspace,source_hash=client.expected_source,project_id=project['id'])
     generation=read_json(root/'application-plan.json')['application_id'] if phase=='APPLY' else digest(read_json(root/'check-plan.json')) if phase=='CHECK' else None
+    # TRAIN's historical automatic CHECK has no separate generation; explicit
+    # CHECK and APPLY must use their immutable generation in all job lookups.
+    def source_label(source):
+        return ('check' if phase=='TRAIN' else phase.lower())+'-'+(generation+'-' if generation is not None else '')+source['id']
     state_path=root/('remote-state.json' if phase=='TRAIN' else 'remote-'+phase.lower()+'-'+generation+'.json');saved=read_json(state_path) if state_path.exists() else dict(binding=binding,jobs={},configuration_file=str(configuration) if configuration else None)
     require(saved['binding']==binding,'LEARNING_REMOTE_BINDING','Подключите исходный сервер/workspace/проект.')
     def persist():atomic_json(state_path,saved)
@@ -382,7 +386,7 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
             else:
                 sources=read_json(root/('application-plan.json' if phase=='APPLY' else 'check-plan.json'))['sources']
                 for source in sources:
-                    if (root/'targets'/source['target']/'model-commit.json').exists():ensure(phase.lower()+'-'+generation+'-'+source['id'],APPLY if phase=='APPLY' else CHECK,source['target'],source)
+                    if (root/'targets'/source['target']/'model-commit.json').exists():ensure(source_label(source),APPLY if phase=='APPLY' else CHECK,source['target'],source)
             checks_submitted=False
             while True:
                 b=phase_budget();intent=read_json(control_file)['intent'];expired=time.time()>=b['deadline']
@@ -463,7 +467,7 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
                 if phase=='TRAIN' and train_received and training_terminal and p['auto_check'] and not checks_submitted and intent=='RUN' and not expired:
                     checks=read_json(root/'check-plan.json')['sources']
                     for source in checks:
-                        if (root/'targets'/source['target']/'model-commit.json').exists():ensure('check-'+source['id'],CHECK,source['target'],source)
+                        if (root/'targets'/source['target']/'model-commit.json').exists():ensure(source_label(source),CHECK,source['target'],source)
                     checks_submitted=True
                 if p['schema'].endswith('/2') and p['route']=='XY' and __import__('czi_route.learning_workflow',fromlist=['check_authority']).check_authority(root,p) and (phase=='CHECK' or phase=='TRAIN' and checks_submitted) and intent=='RUN' and not expired:
                     from .learning_results import collect_checks
@@ -472,7 +476,7 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
                         required=[r for r in xy['roster'] if r['source_id']==source['id']]
                         ready=[r for r in xy['rows'] if r['source_id']==source['id']]
                         new_eval=xy.get('evaluation_plan_sha256')
-                        accepted_job=saved['jobs'].get('check-'+generation+'-'+source['id'],{})
+                        accepted_job=saved['jobs'].get(source_label(source),{})
                         eligible=bool(ready and (len(ready)==len(required) or new_eval and (accepted_job.get('received') or accepted_job.get('failure'))))
                         if required and eligible and source['provenance'].get('volume_IDs_confirmed'):
                             label='check3d-'+xy['selection_sha256']+'-'+source['id']
