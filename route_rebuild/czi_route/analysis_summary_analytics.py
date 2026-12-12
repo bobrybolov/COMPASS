@@ -329,6 +329,9 @@ class Animal:
         why=next(iter(reasons),None) if val is None else None
         if scope and (q['target'] not in scope or q['donor'] is not None):
             why='CHANNEL_OUTSIDE_APPLICATION_SCOPE'
+        selected=self.context.get('qualified_target_scope')
+        if selected and (q['target'] not in selected or q['donor'] is not None and q['donor'] not in selected):
+            val=n=v=None;good=[];why='CHANNEL_OUTSIDE_APPLICATION_SCOPE'
         cell=_cell(val,n,v,unit_and_formula(q)['unit'],[p['scene_id'] for p in good],len(scenes),
                    reason=why,state='EMPTY_SUPPORT' if v==0 else None,reasons=dict(reasons))
         if scope and why!='CHANNEL_OUTSIDE_APPLICATION_SCOPE':

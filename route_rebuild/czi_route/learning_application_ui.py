@@ -15,7 +15,7 @@ from . import experiment_manager as E,learning_application as A
 
 class Wizard(QDialog):
     created=Signal(object)
-    def __init__(self,experiment,parent=None,*,snapshot=None,preferred=None,project_ids=(),remote_provider=None,assignment_keys=()):
+    def __init__(self,experiment,parent=None,*,snapshot=None,preferred=None,project_ids=(),remote_provider=None,assignment_keys=(),preferred_common=None):
         super().__init__(parent);self.experiment=Path(experiment);self.value=snapshot or E.read(experiment);self.provider=remote_provider
         self.task=None;self.preview_task=None;self.preview_value=None;self.pending=False;self.serial=0;self.dialogs=[]
         self.assignment_keys = tuple(assignment_keys)
@@ -68,6 +68,9 @@ class Wizard(QDialog):
             af488.setEnabled(False)
         elif not preferred and len(kinds)==1 and AF.active(self.value,next(iter(kinds))):
             self.branch.setCurrentIndex(self.branch.findData('AUTO_AF488'))
+        if preferred_common and preferred_common in self.value['common_sets']:
+            self.common.setCurrentIndex(self.common.findData(preferred_common))
+            self.branch.setCurrentIndex(self.branch.findData('COMMON_FROZEN'))
         self.common_changed()
 
     def ids(self):return [self.projects.item(i).data(Qt.UserRole) for i in range(self.projects.count()) if self.projects.item(i).checkState()==Qt.Checked]
@@ -128,6 +131,8 @@ class Wizard(QDialog):
                                          +binding['check']['state']+' · '+release['weights']['sha256'][:12])
             if v.get('common_set_id'):
                 self.preview.setText(self.preview.text()+ui('\nОбщий комплект ')+v['common_set_id'][:12])
+                if v['common_semantics']=='CHECK_ADMITTED_TECHNICAL':
+                    self.preview.setText(self.preview.text()+ui(' · инженерный допуск CHECK на выбранной области'))
             if self.branch.currentData()=='AUTO_AF488':
                 for target,box in self.models.items():
                     with QSignalBlocker(box):

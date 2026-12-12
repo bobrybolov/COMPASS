@@ -95,11 +95,17 @@ def payload(root,target,operation,*,source=None,deadline=None):
                 selection=read_json(root/'check-plan.json')
                 single={k:v for k,v in selection.items() if k!='sha256'}
                 single.update(sources=[source],roster=[r for r in selection['roster'] if r['source_id']==source['id']],unknown_rosters=[],expected_projects=[source['project_id']]);single=sealed(single)
+                if selection.get('evaluation'):
+                    for arm in selection['evaluation']['arms'][target]:
+                        if arm['state']=='READY':
+                            for ref in (arm['weights'],arm['card']):
+                                if ref:add('pool/'+ref['file'],E.checked(root/'pool',ref))
             path=root/'remote-packets'/('check-'+source['id']+'.json');atomic_json(path,single);add('check-plan.json',path)
         else:
             from .learning_apply import remote_packet
             row=remote_packet(root,source);path=root/'remote-packets'/('apply-'+source['id']+'.json');atomic_json(path,row);add('application-plan.json',path)
-    for i in ([] if operation==CHECK3D else p['initializations'][target]):add('pool/'+i['weights']['file'],E.checked(root/'pool',i['weights']))
+    extra_evaluation=operation==CHECK and p['schema'].endswith('/2') and single.get('evaluation')
+    for i in ([] if operation==CHECK3D or extra_evaluation else p['initializations'][target]):add('pool/'+i['weights']['file'],E.checked(root/'pool',i['weights']))
     if operation!=CHECK3D:add('pool/'+p['base_weights']['file'],E.checked(root/'pool',p['base_weights']))
     args=dict(experiment_id=p['experiment_id'],run_id=p['run_id'],target=target,plan_file='learning-plan.json',plan_sha256=digest(p),files=mapping,
               deadline=deadline if deadline is not None else budget(root)['deadline'],source_id=source['id'] if source else None)
@@ -200,6 +206,18 @@ def accept_check(root,received,result):
     root=Path(root);selection=read_json(root/'check-plan.json');generation=root/'checks'/digest(selection)
     source=next((s for s in selection['sources'] if s['id']==result['source_id']),None)
     require(source and source['target']==result['target'],'LEARNING_RETURN_BINDING','Чужой CHECK источник результата.')
+    if selection.get('evaluation'):
+        from .learning_evaluation import issue
+        from .learning_check import roster,arm_failure
+        expected,_=roster(root,plan(root),selection)
+        declared={r['variant']:r for r in expected if r['source_id']==source['id']}
+        slots={key:r for key,r in declared.items() if not issue(selection,r)}
+        ready_keys={r['variant'] for r in result['rows']};miss=result.get('missing',[])
+        require(len(ready_keys)==len(result['rows']) and ready_keys<=set(slots)
+                and len({r.get('variant') for r in miss})==len(miss)
+                and not ready_keys&{r.get('variant') for r in miss}
+                and all(r.get('source_id')==source['id'] and r.get('target')==source['target']
+                        and r.get('project_id')==source['project_id'] and r.get('variant') in declared for r in miss),'LEARNING_RETURN_BINDING','Чужой или повторный вариант CHECK.')
     for row in result['rows']:
         path=Path(received)/relative(row['unit_file']);unit=read_unit(path)
         require(unit['binding']['plan_sha256']==digest(plan(root)) and unit['binding']['source_id']==row['source_id']==source['id'] and unit['source']==source,
@@ -210,19 +228,33 @@ def accept_check(root,received,result):
             from .learning_observed import read_payload
             import numpy as np
             p=plan(root);card=cards(root,p,strict=True)[source['target']]
-            weights=weight_refs(root,p,source['target'],card)[row['variant']][1]
+            weights=weight_refs(root,p,source['target'],card,selection)[row['variant']][1]
             require(unit['binding']==binding(p,selection,source,card,weights,unit['actual_runtime']),
                     'LEARNING_RETURN_BINDING','Чужая модель или наблюдаемая CHECK-опора.')
             with np.load(path.parent/'labels.npz',allow_pickle=False) as a:core=a['labels']
-            read_payload(path.parent,unit['xy_observed'],source,core,weights=weights,
-                profile_sha=card['inference_profile_sha256'],runtime=unit['actual_runtime'],
-                extent=unit['binding']['xy_support_policy'],pool=root/'pool')
+            if unit['binding'].get('xy_support_policy'):
+                read_payload(path.parent,unit['xy_observed'],source,core,weights=weights,
+                    profile_sha=card['inference_profile_sha256'],runtime=unit['actual_runtime'],
+                    extent=unit['binding']['xy_support_policy'],pool=root/'pool',fields=bool(selection.get('evaluation')))
+            if selection.get('evaluation'):
+                from .learning_data import arrays
+                from .learning_check_metrics import evaluate
+                _,gt,support=arrays(root/'pool',source)
+                require(unit['metrics']==evaluate(gt,core,support,source['geometry']['spacing_zyx_um'],p['route'])
+                        and row['metrics']==unit['metrics'] and row['weights_sha256']==weights
+                        and row['unit_sha256']==file_hash(path),
+                        'LEARNING_RETURN_BINDING','Метрики результата не воспроизводятся на закреплённой GT.')
         check_runtime(root,selection,unit['source']['target'],unit['actual_runtime'])
         dest=generation/'units'/digest(unit['binding'])
         from .learning_check3d_remote import names
         for name in names(unit):
             if name!='commit.json':copy_verified(path.parent/name,dest/name)
         copy_verified(path.parent/'commit.json',dest/'commit.json')
+        if selection.get('evaluation'):arm_failure(root,selection,source,row['variant'])
+    if selection.get('evaluation'):
+        for row in result.get('missing',[]):
+            if row['variant'] in slots:arm_failure(root,selection,source,row['variant'],row)
+        return collect_checks(root)
     if result.get('missing'):
         from .learning_results import check_failure
         reasons=result['missing'];require(all(r['project_id']==source['project_id'] and r['target']==source['target'] for r in reasons),'LEARNING_RETURN_BINDING','Чужой пропуск CHECK.')
@@ -286,6 +318,10 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
     require(known_dispatch or all(q['id'] in {v['id'] for v in available} for q in profiles),'LEARNING_REMOTE_PROFILE','Несовместимый профиль.')
     binding=dict(server_id=client.expected_server,workspace_id=client.expected_workspace,source_hash=client.expected_source,project_id=project['id'])
     generation=read_json(root/'application-plan.json')['application_id'] if phase=='APPLY' else digest(read_json(root/'check-plan.json')) if phase=='CHECK' else None
+    # TRAIN's historical automatic CHECK has no separate generation; explicit
+    # CHECK and APPLY must use their immutable generation in all job lookups.
+    def source_label(source):
+        return ('check' if phase=='TRAIN' else phase.lower())+'-'+(generation+'-' if generation is not None else '')+source['id']
     state_path=root/('remote-state.json' if phase=='TRAIN' else 'remote-'+phase.lower()+'-'+generation+'.json');saved=read_json(state_path) if state_path.exists() else dict(binding=binding,jobs={},configuration_file=str(configuration) if configuration else None)
     require(saved['binding']==binding,'LEARNING_REMOTE_BINDING','Подключите исходный сервер/workspace/проект.')
     def persist():atomic_json(state_path,saved)
@@ -350,7 +386,7 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
             else:
                 sources=read_json(root/('application-plan.json' if phase=='APPLY' else 'check-plan.json'))['sources']
                 for source in sources:
-                    if (root/'targets'/source['target']/'model-commit.json').exists():ensure(phase.lower()+'-'+generation+'-'+source['id'],APPLY if phase=='APPLY' else CHECK,source['target'],source)
+                    if (root/'targets'/source['target']/'model-commit.json').exists():ensure(source_label(source),APPLY if phase=='APPLY' else CHECK,source['target'],source)
             checks_submitted=False
             while True:
                 b=phase_budget();intent=read_json(control_file)['intent'];expired=time.time()>=b['deadline']
@@ -431,7 +467,7 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
                 if phase=='TRAIN' and train_received and training_terminal and p['auto_check'] and not checks_submitted and intent=='RUN' and not expired:
                     checks=read_json(root/'check-plan.json')['sources']
                     for source in checks:
-                        if (root/'targets'/source['target']/'model-commit.json').exists():ensure('check-'+source['id'],CHECK,source['target'],source)
+                        if (root/'targets'/source['target']/'model-commit.json').exists():ensure(source_label(source),CHECK,source['target'],source)
                     checks_submitted=True
                 if p['schema'].endswith('/2') and p['route']=='XY' and __import__('czi_route.learning_workflow',fromlist=['check_authority']).check_authority(root,p) and (phase=='CHECK' or phase=='TRAIN' and checks_submitted) and intent=='RUN' and not expired:
                     from .learning_results import collect_checks
@@ -439,8 +475,13 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
                     for source in read_json(root/'check-plan.json')['sources']:
                         required=[r for r in xy['roster'] if r['source_id']==source['id']]
                         ready=[r for r in xy['rows'] if r['source_id']==source['id']]
-                        if required and len(ready)==len(required) and source['provenance'].get('volume_IDs_confirmed'):
-                            item=ensure('check3d-'+xy['selection_sha256']+'-'+source['id'],CHECK3D,source['target'],source)
+                        new_eval=xy.get('evaluation_plan_sha256')
+                        accepted_job=saved['jobs'].get(source_label(source),{})
+                        eligible=bool(ready and (len(ready)==len(required) or new_eval and (accepted_job.get('received') or accepted_job.get('failure'))))
+                        if required and eligible and source['provenance'].get('volume_IDs_confirmed'):
+                            label='check3d-'+xy['selection_sha256']+'-'+source['id']
+                            if new_eval:label+='-'+digest(sorted({r['unit_sha256'] for r in ready}))[:16]
+                            item=ensure(label,CHECK3D,source['target'],source)
                             if item and not item.get('received') and not item.get('failure'):live=True
                 models=sum((root/'targets'/t/'model-commit.json').exists() for t in p['targets'])
                 atomic_json(root/'status.json',dict(state='RUNNING' if live else 'WAIT_RECEIVE',execution='SERVER',phase='CHECK' if phase=='TRAIN' and checks_submitted else phase,models=models,total=len(p['targets'])))
@@ -471,10 +512,19 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
                 from .learning_results import collect_checks
                 check_result=collect_checks(root)
                 if final=='COMPLETE' and (check_result['missing'] or not check_result.get('numeric_complete',True)):final='PARTIAL'
-                if p['schema'].endswith('/2') and p['route']=='XY':
+                ev=read_json(root/'check-plan.json').get('evaluation')
+                if p['schema'].endswith('/2') and p['route']=='XY' and not (ev and ev['assembly_mode']=='XY_ONLY'):
                     from .learning_check3d_v2 import collect as collect3d
                     volume=collect3d(root,check_result,__import__('czi_route.learning_workflow',fromlist=['check_authority']).check_authority(root,p))
                     if final=='COMPLETE' and not volume['numeric_complete']:final='PARTIAL'
+                if ev and final not in ('PAUSED','PAUSED_LIMIT','CANCELLED'):
+                    from .learning_evaluation_report import publish
+                    def measure_boundary():
+                        intent=read_json(control_file)['intent']
+                        if intent!='RUN':raise Boundary('CANCELLED' if intent=='CANCEL' else 'PAUSED')
+                        if time.time()>=phase_budget()['deadline']:raise Boundary('PAUSED_LIMIT')
+                    paired=publish(root,boundary=measure_boundary,progress=lambda **kw:atomic_json(root/'progress.json',dict(at=time.time(),**kw)))
+                    if paired['state']!='COMPLETE':final='PARTIAL'
             atomic_json(root/'status.json',dict(state=final,phase=phase,models=models,total=len(p['targets']),execution='SERVER'))
             from .learning_results import report
             report(root);return saved

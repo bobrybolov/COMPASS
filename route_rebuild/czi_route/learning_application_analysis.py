@@ -47,6 +47,11 @@ def resolve(path):
         channel = (plan.get('catalog_channels') or {}).get(row['target'])
         if channel:
             extra['channel_release_id'] = channel['release']['id']
+        if (plan.get('common_receipt') or {}).get('schema')=='compass.experiment-common-model-set/3':
+            approved=plan['common_receipt']['admission']['states'][row['target']][offer['project_id']]
+            extra.update(channel_release_id=approved['release_id'],check_receipt_id=approved['receipt_id'],
+                         check_qualification='ENGINEERING_ONLY',admission_p10_reference_id=approved['guard_id'],
+                         qualified_target_scope=list(plan['targets']))
         if operator:
             extra.update(common_operator_id=operator, target_scope=['488_soma'])
         if row.get('analysis_inputs_complete'):

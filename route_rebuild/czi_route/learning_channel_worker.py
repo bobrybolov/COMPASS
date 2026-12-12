@@ -71,10 +71,17 @@ def _images(pool,item,*,reference):
 def prediction_key(plan,row,runtime):
     release=plan['release']
     g=row['geometry']
-    return digest(dict(executor=EXECUTOR,target=release['target'],environment=release['environment'],
+    assembly=release['assembly'];extra={}
+    executor=EXECUTOR
+    if g.get('observed_extent'):
+        executor='ACQUIRED_OBSERVED_XY_FROZEN_ASSEMBLY/2'
+        extra={k:g[k] for k in ('observed_extent','observed_grid','observed_W_sha256','observed_support_sha256')}
+    elif release['route']=='ORTHOGONAL':
+        executor='ACQUIRED_NATIVE_ORTHOGONAL/1';extra={'context':g['orthogonal_context_sha256']}
+    return digest(dict(executor=executor,target=release['target'],environment=release['environment'],
         native_identity=row['source']['native_identity'],weights=plan['weights']['sha256'],engine=release['model_engine'],
-        inference=release['inference'],assembly=release['assembly']['profiles'][release['target']],
-        W=g['W_sha256'],support=g['support_sha256'],grid=g['grid'],runtime=runtime))
+        inference=release['inference'],assembly=assembly['profiles'][release['target']] if assembly else None,
+        W=g['W_sha256'],support=g['support_sha256'],grid=g['grid'],runtime=runtime,**extra))
 
 
 def _prediction(root,plan,row,backend,cache,*,useg_python,boundary):
@@ -93,12 +100,35 @@ def _prediction(root,plan,row,backend,cache,*,useg_python,boundary):
                     'Изменился прогноз в кэше.')
             return stack(path,shape),key
         image,_,support=_images(root/'pool',row,reference=False)
-        source=dict(row['source'],reference_ready=False)
-        _,labels=backend.predict_source(source,folder/'xy')
-        assembly=dict(plan['release']['assembly'],allowed_project_ids=[source['project_id']])
-        labels,receipt=assemble(labels,image,support,source,assembly,folder/'assembly',
-                                python=useg_python,boundary=boundary)
-        require(receipt['state']=='COMPLETE','CHANNEL_WORK_ASSEMBLY','Не завершена объёмная сборка CHECK.')
+        source=dict(row['source'],reference_ready=False);release=plan['release']
+        if release['route']=='ORTHOGONAL':
+            import numpy as np
+            from .xy_volume_input import image_hash
+            with np.load(E.checked(root/'pool',source['data']),allow_pickle=False) as data:
+                context=data['context_image'] if 'context_image' in data.files else image
+            require(image_hash(context)==row['geometry']['orthogonal_context_sha256'],
+                    'CHANNEL_WORK_INPUT','Изменилась наблюдаемая W.')
+            _,labels=backend.predict_source(source,folder/'native')
+        else:
+            from .learning_assembly import COMMON_SCHEMA,restrict
+            authority=release['assembly']
+            assembly=restrict(authority,[source['project_id']],[source['target']]) if authority['schema']==COMMON_SCHEMA else dict(authority,allowed_project_ids=[source['project_id']])
+            if row['geometry'].get('observed_extent'):
+                from . import learning_observed as O
+                from .xy_volume_input import image_hash
+                g=row['geometry'];extent=g['observed_extent']
+                image,support,grid=O.neutral(root/'pool',source,extent)
+                require(grid==g['observed_grid'] and image_hash(image)==g['observed_W_sha256']
+                        and image_hash(support)==g['observed_support_sha256'],
+                        'CHANNEL_WORK_INPUT','Изменилась наблюдаемая W.')
+                result=O.prediction(cache/'xy-observed',root/'pool',source,extent,plan['weights']['sha256'],
+                    release['inference'],backend.runtime,backend=backend,weight_path=E.checked(root/'pool',plan['weights']),
+                    fields=True,boundary=boundary)
+                labels=result['labels']
+            else:_,labels=backend.predict_source(source,folder/'xy')
+            labels,receipt=assemble(labels,image,support,source,assembly,folder/'assembly',
+                                    python=useg_python,boundary=boundary)
+            require(receipt['state']=='COMPLETE','CHANNEL_WORK_ASSEMBLY','Не завершена объёмная сборка CHECK.')
         boundary()
         _atomic_tiff(path,labels,source['geometry'])
         durable_json(meta,sealed(dict(schema=PREDICTION,key=key,sha256=file_hash(path))))
@@ -205,7 +235,14 @@ def execute(folder,*,progress=lambda *_:None,boundary=lambda:None,runtime=None,e
     root=Path(folder)
     plan=V.read_work(root)
     release=plan['release']
-    require_current_executor(dict(release,window_method=release['preparation'].get('window_method')))
+    if release['route']=='XY':
+        require_current_executor(dict(release,window_method=release['preparation'].get('window_method')))
+    else:
+        require(release['assembly'] is None and release['inference'].get('D_reference'),
+                'WAIT_INFERENCE_PROFILE','Нужен закреплённый ортогональный профиль.')
+        if release['environment']=='REAL':
+            require(str(release['preparation'].get('window_method','')).startswith('P03/'),
+                    'AF488_WINDOW_POLICY_CHANGED','Нужна закреплённая редакция окна P03.')
     cache=Path(cache) if cache else root.parent/'prediction-cache'
     with writer(root):
         report=read_report(root)
@@ -215,7 +252,7 @@ def execute(folder,*,progress=lambda *_:None,boundary=lambda:None,runtime=None,e
             durable_json(root/'REPORT.json',report)
             return report
         backend=_backend(root,dict(plan,model_engine=release['model_engine']),release['inference'],
-                         runtime=runtime,execution_profile=execution_profile,boundary=boundary,target=release['target'])
+                         runtime=runtime,execution_profile=execution_profile,boundary=boundary,target=release['target'],route=release['route'])
         try:
             for r in plan['rows']:
                 if r['slot'] in existing:

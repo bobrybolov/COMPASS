@@ -221,7 +221,7 @@ class Channel(QWidget):
         self.release.clear()
         self.release.addItem(ui('Выберите выпуск из каталога'),None)
         for key,row in sorted(Catalog.index(base)['releases'].items()):
-            if row['target']==self.target and row['route']=='XY':
+            if row['target']==self.target and row['route'] in ('XY','ORTHOGONAL'):
                 self.release.addItem(ui('{0} · {1} · {2}', (row['title']), (row['environment']), (key[:10])),key)
         previous=self.release.findData(saved)
         self.release.setCurrentIndex(previous if previous>0 else 1 if self.release.count()==2 else 0)

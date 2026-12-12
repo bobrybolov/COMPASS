@@ -16,7 +16,24 @@ def require(value,code='ANALYSIS_CONTRACT',message='Нарушен контра�
     if not value:raise RouteError(code,message,**details)
 
 def application_scope(units):
-    """An AF488 application carries an explicit one-channel operator binding."""
+    """Read the addressed channel scope, without promoting technical CHECK to biology."""
+    units=list(units)
+    if any(u.get('qualified_target_scope') for u in units):
+        scope=units[0].get('qualified_target_scope') or []
+        cid=units[0].get('common_set_id')
+        require(scope and scope==[t for t in TARGETS if t in scope]
+                and isinstance(cid,str) and re.fullmatch('[a-f0-9]{64}',cid)
+                and len({u.get('admission_p10_reference_id') for u in units})==1
+                and all(len({(u.get('channel_release_id'),u.get('check_receipt_id')) for u in units if u['target']==t})==1
+                        for t in scope)
+                and all(u.get('qualified_target_scope')==scope and u.get('common_set_id')==cid
+                        and not u.get('target_scope') and u['target'] in scope
+                        and u.get('check_qualification')=='ENGINEERING_ONLY'
+                        and all(isinstance(u.get(k),str) and re.fullmatch('[a-f0-9]{64}',u[k])
+                                for k in ('channel_release_id','check_receipt_id','admission_p10_reference_id'))
+                        for u in units),
+                'ANALYSIS_TARGET_SCOPE','Несовместимые области поканального допуска Analysis.')
+        return tuple(scope)
     if not any(unit.get('target_scope') for unit in units):
         return TARGETS
     operators={unit.get('common_operator_id') for unit in units}

@@ -10598,10 +10598,6 @@ IoU {3:.3f} · перекрытие меньшей маски {4:.3f} · отн�
             <translation>Выберите поканальные модели.</translation>
         </message>
         <message>
-            <source>Выберите поканальный XY-выпуск с совместимым профилем и сборкой.</source>
-            <translation>Выберите поканальный XY-выпуск с совместимым профилем и сборкой.</translation>
-        </message>
-        <message>
             <source>Выберите поканальный выпуск.</source>
             <translation>Выберите поканальный выпуск.</translation>
         </message>
@@ -29492,10 +29488,6 @@ CHECK используется после завершения обучения 
             <translation>Нужны три неколлинеарные и отдельные проверочные точки.</translation>
         </message>
         <message>
-            <source>Нужны три поканальные модели.</source>
-            <translation>Нужны три поканальные модели.</translation>
-        </message>
-        <message>
             <source>Нужны три различные неколлинеарные опоры и отдельные контрольные точки.</source>
             <translation>Нужны три различные неколлинеарные опоры и отдельные контрольные точки.</translation>
         </message>
@@ -42168,10 +42160,6 @@ CHECK не читается. O06 не выбирается автоматиче�
         <message>
             <source>Сначала подтвердите состояние прежних серверных заданий.</source>
             <translation>Сначала подтвердите состояние прежних серверных заданий.</translation>
-        </message>
-        <message>
-            <source>Сначала получите все XY arms этой единицы.</source>
-            <translation>Сначала получите все XY arms этой единицы.</translation>
         </message>
         <message>
             <source>Сначала получите финальную модель.</source>
@@ -56504,6 +56492,734 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
         <message>
             <source>Явно выберите опору нового применения.</source>
             <translation>Явно выберите опору нового применения.</translation>
+        </message>
+        <message>
+            <source>CHECK · парные измерения</source>
+            <translation>CHECK · парные измерения</translation>
+        </message>
+        <message>
+            <source>CHECK другого эксперимента.</source>
+            <translation>CHECK другого эксперимента.</translation>
+        </message>
+        <message>
+            <source>CHECK запущен. Обучение не повторяется.</source>
+            <translation>CHECK запущен. Обучение не повторяется.</translation>
+        </message>
+        <message>
+            <source>CHECK-метрики не воспроизводятся.</source>
+            <translation>CHECK-метрики не воспроизводятся.</translation>
+        </message>
+        <message>
+            <source>P10 GT / прогноз / V</source>
+            <translation>P10 GT / прогноз / V</translation>
+        </message>
+        <message>
+            <source>P10 не адресован этому n.</source>
+            <translation>P10 не адресован этому n.</translation>
+        </message>
+        <message>
+            <source>Δ MAE счёта P10</source>
+            <translation>Δ MAE счёта P10</translation>
+        </message>
+        <message>
+            <source>Δ абсолютной ошибки числа ID</source>
+            <translation>Δ абсолютной ошибки числа ID</translation>
+        </message>
+        <message>
+            <source>Δ ошибки объёма, мкм³</source>
+            <translation>Δ ошибки объёма, мкм³</translation>
+        </message>
+        <message>
+            <source>Δ ошибки числа ID</source>
+            <translation>Δ ошибки числа ID</translation>
+        </message>
+        <message>
+            <source>Δ разделений</source>
+            <translation>Δ разделений</translation>
+        </message>
+        <message>
+            <source>Δ слияний</source>
+            <translation>Δ слияний</translation>
+        </message>
+        <message>
+            <source>Δ смещения P10, объектов/мм³</source>
+            <translation>Δ смещения P10, объектов/мм³</translation>
+        </message>
+        <message>
+            <source>Δ числа ID</source>
+            <translation>Δ числа ID</translation>
+        </message>
+        <message>
+            <source>Бирюзовый — полный состав; охра — только доступные пары.</source>
+            <translation>Бирюзовый — полный состав; охра — только доступные пары.</translation>
+        </message>
+        <message>
+            <source>В выбранной области нет действующих животных.</source>
+            <translation>В выбранной области нет действующих животных.</translation>
+        </message>
+        <message>
+            <source>Вариант и доза</source>
+            <translation>Вариант и доза</translation>
+        </message>
+        <message>
+            <source>Выберите действующие проекты одной среды.</source>
+            <translation>Выберите действующие проекты одной среды.</translation>
+        </message>
+        <message>
+            <source>Выберите закреплённую поканальную модель.</source>
+            <translation>Выберите закреплённую поканальную модель.</translation>
+        </message>
+        <message>
+            <source>Выберите каналы исходного запуска.</source>
+            <translation>Выберите каналы исходного запуска.</translation>
+        </message>
+        <message>
+            <source>Выберите модели и область действующей оценки.</source>
+            <translation>Выберите модели и область действующей оценки.</translation>
+        </message>
+        <message>
+            <source>Выберите модель каждого нужного канала. Результат сравнения не присваивает допуск автоматически.</source>
+            <translation>Выберите модель каждого нужного канала. Результат сравнения не присваивает допуск автоматически.</translation>
+        </message>
+        <message>
+            <source>Выберите необходимые поканальные модели.</source>
+            <translation>Выберите необходимые поканальные модели.</translation>
+        </message>
+        <message>
+            <source>Выберите новый Z в окне многопроектного CHECK.</source>
+            <translation>Выберите новый Z в окне многопроектного CHECK.</translation>
+        </message>
+        <message>
+            <source>Выберите один конкретный выпуск оператора.</source>
+            <translation>Выберите один конкретный выпуск оператора.</translation>
+        </message>
+        <message>
+            <source>Выберите поканальный выпуск с закреплённым профилем.</source>
+            <translation>Выберите поканальный выпуск с закреплённым профилем.</translation>
+        </message>
+        <message>
+            <source>Выберите соответствующий замороженный комплект Z.</source>
+            <translation>Выберите соответствующий замороженный комплект Z.</translation>
+        </message>
+        <message>
+            <source>Выбрать комплект Z…</source>
+            <translation>Выбрать комплект Z…</translation>
+        </message>
+        <message>
+            <source>Для общего допуска сначала выберите общий Z или ортогональную оценку.</source>
+            <translation>Для общего допуска сначала выберите общий Z или ортогональную оценку.</translation>
+        </message>
+        <message>
+            <source>До независимого CHECK сначала закрепите применимый протокол допуска и пределы на TRAIN. Уже просмотренные поля остаются описательными.</source>
+            <translation>До независимого CHECK сначала закрепите применимый протокол допуска и пределы на TRAIN. Уже просмотренные поля остаются описательными.</translation>
+        </message>
+        <message>
+            <source>Дождитесь сохранения работающего исполнителя.</source>
+            <translation>Дождитесь сохранения работающего исполнителя.</translation>
+        </message>
+        <message>
+            <source>Дополнительные модели · BASE/PARENT/CHILD включены</source>
+            <translation>Дополнительные модели · BASE/PARENT/CHILD включены</translation>
+        </message>
+        <message>
+            <source>Допуск и применение</source>
+            <translation>Допуск и применение</translation>
+        </message>
+        <message>
+            <source>Допуск изменился: нужна новая редакция.</source>
+            <translation>Допуск изменился: нужна новая редакция.</translation>
+        </message>
+        <message>
+            <source>Допуск не устанавливается сравнением AP.</source>
+            <translation>Допуск не устанавливается сравнением AP.</translation>
+        </message>
+        <message>
+            <source>Допуск относится к другим CHECK.</source>
+            <translation>Допуск относится к другим CHECK.</translation>
+        </message>
+        <message>
+            <source>Допуск относится к другой модели.</source>
+            <translation>Допуск относится к другой модели.</translation>
+        </message>
+        <message>
+            <source>Допущенный комплект закреплён.</source>
+            <translation>Допущенный комплект закреплён.</translation>
+        </message>
+        <message>
+            <source>Другие n</source>
+            <translation>Другие n</translation>
+        </message>
+        <message>
+            <source>Другие исходные веса.</source>
+            <translation>Другие исходные веса.</translation>
+        </message>
+        <message>
+            <source>Другой профиль или область Z.</source>
+            <translation>Другой профиль или область Z.</translation>
+        </message>
+        <message>
+            <source>Задайте лимит CHECK от минуты до недели.</source>
+            <translation>Задайте лимит CHECK от минуты до недели.</translation>
+        </message>
+        <message>
+            <source>Закрепите модели и CHECK до расчёта. AP и конечные измерения сравниваются только на одних полях и общей опоре. CHECK не выбирает модель или параметры.</source>
+            <translation>Закрепите модели и CHECK до расчёта. AP и конечные измерения сравниваются только на одних полях и общей опоре. CHECK не выбирает модель или параметры.</translation>
+        </message>
+        <message>
+            <source>Закрепить допущенный комплект</source>
+            <translation>Закрепить допущенный комплект</translation>
+        </message>
+        <message>
+            <source>Закрепить и запустить CHECK</source>
+            <translation>Закрепить и запустить CHECK</translation>
+        </message>
+        <message>
+            <source>Закрепляю выбранные модели, не выбирая победителя по CHECK…</source>
+            <translation>Закрепляю выбранные модели, не выбирая победителя по CHECK…</translation>
+        </message>
+        <message>
+            <source>Закрепляю оценку и запускаю исполнителя…</source>
+            <translation>Закрепляю оценку и запускаю исполнителя…</translation>
+        </message>
+        <message>
+            <source>Замороженная калибровка</source>
+            <translation>Замороженная калибровка</translation>
+        </message>
+        <message>
+            <source>Замороженный Z не охватывает выбранную область.</source>
+            <translation>Замороженный Z не охватывает выбранную область.</translation>
+        </message>
+        <message>
+            <source>Изменена опись вариантов.</source>
+            <translation>Изменена опись вариантов.</translation>
+        </message>
+        <message>
+            <source>Изменены W/GT CHECK.</source>
+            <translation>Изменены W/GT CHECK.</translation>
+        </message>
+        <message>
+            <source>Изменены доказательства CHECK.</source>
+            <translation>Изменены доказательства CHECK.</translation>
+        </message>
+        <message>
+            <source>Изменены каналы или контрольные позиции.</source>
+            <translation>Изменены каналы или контрольные позиции.</translation>
+        </message>
+        <message>
+            <source>Изменены парные метрики или покрытие.</source>
+            <translation>Изменены парные метрики или покрытие.</translation>
+        </message>
+        <message>
+            <source>Изменилась наблюдаемая W.</source>
+            <translation>Изменилась наблюдаемая W.</translation>
+        </message>
+        <message>
+            <source>Изменилась редакция парных CHECK.</source>
+            <translation>Изменилась редакция парных CHECK.</translation>
+        </message>
+        <message>
+            <source>Изменилась родительская модель.</source>
+            <translation>Изменилась родительская модель.</translation>
+        </message>
+        <message>
+            <source>Изменились CHECK, W, GT или состав.</source>
+            <translation>Изменились CHECK, W, GT или состав.</translation>
+        </message>
+        <message>
+            <source>Изменились входы CHECK после предпросмотра.</source>
+            <translation>Изменились входы CHECK после предпросмотра.</translation>
+        </message>
+        <message>
+            <source>Изменился полный состав n.</source>
+            <translation>Изменился полный состав n.</translation>
+        </message>
+        <message>
+            <source>Измените состав в окне многопроектного CHECK: варианты сравнения сохраняются в новой редакции.</source>
+            <translation>Измените состав в окне многопроектного CHECK: варианты сравнения сохраняются в новой редакции.</translation>
+        </message>
+        <message>
+            <source>Изменён committed CHECK.</source>
+            <translation>Изменён committed CHECK.</translation>
+        </message>
+        <message>
+            <source>Изменён закреплённый поканальный допуск.</source>
+            <translation>Изменён закреплённый поканальный допуск.</translation>
+        </message>
+        <message>
+            <source>Изменён отчёт сравнения.</source>
+            <translation>Изменён отчёт сравнения.</translation>
+        </message>
+        <message>
+            <source>Карта CHILD не совпала с запуском.</source>
+            <translation>Карта CHILD не совпала с запуском.</translation>
+        </message>
+        <message>
+            <source>Комплект Z не покрывает TRAIN выпуска.</source>
+            <translation>Комплект Z не покрывает TRAIN выпуска.</translation>
+        </message>
+        <message>
+            <source>Комплект не имеет допуска для выбранных n.</source>
+            <translation>Комплект не имеет допуска для выбранных n.</translation>
+        </message>
+        <message>
+            <source>Лимит поколения CHECK</source>
+            <translation>Лимит поколения CHECK</translation>
+        </message>
+        <message>
+            <source>Маршрут и тип объёмной оценки не совпадают.</source>
+            <translation>Маршрут и тип объёмной оценки не совпадают.</translation>
+        </message>
+        <message>
+            <source>Маска не совпадает с оценочной опорой.</source>
+            <translation>Маска не совпадает с оценочной опорой.</translation>
+        </message>
+        <message>
+            <source>Метрики 3D не воспроизводятся на закреплённой GT.</source>
+            <translation>Метрики 3D не воспроизводятся на закреплённой GT.</translation>
+        </message>
+        <message>
+            <source>Метрики результата не воспроизводятся на закреплённой GT.</source>
+            <translation>Метрики результата не воспроизводятся на закреплённой GT.</translation>
+        </message>
+        <message>
+            <source>Многопроектный CHECK · сравнение и допуск</source>
+            <translation>Многопроектный CHECK · сравнение и допуск</translation>
+        </message>
+        <message>
+            <source>Многопроектный CHECK…</source>
+            <translation>Многопроектный CHECK…</translation>
+        </message>
+        <message>
+            <source>Модель для поканального протокола</source>
+            <translation>Модель для поканального протокола</translation>
+        </message>
+        <message>
+            <source>Модель не относится к закреплённому каталогу.</source>
+            <translation>Модель не относится к закреплённому каталогу.</translation>
+        </message>
+        <message>
+            <source>Модель отсутствует или относится к другому каналу.</source>
+            <translation>Модель отсутствует или относится к другому каналу.</translation>
+        </message>
+        <message>
+            <source>Не закреплён допуск текущего применения.</source>
+            <translation>Не закреплён допуск текущего применения.</translation>
+        </message>
+        <message>
+            <source>Не найдена независимая квитанция в реестре.</source>
+            <translation>Не найдена независимая квитанция в реестре.</translation>
+        </message>
+        <message>
+            <source>Не подтверждены исходные веса модели.</source>
+            <translation>Не подтверждены исходные веса модели.</translation>
+        </message>
+        <message>
+            <source>Не получены исходные logits/flows.</source>
+            <translation>Не получены исходные logits/flows.</translation>
+        </message>
+        <message>
+            <source>Не совпадают объявленные позиции arms.</source>
+            <translation>Не совпадают объявленные позиции arms.</translation>
+        </message>
+        <message>
+            <source>Неверная роль CHECK.</source>
+            <translation>Неверная роль CHECK.</translation>
+        </message>
+        <message>
+            <source>Неверная сетка исходных полей.</source>
+            <translation>Неверная сетка исходных полей.</translation>
+        </message>
+        <message>
+            <source>Неполная локальная редакция CHECK.</source>
+            <translation>Неполная локальная редакция CHECK.</translation>
+        </message>
+        <message>
+            <source>Несовместимые редакции Z.</source>
+            <translation>Несовместимые редакции Z.</translation>
+        </message>
+        <message>
+            <source>Несовместимый маршрут, движок или тип данных модели.</source>
+            <translation>Несовместимый маршрут, движок или тип данных модели.</translation>
+        </message>
+        <message>
+            <source>Нет общего закреплённого оператора оценки.</source>
+            <translation>Нет общего закреплённого оператора оценки.</translation>
+        </message>
+        <message>
+            <source>Нет отчёта закреплённой CHECK-редакции.</source>
+            <translation>Нет отчёта закреплённой CHECK-редакции.</translation>
+        </message>
+        <message>
+            <source>Нет полного действующего поканального допуска.</source>
+            <translation>Нет полного действующего поканального допуска.</translation>
+        </message>
+        <message>
+            <source>Нет положительного наблюдаемого объёма.</source>
+            <translation>Нет положительного наблюдаемого объёма.</translation>
+        </message>
+        <message>
+            <source>Новые n</source>
+            <translation>Новые n</translation>
+        </message>
+        <message>
+            <source>Новые биологические n</source>
+            <translation>Новые биологические n</translation>
+        </message>
+        <message>
+            <source>Нужен закреплённый ортогональный профиль.</source>
+            <translation>Нужен закреплённый ортогональный профиль.</translation>
+        </message>
+        <message>
+            <source>Нужен современный запуск этого эксперимента.</source>
+            <translation>Нужен современный запуск этого эксперимента.</translation>
+        </message>
+        <message>
+            <source>Нужна действующая перспективная проверка и межпроектный контроль ошибки.</source>
+            <translation>Нужна действующая перспективная проверка и межпроектный контроль ошибки.</translation>
+        </message>
+        <message>
+            <source>Нужна закреплённая редакция окна P03.</source>
+            <translation>Нужна закреплённая редакция окна P03.</translation>
+        </message>
+        <message>
+            <source>Нужна одинаковая наблюдаемая native RAW опора.</source>
+            <translation>Нужна одинаковая наблюдаемая native RAW опора.</translation>
+        </message>
+        <message>
+            <source>Нужна отдельная закреплённая CHECK-редакция.</source>
+            <translation>Нужна отдельная закреплённая CHECK-редакция.</translation>
+        </message>
+        <message>
+            <source>Область допуска из оценённых проектов</source>
+            <translation>Область допуска из оценённых проектов</translation>
+        </message>
+        <message>
+            <source>Общая замороженная Z-сборка</source>
+            <translation>Общая замороженная Z-сборка</translation>
+        </message>
+        <message>
+            <source>Объёмная оценка другой редакции.</source>
+            <translation>Объёмная оценка другой редакции.</translation>
+        </message>
+        <message>
+            <source>Ортогональная модель не принимает XY сборку.</source>
+            <translation>Ортогональная модель не принимает XY сборку.</translation>
+        </message>
+        <message>
+            <source>Ортогональная объёмная оценка</source>
+            <translation>Ортогональная объёмная оценка</translation>
+        </message>
+        <message>
+            <source>Отчёт за пределами сохранённой оценки.</source>
+            <translation>Отчёт за пределами сохранённой оценки.</translation>
+        </message>
+        <message>
+            <source>Оценка истории</source>
+            <translation>Оценка истории</translation>
+        </message>
+        <message>
+            <source>Парное различие {0} − {1}: полный состав {2} · доступные пары {3} · биологических n {4}</source>
+            <translation>Парное различие {0} − {1}: полный состав {2} · доступные пары {3} · биологических n {4}</translation>
+        </message>
+        <message>
+            <source>Повторная CHECK позиция.</source>
+            <translation>Повторная CHECK позиция.</translation>
+        </message>
+        <message>
+            <source>Повторные или чужие варианты CHECK.</source>
+            <translation>Повторные или чужие варианты CHECK.</translation>
+        </message>
+        <message>
+            <source>Повторный канал.</source>
+            <translation>Повторный канал.</translation>
+        </message>
+        <message>
+            <source>Подготавливаю технический выпуск, не читая CHECK…</source>
+            <translation>Подготавливаю технический выпуск, не читая CHECK…</translation>
+        </message>
+        <message>
+            <source>Подготовить поканальный допуск…</source>
+            <translation>Подготовить поканальный допуск…</translation>
+        </message>
+        <message>
+            <source>Поканальные выпуски не принадлежат одному общему Z.</source>
+            <translation>Поканальные выпуски не принадлежат одному общему Z.</translation>
+        </message>
+        <message>
+            <source>Поканальный выпуск относится к другому оператору.</source>
+            <translation>Поканальный выпуск относится к другому оператору.</translation>
+        </message>
+        <message>
+            <source>Потерян или подменён источник замороженной позиции.</source>
+            <translation>Потерян или подменён источник замороженной позиции.</translation>
+        </message>
+        <message>
+            <source>Потеряны объявленные позиции CHECK.</source>
+            <translation>Потеряны объявленные позиции CHECK.</translation>
+        </message>
+        <message>
+            <source>Предпросмотр готов.</source>
+            <translation>Предпросмотр готов.</translation>
+        </message>
+        <message>
+            <source>Предыдущие 80</source>
+            <translation>Предыдущие 80</translation>
+        </message>
+        <message>
+            <source>Предыдущие n</source>
+            <translation>Предыдущие n</translation>
+        </message>
+        <message>
+            <source>Предыдущие биологические n</source>
+            <translation>Предыдущие биологические n</translation>
+        </message>
+        <message>
+            <source>Прежний Z · описательное сравнение</source>
+            <translation>Прежний Z · описательное сравнение</translation>
+        </message>
+        <message>
+            <source>Применить допущенный комплект…</source>
+            <translation>Применить допущенный комплект…</translation>
+        </message>
+        <message>
+            <source>Причина / квитанция</source>
+            <translation>Причина / квитанция</translation>
+        </message>
+        <message>
+            <source>Проверить состав и веса</source>
+            <translation>Проверить состав и веса</translation>
+        </message>
+        <message>
+            <source>Проектов: {0} · позиций CHECK: {1} · логических вариантов: {2} · неизвестный состав: {3}</source>
+            <translation>Проектов: {0} · позиций CHECK: {1} · логических вариантов: {2} · неизвестный состав: {3}</translation>
+        </message>
+        <message>
+            <source>Профиль inference отличается от общего профиля CHECK.</source>
+            <translation>Профиль inference отличается от общего профиля CHECK.</translation>
+        </message>
+        <message>
+            <source>Реестр изменился после предпросмотра.</source>
+            <translation>Реестр изменился после предпросмотра.</translation>
+        </message>
+        <message>
+            <source>Режим сборки CHECK</source>
+            <translation>Режим сборки CHECK</translation>
+        </message>
+        <message>
+            <source>Сверить действующий допуск</source>
+            <translation>Сверить действующий допуск</translation>
+        </message>
+        <message>
+            <source>Сверить принятые результаты</source>
+            <translation>Сверить принятые результаты</translation>
+        </message>
+        <message>
+            <source>Сверяю комплект применения…</source>
+            <translation>Сверяю комплект применения…</translation>
+        </message>
+        <message>
+            <source>Сверяю объявленные CHECK, веса и историю…</source>
+            <translation>Сверяю объявленные CHECK, веса и историю…</translation>
+        </message>
+        <message>
+            <source>Сверяю перспективный CHECK, пороги и текущие источники…</source>
+            <translation>Сверяю перспективный CHECK, пороги и текущие источники…</translation>
+        </message>
+        <message>
+            <source>Сверяю принятые маски и измерения без нового inference…</source>
+            <translation>Сверяю принятые маски и измерения без нового inference…</translation>
+        </message>
+        <message>
+            <source>Сервер · сохранённый профиль</source>
+            <translation>Сервер · сохранённый профиль</translation>
+        </message>
+        <message>
+            <source>Следующие 80</source>
+            <translation>Следующие 80</translation>
+        </message>
+        <message>
+            <source>Сначала получите XY arms этой единицы.</source>
+            <translation>Сначала получите XY arms этой единицы.</translation>
+        </message>
+        <message>
+            <source>Сначала получите отчёт CHECK.</source>
+            <translation>Сначала получите отчёт CHECK.</translation>
+        </message>
+        <message>
+            <source>Состав и модели</source>
+            <translation>Состав и модели</translation>
+        </message>
+        <message>
+            <source>Сохранено: {0} / {1} · {2}</source>
+            <translation>Сохранено: {0} / {1} · {2}</translation>
+        </message>
+        <message>
+            <source>Сохранённое подключение</source>
+            <translation>Сохранённое подключение</translation>
+        </message>
+        <message>
+            <source>Сузьте матрицу CHECK.</source>
+            <translation>Сузьте матрицу CHECK.</translation>
+        </message>
+        <message>
+            <source>Только XY · без объёмного допуска</source>
+            <translation>Только XY · без объёмного допуска</translation>
+        </message>
+        <message>
+            <source>Участвовавшие в обучении и происхождении</source>
+            <translation>Участвовавшие в обучении и происхождении</translation>
+        </message>
+        <message>
+            <source>Читаю закреплённые маски и W…</source>
+            <translation>Читаю закреплённые маски и W…</translation>
+        </message>
+        <message>
+            <source>Читаю проверенную редакцию отчёта…</source>
+            <translation>Читаю проверенную редакцию отчёта…</translation>
+        </message>
+        <message>
+            <source>Чужая адресация результата CHECK.</source>
+            <translation>Чужая адресация результата CHECK.</translation>
+        </message>
+        <message>
+            <source>Чужая оценка/веса.</source>
+            <translation>Чужая оценка/веса.</translation>
+        </message>
+        <message>
+            <source>Чужие входы CHECK.</source>
+            <translation>Чужие входы CHECK.</translation>
+        </message>
+        <message>
+            <source>Чужие измерения CHECK.</source>
+            <translation>Чужие измерения CHECK.</translation>
+        </message>
+        <message>
+            <source>Чужой вариант CPU CHECK.</source>
+            <translation>Чужой вариант CPU CHECK.</translation>
+        </message>
+        <message>
+            <source>Чужой или повторный вариант CHECK.</source>
+            <translation>Чужой или повторный вариант CHECK.</translation>
+        </message>
+        <message>
+            <source>Чужой отчёт допуска.</source>
+            <translation>Чужой отчёт допуска.</translation>
+        </message>
+        <message>
+            <source>Чужой план оценки.</source>
+            <translation>Чужой план оценки.</translation>
+        </message>
+        <message>
+            <source>Чужой результат CHECK.</source>
+            <translation>Чужой результат CHECK.</translation>
+        </message>
+        <message>
+            <source>Явный перенос совместимого Z на новые n</source>
+            <translation>Явный перенос совместимого Z на новые n</translation>
+        </message>
+        <message>
+            <source>Несовместимые области поканального допуска Analysis.</source>
+            <translation>Несовместимые области поканального допуска Analysis.</translation>
+        </message>
+        <message>
+            <source>Недостаточно места для полного возврата CHECK.</source>
+            <translation>Недостаточно места для полного возврата CHECK.</translation>
+        </message>
+        <message>
+            <source>Не более {0} уникальных inference · резерв диска {1:.2f} ГиБ · ETA неизвестна</source>
+            <translation>Не более {0} уникальных inference · резерв диска {1:.2f} ГиБ · ETA неизвестна</translation>
+        </message>
+        <message>
+            <source>CHECK исключён из обучения</source>
+            <translation>CHECK исключён из обучения</translation>
+        </message>
+        <message>
+            <source>Допустимая область</source>
+            <translation>Допустимая область</translation>
+        </message>
+        <message>
+            <source>Не закреплён состав CHECK</source>
+            <translation>Не закреплён состав CHECK</translation>
+        </message>
+        <message>
+            <source>Неизвестное происхождение</source>
+            <translation>Неизвестное происхождение</translation>
+        </message>
+        <message>
+            <source>Неполный или повреждённый результат CHECK</source>
+            <translation>Неполный или повреждённый результат CHECK</translation>
+        </message>
+        <message>
+            <source>Нет записи о просмотре</source>
+            <translation>Нет записи о просмотре</translation>
+        </message>
+        <message>
+            <source>Нужен общий P10</source>
+            <translation>Нужен общий P10</translation>
+        </message>
+        <message>
+            <source>Нужен общий Z</source>
+            <translation>Нужен общий Z</translation>
+        </message>
+        <message>
+            <source>Нужен перспективный поканальный CHECK</source>
+            <translation>Нужен перспективный поканальный CHECK</translation>
+        </message>
+        <message>
+            <source>Нужен полный P10 CHECK</source>
+            <translation>Нужен полный P10 CHECK</translation>
+        </message>
+        <message>
+            <source>Ожидает допуска</source>
+            <translation>Ожидает допуска</translation>
+        </message>
+        <message>
+            <source>Пересечение TRAIN</source>
+            <translation>Пересечение TRAIN</translation>
+        </message>
+        <message>
+            <source>Повторная область CHECK</source>
+            <translation>Повторная область CHECK</translation>
+        </message>
+        <message>
+            <source>Разметка с моделью</source>
+            <translation>Разметка с моделью</translation>
+        </message>
+        <message>
+            <source>Ранее просмотренный CHECK</source>
+            <translation>Ранее просмотренный CHECK</translation>
+        </message>
+        <message>
+            <source>XY · не объёмная метрика</source>
+            <translation>XY · не объёмная метрика</translation>
+        </message>
+        <message>
+            <source>Ещё не получено</source>
+            <translation>Ещё не получено</translation>
+        </message>
+        <message>
+            <source>Закреплённый комплект запуска · {0} · {1}</source>
+            <translation>Закреплённый комплект запуска · {0} · {1}</translation>
+        </message>
+        <message>
+            <source>Конечные измерения CHECK</source>
+            <translation>Конечные измерения CHECK</translation>
+        </message>
+        <message>
+            <source>Ожидается 3D-сборка</source>
+            <translation>Ожидается 3D-сборка</translation>
+        </message>
+        <message>
+            <source>Ожидается XY CHECK</source>
+            <translation>Ожидается XY CHECK</translation>
+        </message>
+        <message>
+            <source>Получение результатов</source>
+            <translation>Получение результатов</translation>
+        </message>
+        <message>
+            <source> · инженерный допуск CHECK на выбранной области</source>
+            <translation> · инженерный допуск CHECK на выбранной области</translation>
         </message>
     </context>
 </TS>

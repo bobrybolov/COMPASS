@@ -141,6 +141,17 @@ def read_unit(path):
             and file_hash(path.parent/'labels.npz')==value['mask_sha256'] and file_hash(path.parent/'labels.ome.tif')==value['tiff_sha256'],
             'LEARNING_CHECK_CHANGED','Изменён CHECK-результат или маска.')
     b=value['binding'];extent=b.get('xy_support_policy')
+    if b.get('capture_inference_fields'):
+        proof=value.get('inference_fields') or {}
+        fields=path.parent/'inference-fields.npz'
+        require(proof.get('file')==fields.name and proof.get('sha256')==file_hash(fields)
+                and proof.get('origin')==('ANALYTICAL_NOT_CPSAM' if value['model_engine']=='ANALYTICAL' else 'ORTHOGONAL_FUSED'),
+                'LEARNING_CHECK_FIELDS','Не получены исходные logits/flows.')
+        shape=tuple(value['geometry']['shape_zyx'])
+        with np.load(fields,allow_pickle=False) as a:
+            require(set(a.files)=={'cellprob','flow'} and all(a[k].shape==sh and a[k].dtype==np.float32
+                    and np.isfinite(a[k]).all() for k,sh in (('cellprob',shape),('flow',(3,*shape)))),
+                    'LEARNING_CHECK_FIELDS','Неверная сетка исходных полей.')
     if extent:
         from .learning_observed import read_payload
         require(b['route']=='XY' and value.get('xy_observed'),'XZ_PREDICTION_BINDING','Нет закреплённых observed XY масок.')
@@ -149,7 +160,8 @@ def read_unit(path):
         require(np.array_equal(tifffile.imread(path.parent/'labels.ome.tif'),labels),
                 'XZ_PREDICTION_BINDING','Изменены исходные XY-маски.')
         read_payload(path.parent,value['xy_observed'],value['source'],labels,weights=b['weights_sha256'],
-            profile_sha=b['inference_profile_sha256'],runtime=value['actual_runtime'],extent=extent)
+            profile_sha=b['inference_profile_sha256'],runtime=value['actual_runtime'],extent=extent,
+            fields=bool(b.get('evaluation_plan_sha256')))
     return value
 
 
@@ -232,6 +244,8 @@ def report(root):
     from .learning_apply import latest as latest_application
     from .learning_check3d import latest as latest_check3d
     value.update(application=latest_application(root),check_3d=latest_check3d(root))
+    if (root/'EVALUATION_HEAD.json').is_file():
+        value['paired_check_ref']=read_json(root/'EVALUATION_HEAD.json')
     atomic_json(root/'report.json',value)
     titles={'488_soma':'AF488','647_soma':'AF647','DAPI_nucleus':'DAPI'}
     def e(x):return html.escape(str(x))
@@ -254,6 +268,9 @@ def report(root):
         detail+='<h2>CHECK · сборка 3D</h2>'+check_html(value['check_3d'])
         detail+='<p>Техническая неопределённость не оценена: нет повторных технических измерений. TRUST / biological qualification этим отчётом не устанавливаются.</p>'
         content=content.replace('</html>',detail+'</html>')
+    if value.get('paired_check_ref'):
+        ref=value['paired_check_ref'];path=root/relative(ref['file'])
+        content=content.replace('</html>','<h2>Многопроектный CHECK</h2><p><a href="'+e(str(path.relative_to(root).with_suffix('.html')))+'">Парные измерения, охват и ошибки конечных показателей</a></p></html>')
     atomic_bytes(root/'report.html',content.encode());return value
 
 
@@ -268,6 +285,10 @@ def read_report(root):
     from .learning_check3d import latest as latest_check3d
     require(saved.get('application')==latest_application(root) and saved.get('check_3d')==latest_check3d(root),
             'LEARNING_REPORT_CHANGED','Применение или объёмный CHECK отчёта изменены.')
+    if saved.get('paired_check_ref'):
+        from .learning_evaluation_report import read
+        require(saved['paired_check_ref']==read_json(root/'EVALUATION_HEAD.json'),'LEARNING_REPORT_CHANGED','Изменилась редакция парных CHECK.')
+        read(root)
     return saved
 
 
@@ -292,7 +313,9 @@ def add_check(root,experiment,source_ids=None,*,project_ids=None,scope='EXPLICIT
             and all(s['environment']==p['data_environment'] for s in rows),'LEARNING_CHECK_BINDING','Выберите текущие CHECK того же типа данных.')
     require((rows or p['schema'].endswith('/2') and project_ids) and all(s['role']=='CHECK' and s['target'] in targets for s in rows),'CHECK_TRAINING_FORBIDDEN','Выберите CHECK.')
     if p['schema'].endswith('/2'):
-        from .learning_workflow import check_plan
+        from .learning_workflow import check_plan,read_check
+        require(not read_check(root).get('evaluation'),'LEARNING_EVALUATION_REVISE',
+                'Измените состав в окне многопроектного CHECK: варианты сравнения сохраняются в новой редакции.')
         from .learning_check import collect
         projects=sorted(set(project_ids or ())|{s['project_id'] for s in rows})
         require(set(projects)<=set(v['projects']),'LEARNING_CHECK_BINDING','Чужой проект CHECK.')
@@ -359,6 +382,8 @@ def set_check_assembly(root,experiment,authority,*,useg_python=None):
     with (root/'owner.lock').open('a+b') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         old=read_check(root)
+        require(not old.get('evaluation'),'LEARNING_EVALUATION_REVISE',
+                'Выберите новый Z в окне многопроектного CHECK.')
         require(set(old['expected_projects'])<=set(authority['allowed_project_ids']) and set(old['targets'])<=set(authority['profiles']),
             'LEARNING_ASSEMBLY_SCOPE','Комплект Z не покрывает CHECK запуска.')
         from .server.qualification import code_identity
@@ -381,7 +406,7 @@ def export(root,destination,*,models=True):
     for path in root.rglob('*'):
         if not path.is_file() or path.is_symlink():continue
         name=str(path.relative_to(root))
-        if name.startswith(('pool/objects/','checks/','check3d/','check-runtime/','application/','execution-bindings/','check-plan-history/')) or name in ('plan.json','plan-commit.json','status.json','report.json','report.html','CHECK_HEAD.json','CHECK3D_HEAD.json','APPLICATION_HEAD.json','application-plan.json','check-plan.json','model-collection.json','experiment-snapshot.json','check-experiment-snapshot.json'):
+        if name.startswith(('pool/objects/','checks/','check3d/','check-runtime/','application/','execution-bindings/','check-plan-history/','evaluations/')) or name in ('plan.json','plan-commit.json','status.json','report.json','report.html','CHECK_HEAD.json','CHECK3D_HEAD.json','APPLICATION_HEAD.json','application-plan.json','check-plan.json','model-collection.json','experiment-snapshot.json','check-experiment-snapshot.json','EVALUATION_HEAD.json'):
             allowed.append(path)
         elif name.startswith('targets/') and path.name in ('model-card.json','model-commit.json','training-report.json','inference-profile.json','selection.json'):
             allowed.append(path)

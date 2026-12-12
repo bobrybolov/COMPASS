@@ -10595,10 +10595,6 @@ It is not stored in COMPASS.</translation>
             <translation>Select the channel models.</translation>
         </message>
         <message>
-            <source>Выберите поканальный XY-выпуск с совместимым профилем и сборкой.</source>
-            <translation>Select a channel XY release with a compatible profile and build.</translation>
-        </message>
-        <message>
             <source>Выберите поканальный выпуск.</source>
             <translation>Select the channel edition.</translation>
         </message>
@@ -29489,10 +29485,6 @@ Existing sample retained. Check the relevance of suitability assessments and pre
             <translation>Three non-collinear and separate checkpoints are needed.</translation>
         </message>
         <message>
-            <source>Нужны три поканальные модели.</source>
-            <translation>We need three channel models.</translation>
-        </message>
-        <message>
             <source>Нужны три различные неколлинеарные опоры и отдельные контрольные точки.</source>
             <translation>Three different non-collinear supports and separate control points are needed.</translation>
         </message>
@@ -42165,10 +42157,6 @@ Readiness for training cannot yet be calculated.</translation>
         <message>
             <source>Сначала подтвердите состояние прежних серверных заданий.</source>
             <translation>First, confirm the status of the previous server tasks.</translation>
-        </message>
-        <message>
-            <source>Сначала получите все XY arms этой единицы.</source>
-            <translation>First you get all the XY arms of this unit.</translation>
         </message>
         <message>
             <source>Сначала получите финальную модель.</source>
@@ -56501,6 +56489,734 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         <message>
             <source>Явно выберите опору нового применения.</source>
             <translation>Explicitly select support for new application.</translation>
+        </message>
+        <message>
+            <source>CHECK · парные измерения</source>
+            <translation>CHECK · paired measurements</translation>
+        </message>
+        <message>
+            <source>CHECK другого эксперимента.</source>
+            <translation>CHECK belongs to another experiment.</translation>
+        </message>
+        <message>
+            <source>CHECK запущен. Обучение не повторяется.</source>
+            <translation>CHECK has started. Training is not repeated.</translation>
+        </message>
+        <message>
+            <source>CHECK-метрики не воспроизводятся.</source>
+            <translation>CHECK metrics cannot be reproduced.</translation>
+        </message>
+        <message>
+            <source>P10 GT / прогноз / V</source>
+            <translation>P10 GT / prediction / V</translation>
+        </message>
+        <message>
+            <source>P10 не адресован этому n.</source>
+            <translation>P10 is not addressed to this biological n.</translation>
+        </message>
+        <message>
+            <source>Δ MAE счёта P10</source>
+            <translation>Δ P10 count MAE</translation>
+        </message>
+        <message>
+            <source>Δ абсолютной ошибки числа ID</source>
+            <translation>Δ absolute ID count error</translation>
+        </message>
+        <message>
+            <source>Δ ошибки объёма, мкм³</source>
+            <translation>Δ volume error, µm³</translation>
+        </message>
+        <message>
+            <source>Δ ошибки числа ID</source>
+            <translation>Δ ID count error</translation>
+        </message>
+        <message>
+            <source>Δ разделений</source>
+            <translation>Δ splits</translation>
+        </message>
+        <message>
+            <source>Δ слияний</source>
+            <translation>Δ merges</translation>
+        </message>
+        <message>
+            <source>Δ смещения P10, объектов/мм³</source>
+            <translation>Δ P10 bias, objects/mm³</translation>
+        </message>
+        <message>
+            <source>Δ числа ID</source>
+            <translation>Δ ID count</translation>
+        </message>
+        <message>
+            <source>Бирюзовый — полный состав; охра — только доступные пары.</source>
+            <translation>Teal — full roster; ochre — available pairs only.</translation>
+        </message>
+        <message>
+            <source>В выбранной области нет действующих животных.</source>
+            <translation>There are no active animals in the selected scope.</translation>
+        </message>
+        <message>
+            <source>Вариант и доза</source>
+            <translation>Arm and dose</translation>
+        </message>
+        <message>
+            <source>Выберите действующие проекты одной среды.</source>
+            <translation>Select active projects from the same data environment.</translation>
+        </message>
+        <message>
+            <source>Выберите закреплённую поканальную модель.</source>
+            <translation>Select a frozen channel-specific model.</translation>
+        </message>
+        <message>
+            <source>Выберите каналы исходного запуска.</source>
+            <translation>Select channels from the original run.</translation>
+        </message>
+        <message>
+            <source>Выберите модели и область действующей оценки.</source>
+            <translation>Select models and the scope of the current evaluation.</translation>
+        </message>
+        <message>
+            <source>Выберите модель каждого нужного канала. Результат сравнения не присваивает допуск автоматически.</source>
+            <translation>Select a model for each required channel. Comparison does not grant qualification automatically.</translation>
+        </message>
+        <message>
+            <source>Выберите необходимые поканальные модели.</source>
+            <translation>Select the required channel-specific models.</translation>
+        </message>
+        <message>
+            <source>Выберите новый Z в окне многопроектного CHECK.</source>
+            <translation>Select a new Z assembly in the multi-project CHECK window.</translation>
+        </message>
+        <message>
+            <source>Выберите один конкретный выпуск оператора.</source>
+            <translation>Select one specific operator release.</translation>
+        </message>
+        <message>
+            <source>Выберите поканальный выпуск с закреплённым профилем.</source>
+            <translation>Select a channel release with a frozen profile.</translation>
+        </message>
+        <message>
+            <source>Выберите соответствующий замороженный комплект Z.</source>
+            <translation>Select the corresponding frozen Z set.</translation>
+        </message>
+        <message>
+            <source>Выбрать комплект Z…</source>
+            <translation>Choose Z set…</translation>
+        </message>
+        <message>
+            <source>Для общего допуска сначала выберите общий Z или ортогональную оценку.</source>
+            <translation>For common qualification, first choose common Z or orthogonal evaluation.</translation>
+        </message>
+        <message>
+            <source>До независимого CHECK сначала закрепите применимый протокол допуска и пределы на TRAIN. Уже просмотренные поля остаются описательными.</source>
+            <translation>Before independent CHECK, freeze the applicable qualification protocol and limits on TRAIN. Previously viewed fields remain descriptive.</translation>
+        </message>
+        <message>
+            <source>Дождитесь сохранения работающего исполнителя.</source>
+            <translation>Wait for the running worker to finish saving.</translation>
+        </message>
+        <message>
+            <source>Дополнительные модели · BASE/PARENT/CHILD включены</source>
+            <translation>Additional models · BASE/PARENT/CHILD included</translation>
+        </message>
+        <message>
+            <source>Допуск и применение</source>
+            <translation>Qualification and application</translation>
+        </message>
+        <message>
+            <source>Допуск изменился: нужна новая редакция.</source>
+            <translation>Qualification has changed: a new revision is required.</translation>
+        </message>
+        <message>
+            <source>Допуск не устанавливается сравнением AP.</source>
+            <translation>AP comparison does not grant qualification.</translation>
+        </message>
+        <message>
+            <source>Допуск относится к другим CHECK.</source>
+            <translation>Qualification refers to different CHECK fields.</translation>
+        </message>
+        <message>
+            <source>Допуск относится к другой модели.</source>
+            <translation>Qualification refers to a different model.</translation>
+        </message>
+        <message>
+            <source>Допущенный комплект закреплён.</source>
+            <translation>Qualified set frozen.</translation>
+        </message>
+        <message>
+            <source>Другие n</source>
+            <translation>Other n</translation>
+        </message>
+        <message>
+            <source>Другие исходные веса.</source>
+            <translation>Different base weights.</translation>
+        </message>
+        <message>
+            <source>Другой профиль или область Z.</source>
+            <translation>Different Z profile or scope.</translation>
+        </message>
+        <message>
+            <source>Задайте лимит CHECK от минуты до недели.</source>
+            <translation>Set the CHECK limit from one minute to one week.</translation>
+        </message>
+        <message>
+            <source>Закрепите модели и CHECK до расчёта. AP и конечные измерения сравниваются только на одних полях и общей опоре. CHECK не выбирает модель или параметры.</source>
+            <translation>Freeze models and CHECK before computation. AP and endpoint measurements are compared on the same fields and support only. CHECK does not select models or parameters.</translation>
+        </message>
+        <message>
+            <source>Закрепить допущенный комплект</source>
+            <translation>Freeze qualified set</translation>
+        </message>
+        <message>
+            <source>Закрепить и запустить CHECK</source>
+            <translation>Freeze and start CHECK</translation>
+        </message>
+        <message>
+            <source>Закрепляю выбранные модели, не выбирая победителя по CHECK…</source>
+            <translation>Freezing the selected models without selecting a winner on CHECK…</translation>
+        </message>
+        <message>
+            <source>Закрепляю оценку и запускаю исполнителя…</source>
+            <translation>Freezing the evaluation and launching the worker…</translation>
+        </message>
+        <message>
+            <source>Замороженная калибровка</source>
+            <translation>Frozen calibration</translation>
+        </message>
+        <message>
+            <source>Замороженный Z не охватывает выбранную область.</source>
+            <translation>Frozen Z does not cover the selected scope.</translation>
+        </message>
+        <message>
+            <source>Изменена опись вариантов.</source>
+            <translation>The arm inventory has changed.</translation>
+        </message>
+        <message>
+            <source>Изменены W/GT CHECK.</source>
+            <translation>CHECK W/GT have changed.</translation>
+        </message>
+        <message>
+            <source>Изменены доказательства CHECK.</source>
+            <translation>The CHECK evidence has changed.</translation>
+        </message>
+        <message>
+            <source>Изменены каналы или контрольные позиции.</source>
+            <translation>Channels or CHECK positions have changed.</translation>
+        </message>
+        <message>
+            <source>Изменены парные метрики или покрытие.</source>
+            <translation>Paired metrics or coverage have changed.</translation>
+        </message>
+        <message>
+            <source>Изменилась наблюдаемая W.</source>
+            <translation>Observed W has changed.</translation>
+        </message>
+        <message>
+            <source>Изменилась редакция парных CHECK.</source>
+            <translation>The paired CHECK revision has changed.</translation>
+        </message>
+        <message>
+            <source>Изменилась родительская модель.</source>
+            <translation>The parent model has changed.</translation>
+        </message>
+        <message>
+            <source>Изменились CHECK, W, GT или состав.</source>
+            <translation>CHECK, W, GT or roster have changed.</translation>
+        </message>
+        <message>
+            <source>Изменились входы CHECK после предпросмотра.</source>
+            <translation>CHECK inputs changed after preview.</translation>
+        </message>
+        <message>
+            <source>Изменился полный состав n.</source>
+            <translation>The full roster of biological n has changed.</translation>
+        </message>
+        <message>
+            <source>Измените состав в окне многопроектного CHECK: варианты сравнения сохраняются в новой редакции.</source>
+            <translation>Change the roster in the multi-project CHECK window: comparison arms are retained in a new revision.</translation>
+        </message>
+        <message>
+            <source>Изменён committed CHECK.</source>
+            <translation>The committed CHECK has changed.</translation>
+        </message>
+        <message>
+            <source>Изменён закреплённый поканальный допуск.</source>
+            <translation>The frozen channel qualification has changed.</translation>
+        </message>
+        <message>
+            <source>Изменён отчёт сравнения.</source>
+            <translation>The comparison report has changed.</translation>
+        </message>
+        <message>
+            <source>Карта CHILD не совпала с запуском.</source>
+            <translation>The CHILD card does not match the run.</translation>
+        </message>
+        <message>
+            <source>Комплект Z не покрывает TRAIN выпуска.</source>
+            <translation>The Z set does not cover the release TRAIN.</translation>
+        </message>
+        <message>
+            <source>Комплект не имеет допуска для выбранных n.</source>
+            <translation>The set is not qualified for the selected n.</translation>
+        </message>
+        <message>
+            <source>Лимит поколения CHECK</source>
+            <translation>CHECK generation time limit</translation>
+        </message>
+        <message>
+            <source>Маршрут и тип объёмной оценки не совпадают.</source>
+            <translation>The route and volume evaluation type do not match.</translation>
+        </message>
+        <message>
+            <source>Маска не совпадает с оценочной опорой.</source>
+            <translation>The mask does not match the evaluation support.</translation>
+        </message>
+        <message>
+            <source>Метрики 3D не воспроизводятся на закреплённой GT.</source>
+            <translation>3D metrics cannot be reproduced on the frozen GT.</translation>
+        </message>
+        <message>
+            <source>Метрики результата не воспроизводятся на закреплённой GT.</source>
+            <translation>Result metrics cannot be reproduced on the frozen GT.</translation>
+        </message>
+        <message>
+            <source>Многопроектный CHECK · сравнение и допуск</source>
+            <translation>Multi-project CHECK · comparison and qualification</translation>
+        </message>
+        <message>
+            <source>Многопроектный CHECK…</source>
+            <translation>Multi-project CHECK…</translation>
+        </message>
+        <message>
+            <source>Модель для поканального протокола</source>
+            <translation>Model for the channel protocol</translation>
+        </message>
+        <message>
+            <source>Модель не относится к закреплённому каталогу.</source>
+            <translation>The model does not belong to the frozen catalogue.</translation>
+        </message>
+        <message>
+            <source>Модель отсутствует или относится к другому каналу.</source>
+            <translation>The model is absent or belongs to a different channel.</translation>
+        </message>
+        <message>
+            <source>Не закреплён допуск текущего применения.</source>
+            <translation>Qualification for this application is not frozen.</translation>
+        </message>
+        <message>
+            <source>Не найдена независимая квитанция в реестре.</source>
+            <translation>No independent receipt was found in the registry.</translation>
+        </message>
+        <message>
+            <source>Не подтверждены исходные веса модели.</source>
+            <translation>The model's base weights are unverified.</translation>
+        </message>
+        <message>
+            <source>Не получены исходные logits/flows.</source>
+            <translation>Original logits/flows have not been received.</translation>
+        </message>
+        <message>
+            <source>Не совпадают объявленные позиции arms.</source>
+            <translation>Declared arm positions do not match.</translation>
+        </message>
+        <message>
+            <source>Неверная роль CHECK.</source>
+            <translation>Invalid CHECK role.</translation>
+        </message>
+        <message>
+            <source>Неверная сетка исходных полей.</source>
+            <translation>Invalid grid for the original inference fields.</translation>
+        </message>
+        <message>
+            <source>Неполная локальная редакция CHECK.</source>
+            <translation>Incomplete local CHECK revision.</translation>
+        </message>
+        <message>
+            <source>Несовместимые редакции Z.</source>
+            <translation>Incompatible Z revisions.</translation>
+        </message>
+        <message>
+            <source>Несовместимый маршрут, движок или тип данных модели.</source>
+            <translation>Incompatible model route, engine or data kind.</translation>
+        </message>
+        <message>
+            <source>Нет общего закреплённого оператора оценки.</source>
+            <translation>No common frozen evaluation operator.</translation>
+        </message>
+        <message>
+            <source>Нет отчёта закреплённой CHECK-редакции.</source>
+            <translation>No report for the frozen CHECK revision.</translation>
+        </message>
+        <message>
+            <source>Нет полного действующего поканального допуска.</source>
+            <translation>No complete current channel qualification.</translation>
+        </message>
+        <message>
+            <source>Нет положительного наблюдаемого объёма.</source>
+            <translation>No positive observed volume.</translation>
+        </message>
+        <message>
+            <source>Новые n</source>
+            <translation>New n</translation>
+        </message>
+        <message>
+            <source>Новые биологические n</source>
+            <translation>New biological n</translation>
+        </message>
+        <message>
+            <source>Нужен закреплённый ортогональный профиль.</source>
+            <translation>A frozen orthogonal profile is required.</translation>
+        </message>
+        <message>
+            <source>Нужен современный запуск этого эксперимента.</source>
+            <translation>A current run of this experiment is required.</translation>
+        </message>
+        <message>
+            <source>Нужна действующая перспективная проверка и межпроектный контроль ошибки.</source>
+            <translation>A current prospective CHECK and between-project error control are required.</translation>
+        </message>
+        <message>
+            <source>Нужна закреплённая редакция окна P03.</source>
+            <translation>A frozen P03 window revision is required.</translation>
+        </message>
+        <message>
+            <source>Нужна одинаковая наблюдаемая native RAW опора.</source>
+            <translation>Identical observed native RAW support is required.</translation>
+        </message>
+        <message>
+            <source>Нужна отдельная закреплённая CHECK-редакция.</source>
+            <translation>A separate frozen CHECK revision is required.</translation>
+        </message>
+        <message>
+            <source>Область допуска из оценённых проектов</source>
+            <translation>Qualification scope from evaluated projects</translation>
+        </message>
+        <message>
+            <source>Общая замороженная Z-сборка</source>
+            <translation>Common frozen Z assembly</translation>
+        </message>
+        <message>
+            <source>Объёмная оценка другой редакции.</source>
+            <translation>Volume evaluation belongs to another revision.</translation>
+        </message>
+        <message>
+            <source>Ортогональная модель не принимает XY сборку.</source>
+            <translation>An orthogonal model does not accept XY assembly.</translation>
+        </message>
+        <message>
+            <source>Ортогональная объёмная оценка</source>
+            <translation>Orthogonal volume evaluation</translation>
+        </message>
+        <message>
+            <source>Отчёт за пределами сохранённой оценки.</source>
+            <translation>The report is outside the saved evaluation.</translation>
+        </message>
+        <message>
+            <source>Оценка истории</source>
+            <translation>Exposure history</translation>
+        </message>
+        <message>
+            <source>Парное различие {0} − {1}: полный состав {2} · доступные пары {3} · биологических n {4}</source>
+            <translation>Paired difference {0} − {1}: full roster {2} · available pairs {3} · biological n {4}</translation>
+        </message>
+        <message>
+            <source>Повторная CHECK позиция.</source>
+            <translation>Duplicate CHECK position.</translation>
+        </message>
+        <message>
+            <source>Повторные или чужие варианты CHECK.</source>
+            <translation>Duplicate or foreign CHECK arms.</translation>
+        </message>
+        <message>
+            <source>Повторный канал.</source>
+            <translation>Duplicate channel.</translation>
+        </message>
+        <message>
+            <source>Подготавливаю технический выпуск, не читая CHECK…</source>
+            <translation>Preparing a technical release without reading CHECK…</translation>
+        </message>
+        <message>
+            <source>Подготовить поканальный допуск…</source>
+            <translation>Prepare channel qualification…</translation>
+        </message>
+        <message>
+            <source>Поканальные выпуски не принадлежат одному общему Z.</source>
+            <translation>Channel releases do not belong to the same common Z.</translation>
+        </message>
+        <message>
+            <source>Поканальный выпуск относится к другому оператору.</source>
+            <translation>The channel release refers to a different operator.</translation>
+        </message>
+        <message>
+            <source>Потерян или подменён источник замороженной позиции.</source>
+            <translation>The source of a frozen position is missing or substituted.</translation>
+        </message>
+        <message>
+            <source>Потеряны объявленные позиции CHECK.</source>
+            <translation>Declared CHECK positions were lost.</translation>
+        </message>
+        <message>
+            <source>Предпросмотр готов.</source>
+            <translation>Preview ready.</translation>
+        </message>
+        <message>
+            <source>Предыдущие 80</source>
+            <translation>Previous 80</translation>
+        </message>
+        <message>
+            <source>Предыдущие n</source>
+            <translation>Previous n</translation>
+        </message>
+        <message>
+            <source>Предыдущие биологические n</source>
+            <translation>Previous biological n</translation>
+        </message>
+        <message>
+            <source>Прежний Z · описательное сравнение</source>
+            <translation>Previous Z · descriptive comparison</translation>
+        </message>
+        <message>
+            <source>Применить допущенный комплект…</source>
+            <translation>Apply qualified set…</translation>
+        </message>
+        <message>
+            <source>Причина / квитанция</source>
+            <translation>Reason / receipt</translation>
+        </message>
+        <message>
+            <source>Проверить состав и веса</source>
+            <translation>Verify roster and weights</translation>
+        </message>
+        <message>
+            <source>Проектов: {0} · позиций CHECK: {1} · логических вариантов: {2} · неизвестный состав: {3}</source>
+            <translation>Projects: {0} · CHECK positions: {1} · logical arms: {2} · unknown roster: {3}</translation>
+        </message>
+        <message>
+            <source>Профиль inference отличается от общего профиля CHECK.</source>
+            <translation>The inference profile differs from the common CHECK profile.</translation>
+        </message>
+        <message>
+            <source>Реестр изменился после предпросмотра.</source>
+            <translation>The registry changed after preview.</translation>
+        </message>
+        <message>
+            <source>Режим сборки CHECK</source>
+            <translation>CHECK assembly mode</translation>
+        </message>
+        <message>
+            <source>Сверить действующий допуск</source>
+            <translation>Verify current qualification</translation>
+        </message>
+        <message>
+            <source>Сверить принятые результаты</source>
+            <translation>Reconcile accepted results</translation>
+        </message>
+        <message>
+            <source>Сверяю комплект применения…</source>
+            <translation>Verifying the application set…</translation>
+        </message>
+        <message>
+            <source>Сверяю объявленные CHECK, веса и историю…</source>
+            <translation>Verifying declared CHECK fields, weights and history…</translation>
+        </message>
+        <message>
+            <source>Сверяю перспективный CHECK, пороги и текущие источники…</source>
+            <translation>Verifying prospective CHECK, limits and current sources…</translation>
+        </message>
+        <message>
+            <source>Сверяю принятые маски и измерения без нового inference…</source>
+            <translation>Reconciling accepted masks and measurements without new inference…</translation>
+        </message>
+        <message>
+            <source>Сервер · сохранённый профиль</source>
+            <translation>Server · saved profile</translation>
+        </message>
+        <message>
+            <source>Следующие 80</source>
+            <translation>Next 80</translation>
+        </message>
+        <message>
+            <source>Сначала получите XY arms этой единицы.</source>
+            <translation>First receive the XY arms of this unit.</translation>
+        </message>
+        <message>
+            <source>Сначала получите отчёт CHECK.</source>
+            <translation>First receive the CHECK report.</translation>
+        </message>
+        <message>
+            <source>Состав и модели</source>
+            <translation>Roster and models</translation>
+        </message>
+        <message>
+            <source>Сохранено: {0} / {1} · {2}</source>
+            <translation>Saved: {0} / {1} · {2}</translation>
+        </message>
+        <message>
+            <source>Сохранённое подключение</source>
+            <translation>Saved connection</translation>
+        </message>
+        <message>
+            <source>Сузьте матрицу CHECK.</source>
+            <translation>Narrow the CHECK matrix.</translation>
+        </message>
+        <message>
+            <source>Только XY · без объёмного допуска</source>
+            <translation>XY only · no volume qualification</translation>
+        </message>
+        <message>
+            <source>Участвовавшие в обучении и происхождении</source>
+            <translation>Training and ancestry participants</translation>
+        </message>
+        <message>
+            <source>Читаю закреплённые маски и W…</source>
+            <translation>Reading frozen masks and W…</translation>
+        </message>
+        <message>
+            <source>Читаю проверенную редакцию отчёта…</source>
+            <translation>Reading the verified report revision…</translation>
+        </message>
+        <message>
+            <source>Чужая адресация результата CHECK.</source>
+            <translation>CHECK result has a foreign address.</translation>
+        </message>
+        <message>
+            <source>Чужая оценка/веса.</source>
+            <translation>Foreign evaluation/weights.</translation>
+        </message>
+        <message>
+            <source>Чужие входы CHECK.</source>
+            <translation>Foreign CHECK inputs.</translation>
+        </message>
+        <message>
+            <source>Чужие измерения CHECK.</source>
+            <translation>Foreign CHECK measurements.</translation>
+        </message>
+        <message>
+            <source>Чужой вариант CPU CHECK.</source>
+            <translation>Foreign CPU CHECK arm.</translation>
+        </message>
+        <message>
+            <source>Чужой или повторный вариант CHECK.</source>
+            <translation>Foreign or duplicate CHECK arm.</translation>
+        </message>
+        <message>
+            <source>Чужой отчёт допуска.</source>
+            <translation>Foreign qualification report.</translation>
+        </message>
+        <message>
+            <source>Чужой план оценки.</source>
+            <translation>Foreign evaluation plan.</translation>
+        </message>
+        <message>
+            <source>Чужой результат CHECK.</source>
+            <translation>Foreign CHECK result.</translation>
+        </message>
+        <message>
+            <source>Явный перенос совместимого Z на новые n</source>
+            <translation>Explicit transfer of compatible Z to new n</translation>
+        </message>
+        <message>
+            <source>Несовместимые области поканального допуска Analysis.</source>
+            <translation>Incompatible channel qualification scopes for Analysis.</translation>
+        </message>
+        <message>
+            <source>Недостаточно места для полного возврата CHECK.</source>
+            <translation>Insufficient disk space for the complete CHECK return.</translation>
+        </message>
+        <message>
+            <source>Не более {0} уникальных inference · резерв диска {1:.2f} ГиБ · ETA неизвестна</source>
+            <translation>Up to {0} unique inference tasks · disk reserve {1:.2f} GiB · ETA unknown</translation>
+        </message>
+        <message>
+            <source>CHECK исключён из обучения</source>
+            <translation>CHECK excluded from training</translation>
+        </message>
+        <message>
+            <source>Допустимая область</source>
+            <translation>Eligible region</translation>
+        </message>
+        <message>
+            <source>Не закреплён состав CHECK</source>
+            <translation>CHECK roster not frozen</translation>
+        </message>
+        <message>
+            <source>Неизвестное происхождение</source>
+            <translation>Unknown ancestry</translation>
+        </message>
+        <message>
+            <source>Неполный или повреждённый результат CHECK</source>
+            <translation>Incomplete or damaged CHECK result</translation>
+        </message>
+        <message>
+            <source>Нет записи о просмотре</source>
+            <translation>No recorded look</translation>
+        </message>
+        <message>
+            <source>Нужен общий P10</source>
+            <translation>Common P10 required</translation>
+        </message>
+        <message>
+            <source>Нужен общий Z</source>
+            <translation>Common Z required</translation>
+        </message>
+        <message>
+            <source>Нужен перспективный поканальный CHECK</source>
+            <translation>Prospective channel CHECK required</translation>
+        </message>
+        <message>
+            <source>Нужен полный P10 CHECK</source>
+            <translation>Complete P10 CHECK required</translation>
+        </message>
+        <message>
+            <source>Ожидает допуска</source>
+            <translation>Awaiting qualification</translation>
+        </message>
+        <message>
+            <source>Пересечение TRAIN</source>
+            <translation>TRAIN overlap</translation>
+        </message>
+        <message>
+            <source>Повторная область CHECK</source>
+            <translation>Repeated CHECK region</translation>
+        </message>
+        <message>
+            <source>Разметка с моделью</source>
+            <translation>Model-assisted annotation</translation>
+        </message>
+        <message>
+            <source>Ранее просмотренный CHECK</source>
+            <translation>Previously viewed CHECK</translation>
+        </message>
+        <message>
+            <source>XY · не объёмная метрика</source>
+            <translation>XY · not a volume metric</translation>
+        </message>
+        <message>
+            <source>Ещё не получено</source>
+            <translation>Not received yet</translation>
+        </message>
+        <message>
+            <source>Закреплённый комплект запуска · {0} · {1}</source>
+            <translation>Frozen run set · {0} · {1}</translation>
+        </message>
+        <message>
+            <source>Конечные измерения CHECK</source>
+            <translation>CHECK endpoint measurements</translation>
+        </message>
+        <message>
+            <source>Ожидается 3D-сборка</source>
+            <translation>Awaiting 3D assembly</translation>
+        </message>
+        <message>
+            <source>Ожидается XY CHECK</source>
+            <translation>Awaiting XY CHECK</translation>
+        </message>
+        <message>
+            <source>Получение результатов</source>
+            <translation>Receiving results</translation>
+        </message>
+        <message>
+            <source> · инженерный допуск CHECK на выбранной области</source>
+            <translation> · technical CHECK qualification for the selected scope</translation>
         </message>
     </context>
 </TS>

@@ -382,6 +382,8 @@ class RunDialog(QDialog):
         self.report_button=button(ui('Открыть отчёт'),self.open_report,actions);self.export_button=button(ui('Переносимый ZIP…'),self.export,actions)
         self.new_button=button(ui('Новый запуск от весов…'),self.new_from_weights,actions)
         self.check_scope_button=button(ui('CHECK · выбрать проекты…'),self.choose_check_scope,actions)
+        self.evaluation_button=button(ui('Многопроектный CHECK…'),self.open_evaluation,actions)
+        self.evaluation_button.setObjectName('openMultiProjectCheck')
         self.apply_button=button(ui('Обработать проекты…'),self.apply_projects,actions)
         self.receive_pause=button(ui('Пауза получения'),self.toggle_receiving,actions)
         self.backup_button=button(ui('Эксперимент и состояния…'),self.backup,actions)
@@ -408,7 +410,7 @@ class RunDialog(QDialog):
             table.itemSelectionChanged.connect(self.selection_info);table.currentCellChanged.connect(self.selection_info)
         self.tabs.currentChanged.connect(self.selection_info)
         self._check_stamp=None;self._report_stamp=None;self._check3d_stamp=None;self._application_stamp=None;self.coverage_values={}
-        for control in (self.pause,self.resume,self.cancel,self.report_button,self.export_button,self.new_button,self.check_scope_button,self.apply_button,self.receive_pause,self.backup_button):control.setEnabled(False)
+        for control in (self.pause,self.resume,self.cancel,self.report_button,self.export_button,self.new_button,self.check_scope_button,self.evaluation_button,self.apply_button,self.receive_pause,self.backup_button):control.setEnabled(False)
         self.timer=QTimer(self);self.timer.timeout.connect(self.refresh);self.timer.start(1000);self.refresh()
 
     def work(self,fn,accept=lambda value:None):
@@ -560,6 +562,8 @@ class RunDialog(QDialog):
             self.new_button.setEnabled(not active and not self.task and registered and has('origin.json'))
             self.check_scope_button.setEnabled(has('model-collection.json') and state['state']!='CANCELLED' and not active and not self.task and registered and has('origin.json'))
             self.report_button.setEnabled(has('report.html'));self.export_button.setEnabled(has('report.json') and not self.task)
+            self.evaluation_button.setEnabled(bool(not active and not self.task and registered and has('origin.json') and self.plan['schema'].endswith('/2'))
+                                              or (self.root/'EVALUATION_HEAD.json').is_file())
             self.apply_button.setEnabled(not active and not self.task and all(data['received'].values()) and has('origin.json'))
             managed='operation_context' in self.plan
             self.backup_button.setEnabled(not managed and not active and not self.task and has('origin.json'))
@@ -576,11 +580,11 @@ class RunDialog(QDialog):
             self.history.setHtml(text+ui('<p>CHECK не используется для подбора. Равный вклад n относится к текущему запуску.</p>'))
             stamp=data['stamps']['CHECK_HEAD.json']
             if stamp!=self._check_stamp:
-                check=data['results'].get('CHECK',{});self.check_rows=sorted(check.get('rows',[]),key=lambda r:(r['biological_unit_id'],r['scene_id'],TARGETS.index(r['target']),('BASE','PARENT','CHILD').index(r['variant'])))
+                check=data['results'].get('CHECK',{});self.check_rows=sorted(check.get('rows',[]),key=lambda r:(r['biological_unit_id'],r['scene_id'],TARGETS.index(r['target']),({'BASE':0,'PARENT':1,'CHILD':2}.get(r['variant'],3),r['variant'])))
                 self.coverage_values['CHECK']=check
                 self.check_table.setRowCount(len(self.check_rows)+len(check.get('missing',[])))
                 for i,row in enumerate(self.check_rows):
-                    values=[row['biological_unit_id'],row['scene_id'],NAMES[row['target']],row['variant'],row['metrics']['AP50'],row['metrics']['AP75'],ui('Готов') if row['state']=='COMPLETE' else ui('Маски готовы · метрика не определена')]
+                    values=[row['biological_unit_id'],row['scene_id'],NAMES[row['target']],row['variant'] if not row['variant'].startswith('MODEL:') else row['variant'][:18],row['metrics']['AP50'],row['metrics']['AP75'],ui('Готов') if row['state']=='COMPLETE' else ui('Маски готовы · метрика не определена')]
                     for j,x in enumerate(values):self.check_table.setItem(i,j,QTableWidgetItem('—' if x is None else str(x)))
                 for i,row in enumerate(check.get('missing',[]),len(self.check_rows)):
                     status=STATES.get(row['state'],row['state'])+(' · '+reason_text(row['reason']) if row.get('reason') else '')
@@ -592,7 +596,7 @@ class RunDialog(QDialog):
                 if stamp==getattr(self,stamp_attr):continue
                 result=data['results'].get('CHECK 3D' if name.startswith('CHECK3D') else 'APPLICATION',{})
                 self.coverage_values['CHECK 3D' if name.startswith('CHECK3D') else 'Проект']=result
-                rows=sorted(result.get('rows',[]),key=lambda r:(r.get('biological_unit_id',r['project_id']),r['scene_id'],TARGETS.index(r['target']),('BASE','PARENT','CHILD').index(r.get('variant','CHILD'))))
+                rows=sorted(result.get('rows',[]),key=lambda r:(r.get('biological_unit_id',r['project_id']),r['scene_id'],TARGETS.index(r['target']),({'BASE':0,'PARENT':1,'CHILD':2}.get(r.get('variant','CHILD'),3),r.get('variant','CHILD'))))
                 setattr(self,attr,rows);missing=result.get('missing',[]);table.setRowCount(len(rows)+len(missing))
                 for i,row in enumerate(rows):
                     values=[row.get('biological_unit_id',row['project_id']),row['scene_id'],NAMES[row['target']]]
@@ -660,7 +664,17 @@ class RunDialog(QDialog):
     def open_new_monitor(self,root):
         dialog=keep_dialog(self.views,RunDialog(root,self,python=self.python));dialog.show()
 
+    def open_evaluation(self):
+        from .learning_evaluation_ui import Dialog
+        origin=read_json(self.root/'origin.json')['experiment'] if (self.root/'origin.json').is_file() else None
+        def show(value):
+            dialog=keep_dialog(self.views,Dialog(self.root,origin,self,snapshot=value))
+            dialog.started.connect(lambda:self.refresh());dialog.show()
+        self.work(lambda:E.read(origin) if origin and Path(origin).is_dir() else None,show)
+
     def choose_check_scope(self):
+        from .learning_workflow import read_check
+        if read_check(self.root).get('evaluation'):return self.open_evaluation()
         origin=read_json(self.root/'origin.json')['experiment']
         def show(value):
             dialog=keep_dialog(self.views,CheckScopeDialog(self.root,origin,value,self));dialog.started.connect(lambda:self.refresh());dialog.show()
@@ -675,6 +689,9 @@ class RunDialog(QDialog):
 
     def apply_projects(self):
         try:
+            from .learning_workflow import read_check
+            if self.plan['schema'].endswith('/2') and read_check(self.root).get('evaluation'):
+                return self.open_evaluation()
             if self.plan['schema'].endswith('/2'):
                 from .learning_application_ui import Wizard,Monitor
                 experiment=read_json(self.root/'origin.json')['experiment'];registered=read_json(self.root/'registered-models.json')
@@ -692,6 +709,7 @@ class RunDialog(QDialog):
         index=table.currentRow()
         if not 0<=index<len(available) or not available[index].get('unit_file'):return
         selected=available[index];rows=[r for r in available if r['source_id']==selected['source_id'] and r.get('unit_file')]
+        if len(rows)>3:rows=[selected]+[r for r in rows if r!=selected][:2]
         def load():
             from .learning_viewer import load_rows
             return load_rows(self.root,rows)

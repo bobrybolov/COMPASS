@@ -7,7 +7,7 @@ from czi_route.core import TARGETS,atomic_json
 from czi_route.remote_contracts import digest
 
 
-def member(root,n,*,targets=TARGETS,train=2,check=4,context=True,volume=True,size=20):
+def member(root,n,*,targets=TARGETS,train=2,check=4,context=True,volume=True,size=20,project_everywhere=False):
     root=Path(root);path=root.parent/f'project-{n}'
     p=Project(path,title=f'SYN {n}')
     pid=p.meta('id')
@@ -36,6 +36,15 @@ def member(root,n,*,targets=TARGETS,train=2,check=4,context=True,volume=True,siz
                     geometry=geometry,native_identity=native,provenance=dict(fixture=True,model_input='PROCESSED_W',
                     volume_IDs_confirmed=volume,GT_grid='ACQUIRED_ZYX'),environment='SYNTHETIC',
                     context_image=image if context else None))
+    if project_everywhere:
+        # The complete SYN dataset contains the TRAIN/CHECK acquisitions too,
+        # just as on a real project. Its PROJECT role carries W, never GT.
+        for row in list(rows):
+            if row['role']=='PROJECT':continue
+            rows.append(D.write_source(root,project,row['scene_id'],row['target'],'PROJECT',image[2:11],None,support,
+                geometry=row['geometry'],native_identity=row['native_identity'],
+                provenance=dict(fixture=True,model_input='PROCESSED_W'),environment='SYNTHETIC',
+                context_image=image if context else None))
     E.add_sources(root,rows)
     return pid
 
@@ -43,3 +52,18 @@ def member(root,n,*,targets=TARGETS,train=2,check=4,context=True,volume=True,siz
 def create(root,n=4,*,targets=TARGETS,**kw):
     root=Path(root);E.create(root,'SYN common Z',expected_n=8,managed=True)
     return [member(root,i,targets=targets,**kw) for i in range(n)]
+
+
+def synthetic_p10_training(path,pid,environment,*,boundary):
+    """Independent TRAIN-only metadata for the prospective P10 test reference."""
+    rows=[]
+    refs=[]
+    for target in TARGETS:
+        for scene in ('TRAIN_1','TRAIN_2'):
+            boundary()
+            refs.append(dict(scene_id=scene,target=target,role='TRAIN',complete_objects=1,
+                             reference_id=f'{pid}-{target}-{scene}'))
+            rows.append(dict(target=target,scene_id=scene,role='TRAIN',observed_complete=True,
+                             context={'dimensions_xyz_um':[.8,.8,2.]}))
+    return dict(training_sources=refs),dict(state='READY',train_scenes=['TRAIN_1','TRAIN_2'],
+        sample_id='synthetic:'+pid,project_id=pid,channels={},reason=None),rows

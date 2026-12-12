@@ -19,17 +19,43 @@ def token(row,source,authority):
         data_sha256=source['data']['sha256'],weights_sha256=row['weights_sha256'],route='XY_ASSEMBLED_3D',metric_policy=POLICY)
 
 
-def collect(root,xy,authority):
+def collect(root,xy,authority,*,unit_cache=None):
     from .learning_check3d import read_unit
     from .learning_results import read_unit as read_xy
     root=Path(root);folder=location(root,xy,authority);folder.mkdir(parents=True,exist_ok=True)
-    by_key={(r['source_id'],r['variant']):r for r in xy['rows']};missing=[];rows=[]
+    if xy.get('evaluation_plan_sha256') and authority is None:
+        value=dict(schema=REPORT,selection_sha256=xy['selection_sha256'],assembly_sha256=digest(None),
+            roster=[],rows=[],missing=[],unknown_rosters=[],summary=summarize([],[]),metric_policy=POLICY,
+            expected_rows=0,known_expected_rows=0,completed_rows=0,numeric_complete=False,
+            availability='NOT_APPLICABLE_XY_ONLY',evaluation_plan_sha256=xy['evaluation_plan_sha256'],
+            CHECK_selection=False,scientific_qualification=False)
+        return publish(root,folder,'CHECK3D_HEAD.json',value)
+    key=lambda r:tuple(r.get(k) for k in ('project_id','scene_id','target','variant','source_id'))
+    by_key={key(r):r for r in xy['rows']};missing=[];rows=[]
+    absent={key(r):r for r in xy['missing']}
     for slot in xy['roster']:
-        row=by_key.get((slot['source_id'],slot['variant']))
+        row=by_key.get(key(slot))
         if row is None:
-            reason=next((r for r in xy['missing'] if r.get('source_id')==slot['source_id'] and r.get('variant')==slot['variant']),{})
-            missing.append(dict(slot,state=reason.get('state','WAIT_XY_CHECK'),reason=reason.get('reason','Нет XY CHECK этой единицы.')));continue
-        source=read_xy(root/row['unit_file'])['source']
+            reason=absent.get(key(slot),{})
+            missing.append(dict(slot,**{k:v for k,v in reason.items() if k not in slot}))
+            missing[-1].update(state=reason.get('state','WAIT_XY_CHECK'),reason=reason.get('reason','Нет XY CHECK этой единицы.'))
+            continue
+        original_path=root/row['unit_file']
+        try:
+            from .learning_check3d_remote import names
+            def cached_read(path,loader,files):
+                stamp=tuple((s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns) for s in (f.stat() for f in files))
+                entry=(unit_cache or {}).get(str(path))
+                if entry and entry[0]==stamp:return entry[1]
+                item=loader(path)
+                if unit_cache is not None:unit_cache[str(path)]=(stamp,item)
+                return item
+            xmeta=read_json(original_path)
+            original=cached_read(original_path,read_xy,[original_path.parent/n for n in names(xmeta)])
+            source=original['source']
+        except (OSError,ValueError,RouteError,RemoteError,KeyError) as error:
+            if not xy.get('evaluation_plan_sha256'):raise
+            missing.append(dict(slot,state='CHECK_CLOSURE_INVALID',reason=str(error)));continue
         if not source['provenance'].get('volume_IDs_confirmed'):
             missing.append(dict(slot,state='GT_3D_ID_SCOPE_UNCONFIRMED',reason='Связь исходных GT ID между Z не подтверждена.'));continue
         if authority is None:
@@ -38,23 +64,27 @@ def collect(root,xy,authority):
         if not (path.parent/'commit.json').exists():
             failure=path.parent/'failure.json';reason=read_json(failure) if failure.exists() else dict(state='WAIT_ASSEMBLY_RESULT',reason='Объёмная сборка не получена.')
             missing.append(dict(slot,**reason));continue
-        value=read_unit(path)
-        require(value['binding']==token(row,source,authority),'LEARNING_CHECK3D_CHANGED','Чужая единица CHECK 3D.')
-        from .learning_assembly import common_extent
-        if common_extent(authority,source['target']):
-            from .learning_observed import read_payload
-            import hashlib
-            original=read_xy(root/row['unit_file']);ob=original['xy_observed']
-            with np.load((root/row['unit_file']).parent/'labels.npz',allow_pickle=False) as dat:core=dat['labels']
-            full,_,g=read_payload((root/row['unit_file']).parent,ob,source,core,weights=row['weights_sha256'],
-                profile_sha=original['binding']['inference_profile_sha256'],runtime=original['actual_runtime'],
-                extent=common_extent(authority,source['target']))
-            ab=read_json(path.parent/'assembly/binding.json')
-            require(value.get('observed_label_sha256')==ob['label_sha256']
-                    and ab['input_sha256']==hashlib.sha256(full.tobytes()).hexdigest()
-                    and ab['grid']==g and ab['W_sha256']==ob['binding']['image_sha256']
-                    and ab['support_sha256']==ob['binding']['support_sha256'],
-                    'LEARNING_CHECK3D_CHANGED','Чужая XY observation для CHECK 3D.')
+        try:
+            meta=read_json(path);value=cached_read(path,read_unit,[path.parent/n for n in ['result.json','commit.json',*meta['files']]])
+            require(value['binding']==token(row,source,authority),'LEARNING_CHECK3D_CHANGED','Чужая единица CHECK 3D.')
+            from .learning_assembly import common_extent
+            if common_extent(authority,source['target']):
+                from .learning_observed import read_payload
+                import hashlib
+                ob=original['xy_observed']
+                with np.load((root/row['unit_file']).parent/'labels.npz',allow_pickle=False) as dat:core=dat['labels']
+                full,_,g=read_payload((root/row['unit_file']).parent,ob,source,core,weights=row['weights_sha256'],
+                    profile_sha=original['binding']['inference_profile_sha256'],runtime=original['actual_runtime'],
+                    extent=common_extent(authority,source['target']))
+                ab=read_json(path.parent/'assembly/binding.json')
+                require(value.get('observed_label_sha256')==ob['label_sha256']
+                        and ab['input_sha256']==hashlib.sha256(full.tobytes()).hexdigest()
+                        and ab['grid']==g and ab['W_sha256']==ob['binding']['image_sha256']
+                        and ab['support_sha256']==ob['binding']['support_sha256'],
+                        'LEARNING_CHECK3D_CHANGED','Чужая XY observation для CHECK 3D.')
+        except (OSError,ValueError,RouteError,RemoteError,KeyError) as error:
+            if not xy.get('evaluation_plan_sha256'):raise
+            missing.append(dict(slot,state='CHECK_CLOSURE_INVALID',reason=str(error)));continue
         rows.append(dict(row,state='COMPLETE' if all(number(value['metrics'],k) is not None for k in ('AP50','AP75')) else 'COMPLETE_UNDEFINED_METRIC',
             unit_file=str(path.relative_to(root)),unit_sha256=file_hash(path),metrics=value['metrics'],method=value['method'],label_space='GLOBAL_3D'))
     missing.extend(xy.get('unknown_rosters',[]));summary=summarize(rows,xy['roster'],unknown=xy.get('unknown_rosters',[]))
@@ -63,6 +93,7 @@ def collect(root,xy,authority):
         expected_rows=xy['expected_rows'],known_expected_rows=xy['known_expected_rows'],completed_rows=len(rows),
         numeric_complete=not missing and bool(rows) and all(r['state']=='COMPLETE' for r in rows),
         CHECK_selection=False,scientific_qualification=False)
+    if xy.get('evaluation_plan_sha256'):value['evaluation_plan_sha256']=xy['evaluation_plan_sha256']
     return publish(root,folder,'CHECK3D_HEAD.json',value)
 
 
@@ -83,10 +114,15 @@ def execute(root,authority,*,python=None,boundary=lambda:None,progress=lambda **
         from .learning_z_jobs import SIDECAR
         python=(read_check(root).get('executor') or {}).get('useg_python',SIDECAR)
     folder=location(root,xy,authority);folder.mkdir(parents=True,exist_ok=True);atomic_json(folder/'assembly.json',authority)
+    unit_cache={}
     for row in xy['rows']:
         boundary();original=read_xy(root/row['unit_file']);source=original['source']
         unit=folder/'units'/digest(token(row,source,authority));path=unit/'result.json'
-        if (unit/'commit.json').exists():read_unit(path)
+        if (unit/'commit.json').exists():
+            try:read_unit(path)
+            except (OSError,ValueError,RouteError,RemoteError,KeyError):
+                if not xy.get('evaluation_plan_sha256'):raise
+                continue
         else:
             try:
                 require_volume_reference(source);image,truth,support=arrays(root/'pool',source)
@@ -115,6 +151,6 @@ def execute(root,authority,*,python=None,boundary=lambda:None,progress=lambda **
                 (unit/'failure.json').unlink(missing_ok=True)
             except (OSError,ValueError,RouteError,RemoteError) as error:
                 atomic_json(unit/'failure.json',dict(state=getattr(error,'code','WAIT_GT'),reason=str(error)))
-        value=collect(root,xy,authority)
+        value=collect(root,xy,authority,unit_cache=unit_cache)
         progress(stage='CHECK_3D',target=source['target'],completed=value['completed_rows'],total=value['expected_rows'] or value['known_expected_rows'])
     return collect(root,xy,authority)

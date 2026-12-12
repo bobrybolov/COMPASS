@@ -8,8 +8,8 @@ from . import experiment_manager as E,learning_run as R
 SCHEMA='compass.experiment-resume-export/1'
 TOP={'plan-commit.json','plan.json','status.json','control.json','budget.json','origin.json','report.json','report.html','model-collection.json','registered-models.json',
      'experiment-snapshot.json','check-experiment-snapshot.json','check-plan.json','check-budget.json','CHECK_HEAD.json','CHECK3D_HEAD.json',
-     'APPLICATION_HEAD.json','application-plan.json','application-budget.json','application-control.json','resource-estimate.json'}
-PREFIXES=('pool/objects/','dataset/','targets/','checks/','check3d/','check-runtime/','application/','check-plan-history/','execution-bindings/')
+     'EVALUATION_HEAD.json','APPLICATION_HEAD.json','application-plan.json','application-budget.json','application-control.json','resource-estimate.json'}
+PREFIXES=('pool/objects/','dataset/','targets/','checks/','check3d/','check-runtime/','application/','check-plan-history/','execution-bindings/','evaluations/','check-budget-history/')
 
 
 def allowed(name):

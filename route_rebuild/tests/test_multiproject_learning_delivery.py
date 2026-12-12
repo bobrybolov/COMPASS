@@ -93,6 +93,36 @@ class Delivery(unittest.TestCase):
             S.drive(root,provider=provider,poll_seconds=.03)
             self.assertEqual({j['id'] for j in client.request('GET','/v1/projects/'+anchor+'/jobs')},before)
 
+            # A separate L05 CHECK uses the same transport but a different
+            # immutable generation and three logical arms. Recover an accepted
+            # request without submitting either the training or CHECK twice.
+            from czi_route import learning_evaluation as V,learning_evaluation_report as Report
+            from czi_route.learning_workflow import check_authority
+            from czi_route.learning_jobs import launch_check
+            models=read_json(root/'registered-models.json');old_plan=file_hash(root/'plan.json')
+            shown=V.preview(root,self.exp,scope='ALL_ACTIVE',assembly=check_authority(root),
+                            assembly_mode='OWN_Z',extras={T:[models[T]]})
+            selected=V.freeze(root,self.exp,shown);generation=digest(selected)
+            with patch('czi_route.learning_jobs.launch'):launch_check(root,maximum_seconds=600)
+            budget=read_json(root/'check-budget.json')
+            lost['x']=True;client.request=uncertain
+            with self.assertRaises(RemoteError) as error:S.drive(root,provider=provider,poll_seconds=.03,phase='CHECK')
+            self.assertEqual(error.exception.code,'REMOTE_OUTCOME_UNKNOWN')
+            client.request=request;client.connect()
+            evaluated=S.drive(root,provider=provider,poll_seconds=.03,phase='CHECK')
+            paired=Report.read(root)
+            self.assertEqual(paired['state'],'COMPLETE',str(evaluated['jobs']))
+            self.assertEqual(paired['completed'],12)
+            self.assertEqual(set(k for k,j in evaluated['jobs'].items() if j['operation']==S.CHECK),
+                             {'check-'+generation+'-'+s['id'] for s in selected['sources']})
+            self.assertEqual(sum(j['operation']==S.CHECK3D for j in evaluated['jobs'].values()),2)
+            current={j['id'] for j in client.request('GET','/v1/projects/'+anchor+'/jobs')}
+            self.assertEqual(len(current-before),4)
+            S.drive(root,provider=provider,poll_seconds=.03,phase='CHECK')
+            self.assertEqual({j['id'] for j in client.request('GET','/v1/projects/'+anchor+'/jobs')},current)
+            self.assertEqual(read_json(root/'check-budget.json'),budget)
+            self.assertEqual(file_hash(root/'plan.json'),old_plan)
+
     def test_Qt_seven_steps_current_history_CHECK_and_offline_monitor(self):
         from PySide6.QtWidgets import QApplication
         from czi_route.learning_ui import Wizard,RunDialog
