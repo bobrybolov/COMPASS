@@ -134,10 +134,29 @@ def test_full_common_z_4x2x3_frozen_cache_and_check_only_change(tmp_path,sidecar
     assert accepted['ready'] and len(accepted['plan']['archives'])==24 and accepted['plan']['base'] is None
     offline=J.freeze(root,accepted['plan'])
     assert len(list((offline/'archive').glob('*/input.json')))==24 and len(calls)==24
+    def revise_gt(source, comment):
+        # Change the actual reference payload, not just its metadata. Preserve
+        # the declared role, physical grid and acquired W on every layer.
+        w, gt, support = D.arrays(root, source)
+        with np.load(E.checked(root, source['data']), allow_pickle=False) as payload:
+            context = payload['context_image']
+        edited = gt.copy()
+        edited[tuple(np.argwhere(edited > 0)[0])] = 0
+        assert not np.array_equal(edited, gt)
+        row = D.write_source(root, E.read(root)['projects'][source['project_id']],
+            source['scene_id'], source['target'], source['role'], w, edited, support,
+            geometry=source['geometry'], native_identity=source['native_identity'],
+            provenance=dict(source['provenance'], comment=comment),
+            environment=source['environment'], context_image=context)
+        assert row['data']['sha256'] != source['data']['sha256']
+        E.add_sources(root, [row])
+        latest = next(x for x in E.latest_sources(E.read(root))
+                      if (x['project_id'], x['scene_id'], x['target'], x['role']) ==
+                         (source['project_id'], source['scene_id'], source['target'], source['role']))
+        assert latest['id'] != source['id'] and latest['data'] == row['data']
     # A CHECK-only new GT revision must not affect selection or BASE cache.
     current=E.read(root);source=next(x for x in E.latest_sources(current) if x['role']=='CHECK')
-    revised={k:deepcopy(x) for k,x in source.items() if k not in ('id','registered_revision')}
-    revised['provenance']['comment']='SYN revised CHECK only';E.add_sources(root,[revised])
+    revise_gt(source, 'SYN revised CHECK only')
     assert Z.fresh_rosters(root,p['rosters'])
     assert A.from_selected_set(root,v['selected_path'],pids)==a
     assert read_json(g/'budget.json')['deadline']==deadline
@@ -146,11 +165,22 @@ def test_full_common_z_4x2x3_frozen_cache_and_check_only_change(tmp_path,sidecar
     with pytest.raises(RemoteError,match='перенос'):A.from_selected_set(root,v['selected_path'],pids+[new])
     transferred=A.from_selected_set(root,v['selected_path'],pids+[new],allow_transfer=True)
     assert transferred['transferred_project_ids']==[new]
-    # One altered TRAIN W/GT rev invalidates only future acceptance, not archive readability.
-    train=next(x for x in E.latest_sources(E.read(root)) if x['role']=='TRAIN')
-    revised={k:deepcopy(x) for k,x in train.items() if k not in ('id','registered_revision')}
-    revised['provenance']['comment']='SYN changed TRAIN';E.add_sources(root,[revised])
-    with pytest.raises(RemoteError):A.freshness(root,a)
+    # Changing TRAIN outside the frozen calibration roster must not change
+    # the selected method or the explicitly transferred assembly authority.
+    outside=next(x for x in E.latest_sources(E.read(root))
+                 if x['role']=='TRAIN' and x['project_id']==new and x['target']==T)
+    revise_gt(outside, 'SYN changed TRAIN of transferred n')
+    assert A.freshness(root,a) and A.freshness(root,transferred)
+    # Select the exact frozen source, not the first globally registered TRAIN
+    # (UUID ordering may put the new n first). GT edits in this roster must
+    # invalidate both authorities, without changing the historical archive.
+    frozen_source=p['rosters'][T]['fields'][0]['source_id']
+    train=next(x for x in E.latest_sources(E.read(root)) if x['id']==frozen_source)
+    assert train['role']=='TRAIN' and train['project_id'] in pids
+    revise_gt(train, 'SYN changed calibrated TRAIN')
+    for authority in (a,transferred):
+        with pytest.raises(RemoteError) as error:A.freshness(root,authority)
+        assert error.value.code=='LEARNING_ASSEMBLY_STALE'
     assert Z.read_set(v['selected_path'])==frozen
 
 
