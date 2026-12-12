@@ -114,7 +114,11 @@ deadline, 3 600 search и 0 final, `NO_INNER_GAIN` без весов.
 действие во время чтения и RU/EN), HTTP loss/reconcile и cumulative
 fixed-follow-up между сборками. Проверены исходники и численные
 пины старого fixed50 supervisor. Каталоги RU/EN: 13 773 сообщения.
-Полный Ubuntu CI служит отдельным обязательным gate для слияния.
+Полный Ubuntu CI служит отдельным обязательным gate для слияния. Для чистой
+установки явно включён method-only JSON-пин адаптера в wheel, а для
+регрессии реально сохранённого optimizer/RNG добавлены необходимые
+SYN test modules и закреплённый SHA-256 CPU Torch wheel в Ubuntu CI.
+Локальный импорт checkout не подменяет проверку установленного пакета.
 
 **Отдельная neural-проверка.** `learning_neural_probe.run` с
 `MULTIPROJECT_RECIPE` выполняет на SYN реальные градиентные шаги от

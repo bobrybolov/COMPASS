@@ -77,6 +77,11 @@ def node(root):
             if proc.poll() is None:proc.terminate();proc.wait(timeout=10)
 
 
+def test_historical_fixed50_adapter_contract_is_installed():
+    from czi_route.real_training_resources import contract
+    assert contract()['schema']=='czi-route.training-resource-compatibility/1'
+
+
 def test_full_fixed100_all_four_n_and_three_targets(exp):
     ids=[member(exp,i) for i in range(4)]
     root,op,intent,p=freeze(exp,'ALL_BASE_FIXED100',ids,TARGETS)
