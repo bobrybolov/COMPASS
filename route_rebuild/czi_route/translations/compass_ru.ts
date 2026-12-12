@@ -202,6 +202,10 @@
             <source>Новый запуск обучения…</source>
             <translation>Новый запуск обучения…</translation>
         </message>
+        <message>
+            <source>Общая Z-калибровка…</source>
+            <translation>Общая Z-калибровка…</translation>
+        </message>
     </context>
     <context>
         <name>ProjectWorkspace</name>
@@ -20022,10 +20026,6 @@ CHECK используется после завершения обучения 
             <translation>Комплект не прошёл допуск</translation>
         </message>
         <message>
-            <source>Комплект не разрешён для этого проекта/канала.</source>
-            <translation>Комплект не разрешён для этого проекта/канала.</translation>
-        </message>
-        <message>
             <source>Комплект не совпал с моделями или составом проектов.</source>
             <translation>Комплект не совпал с моделями или составом проектов.</translation>
         </message>
@@ -28418,10 +28418,6 @@ CHECK используется после завершения обучения 
         <message>
             <source>Нужна зарегистрированная ручная GT CHECK.</source>
             <translation>Нужна зарегистрированная ручная GT CHECK.</translation>
-        </message>
-        <message>
-            <source>Нужна исходная immutable-сборка для продолжения.</source>
-            <translation>Нужна исходная immutable-сборка для продолжения.</translation>
         </message>
         <message>
             <source>Нужна исходная сборка.</source>
@@ -55620,6 +55616,894 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
         <message>
             <source>Новый fixed100 с теми же TRAIN</source>
             <translation>Новый fixed100 с теми же TRAIN</translation>
+        </message>
+        <message>
+            <source>13 приобретённых XY → 9 CORE</source>
+            <translation>13 приобретённых XY → 9 CORE</translation>
+        </message>
+        <message>
+            <source>CORE W не совпадает с зарегистрированной W CONTEXT.</source>
+            <translation>CORE W не совпадает с зарегистрированной W CONTEXT.</translation>
+        </message>
+        <message>
+            <source>CORE logits/flows отличаются от наблюдаемых.</source>
+            <translation>CORE logits/flows отличаются от наблюдаемых.</translation>
+        </message>
+        <message>
+            <source>SYN не принимает REAL.</source>
+            <translation>SYN не принимает REAL.</translation>
+        </message>
+        <message>
+            <source>TRAIN: {0}; максимум кандидатов: {1}; диск: {2} МиБ. CHECK arrays: 0.</source>
+            <translation>TRAIN: {0}; максимум кандидатов: {1}; диск: {2} МиБ. CHECK arrays: 0.</translation>
+        </message>
+        <message>
+            <source>XY observation другого входа, канала или модели.</source>
+            <translation>XY observation другого входа, канала или модели.</translation>
+        </message>
+        <message>
+            <source>Автоматически по типу данных</source>
+            <translation>Автоматически по типу данных</translation>
+        </message>
+        <message>
+            <source>Архив BASE допускается только для TRAIN CORE.</source>
+            <translation>Архив BASE допускается только для TRAIN CORE.</translation>
+        </message>
+        <message>
+            <source>Архив BASE относится к другой W, сетке, модели или среде.</source>
+            <translation>Архив BASE относится к другой W, сетке, модели или среде.</translation>
+        </message>
+        <message>
+            <source>Архив не содержит совместимых BASE XY всех заявленных TRAIN. Новый inference не запускается скрыто.</source>
+            <translation>Архив не содержит совместимых BASE XY всех заявленных TRAIN. Новый inference не запускается скрыто.</translation>
+        </message>
+        <message>
+            <source>Архив совместимых BASE TRAIN</source>
+            <translation>Архив совместимых BASE TRAIN</translation>
+        </message>
+        <message>
+            <source>Архив содержит разные среды BASE одного канала.</source>
+            <translation>Архив содержит разные среды BASE одного канала.</translation>
+        </message>
+        <message>
+            <source>Входы и TRAIN</source>
+            <translation>Входы и TRAIN</translation>
+        </message>
+        <message>
+            <source>Выберите действующие проекты одного типа данных.</source>
+            <translation>Выберите действующие проекты одного типа данных.</translation>
+        </message>
+        <message>
+            <source>Выберите каналы, тип данных и область XY-сборки.</source>
+            <translation>Выберите каналы, тип данных и область XY-сборки.</translation>
+        </message>
+        <message>
+            <source>Выберите новый файл.</source>
+            <translation>Выберите новый файл.</translation>
+        </message>
+        <message>
+            <source>Выберите папку принятых BASE XY TRAIN.</source>
+            <translation>Выберите папку принятых BASE XY TRAIN.</translation>
+        </message>
+        <message>
+            <source>Выберите совместимую вычислительную среду Python.</source>
+            <translation>Выберите совместимую вычислительную среду Python.</translation>
+        </message>
+        <message>
+            <source>Выберите состав TRAIN и проверьте входы.</source>
+            <translation>Выберите состав TRAIN и проверьте входы.</translation>
+        </message>
+        <message>
+            <source>Выберите явную область XY-сборки.</source>
+            <translation>Выберите явную область XY-сборки.</translation>
+        </message>
+        <message>
+            <source>Выбор Z использует только TRAIN.</source>
+            <translation>Выбор Z использует только TRAIN.</translation>
+        </message>
+        <message>
+            <source>Готовые каналы: {0}/{1} · текущий этап: {2}/{3}</source>
+            <translation>Готовые каналы: {0}/{1} · текущий этап: {2}/{3}</translation>
+        </message>
+        <message>
+            <source>Действующий рецепт общего Z требует согласованный физический шаг.</source>
+            <translation>Действующий рецепт общего Z требует согласованный физический шаг.</translation>
+        </message>
+        <message>
+            <source>Для действующего рецепта нужна положительная объёмная GT каждого TRAIN.</source>
+            <translation>Для действующего рецепта нужна положительная объёмная GT каждого TRAIN.</translation>
+        </message>
+        <message>
+            <source>Для новых n нужен явный перенос с независимым CHECK или новый общий TRAIN-подбор.</source>
+            <translation>Для новых n нужен явный перенос с независимым CHECK или новый общий TRAIN-подбор.</translation>
+        </message>
+        <message>
+            <source>Для новых проектов и каналов выберите явно разрешённый общий Z.</source>
+            <translation>Для новых проектов и каналов выберите явно разрешённый общий Z.</translation>
+        </message>
+        <message>
+            <source>Для общего Z используйте применение моделей из каталога эксперимента.</source>
+            <translation>Для общего Z используйте применение моделей из каталога эксперимента.</translation>
+        </message>
+        <message>
+            <source>Для общей наблюдаемой опоры используйте новую редакцию CHECK запуска.</source>
+            <translation>Для общей наблюдаемой опоры используйте новую редакцию CHECK запуска.</translation>
+        </message>
+        <message>
+            <source>Добавлен или архивирован проект. Для полного состава нужна новая калибровка.</source>
+            <translation>Добавлен или архивирован проект. Для полного состава нужна новая калибровка.</translation>
+        </message>
+        <message>
+            <source>Допущен</source>
+            <translation>Допущен</translation>
+        </message>
+        <message>
+            <source>Завершённую калибровку не переисполняют.</source>
+            <translation>Завершённую калибровку не переисполняют.</translation>
+        </message>
+        <message>
+            <source>Завершённый запуск не меняется.</source>
+            <translation>Завершённый запуск не меняется.</translation>
+        </message>
+        <message>
+            <source>Закрепить и запустить</source>
+            <translation>Закрепить и запустить</translation>
+        </message>
+        <message>
+            <source>Изменена materialized таблица кандидатов.</source>
+            <translation>Изменена materialized таблица кандидатов.</translation>
+        </message>
+        <message>
+            <source>Изменены TRAIN/BASE/runtime.</source>
+            <translation>Изменены TRAIN/BASE/runtime.</translation>
+        </message>
+        <message>
+            <source>Изменены W или область наблюдения.</source>
+            <translation>Изменены W или область наблюдения.</translation>
+        </message>
+        <message>
+            <source>Изменены XY IDs или отображение CORE.</source>
+            <translation>Изменены XY IDs или отображение CORE.</translation>
+        </message>
+        <message>
+            <source>Изменены глобальные IDs CORE.</source>
+            <translation>Изменены глобальные IDs CORE.</translation>
+        </message>
+        <message>
+            <source>Изменены исходные XY-маски.</source>
+            <translation>Изменены исходные XY-маски.</translation>
+        </message>
+        <message>
+            <source>Изменены сохранённые W/GT.</source>
+            <translation>Изменены сохранённые W/GT.</translation>
+        </message>
+        <message>
+            <source>Изменилась среда алгоритма. Нужна новая generation.</source>
+            <translation>Изменилась среда алгоритма. Нужна новая generation.</translation>
+        </message>
+        <message>
+            <source>Изменились исторические TRAIN.</source>
+            <translation>Изменились исторические TRAIN.</translation>
+        </message>
+        <message>
+            <source>Изменилось право записи эксперимента.</source>
+            <translation>Изменилось право записи эксперимента.</translation>
+        </message>
+        <message>
+            <source>Изменился TRAIN, W, GT или объявленный состав. Нужен новый общий Z.</source>
+            <translation>Изменился TRAIN, W, GT или объявленный состав. Нужен новый общий Z.</translation>
+        </message>
+        <message>
+            <source>Изменился состав переноса профиля.</source>
+            <translation>Изменился состав переноса профиля.</translation>
+        </message>
+        <message>
+            <source>Изменён CORE или объекты общей сборки.</source>
+            <translation>Изменён CORE или объекты общей сборки.</translation>
+        </message>
+        <message>
+            <source>Изменён исторический отчёт общего Z.</source>
+            <translation>Изменён исторический отчёт общего Z.</translation>
+        </message>
+        <message>
+            <source>Изменён принятый кэш BASE.</source>
+            <translation>Изменён принятый кэш BASE.</translation>
+        </message>
+        <message>
+            <source>Изменён путь immutable-сборки.</source>
+            <translation>Изменён путь immutable-сборки.</translation>
+        </message>
+        <message>
+            <source>Исторический общий Z не закреплял область применения. Просмотрите архив или явно выберите новую опору.</source>
+            <translation>Исторический общий Z не закреплял область применения. Просмотрите архив или явно выберите новую опору.</translation>
+        </message>
+        <message>
+            <source>Исторический отчёт содержит незавершённые вычисления. Нужен новый выбор.</source>
+            <translation>Исторический отчёт содержит незавершённые вычисления. Нужен новый выбор.</translation>
+        </message>
+        <message>
+            <source>Калибровка уже выполняется.</source>
+            <translation>Калибровка уже выполняется.</translation>
+        </message>
+        <message>
+            <source>Кандидаты и результат</source>
+            <translation>Кандидаты и результат</translation>
+        </message>
+        <message>
+            <source>Комплект Z не покрывает CHECK запуска.</source>
+            <translation>Комплект Z не покрывает CHECK запуска.</translation>
+        </message>
+        <message>
+            <source>Комплект атомарно заморожен</source>
+            <translation>Комплект атомарно заморожен</translation>
+        </message>
+        <message>
+            <source>Комплект не разрешён для этого проекта/канала/маршрута.</source>
+            <translation>Комплект не разрешён для этого проекта/канала/маршрута.</translation>
+        </message>
+        <message>
+            <source>Кэш BASE без проверенной опоры или runtime.</source>
+            <translation>Кэш BASE без проверенной опоры или runtime.</translation>
+        </message>
+        <message>
+            <source>Кэш изменился при копировании.</source>
+            <translation>Кэш изменился при копировании.</translation>
+        </message>
+        <message>
+            <source>Кэш не совпал с зарегистрированной W и моделью.</source>
+            <translation>Кэш не совпал с зарегистрированной W и моделью.</translation>
+        </message>
+        <message>
+            <source>Кэш относится к другой W, сетке, модели или среде.</source>
+            <translation>Кэш относится к другой W, сетке, модели или среде.</translation>
+        </message>
+        <message>
+            <source>Лучший допустимый на TRAIN (не независимая проверка): {0}</source>
+            <translation>Лучший допустимый на TRAIN (не независимая проверка): {0}</translation>
+        </message>
+        <message>
+            <source>Не воспроизводится выбор метода.</source>
+            <translation>Не воспроизводится выбор метода.</translation>
+        </message>
+        <message>
+            <source>Не воспроизводится историческая оценка.</source>
+            <translation>Не воспроизводится историческая оценка.</translation>
+        </message>
+        <message>
+            <source>Не воспроизводится исторический выбор.</source>
+            <translation>Не воспроизводится исторический выбор.</translation>
+        </message>
+        <message>
+            <source>Не воспроизводится сохранённый общий объём.</source>
+            <translation>Не воспроизводится сохранённый общий объём.</translation>
+        </message>
+        <message>
+            <source>Не воспроизводится сравнение.</source>
+            <translation>Не воспроизводится сравнение.</translation>
+        </message>
+        <message>
+            <source>Не все TRAIN входят в generation.</source>
+            <translation>Не все TRAIN входят в generation.</translation>
+        </message>
+        <message>
+            <source>Не допущен</source>
+            <translation>Не допущен</translation>
+        </message>
+        <message>
+            <source>Не подтверждены все три метода и среда BASE.</source>
+            <translation>Не подтверждены все три метода и среда BASE.</translation>
+        </message>
+        <message>
+            <source>Не совпадает W/GT опора.</source>
+            <translation>Не совпадает W/GT опора.</translation>
+        </message>
+        <message>
+            <source>Не совпадает наблюдаемая опора нового общего Z.</source>
+            <translation>Не совпадает наблюдаемая опора нового общего Z.</translation>
+        </message>
+        <message>
+            <source>Не совпала исходная объёмная GT и опора TRAIN.</source>
+            <translation>Не совпала исходная объёмная GT и опора TRAIN.</translation>
+        </message>
+        <message>
+            <source>Не совпали W/GT/support сохранённого TRAIN.</source>
+            <translation>Не совпали W/GT/support сохранённого TRAIN.</translation>
+        </message>
+        <message>
+            <source>Не совпали архивные TRAIN и текущие источники.</source>
+            <translation>Не совпали архивные TRAIN и текущие источники.</translation>
+        </message>
+        <message>
+            <source>Не совпали исходные XY маски.</source>
+            <translation>Не совпали исходные XY маски.</translation>
+        </message>
+        <message>
+            <source>Не совпали квантили объединённых TRAIN-связей.</source>
+            <translation>Не совпали квантили объединённых TRAIN-связей.</translation>
+        </message>
+        <message>
+            <source>Неверная BASE identity.</source>
+            <translation>Неверная BASE identity.</translation>
+        </message>
+        <message>
+            <source>Неверная W/физическая сетка или нормирование.</source>
+            <translation>Неверная W/физическая сетка или нормирование.</translation>
+        </message>
+        <message>
+            <source>Неверная XY маска на наблюдаемой сетке.</source>
+            <translation>Неверная XY маска на наблюдаемой сетке.</translation>
+        </message>
+        <message>
+            <source>Неверная область общего Z.</source>
+            <translation>Неверная область общего Z.</translation>
+        </message>
+        <message>
+            <source>Неверная оценка.</source>
+            <translation>Неверная оценка.</translation>
+        </message>
+        <message>
+            <source>Неверная редакция общего TRAIN.</source>
+            <translation>Неверная редакция общего TRAIN.</translation>
+        </message>
+        <message>
+            <source>Неверная строка.</source>
+            <translation>Неверная строка.</translation>
+        </message>
+        <message>
+            <source>Неверная физическая выборка положительных TRAIN-связей.</source>
+            <translation>Неверная физическая выборка положительных TRAIN-связей.</translation>
+        </message>
+        <message>
+            <source>Неверные исходные XY logits/flows на наблюдаемой сетке.</source>
+            <translation>Неверные исходные XY logits/flows на наблюдаемой сетке.</translation>
+        </message>
+        <message>
+            <source>Неверные квантили.</source>
+            <translation>Неверные квантили.</translation>
+        </message>
+        <message>
+            <source>Неверные физические квантили.</source>
+            <translation>Неверные физические квантили.</translation>
+        </message>
+        <message>
+            <source>Неверный BASE prediction, W, физическая сетка или inference профиль.</source>
+            <translation>Неверный BASE prediction, W, физическая сетка или inference профиль.</translation>
+        </message>
+        <message>
+            <source>Неверный замороженный план общего Z.</source>
+            <translation>Неверный замороженный план общего Z.</translation>
+        </message>
+        <message>
+            <source>Неверный исторический TRAIN roster.</source>
+            <translation>Неверный исторический TRAIN roster.</translation>
+        </message>
+        <message>
+            <source>Неверный кандидат.</source>
+            <translation>Неверный кандидат.</translation>
+        </message>
+        <message>
+            <source>Недопустимая ссылка кэша.</source>
+            <translation>Недопустимая ссылка кэша.</translation>
+        </message>
+        <message>
+            <source>Недопустимый кэш.</source>
+            <translation>Недопустимый кэш.</translation>
+        </message>
+        <message>
+            <source>Недостаточно диска для безопасной калибровки.</source>
+            <translation>Недостаточно диска для безопасной калибровки.</translation>
+        </message>
+        <message>
+            <source>Незавершённая reference требует сверки.</source>
+            <translation>Незавершённая reference требует сверки.</translation>
+        </message>
+        <message>
+            <source>Незавершённая папка требует отдельной сверки.</source>
+            <translation>Незавершённая папка требует отдельной сверки.</translation>
+        </message>
+        <message>
+            <source>Незавершённый кэш отличается от повторной проверки.</source>
+            <translation>Незавершённый кэш отличается от повторной проверки.</translation>
+        </message>
+        <message>
+            <source>Незавершённый расчёт не считается неприменимостью.</source>
+            <translation>Незавершённый расчёт не считается неприменимостью.</translation>
+        </message>
+        <message>
+            <source>Неполная XY observation.</source>
+            <translation>Неполная XY observation.</translation>
+        </message>
+        <message>
+            <source>Неполная историческая оценка.</source>
+            <translation>Неполная историческая оценка.</translation>
+        </message>
+        <message>
+            <source>Неполная таблица кандидатов.</source>
+            <translation>Неполная таблица кандидатов.</translation>
+        </message>
+        <message>
+            <source>Неполная таблица.</source>
+            <translation>Неполная таблица.</translation>
+        </message>
+        <message>
+            <source>Неполное provenance исторического TRAIN.</source>
+            <translation>Неполное provenance исторического TRAIN.</translation>
+        </message>
+        <message>
+            <source>Неполный исторический отчёт.</source>
+            <translation>Неполный исторический отчёт.</translation>
+        </message>
+        <message>
+            <source>Неполный отчёт выбора.</source>
+            <translation>Неполный отчёт выбора.</translation>
+        </message>
+        <message>
+            <source>Непредусмотренное поле кэша.</source>
+            <translation>Непредусмотренное поле кэша.</translation>
+        </message>
+        <message>
+            <source>Несколько несовместимых BASE для TRAIN.</source>
+            <translation>Несколько несовместимых BASE для TRAIN.</translation>
+        </message>
+        <message>
+            <source>Несовместимый физический шаг.</source>
+            <translation>Несовместимый физический шаг.</translation>
+        </message>
+        <message>
+            <source>Нет MILP для G1.</source>
+            <translation>Нет MILP для G1.</translation>
+        </message>
+        <message>
+            <source>Нет атомарного selected-set commit.</source>
+            <translation>Нет атомарного selected-set commit.</translation>
+        </message>
+        <message>
+            <source>Нет готового BASE prediction или совместимой среды.</source>
+            <translation>Нет готового BASE prediction или совместимой среды.</translation>
+        </message>
+        <message>
+            <source>Нет готового плана. Смотрите причины.</source>
+            <translation>Нет готового плана. Смотрите причины.</translation>
+        </message>
+        <message>
+            <source>Нет допустимого победителя на всех TRAIN.</source>
+            <translation>Нет допустимого победителя на всех TRAIN.</translation>
+        </message>
+        <message>
+            <source>Нет закреплённого профиля нормирования W.</source>
+            <translation>Нет закреплённого профиля нормирования W.</translation>
+        </message>
+        <message>
+            <source>Нет закреплённых observed XY масок.</source>
+            <translation>Нет закреплённых observed XY масок.</translation>
+        </message>
+        <message>
+            <source>Нет исходной G0 оценки.</source>
+            <translation>Нет исходной G0 оценки.</translation>
+        </message>
+        <message>
+            <source>Нет исходной observed XY и диагностических полей.</source>
+            <translation>Нет исходной observed XY и диагностических полей.</translation>
+        </message>
+        <message>
+            <source>Нет победителя.</source>
+            <translation>Нет победителя.</translation>
+        </message>
+        <message>
+            <source>Нет подтверждённых связей TRAIN.</source>
+            <translation>Нет подтверждённых связей TRAIN.</translation>
+        </message>
+        <message>
+            <source>Нет подтверждённых связей.</source>
+            <translation>Нет подтверждённых связей.</translation>
+        </message>
+        <message>
+            <source>Нет положительной объёмной GT.</source>
+            <translation>Нет положительной объёмной GT.</translation>
+        </message>
+        <message>
+            <source>Нет сохранённой приобретённой W CONTEXT.</source>
+            <translation>Нет сохранённой приобретённой W CONTEXT.</translation>
+        </message>
+        <message>
+            <source>Новая CHECK-генерация: {0}. Модели и TRAIN не изменены.</source>
+            <translation>Новая CHECK-генерация: {0}. Модели и TRAIN не изменены.</translation>
+        </message>
+        <message>
+            <source>Новая редакция CHECK с этим Z</source>
+            <translation>Новая редакция CHECK с этим Z</translation>
+        </message>
+        <message>
+            <source>Нужен закреплённый XY inference.</source>
+            <translation>Нужен закреплённый XY inference.</translation>
+        </message>
+        <message>
+            <source>Нужен маршрут XY.</source>
+            <translation>Нужен маршрут XY.</translation>
+        </message>
+        <message>
+            <source>Нужен совместимый исполнитель XY.</source>
+            <translation>Нужен совместимый исполнитель XY.</translation>
+        </message>
+        <message>
+            <source>Нужен современный XY запуск и общий профиль Z.</source>
+            <translation>Нужен современный XY запуск и общий профиль Z.</translation>
+        </message>
+        <message>
+            <source>Нужен явный общий лимит.</source>
+            <translation>Нужен явный общий лимит.</translation>
+        </message>
+        <message>
+            <source>Нужна закреплённая immutable-сборка для продолжения.</source>
+            <translation>Нужна закреплённая immutable-сборка для продолжения.</translation>
+        </message>
+        <message>
+            <source>Нужна закреплённая сборка CHECK.</source>
+            <translation>Нужна закреплённая сборка CHECK.</translation>
+        </message>
+        <message>
+            <source>Нужна зарегистрированная обработанная W.</source>
+            <translation>Нужна зарегистрированная обработанная W.</translation>
+        </message>
+        <message>
+            <source>Нужна исходная сборка COMPASS.</source>
+            <translation>Нужна исходная сборка COMPASS.</translation>
+        </message>
+        <message>
+            <source>Нужна исходная сборка и вычислительная среда.</source>
+            <translation>Нужна исходная сборка и вычислительная среда.</translation>
+        </message>
+        <message>
+            <source>Нужна новая CHECK XY генерация на той же наблюдаемой опоре.</source>
+            <translation>Нужна новая CHECK XY генерация на той же наблюдаемой опоре.</translation>
+        </message>
+        <message>
+            <source>Нужна одна совместимая среда BASE inference.</source>
+            <translation>Нужна одна совместимая среда BASE inference.</translation>
+        </message>
+        <message>
+            <source>Нужна отдельная совместимая редакция CHECK, не изменение TRAIN.</source>
+            <translation>Нужна отдельная совместимая редакция CHECK, не изменение TRAIN.</translation>
+        </message>
+        <message>
+            <source>Нужна оценка каждого TRAIN.</source>
+            <translation>Нужна оценка каждого TRAIN.</translation>
+        </message>
+        <message>
+            <source>Нужна полная наблюдаемая W и прямоугольная опора.</source>
+            <translation>Нужна полная наблюдаемая W и прямоугольная опора.</translation>
+        </message>
+        <message>
+            <source>Нужна явная опора исторического общего Z.</source>
+            <translation>Нужна явная опора исторического общего Z.</translation>
+        </message>
+        <message>
+            <source>Нужны все выбранные n и не менее двух TRAIN.</source>
+            <translation>Нужны все выбранные n и не менее двух TRAIN.</translation>
+        </message>
+        <message>
+            <source>Нужны все объявленные TRAIN.</source>
+            <translation>Нужны все объявленные TRAIN.</translation>
+        </message>
+        <message>
+            <source>Нужны девять CORE и по два приобретённых слоя halo. Для другой опоры выберите отдельную редакцию CORE.</source>
+            <translation>Нужны девять CORE и по два приобретённых слоя halo. Для другой опоры выберите отдельную редакцию CORE.</translation>
+        </message>
+        <message>
+            <source>Нужны исходные cpsam v2.</source>
+            <translation>Нужны исходные cpsam v2.</translation>
+        </message>
+        <message>
+            <source>Нужны победители всех заявленных каналов.</source>
+            <translation>Нужны победители всех заявленных каналов.</translation>
+        </message>
+        <message>
+            <source>Нужны совместимые TRAIN и вычислительные среды.</source>
+            <translation>Нужны совместимые TRAIN и вычислительные среды.</translation>
+        </message>
+        <message>
+            <source>Область применения XY</source>
+            <translation>Область применения XY</translation>
+        </message>
+        <message>
+            <source>Общая Z-калибровка · TRAIN</source>
+            <translation>Общая Z-калибровка · TRAIN</translation>
+        </message>
+        <message>
+            <source>Общая Z-калибровка…</source>
+            <translation>Общая Z-калибровка…</translation>
+        </message>
+        <message>
+            <source>Общий Z требует закреплённый XY inference без повторного нормирования.</source>
+            <translation>Общий Z требует закреплённый XY inference без повторного нормирования.</translation>
+        </message>
+        <message>
+            <source>Общий лимит исчерпан. Продлите его явно.</source>
+            <translation>Общий лимит исчерпан. Продлите его явно.</translation>
+        </message>
+        <message>
+            <source>Общий профиль не соответствует закреплённому решению.</source>
+            <translation>Общий профиль не соответствует закреплённому решению.</translation>
+        </message>
+        <message>
+            <source>Один BASE inference для каждого TRAIN → G0 / G1 / uSegment3D → общий комплект по каналам. CHECK не выбирает метод.</source>
+            <translation>Один BASE inference для каждого TRAIN → G0 / G1 / uSegment3D → общий комплект по каналам. CHECK не выбирает метод.</translation>
+        </message>
+        <message>
+            <source>Ортогональная модель не направляется в XY-сборку.</source>
+            <translation>Ортогональная модель не направляется в XY-сборку.</translation>
+        </message>
+        <message>
+            <source>Ортогональный маршрут не принимает XY сборку.</source>
+            <translation>Ортогональный маршрут не принимает XY сборку.</translation>
+        </message>
+        <message>
+            <source>Осталось: {0} мин</source>
+            <translation>Осталось: {0} мин</translation>
+        </message>
+        <message>
+            <source>Отмена запуска</source>
+            <translation>Отмена запуска</translation>
+        </message>
+        <message>
+            <source>Оценка другого TRAIN.</source>
+            <translation>Оценка другого TRAIN.</translation>
+        </message>
+        <message>
+            <source>Перед вычислением нужен явный запуск.</source>
+            <translation>Перед вычислением нужен явный запуск.</translation>
+        </message>
+        <message>
+            <source>Повторная сцена, нативная область или TRAIN.</source>
+            <translation>Повторная сцена, нативная область или TRAIN.</translation>
+        </message>
+        <message>
+            <source>Повторный TRAIN.</source>
+            <translation>Повторный TRAIN.</translation>
+        </message>
+        <message>
+            <source>Подменены идентификаторы TRAIN.</source>
+            <translation>Подменены идентификаторы TRAIN.</translation>
+        </message>
+        <message>
+            <source>Подменён архивный TRAIN.</source>
+            <translation>Подменён архивный TRAIN.</translation>
+        </message>
+        <message>
+            <source>Подменён общий TRAIN.</source>
+            <translation>Подменён общий TRAIN.</translation>
+        </message>
+        <message>
+            <source>Проверить TRAIN и все три метода</source>
+            <translation>Проверить TRAIN и все три метода</translation>
+        </message>
+        <message>
+            <source>Проверьте текущий состав и среды.</source>
+            <translation>Проверьте текущий состав и среды.</translation>
+        </message>
+        <message>
+            <source>Продлить и продолжить, мин</source>
+            <translation>Продлить и продолжить, мин</translation>
+        </message>
+        <message>
+            <source>Продолжение требует закреплённую immutable-сборку.</source>
+            <translation>Продолжение требует закреплённую immutable-сборку.</translation>
+        </message>
+        <message>
+            <source>Разные области каналов.</source>
+            <translation>Разные области каналов.</translation>
+        </message>
+        <message>
+            <source>Разный XY inference.</source>
+            <translation>Разный XY inference.</translation>
+        </message>
+        <message>
+            <source>Разный объявленный состав TRAIN, среда или область.</source>
+            <translation>Разный объявленный состав TRAIN, среда или область.</translation>
+        </message>
+        <message>
+            <source>Разный объявленный состав TRAIN.</source>
+            <translation>Разный объявленный состав TRAIN.</translation>
+        </message>
+        <message>
+            <source>Разный состав исторических TRAIN.</source>
+            <translation>Разный состав исторических TRAIN.</translation>
+        </message>
+        <message>
+            <source>Сборка изменила недопустимую часть foreground.</source>
+            <translation>Сборка изменила недопустимую часть foreground.</translation>
+        </message>
+        <message>
+            <source>Состояние прежнего сервиса неизвестно. Повторный запуск удерживается.</source>
+            <translation>Состояние прежнего сервиса неизвестно. Повторный запуск удерживается.</translation>
+        </message>
+        <message>
+            <source>Сохранить комплект для применения…</source>
+            <translation>Сохранить комплект для применения…</translation>
+        </message>
+        <message>
+            <source>Сохранённые калибровки</source>
+            <translation>Сохранённые калибровки</translation>
+        </message>
+        <message>
+            <source>Среда импортирует другую сборку COMPASS.</source>
+            <translation>Среда импортирует другую сборку COMPASS.</translation>
+        </message>
+        <message>
+            <source>Средний AP50 по n</source>
+            <translation>Средний AP50 по n</translation>
+        </message>
+        <message>
+            <source>Среды подтверждены: G0, G1, uSegment3D. Готово к запуску.</source>
+            <translation>Среды подтверждены: G0, G1, uSegment3D. Готово к запуску.</translation>
+        </message>
+        <message>
+            <source>Только CORE · отдельная редакция</source>
+            <translation>Только CORE · отдельная редакция</translation>
+        </message>
+        <message>
+            <source>У исходного G0 нет конечной 3D оценки.</source>
+            <translation>У исходного G0 нет конечной 3D оценки.</translation>
+        </message>
+        <message>
+            <source>Участвует</source>
+            <translation>Участвует</translation>
+        </message>
+        <message>
+            <source>Частичная или прерванная сборка удерживает заморозку.</source>
+            <translation>Частичная или прерванная сборка удерживает заморозку.</translation>
+        </message>
+        <message>
+            <source>Чужая XY observation для CHECK 3D.</source>
+            <translation>Чужая XY observation для CHECK 3D.</translation>
+        </message>
+        <message>
+            <source>Чужая копия TRAIN.</source>
+            <translation>Чужая копия TRAIN.</translation>
+        </message>
+        <message>
+            <source>Чужая модель или наблюдаемая CHECK-опора.</source>
+            <translation>Чужая модель или наблюдаемая CHECK-опора.</translation>
+        </message>
+        <message>
+            <source>Чужая наблюдаемая опора CHECK.</source>
+            <translation>Чужая наблюдаемая опора CHECK.</translation>
+        </message>
+        <message>
+            <source>Чужая область TRAIN.</source>
+            <translation>Чужая область TRAIN.</translation>
+        </message>
+        <message>
+            <source>Чужая общая сборка.</source>
+            <translation>Чужая общая сборка.</translation>
+        </message>
+        <message>
+            <source>Чужая ошибка.</source>
+            <translation>Чужая ошибка.</translation>
+        </message>
+        <message>
+            <source>Чужая папка generation.</source>
+            <translation>Чужая папка generation.</translation>
+        </message>
+        <message>
+            <source>Чужая привязка TRAIN/BASE.</source>
+            <translation>Чужая привязка TRAIN/BASE.</translation>
+        </message>
+        <message>
+            <source>Чужая привязка исторического TRAIN.</source>
+            <translation>Чужая привязка исторического TRAIN.</translation>
+        </message>
+        <message>
+            <source>Чужая роль/канал.</source>
+            <translation>Чужая роль/канал.</translation>
+        </message>
+        <message>
+            <source>Чужая сохранённая generation.</source>
+            <translation>Чужая сохранённая generation.</translation>
+        </message>
+        <message>
+            <source>Чужая сохранённая калибровка.</source>
+            <translation>Чужая сохранённая калибровка.</translation>
+        </message>
+        <message>
+            <source>Чужая сохранённая оценка.</source>
+            <translation>Чужая сохранённая оценка.</translation>
+        </message>
+        <message>
+            <source>Чужая среда или архивный проект.</source>
+            <translation>Чужая среда или архивный проект.</translation>
+        </message>
+        <message>
+            <source>Чужие исходные веса калибровки.</source>
+            <translation>Чужие исходные веса калибровки.</translation>
+        </message>
+        <message>
+            <source>Чужое состояние калибровки.</source>
+            <translation>Чужое состояние калибровки.</translation>
+        </message>
+        <message>
+            <source>Чужой TRAIN score.</source>
+            <translation>Чужой TRAIN score.</translation>
+        </message>
+        <message>
+            <source>Чужой TRAIN, канал или непроверенные объёмные ID.</source>
+            <translation>Чужой TRAIN, канал или непроверенные объёмные ID.</translation>
+        </message>
+        <message>
+            <source>Чужой commit общей сборки.</source>
+            <translation>Чужой commit общей сборки.</translation>
+        </message>
+        <message>
+            <source>Чужой замороженный комплект.</source>
+            <translation>Чужой замороженный комплект.</translation>
+        </message>
+        <message>
+            <source>Чужой или несогласованный commit общего Z.</source>
+            <translation>Чужой или несогласованный commit общего Z.</translation>
+        </message>
+        <message>
+            <source>Чужой исторический комплект.</source>
+            <translation>Чужой исторический комплект.</translation>
+        </message>
+        <message>
+            <source>Чужой исторический профиль.</source>
+            <translation>Чужой исторический профиль.</translation>
+        </message>
+        <message>
+            <source>Чужой канал или TRAIN.</source>
+            <translation>Чужой канал или TRAIN.</translation>
+        </message>
+        <message>
+            <source>Чужой канал, n или область.</source>
+            <translation>Чужой канал, n или область.</translation>
+        </message>
+        <message>
+            <source>Чужой отчёт сохранённой калибровки.</source>
+            <translation>Чужой отчёт сохранённой калибровки.</translation>
+        </message>
+        <message>
+            <source>Чужой поканальный профиль.</source>
+            <translation>Чужой поканальный профиль.</translation>
+        </message>
+        <message>
+            <source>Чужой профиль или runtime.</source>
+            <translation>Чужой профиль или runtime.</translation>
+        </message>
+        <message>
+            <source>Чужой эксперимент или канал.</source>
+            <translation>Чужой эксперимент или канал.</translation>
+        </message>
+        <message>
+            <source>Чужой эксперимент или проекты сборки.</source>
+            <translation>Чужой эксперимент или проекты сборки.</translation>
+        </message>
+        <message>
+            <source>Явный перенос на новые n</source>
+            <translation>Явный перенос на новые n</translation>
+        </message>
+        <message>
+            <source>Архив открыт только для чтения.</source>
+            <translation>Архив открыт только для чтения.</translation>
+        </message>
+        <message>
+            <source>Исторический общий Z</source>
+            <translation>Исторический общий Z</translation>
+        </message>
+        <message>
+            <source>Нужен архив общего Z нескольких TRAIN.</source>
+            <translation>Нужен архив общего Z нескольких TRAIN.</translation>
+        </message>
+        <message>
+            <source>Открыть архив выбора Z…</source>
+            <translation>Открыть архив выбора Z…</translation>
+        </message>
+        <message>
+            <source>Просмотр без переноса</source>
+            <translation>Просмотр без переноса</translation>
+        </message>
+        <message>
+            <source>Явно выберите опору нового применения.</source>
+            <translation>Явно выберите опору нового применения.</translation>
         </message>
     </context>
 </TS>

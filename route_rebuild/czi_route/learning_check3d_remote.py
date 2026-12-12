@@ -8,6 +8,9 @@ from .learning_workflow import check_authority
 OP='CHECK_EXPERIMENT_3D'
 NAMES=('result.json','commit.json','labels.npz','labels.ome.tif')
 
+def names(unit):
+    return NAMES+(('xy-observed.npz',) if unit.get('xy_observed') else ())
+
 
 def packet(root,source):
     from .learning_run import plan
@@ -23,7 +26,7 @@ def packet(root,source):
         path=root/relative(row['unit_file']);unit=read_unit(path)
         require(unit['source']==source and unit['binding']['plan_sha256']==digest(p),
                 'LEARNING_CHECK3D_CHANGED','XY относится к другому источнику/плану.')
-        for name in NAMES:files[str(path.parent.relative_to(root)/name)]=path.parent/name
+        for name in names(unit):files[str(path.parent.relative_to(root)/name)]=path.parent/name
     single=dict(xy,rows=rows,roster=roster,missing=[],unknown_rosters=[],expected_rows=len(roster),known_expected_rows=len(roster))
     value=dict(schema='compass.experiment-check3d-packet/2',plan_sha256=digest(p),source=source,
         assembly=check_authority(root,p),xy=single)
@@ -49,7 +52,7 @@ def server(root,p,args,*,python,boundary,progress):
         require(u['source']==s and u['binding']['plan_sha256']==digest(p) and u['binding']['source_id']==s['id']
             and row['unit_sha256']==file_hash(path) and u['metrics']==row['metrics']
             and u['binding']['weights_sha256']==row['weights_sha256'],'LEARNING_CHECK3D_CHANGED','Изменён committed XY input.')
-        allowed|={str(path.parent.relative_to(root)/n) for n in NAMES}
+        allowed|={str(path.parent.relative_to(root)/n) for n in names(u)}
     require(set(args['files'])==allowed,'LEARNING_REMOTE_INPUT_SCOPE','Лишние или неполные CPU входы.')
     snap=read_json(root/'experiment-snapshot.json')
     require(snap['sources'].get(s['id'])==s,'LEARNING_REMOTE_CHECK','CHECK не принадлежит снимку эксперимента.')

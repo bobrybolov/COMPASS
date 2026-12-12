@@ -45,9 +45,15 @@ def roster(root,p,selection,model_cards=None):
 
 
 def binding(p,selection,source,card,sha,runtime):
-    return dict(plan_sha256=digest(p),source_id=source['id'],data_sha256=source['data']['sha256'],weights_sha256=sha,
+    from .learning_assembly import common_extent
+    value=dict(plan_sha256=digest(p),source_id=source['id'],data_sha256=source['data']['sha256'],weights_sha256=sha,
         inference_profile_sha256=card['inference_profile_sha256'],route=p['route'],target=source['target'],
         evaluation_id=selection['generation_id'],runtime_sha256=digest(runtime),metric_policy=POLICY)
+    extent=common_extent(selection.get('assembly',p.get('check_assembly')),source['target'])
+    if extent:
+        require(p['route']=='XY','XZ_XY_PROFILE','Нужен маршрут XY.')
+        value['xy_support_policy']=extent
+    return value
 
 
 def weight_refs(root,p,target,card):
@@ -86,7 +92,8 @@ def collect(root,*,model_cards=None,unit_cache=None):
         sha={'BASE':p['base_weights']['sha256'],'PARENT':initial['weights']['sha256'],'CHILD':card['sha256']}[slot['variant']]
         token=binding(p,selection,source,card,sha,runtime);path=generation/'units'/digest(token)/'result.json'
         if not (path.parent/'commit.json').exists():missing.append(dict(base,state='WAIT_RETURN',reason='Единица ещё не получена.'));continue
-        stamp=tuple((s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns) for s in ((path.parent/n).stat() for n in ('result.json','commit.json','labels.npz','labels.ome.tif')))
+        names=('result.json','commit.json','labels.npz','labels.ome.tif')+ (('xy-observed.npz',) if token.get('xy_support_policy') else ())
+        stamp=tuple((s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns) for s in ((path.parent/n).stat() for n in names))
         cached=(unit_cache or {}).get(str(path))
         if cached and cached[0]==stamp:unit=cached[1]
         else:
@@ -111,10 +118,18 @@ def execute(root,*,boundary=lambda:None,progress=lambda **kw:None,runtime=None,e
     from .learning_backend import FullBackend,SyntheticBackend
     from .learning_results import read_unit,check_runtime,check_failure
     from .learning_catalog_contracts import capture_closure,read_evidence
-    from .learning_data import fresh,require_volume_reference
+    from .learning_data import fresh,require_volume_reference,arrays
+    from .learning_assembly import common_extent
+    from . import learning_observed as O
+    from .learning_check_metrics import evaluate
+    from .xy_protocol import FIXED,ADAPTIVE,PROFILE
     from .full_route_data import save_npz
     import tifffile
     root=Path(root);p=plan(root);selection=read_check(root);model_cards=cards(root,p,strict=True)
+    if selection.get('executor'):
+        from .learning_workflow import check_executor
+        from .server.qualification import code_identity
+        require(check_executor(p,selection)==code_identity(),'XZ_CHECK_EXECUTOR','Нужна закреплённая сборка CHECK.')
     require(only_target is None or only_target in selection['targets'],'LEARNING_CHECK_BINDING','Чужой канал CHECK.')
     if p['model_engine']=='FULL_CPSAM' and runtime is None:
         from .full_cellpose import runtime_check
@@ -135,6 +150,13 @@ def execute(root,*,boundary=lambda:None,progress=lambda **kw:None,runtime=None,e
                 origin=reference_root or selection['reference_root'];capture_closure(origin,root/'pool',source)
                 E.capture(root/'pool',E.checked(origin,source['data']),expected_sha256=source['data']['sha256'])
             if p['route']=='ORTHOGONAL':require_volume_reference(source)
+            extent=common_extent(selection.get('assembly',p.get('check_assembly')),target)
+            if extent:
+                require(p['route']=='XY' and card['inference_profile_sha256']==digest(PROFILE),'XZ_XY_PROFILE','Нужен закреплённый XY inference.')
+                _,_,g=O.neutral(root/'pool',source,extent);O.normalization(source)
+                authority=selection.get('assembly',p.get('check_assembly'))
+                require(g['spacing_zyx_um']==authority['profiles'][target]['calibration']['spacing_zyx_um'],
+                        'LEARNING_ASSEMBLY_GRID','Несовместимый физический шаг.')
         except (OSError,ValueError,RouteError,RemoteError) as error:
             check_failure(root,source,error);collect(root,model_cards=model_cards,unit_cache=unit_cache);continue
         check_failure(root,source)
@@ -152,13 +174,23 @@ def execute(root,*,boundary=lambda:None,progress=lambda **kw:None,runtime=None,e
                 folder=generation/'units'/digest(token);path=folder/'result.json'
                 if (folder/'commit.json').exists():require(read_unit(path)['binding']==token,'LEARNING_CHECK_CHANGED','Изменился CHECK cache.')
                 else:
-                    backend.open_weights(weight,sha);metric,labels=backend.predict_source(source,folder/'inference')
+                    observed=None
+                    if extent:
+                        pred=O.prediction(root/'xy-inference-cache',root/'pool',source,extent,sha,backend.inference_profile,actual,
+                            backend=backend,weight_path=weight,mode='BASE' if arm=='BASE' else ADAPTIVE if p['mode']=='ADAPTIVE' else FIXED,boundary=boundary)
+                        labels=pred['labels'][pred['receipt']['binding']['grid']['core_indices']]
+                        _,truth,support=arrays(root/'pool',source)
+                        metric=evaluate(truth,labels,support,source['geometry']['spacing_zyx_um'],'XY')
+                        observed=O.payload(folder,pred)
+                    else:
+                        backend.open_weights(weight,sha);metric,labels=backend.predict_source(source,folder/'inference')
                     folder.mkdir(parents=True,exist_ok=True);save_npz(folder/'labels.npz',dict(labels=np.asarray(labels,np.uint32)))
                     g=source['geometry'];tifffile.imwrite(folder/'labels.ome.tif',np.asarray(labels,np.uint32),ome=True,compression='zlib',
                         metadata=dict(axes='ZYX',PhysicalSizeZ=g['spacing_zyx_um'][0],PhysicalSizeY=g['spacing_zyx_um'][1],PhysicalSizeX=g['spacing_zyx_um'][2]))
                     unit=dict(schema=UNIT,binding=token,source=source,geometry=g,metrics=metric,actual_runtime=actual,
                         mask_sha256=file_hash(folder/'labels.npz'),tiff_sha256=file_hash(folder/'labels.ome.tif'),
                         data_environment=p['data_environment'],model_engine=p['model_engine'],scientific_qualification=False)
+                    if observed is not None:unit['xy_observed']=observed
                     atomic_json(path,unit);atomic_json(folder/'commit.json',dict(result_sha256=file_hash(path),binding_sha256=digest(token)))
                 value=collect(root,model_cards=model_cards,unit_cache=unit_cache)
                 progress(stage='CHECK',target=target,completed=value['completed_rows'],total=value['expected_rows'] or value['known_expected_rows'],variant=arm,scene=source['scene_id'])

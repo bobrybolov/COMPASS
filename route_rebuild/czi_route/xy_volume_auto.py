@@ -9,6 +9,25 @@ SIDECAR=Path('/home/ivan/Projects/czi-route-rebuild-20261028/environments/useg-0
 STAGES=('BASE_TRAIN','COMPARE_TRAIN','FROZEN','CHECK_RAW','CHECK','PROJECT','REPORT')
 CHILDREN=('check','check-raw','project')
 
+
+# The experiment route is distinct from the historical two-TRAIN auto job.
+# The dispatchers are used by GUI and application/CHECK consumers without
+# weakening the old profile/1 validator.
+def experiment_preflight(experiment,**options):
+    from .learning_z_jobs import preview
+    return preview(experiment,**options)
+
+
+def experiment_freeze(experiment,plan):
+    from .learning_z_jobs import freeze
+    return freeze(experiment,plan)
+
+
+def experiment_authority(experiment,path,project_ids,**options):
+    from .learning_assembly import from_selected_set
+    return from_selected_set(experiment,path,project_ids,**options)
+
+
 def remote_identity(provider,nn_provider=None):
     if not provider:return None
     client,_,cpu=provider

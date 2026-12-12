@@ -143,6 +143,27 @@ def read_evaluation(path,unit_path):
 def _summary(score):
     return dict(AP50=score['metrics']['AP50']['value'],AP75=score['metrics']['AP75']['value'],split=score['topology']['N_split_GT'],merge=score['topology']['N_merge_pred'],count=score['absolute_count_error'])
 
+def training_links(s, labels, truth):
+    """Physical link distributions of one complete TRAIN, shared by both selectors."""
+    from .xy_volume_graph import components,candidates as edges_for
+    spacing=s['grid']['spacing_zyx_um'];distances=[]
+    require(s['grid']['extent']=='CORE_ONLY','XV_CALIBRATION_EXTENT','Калибровка v0.1 использует полный acquired core.')
+    nodes,index=components(labels,s['grid']);assignment={}
+    for n in nodes:
+        ids,count=np.unique(truth[n['z']][index[n['z']]==n['id']+1],return_counts=True);j=int(count.argmax());assignment[n['id']]=int(ids[j]) if count[j]>.5*n['area'] else 0
+    permissive=profiles.profile('G0',spacing)['parameters'];permissive.update(tau_iou=1e-12,L_max_um=1e9)
+    edges=edges_for(nodes,index,permissive)
+    def stats(values):
+        return dict(count=len(values),quantiles={str(q):float(np.quantile(values,q,method='linear')) for q in (0.,.05,.25,.5,.75,.95,1.)} if values else None)
+    groups={True:[],False:[]}
+    for e in edges:
+        correct=bool(assignment[e['a']] and assignment[e['a']]==assignment[e['b']]);groups[correct].append(e)
+        if correct:distances.append(e['d_um'])
+    degree={n['id']:[0,0] for n in nodes}
+    for e in edges:degree[e['a']][1]+=1;degree[e['b']][0]+=1
+    distribution=dict(scene_id=s['scene_id'],reference='BASE_TRAIN_ORIGINAL_3D_GT',GT_objects=len(np.unique(truth[truth>0])),GT_objects_per_XY=stats([len(np.unique(p[p>0])) for p in truth]),unassigned_BASE_components=sum(not x for x in assignment.values()),incoming_candidates=stats([v[0] for v in degree.values()]),outgoing_candidates=stats([v[1] for v in degree.values()]),links={name:dict(IoU=stats([e['IoU'] for e in es]),distance_um=stats([e['d_um'] for e in es]),area_ratio=stats([nodes[e['b']]['area']/nodes[e['a']]['area'] for e in es])) for name,es in [('correct',groups[True]),('incorrect_or_unassigned',groups[False])]})
+    return distances,distribution
+
 def calibration_inputs(input_paths,gt_paths):
     require(len(input_paths)==len(gt_paths)==2,'BLOCKED_ASSEMBLY_PROFILE','Нужны оба TRAIN.')
     sources=[inputs.read(p,arrays=False) for p in input_paths];a,b=sources
@@ -151,25 +172,10 @@ def calibration_inputs(input_paths,gt_paths):
     arrays=[inputs.read(p)[1] for p in input_paths];refs=[reference(p,s) for p,s in zip(gt_paths,sources)]
     require(all(np.any(t) for _,t,_ in refs),'BLOCKED_ASSEMBLY_PROFILE','Оба TRAIN должны иметь положительную 3D reference.')
     spacing=a['grid']['spacing_zyx_um']
-    # Only correctly corresponding TRAIN components establish physical gate quantiles.
     distances=[];distributions=[]
-    from .xy_volume_graph import components,candidates as edges_for
     for s,x,(_,truth,_) in zip(sources,arrays,refs):
-        require(s['grid']['extent']=='CORE_ONLY','XV_CALIBRATION_EXTENT','Калибровка v0.1 использует полный acquired core.')
-        nodes,index=components(x['labels'],s['grid']);assignment={}
-        for n in nodes:
-            ids,count=np.unique(truth[n['z']][index[n['z']]==n['id']+1],return_counts=True);j=int(count.argmax());assignment[n['id']]=int(ids[j]) if count[j]>.5*n['area'] else 0
-        permissive=profiles.profile('G0',spacing)['parameters'];permissive.update(tau_iou=1e-12,L_max_um=1e9)
-        edges=edges_for(nodes,index,permissive)
-        def stats(values):
-            return dict(count=len(values),quantiles={str(q):float(np.quantile(values,q,method='linear')) for q in (0.,.05,.25,.5,.75,.95,1.)} if values else None)
-        groups={True:[],False:[]}
-        for e in edges:
-            correct=bool(assignment[e['a']] and assignment[e['a']]==assignment[e['b']]);groups[correct].append(e)
-            if correct:distances.append(e['d_um'])
-        degree={n['id']:[0,0] for n in nodes}
-        for e in edges:degree[e['a']][1]+=1;degree[e['b']][0]+=1
-        distributions.append(dict(scene_id=s['scene_id'],reference='BASE_TRAIN_ORIGINAL_3D_GT',GT_objects=len(np.unique(truth[truth>0])),GT_objects_per_XY=stats([len(np.unique(p[p>0])) for p in truth]),unassigned_BASE_components=sum(not x for x in assignment.values()),incoming_candidates=stats([v[0] for v in degree.values()]),outgoing_candidates=stats([v[1] for v in degree.values()]),links={name:dict(IoU=stats([e['IoU'] for e in es]),distance_um=stats([e['d_um'] for e in es]),area_ratio=stats([nodes[e['b']]['area']/nodes[e['a']]['area'] for e in es])) for name,es in [('correct',groups[True]),('incorrect_or_unassigned',groups[False])]}))
+        values,distribution=training_links(s,x['labels'],truth)
+        distances.extend(values);distributions.append(distribution)
     return dict(sources=sources,arrays=arrays,refs=refs,spacing=spacing,distances=distances,distributions=distributions,
         input_hashes=[file_hash(p) for p in input_paths],GT_hashes=[reference_identity(v) for v,_,_ in refs])
 

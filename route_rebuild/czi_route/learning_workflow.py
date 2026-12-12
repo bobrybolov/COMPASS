@@ -148,6 +148,19 @@ def freeze_history(experiment,pool,value,model_id):
     return list({r['file']:r for r in refs}.values()),sorted(set(gaps))
 
 
+def check_executor(plan,selection):
+    from .remote_contracts import sha256
+    v=selection.get('executor')
+    if v is None:return plan['source_hash']
+    from .learning_assembly import COMMON_SCHEMA
+    require(modern(plan) and plan['route']=='XY' and selection['assembly']['schema']==COMMON_SCHEMA
+            and v['schema']=='compass.common-z-check-executor/1'
+            and v['training_plan_sha256']==digest(plan) and selection['run_id']==plan['run_id']
+            and selection['experiment_id']==plan['experiment_id'],
+            'XZ_CHECK_EXECUTOR','Нужна отдельная совместимая редакция CHECK, не изменение TRAIN.')
+    sha256(v['source_hash']);return v['source_hash']
+
+
 def check_authority(root,plan=None):
     if plan is None:
         from .learning_run import plan as read_plan

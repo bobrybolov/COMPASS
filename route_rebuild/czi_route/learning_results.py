@@ -140,6 +140,16 @@ def read_unit(path):
             and value['binding']['runtime_sha256']==digest(value['actual_runtime'])
             and file_hash(path.parent/'labels.npz')==value['mask_sha256'] and file_hash(path.parent/'labels.ome.tif')==value['tiff_sha256'],
             'LEARNING_CHECK_CHANGED','Изменён CHECK-результат или маска.')
+    b=value['binding'];extent=b.get('xy_support_policy')
+    if extent:
+        from .learning_observed import read_payload
+        require(b['route']=='XY' and value.get('xy_observed'),'XZ_PREDICTION_BINDING','Нет закреплённых observed XY масок.')
+        with np.load(path.parent/'labels.npz',allow_pickle=False) as a:labels=a['labels']
+        import tifffile
+        require(np.array_equal(tifffile.imread(path.parent/'labels.ome.tif'),labels),
+                'XZ_PREDICTION_BINDING','Изменены исходные XY-маски.')
+        read_payload(path.parent,value['xy_observed'],value['source'],labels,weights=b['weights_sha256'],
+            profile_sha=b['inference_profile_sha256'],runtime=value['actual_runtime'],extent=extent)
     return value
 
 
@@ -290,12 +300,22 @@ def add_check(root,experiment,source_ids=None,*,project_ids=None,scope='EXPLICIT
         new=check_plan(v,p['run_id'],selected,experiment)
         from .analysis_contracts import sealed
         from copy import deepcopy
-        authority=deepcopy(p.get('check_assembly'))
+        from .learning_workflow import check_authority
+        authority=deepcopy(check_authority(root,p))
         if authority:
-            from .learning_assembly import freshness
+            from .learning_assembly import freshness,COMMON_SCHEMA
             freshness(experiment,authority)
-            authority['allowed_project_ids']=sorted(set(authority['allowed_project_ids'])|set(projects))
+            if authority['schema']==COMMON_SCHEMA:
+                require(set(projects)<=set(authority['allowed_project_ids']) and set(targets)<=set(authority['profiles']),
+                    'LEARNING_ASSEMBLY_SCOPE','Для новых проектов и каналов выберите явно разрешённый общий Z.')
+            else:authority['allowed_project_ids']=sorted(set(authority['allowed_project_ids'])|set(projects))
             new['assembly']=authority
+            if authority['schema']==COMMON_SCHEMA:
+                from .server.qualification import code_identity
+                from .learning_workflow import read_check
+                from .learning_z_jobs import SIDECAR
+                new['executor']=dict(schema='compass.common-z-check-executor/1',training_plan_sha256=digest(p),
+                    source_hash=code_identity(),useg_python=(read_check(root).get('executor') or {}).get('useg_python',SIDECAR))
         if catalog_request:
             new['catalog_request'] = catalog_request
         new = sealed(new)
@@ -320,6 +340,39 @@ def add_check(root,experiment,source_ids=None,*,project_ids=None,scope='EXPLICIT
     return new
 
 
+def set_check_assembly(root,experiment,authority,*,useg_python=None):
+    """A new evaluation generation, not a training or model revision."""
+    from .learning_run import plan,alive
+    from .learning_assembly import validate_authority,freshness,COMMON_SCHEMA
+    from .learning_workflow import read_check
+    from .learning_check import collect
+    from .learning_check3d_v2 import collect as collect3d
+    from .analysis_contracts import sealed
+    from . import experiment_state as S
+    import fcntl
+    root=Path(root);p=plan(root)
+    require(p['schema'].endswith('/2') and p['route']=='XY' and authority['schema']==COMMON_SCHEMA,'XZ_XY_PROFILE','Нужен современный XY запуск и общий профиль Z.')
+    require(not alive(root),'LEARNING_ALREADY_RUNNING','Дождитесь сохранения текущей работы.')
+    S.writable(S.read(experiment),experiment);freshness(experiment,authority);validate_authority(authority)
+    require(p['experiment_id']==authority['experiment_id']==E.read(experiment)['experiment_id'],
+            'LEARNING_CHECK_BINDING','Другой эксперимент.')
+    with (root/'owner.lock').open('a+b') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        old=read_check(root)
+        require(set(old['expected_projects'])<=set(authority['allowed_project_ids']) and set(old['targets'])<=set(authority['profiles']),
+            'LEARNING_ASSEMBLY_SCOPE','Комплект Z не покрывает CHECK запуска.')
+        from .server.qualification import code_identity
+        from .learning_z_jobs import SIDECAR
+        executor=dict(schema='compass.common-z-check-executor/1',training_plan_sha256=digest(p),
+            source_hash=code_identity(),useg_python=str(useg_python or SIDECAR))
+        if old.get('assembly')==authority and old.get('executor')==executor:return old
+        new=sealed(dict({k:v for k,v in old.items() if k!='id'},assembly=authority,executor=executor,generation_id=uuid.uuid4().hex))
+        atomic_json(root/'check-plan-history'/(digest(old)+'.json'),old)
+        atomic_json(root/'check-plan.json',new)
+        xy=collect(root);collect3d(root,xy,authority);report(root)
+        return new
+
+
 def export(root,destination,*,models=True):
     root=Path(root).resolve();read_report(root);destination=Path(destination).resolve()
     require(models,'LEARNING_EXPORT_SCOPE','Переносимый результат включает модели для строгой проверки происхождения.')
@@ -328,7 +381,7 @@ def export(root,destination,*,models=True):
     for path in root.rglob('*'):
         if not path.is_file() or path.is_symlink():continue
         name=str(path.relative_to(root))
-        if name.startswith(('pool/objects/','checks/','check3d/','check-runtime/','application/','execution-bindings/')) or name in ('plan.json','plan-commit.json','status.json','report.json','report.html','CHECK_HEAD.json','CHECK3D_HEAD.json','APPLICATION_HEAD.json','application-plan.json','check-plan.json','model-collection.json','experiment-snapshot.json','check-experiment-snapshot.json'):
+        if name.startswith(('pool/objects/','checks/','check3d/','check-runtime/','application/','execution-bindings/','check-plan-history/')) or name in ('plan.json','plan-commit.json','status.json','report.json','report.html','CHECK_HEAD.json','CHECK3D_HEAD.json','APPLICATION_HEAD.json','application-plan.json','check-plan.json','model-collection.json','experiment-snapshot.json','check-experiment-snapshot.json'):
             allowed.append(path)
         elif name.startswith('targets/') and path.name in ('model-card.json','model-commit.json','training-report.json','inference-profile.json','selection.json'):
             allowed.append(path)

@@ -253,8 +253,9 @@ def create(root,selection,*,base_checkpoint=None,assembly_path=None,maximum_seco
     if route=='XY' and '3D' in req['levels']:
         if assembly_path:
             supplied=read(assembly_path)
-            assembly=A.validate_authority(supplied) if supplied.get('schema')==A.SCHEMA else A.from_selected_set(
+            assembly=A.validate_authority(supplied) if A.is_authority(supplied) else A.from_selected_set(
                 root,assembly_path,projects,targets=targets)
+            require(assembly['schema']!=A.COMMON_SCHEMA,'XZ_MODERN_CHECK','Для общей наблюдаемой опоры используйте новую редакцию CHECK запуска.')
             A.freshness(root,assembly)
             require(projects<=set(assembly['allowed_project_ids']) and set(targets)<=set(assembly['profiles']),
                     'TRANSFER_ASSEMBLY_SCOPE','Оператор сшивки должен охватывать выбранные каналы и проекты.')
