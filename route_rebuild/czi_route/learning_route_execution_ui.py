@@ -53,6 +53,7 @@ class RouteRunDialog(QDialog):
     def __init__(self,experiment,op,parent=None):
         super().__init__(parent)
         self.experiment=Path(experiment);self.op=op;self.task=None;self.task_kind=None;self.pending_action=None;self.root=None;self.intent=None;self.plan=None
+        self.verified_stamp=None;self.verification_failed=False
         self.python=None;self.view=None;self.last_error=None;self.speed_samples={};self.followups=[];self.close_pending=False
         from .experiment_metadata import Client
         self.reader=Client();reader=self.reader;self.destroyed.connect(lambda *_:reader.close());self._refresh_error=False
@@ -105,6 +106,7 @@ class RouteRunDialog(QDialog):
         bottom.addWidget(QLabel(ui('Явное продление, часов')));bottom.addWidget(self.extend)
         self.extend_button=button(ui('Продлить и продолжить'),lambda:self.start(extend=True),bottom)
         self.reconcile_button=button(ui('Сверить завершение'),self.reconcile,bottom);bottom.addStretch(1)
+        self.reconcile_button.setToolTip(ui('Сверить план, калибровку, журнал эпох, отчёт и SHA-256 весов каждого канала.'))
         self.fixed_button=button(ui('Новый fixed100 с теми же TRAIN'),self.fixed,bottom)
         self.fixed_button.setObjectName('routeExecutionFixedFollowup');self.fixed_button.hide()
         self.close_button=button(ui('Закрыть'),self.reject,bottom)
@@ -124,12 +126,12 @@ class RouteRunDialog(QDialog):
 
     def busy(self):return self.task is not None or self.pending_action is not None or any(getattr(d,'busy',lambda:False)() for d in self.followups)
 
-    def work(self,fn,accept=lambda _:None,*,refresh=False):
+    def work(self,fn,accept=lambda _:None,failed=None,*,refresh=False):
         if self.task is not None:
             # A 1 Hz metadata poll must not eat a user's start/pause action.
             # Queue one explicit operation behind the in-flight read only.
             if not refresh and self.task_kind=='refresh' and self.pending_action is None:
-                self.pending_action=(fn,accept);self.enable()
+                self.pending_action=(fn,accept,failed);self.enable()
             return
         if any(getattr(d,'busy',lambda:False)() for d in self.followups):return
         task=Task(fn,self);self.task=task;self.task_kind='refresh' if refresh else 'action';values=[];errors=[]
@@ -140,6 +142,8 @@ class RouteRunDialog(QDialog):
             self.task=None;self.task_kind=None;task.deleteLater()
             if errors:
                 self.last_error=diagnostic(errors[0]);self._refresh_error=refresh;self.info.setText(self.last_error)
+                if failed:failed()
+                elif refresh and self.view and self.view.get('terminal'):self._unverified()
             elif values:
                 if refresh and self._refresh_error:self.last_error=None;self._refresh_error=False
                 try:accept(values[0])
@@ -178,7 +182,8 @@ class RouteRunDialog(QDialog):
         self.runtime_button.setEnabled(usable and not active and not v.get('admitted') and self.intent['request']['model_engine']=='FULL_CPSAM' and self.intent['execution_intent']['location']=='LOCAL')
         self.prepare_button.setEnabled(usable and not active and not cancelled and state not in ('WAIT_TERMINAL_RECONCILIATION','ARCHIVED_PLAN_ONLY'))
         self.start_button.setEnabled(usable and not active and ready and not cancelled and state not in ('WAIT_TERMINAL_RECONCILIATION','ARCHIVED_PLAN_ONLY') and (v.get('remaining_seconds') is None or v['remaining_seconds']>0))
-        self.start_button.setText(ui('Продолжить этот запуск') if v.get('admitted') else ui('Начать дообучение'))
+        self.start_button.setText(ui('Запуск завершён') if terminal else
+                                  ui('Продолжить этот запуск') if v.get('admitted') else ui('Начать дообучение'))
         self.pause_button.setEnabled(usable and active and not cancelled)
         self.cancel_button.setEnabled(usable and state!='ARCHIVED_PLAN_ONLY')
         self.extend_button.setEnabled(usable and not active and bool(v.get('admitted')) and not cancelled and state!='WAIT_TERMINAL_RECONCILIATION')
@@ -186,11 +191,12 @@ class RouteRunDialog(QDialog):
         self.reconcile_button.setEnabled(not operation_busy and bool(terminal or usable and state=='WAIT_TERMINAL_RECONCILIATION'))
         retry=bool(terminal and self.intent['recipe_id'] in ('MULTI_N_2','LOCAL_XY_0_2') and
                    any(x['state']=='NO_INNER_GAIN' for x in terminal['targets'].values()))
-        self.fixed_button.setVisible(retry);self.fixed_button.setEnabled(retry and not operation_busy)
+        available=not operation_busy and not self.verification_failed and state!='WEIGHTS_MISSING_OR_CHANGED'
+        self.fixed_button.setVisible(retry);self.fixed_button.setEnabled(retry and available)
         self.close_button.setEnabled(not operation_busy and not self.close_pending)
         ready_models=bool(terminal and any((x.get('terminal') or {}).get('state')=='FINAL_MODEL_READY' for x in v.get('rows',{}).values()))
-        self.results_button.setEnabled(not operation_busy and ready_models)
-        self.catalog_button.setEnabled(not operation_busy and ready_models and any((x.get('terminal') or {}).get('model_id') for x in v.get('rows',{}).values()))
+        self.results_button.setEnabled(available and ready_models)
+        self.catalog_button.setEnabled(available and ready_models and any((x.get('terminal') or {}).get('model_id') for x in v.get('rows',{}).values()))
         self.z_button.setEnabled(bool(self.intent and self.intent['route']=='XY' and not operation_busy))
 
     def choose_python(self):
@@ -212,9 +218,24 @@ class RouteRunDialog(QDialog):
         if QMessageBox.question(self,ui('Отменить запуск'),ui('Отменить только этот запуск? Сохранённые результаты и история останутся.'))==QMessageBox.Yes:
             self.action('CANCEL')
 
+    def _unverified(self):
+        self.verified_stamp=None
+        self.verification_failed=True
+        self.state.setText(ui('Целостность результата не подтверждена.'))
+        self.receive.setText(ui('Повторите сверку после восстановления файлов.'))
+
     def reconcile(self):
-        fn=X.verify_receipt if (self.view or {}).get('terminal') else X.reconcile
-        self.work(lambda:fn(self.experiment,self.op),lambda _:self.info.setText(ui('Контрольные суммы полученного результата подтверждены.')))
+        has_terminal=bool((self.view or {}).get('terminal'))
+        def verify():
+            if not has_terminal:X.reconcile(self.experiment,self.op)
+            stamp=X.verify_for_monitor(self.experiment,self.op)
+            view=self.reader.request(self.experiment,route_operation=self.op,route_binding=self.route_binding)['view']
+            return stamp,view
+        def confirmed(value):
+            self.verified_stamp,view=value
+            self.verification_failed=False
+            self.show_view(view)
+        self.work(verify,confirmed,self._unverified)
 
     def fixed(self):
         def opened(result):
@@ -225,23 +246,36 @@ class RouteRunDialog(QDialog):
 
     def show_view(self,v):
         self.view=v;state=v['state'];intent=self.intent
-        other={'NO_INNER_GAIN':ui('Нет прироста по TRAIN'),'WAIT_TERMINAL_RECONCILIATION':ui('Расчёт закончен · сверить результат'),
-               'OUTCOME_UNKNOWN':ui('Состояние сервиса неизвестно'),'WEIGHTS_MISSING_OR_CHANGED':ui('Веса отсутствуют или изменены')}
-        self.state.setText(label(state))
+        if self.verified_stamp and self.verified_stamp!=v.get('receipt_stamp'):
+            self._unverified()
+            self.last_error=ui('Файлы изменились после сверки. Повторите проверку результата.')
+            self.info.setText(self.last_error)
+        self.state.setText(ui('Целостность результата не подтверждена.') if self.verification_failed else label(state))
         if not getattr(self,'executor_current',False) and not v.get('terminal'):
             self.info.setText(ui('Для продолжения нужна исходная immutable-сборка. План и результаты остаются доступны.'))
+        elif self.verified_stamp:
+            self.info.setText(ui('Контрольные суммы полученного результата подтверждены.'))
         elif not self.last_error:
             self.info.setText(diagnostic(v['engine_state'].get('reason') or v['engine_state'].get('error') or ui('CHECK не используется при обучении.')))
         self.clock.setText(ui('Остаток лимита обучения: {0}',_duration(v['remaining_seconds'])))
         receive=v.get('receive')
-        if receive:
+        if receive and not v.get('terminal'):
             done_bytes=receive.get('received_bytes');total_bytes=receive.get('total_bytes');rate=receive.get('bytes_per_second')
             percent=100*done_bytes/total_bytes if isinstance(total_bytes,(int,float)) and total_bytes>0 and isinstance(done_bytes,(int,float)) else None
             self.receive.setText(ui('Получение: {0} / {1} · {2} · {3} MiB/s · ETA {4}',_size(done_bytes),_size(total_bytes),
                 '{:.1f}%'.format(percent) if percent is not None else '—','{:.2f}'.format(rate/1024**2) if rate is not None else '—',_duration(receive.get('eta_seconds'))))
         else:
-            verified=sum((r.get('terminal') or {}).get('state')=='FINAL_MODEL_READY' for r in v['rows'].values())
-            self.receive.setText(ui('Получение: {0}/{1} подтверждённых моделей · скорость не измерена.',verified,len(intent['targets'])))
+            total=len(intent['targets'])
+            received=sum((r.get('terminal') or {}).get('state')=='FINAL_MODEL_READY' for r in v['rows'].values())
+            if self.verification_failed or state=='WEIGHTS_MISSING_OR_CHANGED':
+                self.receive.setText(ui('Повторите сверку после восстановления файлов.'))
+            elif self.verified_stamp:
+                self.receive.setText(ui('Подтверждённые модели: {0}/{1}',received,total))
+            elif v.get('terminal'):
+                self.receive.setText(ui('По квитанции получено моделей: {0}/{1}. Для проверки файлов нажмите «Сверить завершение».',received,total))
+            else:
+                computed=sum(r['progress'].get('stage')=='FINAL_MODEL_READY' for r in v['rows'].values())
+                self.receive.setText(ui('Готово по журналам каналов: {0}/{1}. Общая сверка после завершения.',computed,total))
         self.progress.setRowCount(len(intent['targets']))
         for i,t in enumerate(intent['targets']):
             p=v['rows'][t]['progress'];term=v['rows'][t]['terminal'] or {};d=intent['dose'][t]
@@ -249,8 +283,8 @@ class RouteRunDialog(QDialog):
             stage=p.get('stage',p.get('phase'))
             count=p.get('update',p.get('completed'));total=p.get('total',p.get('total_updates'))
             committed=p.get('committed',p.get('committed_update'))
-            if term.get('state') in ('FINAL_MODEL_READY','NO_INNER_GAIN') and actual:
-                count=total=committed=actual['final'] if term['state']=='FINAL_MODEL_READY' else actual['search']
+            if (term.get('state') in ('FINAL_MODEL_READY','NO_INNER_GAIN') or stage=='FINAL_MODEL_READY') and actual:
+                count=total=committed=actual['search'] if term.get('state')=='NO_INNER_GAIN' else actual['final']
             key=(stage,p.get('fold'));old=self.speed_samples.get(t);eta=None
             if v['active'] and stage in ('INNER','FINAL') and count is not None and total is not None and p.get('at'):
                 if old and old[0]==key and count>old[1] and p['at']>old[2]:eta=(total-count)*(p['at']-old[2])/(count-old[1])
@@ -264,6 +298,7 @@ class RouteRunDialog(QDialog):
             next_save=min(total,(int(count)//interval+1)*interval) if interval and type(count) is int and type(total) is int and count<total and training_stage else None
             epochs=p.get('epochs') or (total/n if type(total) is int and type(n) is int and n else None)
             if term.get('state')=='FINAL_MODEL_READY':epochs=term.get('epochs')
+            elif stage=='FINAL_MODEL_READY':epochs=p.get('epoch')
             epoch=p.get('epoch',term.get('epochs'))
             if training_stage and type(n) is int and n and type(count) is int:
                 if epoch is None:epoch=count/n
@@ -370,6 +405,10 @@ class RouteRunDialog(QDialog):
             (ui('Общая Z-калибровка'),label('NOT_APPLICABLE' if self.intent['route']!='XY' else 'SEPARATE_GENERATION'),ui('Откройте общий комплект Z.') if self.intent['route']=='XY' else ''),
             ('CHECK',label('SEPARATE_GENERATION'),ui('Отчёт сохранён') if v.get('evaluation_head') else ui('Отдельная проверка после модели.')),
             (ui('Допуск и применение'),label('SEPARATE_GENERATION'),ui('Допуск отдельно по CHECK'))]
+        if terminal:
+            verification=ui('Контрольные суммы полученного результата подтверждены.') if self.verified_stamp else (
+                ui('Целостность результата не подтверждена.') if self.verification_failed else ui('Сверить завершение'))
+            states.insert(6,('SHA-256',label('COMPLETE' if self.verified_stamp else 'FAILED' if self.verification_failed else 'NOT_RUN'),verification))
         if states!=getattr(self,'_shown_stages',None):
             self.stages.setRowCount(len(states))
             for i,r in enumerate(states):_row(self.stages,i,r)

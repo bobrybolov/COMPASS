@@ -1,9 +1,30 @@
 """Bounded isolated U0 invocation. Pause/cancel stops only this owned child group."""
 import os,signal,subprocess,time
+import hashlib
+from contextlib import contextmanager
+from contextvars import ContextVar
+from copy import deepcopy
 from pathlib import Path
 import numpy as np
 from .core import atomic_json,file_hash
-from .remote_contracts import read_json,require
+from .remote_contracts import digest,read_json,require
+
+
+_syn_outputs=ContextVar('common_z_syn_outputs',default=None)
+
+
+@contextmanager
+def synthetic_generation():
+    """Only share identical small U0 phantoms during one SYN TRAIN job.
+
+    A real input never uses this cache. Neither W, object matching nor any
+    field/GT-dependent evaluation is shared. Only a *successful* response
+    from the pinned subprocess is eligible. No files survive in the cache.
+    """
+    token=_syn_outputs.set({})
+    try:yield
+    finally:_syn_outputs.reset(token)
+
 
 def verify_environment(python):
     python=Path(python);require(python.is_file(),'USEG_ENVIRONMENT_UNAVAILABLE','Выберите отдельную среду uSegment3D.')
@@ -14,6 +35,27 @@ def verify_environment(python):
     value=json.loads(result.stdout.strip().splitlines()[-1]);require(value['state']=='ENVIRONMENT_VERIFIED','USEG_ENVIRONMENT_UNQUALIFIED','Среда не подтверждена.');return value
 
 def execute(labels,profile,folder,python,boundary=lambda:None,progress=lambda **kw:None):
+    cache=_syn_outputs.get()
+    if (cache is None or profile.get('environment_kind')!='SYNTHETIC'
+            or labels.nbytes>1024**2 or labels.dtype!=np.uint32):
+        return _invoke(labels,profile,folder,python,boundary,progress)
+    boundary()
+    key=digest(dict(python=str(Path(python).absolute()),pin=file_hash(Path(python).parent.parent/'source-pin.json'),
+                    worker=file_hash(Path(__file__).with_name('xy_volume_useg_worker.py')),
+                    dtype=labels.dtype.str,shape=list(labels.shape),profile=profile,
+                    labels=hashlib.sha256(labels.tobytes()).hexdigest()))
+    if key in cache:
+        result,facts=cache[key]
+        return result.copy(),dict(deepcopy(facts),synthetic_reuse=key,
+                                  original_library_calls=facts['library_calls'],library_calls=0)
+    result,facts=_invoke(labels,profile,folder,python,boundary,progress)
+    if len(cache)<24:
+        facts=dict(facts,synthetic_input=key)
+        cache[key]=(result.copy(),deepcopy(facts))
+    return result,facts
+
+
+def _invoke(labels,profile,folder,python,boundary,progress):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True);python=Path(python)
     require(python.is_file(),'USEG_ENVIRONMENT_UNAVAILABLE','Выберите отдельную проверенную среду uSegment3D.')
     pin=python.parent.parent/'source-pin.json';require(pin.is_file(),'USEG_ENVIRONMENT_UNQUALIFIED','Нет pinned sidecar environment.')

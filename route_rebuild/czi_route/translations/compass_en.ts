@@ -57847,10 +57847,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         <translation>Saved state transferred. No automatic continuation.</translation>
     </message>
     <message>
-        <source>Получение: {0}/{1} подтверждённых моделей · скорость не измерена.</source>
-        <translation>Receiving: {0}/{1} verified models · speed not measured.</translation>
-    </message>
-    <message>
         <source>Ресурс занят другим обучением.</source>
         <translation>Resource is occupied by another training run.</translation>
     </message>
@@ -57941,6 +57937,38 @@ Incompatible models, routes or Z spacing: select a different release.</translati
     <message>
         <source>Последняя подтверждённая квитанция; полная SHA-сверка в мониторе.</source>
         <translation>Last verified receipt; full SHA recheck in the monitor.</translation>
+    </message>
+    <message>
+        <source>По квитанции получено моделей: {0}/{1}. Для проверки файлов нажмите «Сверить завершение».</source>
+        <translation>Models received according to receipt: {0}/{1}. Use “Verify completion” to check the files.</translation>
+    </message>
+    <message>
+        <source>Сверить план, калибровку, журнал эпох, отчёт и SHA-256 весов каждого канала.</source>
+        <translation>Verify the plan, calibration, epoch history, report and weights (SHA-256) for each channel.</translation>
+    </message>
+    <message>
+        <source>Файлы изменились после сверки. Повторите проверку результата.</source>
+        <translation>Files changed after verification. Verify the result again.</translation>
+    </message>
+    <message>
+        <source>Целостность результата не подтверждена.</source>
+        <translation>Result integrity is unconfirmed.</translation>
+    </message>
+    <message>
+        <source>Готово по журналам каналов: {0}/{1}. Общая сверка после завершения.</source>
+        <translation>Channel logs · models ready: {0}/{1}. Verify all files when the run finishes.</translation>
+    </message>
+    <message>
+        <source>Запуск завершён</source>
+        <translation>Run finished</translation>
+    </message>
+    <message>
+        <source>Повторите сверку после восстановления файлов.</source>
+        <translation>Verify again after restoring the files.</translation>
+    </message>
+    <message>
+        <source>Подтверждённые модели: {0}/{1}</source>
+        <translation>Verified models: {0}/{1}</translation>
     </message>
 </context>
 </TS>

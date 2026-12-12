@@ -2,7 +2,7 @@
 from collections import defaultdict
 import math
 from copy import deepcopy
-from .remote_contracts import require
+from .remote_contracts import require, digest
 
 POLICY='COMPASS_OBJECT_MATCHING_V2'
 
@@ -147,6 +147,16 @@ def paired_summary(rows, evaluation):
     groups=defaultdict(list)
     for row in rows:groups[row['target'],row['level'],row['variant']].append(row)
     levels=['3D'] if evaluation.get('route')=='ORTHOGONAL' else ['XY'] if evaluation.get('assembly_mode')=='XY_ONLY' else ['XY','3D']
+    if 'slots' in evaluation:
+        # Even a held field occupies its original seat. Dropping every arm
+        # for one n must never improve an apparent full-roster mean.
+        expected=[(digest(s),a['variant'],level) for s in evaluation['slots']
+                  for a in evaluation['arms'][s['target']] for level in levels]
+        actual={(r['seat'],r['variant'],r['level']) for r in rows}
+        require(len(expected)==len(rows)==len(actual) and set(expected)==actual
+                and all(r['seat']==digest({k:r[k] for k in ('project_id','scene_id','target',
+                                                           'source_id','biological_unit_id')}) for r in rows),
+                'LEARNING_EVALUATION_CHANGED','Потеряны объявленные позиции CHECK.')
     scopes=sorted({(r['target'],r['level']) for r in rows} or {(t,level) for t in evaluation['targets'] for level in levels})
     absolute=[];pairs=[]
     for t,level in scopes:

@@ -57850,10 +57850,6 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
         <translation>Перенесено сохранённое состояние. Автоматического продолжения нет.</translation>
     </message>
     <message>
-        <source>Получение: {0}/{1} подтверждённых моделей · скорость не измерена.</source>
-        <translation>Получение: {0}/{1} подтверждённых моделей · скорость не измерена.</translation>
-    </message>
-    <message>
         <source>Ресурс занят другим обучением.</source>
         <translation>Ресурс занят другим обучением.</translation>
     </message>
@@ -57944,6 +57940,38 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
     <message>
         <source>Последняя подтверждённая квитанция; полная SHA-сверка в мониторе.</source>
         <translation>Последняя подтверждённая квитанция; полная SHA-сверка в мониторе.</translation>
+    </message>
+    <message>
+        <source>По квитанции получено моделей: {0}/{1}. Для проверки файлов нажмите «Сверить завершение».</source>
+        <translation>По квитанции получено моделей: {0}/{1}. Для проверки файлов нажмите «Сверить завершение».</translation>
+    </message>
+    <message>
+        <source>Сверить план, калибровку, журнал эпох, отчёт и SHA-256 весов каждого канала.</source>
+        <translation>Сверить план, калибровку, журнал эпох, отчёт и SHA-256 весов каждого канала.</translation>
+    </message>
+    <message>
+        <source>Файлы изменились после сверки. Повторите проверку результата.</source>
+        <translation>Файлы изменились после сверки. Повторите проверку результата.</translation>
+    </message>
+    <message>
+        <source>Целостность результата не подтверждена.</source>
+        <translation>Целостность результата не подтверждена.</translation>
+    </message>
+    <message>
+        <source>Готово по журналам каналов: {0}/{1}. Общая сверка после завершения.</source>
+        <translation>Готово по журналам каналов: {0}/{1}. Общая сверка после завершения.</translation>
+    </message>
+    <message>
+        <source>Запуск завершён</source>
+        <translation>Запуск завершён</translation>
+    </message>
+    <message>
+        <source>Повторите сверку после восстановления файлов.</source>
+        <translation>Повторите сверку после восстановления файлов.</translation>
+    </message>
+    <message>
+        <source>Подтверждённые модели: {0}/{1}</source>
+        <translation>Подтверждённые модели: {0}/{1}</translation>
     </message>
 </context>
 </TS>

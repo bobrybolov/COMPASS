@@ -15,7 +15,7 @@ import time
 from . import experiment_manager as E, experiment_state as S, learning_route as R
 from .analysis_contracts import sealed, verify_sealed
 from .core import MODEL_SHA256, TARGETS, atomic_json, atomic_bytes, file_hash
-from .remote_contracts import RemoteError, digest, read_json, require
+from .remote_contracts import RemoteError, digest, read_json, require, sha256
 from . import learning_route_calibration as C
 
 SCHEMA='compass.training-route-execution/1'
@@ -436,11 +436,11 @@ def worker(experiment,op,*,provider=None):
         return state
 
 
-def _ref(root,path):
+def _ref(root,path,*,verified_sha256=None):
     path=Path(path)
     require(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(root.resolve()),
             'LEARNING_ROUTE_BINDING','Недопустимый каталог плана.')
-    return dict(file=str(path.relative_to(root)),sha256=file_hash(path),bytes=path.stat().st_size)
+    return dict(file=str(path.relative_to(root)),sha256=verified_sha256 or file_hash(path),bytes=path.stat().st_size)
 
 
 def _legacy_registration(root,intent,p,target,card,report_path):
@@ -491,15 +491,18 @@ def _legacy_registration(root,intent,p,target,card,report_path):
     return existing or E.register_model(experiment,row)[0]
 
 
-def _terminal_target(root,intent,p,target):
+def _target_report(recipe,target):
+    if recipe==R.FIXED50:return Path(target)/'terminal.json'
+    return Path('targets')/target/('adaptive-report.json' if recipe==R.ADAPTIVE3D else 'training-report.json')
+
+
+def _terminal_target(root,intent,p,target,*,catalogue=None):
     """Validate the engine's own terminal contract before reporting readiness."""
     from . import learning_models as M
     from .learning_epoch_history import audit
-    folder=root/'targets'/target
-    report_path=folder/'training-report.json'
     recipe=intent['recipe_id']
-    if recipe==R.ADAPTIVE3D:report_path=folder/'adaptive-report.json'
-    if recipe==R.FIXED50:folder=root/target;report_path=folder/'terminal.json'
+    report_path=root/_target_report(recipe,target)
+    folder=report_path.parent
     if not report_path.is_file():return None
     report=read_json(report_path);card=report.get('model')
     if recipe==R.MULTI:
@@ -508,6 +511,7 @@ def _terminal_target(root,intent,p,target):
         if report['state']=='NO_INNER_GAIN':M.no_gain(folder,p,target)
         else:
             card=M.accept(folder,p)
+            require(card['target']==target,'LEARNING_MODEL_BINDING','Отчёт другого плана.')
             require(card['inference_profile_sha256']==calibration['final']['profile_sha256'],
                     'LEARNING_CALIBRATION_CHANGED','Калибровка относится к другому плану или каналу.')
     elif recipe==R.XY:
@@ -551,11 +555,25 @@ def _terminal_target(root,intent,p,target):
     if card:require(actual is not None and actual['final']==card['updates'],'LEARNING_MODEL_DOSE','Не воспроизводится финальная доза.')
     registered=None
     if card:
-        if recipe==R.MULTI:
-            registered=M.register(root.parents[3],root,target)
-        else:registered=_legacy_registration(root,intent,p,target,card,report_path)
+        if catalogue is None:
+            if recipe==R.MULTI:
+                registered=M.register(root.parents[3],root,target)
+            else:registered=_legacy_registration(root,intent,p,target,card,report_path)
+        elif recipe==R.MULTI or intent['request']['environment']=='REAL':
+            # Reopen is read-only. Never re-register a missing model or
+            # reconstruct its ancestry from the current project selection.
+            descriptor=folder/('model-card.json' if recipe==R.MULTI else 'model_manifest.json')
+            descriptor_sha=file_hash(descriptor)
+            matches=[m for m in catalogue['models'].values()
+                     if m['run_id']==p['run_id'] and m['target']==target
+                     and m['weights']['sha256']==card['sha256']
+                     and m['card']['sha256']==descriptor_sha]
+            require(len(matches)==1,'LEARNING_MODEL_BINDING','Отчёт другого плана.')
+            registered=matches[0]['id']
+            for key in ('weights','card'):E.checked(root.parents[3],matches[0][key])
     return dict(state='FINAL_MODEL_READY' if card else 'NO_INNER_GAIN',report=_ref(root,report_path),
-        weights=_ref(root,folder/'last_model.pt') if card else None,model_id=registered,
+        # Each engine reader above has already hashed this exact file.
+        weights=_ref(root,folder/'last_model.pt',verified_sha256=card['sha256']) if card else None,model_id=registered,
         epochs=card['epochs'] if card else None,dose=actual,
         initial_sha256=intent['initializations'][target]['weights_sha256'],
         parent=intent['initializations'][target]['model_id'],
@@ -575,15 +593,91 @@ def _committed_dose(root,intent,target):
                 basis='CHECKPOINT_COMMITTED') if counts else None
 
 
+def _result_state(rows,cancelled):
+    n=sum(r['state']=='FINAL_MODEL_READY' for r in rows.values())
+    if cancelled:return 'CANCELLED',n
+    if n==len(rows):return 'COMPLETE',n
+    if all(r['state']=='NO_INNER_GAIN' for r in rows.values()):return 'NO_INNER_GAIN',0
+    return 'PARTIAL',n
+
+
+def terminal_header(receipt,intent,p):
+    """Cheap immutable identity check for the monitor and catalogue."""
+    done=verify_sealed(receipt,TERMINAL)
+    rows=done['targets']
+    require(done['operation_id']==p['run_id']==intent['operation_id']
+            and done['intent_id']==intent['id'] and done['plan_sha256']==digest(p)
+            and type(done['models']) is int and type(done['CHECK_arrays_read']) is int
+            and done['CHECK_arrays_read']==0 and done['scientific_qualification'] is False
+            and done['fixture'] is (intent['request']['environment']=='SYNTHETIC')
+            and set(rows)==set(intent['targets']) and rows
+            and (done['state'],done['models'])==_result_state(rows,done['state']=='CANCELLED'),
+            'LEARNING_ROUTE_BINDING','Изменена связь плана, запуска или CHECK.')
+    for target,row in rows.items():
+        ready=row['state']=='FINAL_MODEL_READY'
+        if row['state'] in ('CANCELLED','NOT_RETURNED'):
+            require(row['state']==('CANCELLED' if done['state']=='CANCELLED' else 'NOT_RETURNED')
+                    and not any(row.get(k) for k in ('report','weights','model_id')),
+                    'LEARNING_ROUTE_BINDING','Отчёт другого плана.')
+            continue
+        expected=_target_report(intent['recipe_id'],target)
+        sha256(row['report']['sha256'])
+        if ready:sha256(row['weights']['sha256'])
+        require((ready or row['state']=='NO_INNER_GAIN' and row.get('model_id') is None)
+                and row['report']['file']==str(expected) and bool(row['weights'])==ready
+                and (not ready or row['weights']['file']==str(expected.parent/'last_model.pt'))
+                and row['initial_sha256']==intent['initializations'][target]['weights_sha256']
+                and row['parent']==intent['initializations'][target]['model_id']
+                and row['current_TRAIN']==[s['id'] for s in intent['source_bindings'] if s['target']==target]
+                and row['replay_TRAIN']==intent['replay_roster'][target]
+                and row['ancestry']==intent['inherited_history'][target],
+                'LEARNING_ROUTE_BINDING','Отчёт другого плана.')
+    return done
+
+
+def _verify_saved(root,intent,p,receipt):
+    """Verify local closure, including received jobs, without contacting a server."""
+    done=terminal_header(receipt,intent,p)
+    admission=_read(root/'route-admission.json')
+    if admission:
+        verify_sealed(admission,SCHEMA)
+        require(admission['intent_id']==intent['id'] and admission['plan_sha256']==digest(p)
+                and admission['id']==done['admission_id'] and admission['calibration_ids']==done['calibration_ids']
+                and set(admission['calibration_ids'])==set(intent['targets']),
+                'LEARNING_ROUTE_BINDING','Изменена связь плана, запуска или CHECK.')
+        for target,identity in admission['calibration_ids'].items():
+            require(C.verify_target(root/'calibration'/(target+'.json'),p,target)['id']==identity,
+                    'LEARNING_CALIBRATION_CHANGED','Калибровка относится к другому плану или каналу.')
+    else:
+        require(done['admission_id'] is None and not done['calibration_ids'] and done['state']=='CANCELLED'
+                and all(r['state']=='CANCELLED' for r in done['targets'].values()),
+                'LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
+    engine=read_json(_state_path(root,p))['state']
+    require(engine in FINAL_STATES and (engine=='CANCELLED')==(done['state']=='CANCELLED'),
+            'LEARNING_ROUTE_TERMINAL','Нет подтверждённого завершения обучения.')
+    catalogue=E.read(root.parents[3])
+    failures=(_read(root/'model-collection.json',{}) or {}).get('failures',{})
+    for target,row in done['targets'].items():
+        # Reconstruct missing channels too. A re-sealed partial receipt must
+        # not be able to conceal a model, a failed channel or a completed run.
+        actual=_terminal_target(root,intent,p,target,catalogue=catalogue)
+        if actual is None:
+            require(engine!='COMPLETE' and not any(m['run_id']==p['run_id'] and m['target']==target
+                    for m in catalogue['models'].values()),'LEARNING_ROUTE_BINDING','Отчёт другого плана.')
+            actual=_missing_target(root,intent,target,engine,failures)
+        require(actual==row,
+                'LEARNING_ROUTE_BINDING','Отчёт другого плана.')
+    return done
+
+
+def _missing_target(root,intent,target,engine,failures):
+    return dict(state='CANCELLED' if engine=='CANCELLED' else 'NOT_RETURNED',
+                reason=failures.get(target),weights=None,model_id=None,dose=_committed_dose(root,intent,target))
+
+
 def terminal(root,intent,p):
     root=Path(root);path=root/'route-terminal.json'
-    if path.exists():
-        old=verify_sealed(read_json(path),TERMINAL)
-        require(old['intent_id']==intent['id'] and old['plan_sha256']==digest(p),'LEARNING_ROUTE_BINDING','План исполнителя не совпал с подтверждённым маршрутом.')
-        for row in old['targets'].values():
-            for ref in (row.get('report'),row.get('weights')):
-                if ref:E.checked(root,ref)
-        return old
+    if path.exists():return _verify_saved(root,intent,p,read_json(path))
     state=read_json(_state_path(root,p))
     require(state['state'] in FINAL_STATES,'LEARNING_ROUTE_TERMINAL','Нет подтверждённого завершения обучения.')
     rows={}
@@ -592,15 +686,15 @@ def terminal(root,intent,p):
         row=_terminal_target(root,intent,p,t)
         if row is None:
             require(state['state']!='COMPLETE','LEARNING_ROUTE_TERMINAL','Нет подтверждённого завершения обучения.')
-            row=dict(state='CANCELLED' if state['state']=='CANCELLED' else 'NOT_RETURNED',reason=failures.get(t),weights=None,model_id=None,dose=_committed_dose(root,intent,t))
+            row=_missing_target(root,intent,t,state['state'],failures)
         rows[t]=row
-    n_models=sum(r['state']=='FINAL_MODEL_READY' for r in rows.values())
-    final='CANCELLED' if state['state']=='CANCELLED' else 'COMPLETE' if n_models==len(rows) else 'NO_INNER_GAIN' if all(r['state']=='NO_INNER_GAIN' for r in rows.values()) else 'PARTIAL'
+    final,n_models=_result_state(rows,state['state']=='CANCELLED')
     b=_budget(root,intent);now=time.time();a=_read(root/'route-admission.json')
     result=sealed(dict(schema=TERMINAL,intent_id=intent['id'],operation_id=p['run_id'],plan_sha256=digest(p),state=final,
         models=n_models,targets=rows,budget=b,finished_at=now,elapsed_wall_seconds=now-b['started_at'] if b else 0,
         admission_id=a['id'] if a else None,calibration_ids=a['calibration_ids'] if a else {},
         CHECK_arrays_read=0,scientific_qualification=False,fixture=intent['request']['environment']=='SYNTHETIC'))
+    terminal_header(result,intent,p)
     atomic_json(path,result);return result
 
 
@@ -692,15 +786,52 @@ def _monitor_evidence(root,intent,target,progress):
         checkpoint_epochs=10,checkpoint_interval_updates=500 if recipe==R.FIXED50 else None,checkpoint_LR=cp.get('lr'))
 
 
+def receipt_stamp(root,intent,done):
+    """Cheap change indicator only. A matching stat never substitutes for SHA."""
+    if not done:return None
+    paths=[root/n for n in ('route-terminal.json','route-admission.json','status.json','run.json',
+                             'model-collection.json','plan.json','launch-plan.json')]
+    for target,row in sorted(done['targets'].items()):
+        paths.append(root/'calibration'/(target+'.json'))
+        report=root/_target_report(intent['recipe_id'],target)
+        folder=report.parent
+        paths.extend([report,folder/'last_model.pt',folder/'plan.json'])
+        descriptor=folder/('model-card.json' if intent['recipe_id']==R.MULTI else 'model_manifest.json')
+        paths.extend([descriptor,folder/'model-commit.json',folder/'inference-profile.json'])
+        if row.get('model_id') and row.get('weights'):
+            objects=root.parents[3]/'objects'
+            paths.append(objects/row['weights']['sha256'])
+            # Cards are small JSON files. Never read a weight or a large
+            # replacement file during the periodic metadata poll.
+            try:
+                if not descriptor.is_symlink() and descriptor.is_file() and descriptor.stat().st_size<=1024**2:
+                    paths.append(objects/file_hash(descriptor))
+            except OSError:pass
+    signature=[]
+    for path in paths:
+        try:
+            s=path.lstat()
+            signature.append([s.st_dev,s.st_ino,s.st_size,s.st_ctime_ns,s.st_mtime_ns])
+        except OSError:signature.append(None)
+    return digest([done['id'],signature])
+
+
+def verify_for_monitor(experiment,op):
+    root,intent,p=_open(experiment,op)
+    receipt=terminal_header(read_json(root/'route-terminal.json'),intent,p)
+    before=receipt_stamp(root,intent,receipt)
+    _verify_saved(root,intent,p,receipt)
+    require(before==receipt_stamp(root,intent,receipt),'LEARNING_ROUTE_BINDING','Отчёт другого плана.')
+    return before
+
+
 def snapshot(root,intent,p):
     """Lightweight live monitor; never opens TRAIN/CHECK arrays or weights."""
     root=Path(root)
     state=_read(_state_path(root,p),dict(state='ARCHIVED_PLAN_ONLY'))
     a=_read(root/'route-admission.json');b=_budget(root,intent)
     done=_read(root/'route-terminal.json')
-    if done:
-        verify_sealed(done,TERMINAL)
-        require(done['plan_sha256']==digest(p) and done['intent_id']==intent['id'],'LEARNING_ROUTE_BINDING','План исполнителя не совпал с подтверждённым маршрутом.')
+    if done:terminal_header(done,intent,p)
     active=False;unknown=False
     if root.is_dir() and not done:
         try:active=_service(root) or _owner(root)
@@ -726,7 +857,7 @@ def snapshot(root,intent,p):
         rows[t]=dict(progress=progress,terminal=term,committed_dose=actual,evidence=_monitor_evidence(root,intent,t,progress))
     if done and any((r['terminal'] or {}).get('state')=='WEIGHTS_MISSING_OR_CHANGED' for r in rows.values()):view='WEIGHTS_MISSING_OR_CHANGED'
     return dict(state=view,engine_state=state,active=active,unknown=unknown,admitted=a is not None,
-        preflight=_read(root/'route-preflight.json'),rows=rows,terminal=done,control=_read(root/'control.json',{}),
+        preflight=_read(root/'route-preflight.json'),rows=rows,terminal=done,receipt_stamp=receipt_stamp(root,intent,done),control=_read(root/'control.json',{}),
         budget=b,remaining_seconds=max(0,b['deadline']-(done['finished_at'] if done else time.time())) if b else None,
         receive=_read(root/'remote-receive.json'),remote=_read(root/'remote-state.json',{}).get('jobs',{}),
         check_head=_read(root/'CHECK_HEAD.json'),check3d_head=_read(root/'CHECK3D_HEAD.json'),

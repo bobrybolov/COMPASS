@@ -74,7 +74,26 @@ def test_multi_arm_generation_and_p10(tmp_path,monkeypatch):
     assert file_hash(child/'plan.json')==before
     xy=Q.check(child);assert xy['completed_rows']==40,xy['missing']
     assert len(calls)==8*len({a['weights']['sha256'] for a in selected['evaluation']['arms'][T]})
-    volume=C3.execute(child,assembly,xy=xy);assert volume['completed_rows']==40,volume['missing']
+    # The frozen runtime must be read exactly once per target and snapshot.
+    from czi_route import learning_check
+    with patch.object(Q,'check_runtime',wraps=Q.check_runtime) as runtime:
+        assert learning_check.collect(child)==xy
+        assert runtime.call_count==1
+    publications=[]
+    def record_progress(**event):
+        if event['stage']=='CHECK_3D':publications.append(event['completed'])
+    volume=C3.execute(child,assembly,xy=xy,progress=record_progress)
+    assert volume['completed_rows']==40,volume['missing']
+    assert publications[0]>=1 and publications[-1]==40 and len(publications)<=9
+    # The previous generation is immutable. A reused stamp for a different
+    # arm or a newly missing observation may not inherit a valid binding.
+    cache={}
+    assert C3.collect(child,xy,assembly,unit_cache=cache)==volume
+    foreign=deepcopy(xy);foreign['rows'][0]['unit_sha256']='f'*64
+    damaged=C3.collect(child,foreign,assembly,unit_cache=cache)
+    assert damaged['completed_rows']==39
+    assert any(r['state']=='CHECK_CLOSURE_INVALID' for r in damaged['missing'])
+    assert C3.collect(child,xy,assembly,unit_cache=cache)==volume
     report=Report.publish(child);assert report['completed']==80,[(r['state'],r['reason']) for r in report['rows']]
     assert Report.read(child)==report and file_hash(child/'plan.json')==before
     from czi_route.server import qualification
@@ -96,6 +115,7 @@ def test_multi_arm_generation_and_p10(tmp_path,monkeypatch):
     missing=(child/xy['rows'][0]['unit_file']).parent/'xy-observed.npz'
     backup=tmp_path/'observed.npz';shutil.move(missing,backup)
     with pytest.raises((OSError,RemoteError)):Report.read(child)
+    assert C3.collect(child,xy,assembly,unit_cache=cache)['completed_rows']<40
     partial=collect(child);assert partial['completed_rows']<40
     assert any(r['state']=='CHECK_CLOSURE_INVALID' for r in partial['missing'])
     C3.collect(child,partial,assembly)
