@@ -267,10 +267,10 @@ def prepared_xy_input(directory, scene, window, prepared, target):
         context=np.asarray(archive['W_'+target][[z.index(v) for v in observed]])
     require(context.dtype==np.float32 and context.shape==(len(observed),512,512) and np.isfinite(context).all(),
             'LEARNING_PROJECT_W','Неверная приобретённая P05 W.')
-    low,high=np.percentile(context.astype(np.float64),[1,99.8],method='linear')
-    require(high>low,'LEARNING_NORMALIZATION','Вырожденная нормализация.')
-    limits=dict(P1=float(low),P99_8=float(high),domain='CORE_PLUS_OBSERVED_HALO_2')
-    context=explicit_normalization(context,limits['P1'],limits['P99_8'],clip=True)
+    from .learning_route_calibration import acquired_normalization
+    context,facts=acquired_normalization(context,observed,core)
+    # Keep the previously published application input schema.
+    limits={k:facts[k] for k in ('P1','P99_8','domain')}
     indices=[observed.index(v) for v in core]
     geometry=dict(source_z=core,context_source_z=observed,core_indices=indices,
                   spacing_zyx_um=[manifest['spacing_z_um'],*manifest['geometry']['target_spacing_yx_um']])

@@ -1,8 +1,4 @@
-"""The first, shared training-wizard block: select, verify and freeze.
-
-The existing training and advanced research dialogs remain execution/history
-entry points. This dialog never submits work or opens CHECK arrays.
-"""
+"""Select, verify, freeze and then open the explicit training monitor."""
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal, QSignalBlocker
@@ -12,7 +8,7 @@ from .qt_text import (QDialog,QWidget,QLabel,QComboBox,QCheckBox,QSpinBox,QLineE
 from .ui_text import ui,join_text,diagnostic
 from .core import TARGETS
 from . import experiment_manager as E, learning_route as R, learning_roster
-from .learning_ui import NAMES,button
+from .learning_ui import NAMES,button,keep_dialog
 from .adaptive_ui import Task
 from .branding import style_action
 from .route_layout import fit_available
@@ -79,7 +75,7 @@ class TrainingRouteWizard(QDialog):
         super().__init__(parent)
         self.root=Path(experiment).resolve();self.focus=project_id
         self.value=None;self.meta_roster=None;self.current_preview=None;self.task=None;self._changing=False
-        self.project_rows=[];self.source_rows=[];self.saved_result=None;self.path_buttons={};self._eval_explicit=False
+        self.project_rows=[];self.source_rows=[];self.saved_result=None;self.path_buttons={};self._eval_explicit=False;self.run_dialogs=[]
         self.setWindowTitle(ui('COMPASS · новый запуск обучения'));self.resize(1200,820)
         self.setObjectName('trainingRouteWizard')
         outer=QVBoxLayout(self)
@@ -91,6 +87,8 @@ class TrainingRouteWizard(QDialog):
         self.saved=QComboBox();self.saved.setObjectName('routeSavedPlans');self.saved.setMinimumContentsLength(20)
         self.saved.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon);saved_row.addWidget(self.saved,1)
         self.open_saved_button=button(ui('Открыть закреплённый план'),self.open_saved,saved_row)
+        self.execution_button=button(ui('Калибровка и запуск'),self.open_execution,saved_row)
+        self.execution_button.setObjectName('routeExecution');self.execution_button.setEnabled(False)
         self.check_revision_button=button(ui('Новая редакция CHECK'),self.revise_check,saved_row)
         self.check_revision_button.setObjectName('routeNewCheckRevision');self.check_revision_button.setEnabled(False)
         self.tabs=QTabWidget();outer.addWidget(self.tabs,1)
@@ -215,7 +213,7 @@ class TrainingRouteWizard(QDialog):
     def work(self,fn,done):
         if self.busy():return
         self.tabs.setEnabled(False)
-        for b in (self.preview_button,self.freeze_button,self.refresh_button,self.open_saved_button,self.check_revision_button,self.close_button,self.saved):b.setEnabled(False)
+        for b in (self.preview_button,self.freeze_button,self.refresh_button,self.open_saved_button,self.execution_button,self.check_revision_button,self.close_button,self.saved):b.setEnabled(False)
         self.status.setText(ui('Проверка и чтение данных…'))
         task=Task(fn,self);self.task=task;answers=[];errors=[]
         task.done.connect(answers.append);task.failed.connect(errors.append)
@@ -227,6 +225,7 @@ class TrainingRouteWizard(QDialog):
                 if errors:self.status.setText(diagnostic(errors[0]))
                 elif answers:done(answers[0])
             except Exception as error:self.status.setText(diagnostic(error))
+            self.execution_button.setEnabled(self.saved_result is not None)
         task.finished.connect(complete);task.start()
 
     def reload(self,*_):
@@ -454,6 +453,7 @@ class TrainingRouteWizard(QDialog):
         self.current_preview=None;self.saved_result=None
         self.freeze_button.setEnabled(False)
         self.check_revision_button.setEnabled(False)
+        self.execution_button.setEnabled(False)
         if had_plan:
             self.summary.setText(ui('Настройки изменены. Проверьте план заново.'))
             self.dose.setRowCount(0);self.details.clear();self.check_rows.setRowCount(0);self.check_summary.clear()
@@ -488,7 +488,7 @@ class TrainingRouteWizard(QDialog):
 
     def show_plan(self,p,ev,*,saved):
         self.tabs.setCurrentIndex(4)
-        self.summary.setText((ui('Закреплённый план · выполнение не запускалось') if saved else
+        self.summary.setText((ui('Закреплённый план · состояние в мониторе обучения') if saved else
             ui('План готов к закреплению.') if p.get('ready') else ui('План заблокирован. Проверьте причины.'))+' · '+RECIPE_LABELS[p['recipe_id']])
         self.dose.setRowCount(len(p['targets']))
         names_by_project={pid:x['biological_unit_id']+' · '+x['title'] for pid,x in self.value['projects'].items()}
@@ -573,9 +573,21 @@ class TrainingRouteWizard(QDialog):
             self.frozen.emit(result)
         self.work(run,done)
 
+    def open_execution(self,*_):
+        if not self.saved_result or self.busy():return None
+        from .learning_route_execution_ui import RouteRunDialog
+        op=self.saved_result['intent']['operation_id']
+        dialog=next((d for d in self.run_dialogs if d.op==op),None)
+        if dialog is None:dialog=keep_dialog(self.run_dialogs,RouteRunDialog(self.root,op,self))
+        dialog.show();dialog.raise_();dialog.activateWindow();return dialog
+
     def reject(self):
-        if not self.busy():super().reject()
+        if not self.busy() and not any(d.busy() for d in self.run_dialogs):
+            for d in list(self.run_dialogs):d.close()
+            super().reject()
 
     def closeEvent(self,event):
-        if self.busy():event.ignore()
-        else:super().closeEvent(event)
+        if self.busy() or any(d.busy() for d in self.run_dialogs):event.ignore()
+        else:
+            for d in list(self.run_dialogs):d.close()
+            super().closeEvent(event)

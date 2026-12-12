@@ -61,8 +61,20 @@ def execute(ctx,operation):
     if (root/'plan.json').exists():require(read_json(root/'plan.json')==original,'LEARNING_REMOTE_CHANGED','Изменён исходный план.')
     else:atomic_json(root/'plan.json',original)
     require(all(s['role']=='TRAIN' for s in original['sources']),'CHECK_TRAINING_FORBIDDEN','Основной план содержит CHECK.')
+    route_bound=bool(original.get('route_execution_contract'))
+    if operation=='FINETUNE_EXPERIMENT':
+        # Reject an unexpected CHECK/object path before copying any input.
+        target=args['target']
+        allowed={'experiment-snapshot.json'}|{'pool/'+s['data']['file'] for s in original['sources'] if s['target']==target}
+        allowed|={'pool/'+i['weights']['file'] for i in original['initializations'][target]}
+        allowed.add('pool/'+original['base_weights']['file'])
+        if original['schema'].endswith('/2'):
+            allowed.add('plan-commit.json');allowed|={'pool/'+r['file'] for r in original['envelope_closure'][target]}
+        if route_bound:allowed|={'route-server-admission.json','calibration/'+target+'.json'}
+        require(set(args['files'])==allowed,'CHECK_TRAINING_FORBIDDEN','TRAIN-пакет содержит лишние файлы или неполон.')
     for name,logical in args['files'].items():
-        require(name.startswith(('pool/objects/','targets/','checks/')) or name in ('experiment-snapshot.json','plan-commit.json','check-plan.json','application-plan.json','check3d-packet.json'),
+        require(name.startswith(('pool/objects/','targets/','checks/')) or name in ('experiment-snapshot.json','plan-commit.json','check-plan.json','application-plan.json','check3d-packet.json')
+                or route_bound and operation=='FINETUNE_EXPERIMENT' and name in ('route-server-admission.json','calibration/'+args['target']+'.json'),
                 'LEARNING_REMOTE_PATH','В пакет включён посторонний путь.')
         dest=root/relative(name);require(dest.resolve().is_relative_to(root.resolve()),'LEARNING_REMOTE_PATH','Выход из пакета.')
         copy_input(ctx,logical,dest)
@@ -76,27 +88,34 @@ def execute(ctx,operation):
         require(member and member['biological_unit_id']==source['biological_unit_id'] and source['id'] in snapshot['sources']
                 and snapshot['sources'][source['id']]==source,'LEARNING_REMOTE_SOURCE','Не подтверждена принадлежность TRAIN.')
     if not (root/'control.json').exists():atomic_json(root/'control.json',dict(intent='RUN',sequence=1))
+    if not (root/'status.json').exists():atomic_json(root/'status.json',dict(state='PENDING'))
     # The client's common deadline is never reset on server phases/reconnection.
     authorization=ctx.folder/'learning-budget.json';authorized=read_json(authorization) if authorization.exists() else None
     if authorized:require(authorized['run_id']==args['run_id'] and authorized['plan_sha256']==args['plan_sha256'],'LEARNING_BUDGET_SCOPE','Чужое продление.')
     deadline=min(authorized['deadline'] if authorized else args['deadline'],ctx.request['deadline'])
-    atomic_json(root/'budget.json',dict(started_at=time.time(),deadline=deadline,extensions=[]))
+    old_budget=read_json(root/'budget.json') if (root/'budget.json').is_file() else None
+    current=dict(started_at=old_budget['started_at'] if old_budget else time.time(),deadline=deadline,
+                 extensions=old_budget['extensions'] if old_budget else [])
+    if old_budget and old_budget['deadline']!=deadline:
+        current['extensions'].append(dict(previous_deadline=old_budget['deadline'],deadline=deadline,
+            at=time.time(),authorized=bool(authorized)))
+    atomic_json(root/'budget.json',current)
     if operation=='FINETUNE_EXPERIMENT':
-        allowed={'experiment-snapshot.json'}|{'pool/'+s['data']['file'] for s in original['sources'] if s['target']==args['target']}
-        allowed|={'pool/'+i['weights']['file'] for i in original['initializations'][args['target']]}
-        allowed.add('pool/'+original['base_weights']['file'])
         if original['schema'].endswith('/2'):
-            allowed.add('plan-commit.json');allowed|={'pool/'+r['file'] for r in original['envelope_closure'][args['target']]}
             for ref in original['envelope_closure'][args['target']]:__import__('czi_route.experiment_manager',fromlist=['checked']).checked(root/'pool',ref)
-        require(set(args['files'])==allowed,'CHECK_TRAINING_FORBIDDEN','TRAIN-пакет содержит лишние файлы или неполон.')
         last={'at':0.}
         def progress(**value):
             if value.get('stage') not in ('INNER','FINAL') or time.monotonic()-last['at']>.25:
                 ctx.progress(**value);last['at']=time.monotonic()
-        state=train(root,execution_profile=profile,runtime=runtime,only_target=args['target'],external_intent=ctx.intent,external_progress=progress,register=False)
+        state=train(root,execution_profile=profile,runtime=runtime,only_target=args['target'],external_intent=ctx.intent,external_progress=progress,register=False,route_server=route_bound)
         if state['state'].startswith('PAUSED'):raise Boundary('PAUSED')
         if state['state']=='CANCELLED':raise Boundary('CANCELLED')
         target=root/'targets'/args['target'];names=('model-card.json','model-commit.json','last_model.pt','selection.json','training-report.json','inference-profile.json')
+        require(state['state'] in ('COMPLETE','PARTIAL') and (target/'training-report.json').is_file(),
+                'LEARNING_MODEL_REPORT','Нет связанного отчёта финального обучения.')
+        if not (target/'model-commit.json').is_file():
+            from ..learning_models import no_gain
+            no_gain(target,original,args['target'])
         files=[target/name for name in names if (target/name).exists()]
         result=dict(operation=operation,target=args['target'],state='FINAL_MODEL_READY' if (target/'model-commit.json').exists() else 'NO_INNER_GAIN')
     elif operation=='CHECK_EXPERIMENT_3D':

@@ -181,10 +181,10 @@ def volume(path,source,target,*,release=False,owner_completion=False,connect_xy=
     nz=[v for v in observed if z[0]-2<=v<=z[-1]+2]
     require(nz==list(range(nz[0],nz[-1]+1)) and set(z)<=set(nz),'XY_CONTEXT_GRID','Контекст имеет пропуски приобретённых Z.')
     indices=[observed.index(v) for v in nz]
-    lo,hi=np.percentile(context[ci,indices].astype(np.float64),[1,99.8],method='linear')
-    require(np.isfinite([lo,hi]).all() and hi>lo,'XY_NORMALIZATION','Вырожденные границы нормализации.')
-    from .training_plan import explicit_normalization
-    image=explicit_normalization(working[ci],float(lo),float(hi),clip=True)
+    from .learning_route_calibration import acquired_normalization
+    normalized,limits=acquired_normalization(context[ci],observed,z,empty_code='XY_NORMALIZATION')
+    lo,hi=limits['P1'],limits['P99_8']
+    image=normalized[[nz.index(v) for v in z]]
     labels,support,reviewed,current=snapshot_arrays(root,source,target)
     original=read_json(path);declaration=original.get('complete_references',{}).get(task['id'])
     if owner_completion:

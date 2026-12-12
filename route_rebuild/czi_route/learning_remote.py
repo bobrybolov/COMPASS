@@ -56,6 +56,14 @@ def payload(root,target,operation,*,source=None,deadline=None):
         from .learning_check3d_remote import packet
         for name,path in packet(root,source).items():add(name,path)
     elif operation==TRAIN:
+        if p.get('route_execution_contract'):
+            from .learning_route_execution import server_proof
+            proof=server_proof(root,p,target)
+            path=root/'remote-packets'/('route-admission-'+target+'.json')
+            if path.exists():require(read_json(path)==proof,'LEARNING_REMOTE_CHANGED','Изменились входы сохранённой отправки.')
+            else:atomic_json(path,proof)
+            add('route-server-admission.json',path)
+            add('calibration/'+target+'.json',root/'calibration'/(target+'.json'))
         for ref in p.get('envelope_closure',{}).get(target,[]):add('pool/'+ref['file'],E.checked(root/'pool',ref))
         for s in p['sources']:
             if s['target']==target:add('pool/'+s['data']['file'],E.checked(root/'pool',s['data']))
@@ -98,7 +106,7 @@ def payload(root,target,operation,*,source=None,deadline=None):
     return files,args
 
 
-def submit(client,project,profile,root,label,operation,files,args,*,progress=None,environment=None):
+def submit(client,project,profile,root,label,operation,files,args,*,progress=None,environment=None,dispatch_allowed=lambda:True):
     root=Path(root);marker=root/'remote-commands'/(label+'.json')
     signature=digest(dict(operation=operation,profile=profile['id'],request={k:v for k,v in args.items() if k!='deadline'},files={k:file_hash(p) for k,p in files.items()}))
     if marker.exists():
@@ -116,12 +124,15 @@ def submit(client,project,profile,root,label,operation,files,args,*,progress=Non
                 reply=known['response'];atomic_json(marker,dict(saved,reply=reply));return reply
         args=saved['args']
     else:
+        if not dispatch_allowed():return None
         saved=dict(command_id=new_id(),signature=signature,args=args,profile_id=profile['id'],operation=operation,label=label)
         atomic_json(marker,saved)
+    if not dispatch_allowed():return None
     if progress:progress(0,0,'PREPARING_INPUTS')
     artifact=client.upload_inputs(project['id'],files,args,progress=progress) if progress else client.upload_inputs(project['id'],files,args)
     if progress:progress(0,0,'BEFORE_DISPATCH')
     for attempt in range(8):
+        if not dispatch_allowed():return None
         latest=client.request('GET','/v1/projects/'+project['id'])
         snapshot=copy.deepcopy(latest['snapshot']);snapshot['records']=[r for r in snapshot['records'] if r['kind'] not in ('remote_result','remote_model')]
         context=digest(snapshot)
@@ -164,6 +175,10 @@ def artifacts_for(result,operation,target):
 
 def accept_training(root,received,target):
     root=Path(root);source=Path(received)/'targets'/target;p=plan(root);report=read_json(source/'training-report.json')
+    if p.get('route_execution_contract'):
+        from .learning_route_calibration import verify_target
+        require(report.get('calibration_sha256')==verify_target(root/'calibration'/(target+'.json'),p,target)['id'],
+                'LEARNING_CALIBRATION_CHANGED','Калибровка относится к другому плану или каналу.')
     if report['state']=='NO_INNER_GAIN':
         from .learning_models import no_gain
         no_gain(source,p,target)
@@ -201,17 +216,26 @@ def accept_check(root,received,result):
     return collect_checks(root)
 
 
-def _profiles(client,p):
+def _profiles(client,p,*,allow_empty=False):
     require(('EXPERIMENT_LEARNING_V2' if p['schema'].endswith('/2') else 'EXPERIMENT_LEARNING_V1') in client.snapshot.get('capabilities',[]) and client.expected_source==p['source_hash'],
             'LEARNING_REMOTE_VERSION','Нужен отдельный совместимый сервер COMPASS с поддержкой накопительного обучения. Работающие прежние задания сохраняются в своей версии.')
     profiles=[q for q in client.snapshot['profiles'] if q['environment_kind']==p['data_environment'] and TRAIN in q.get('operations',[]) and q.get('qualified')]
-    require(profiles,'LEARNING_REMOTE_PROFILE','Нет qualified профиля накопительного обучения.')
+    require(profiles or allow_empty,'LEARNING_REMOTE_PROFILE','Нет qualified профиля накопительного обучения.')
     return profiles
 
 
 def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'):
     root=Path(root).resolve();p=plan(root);tunnel=None
     require(phase in ('TRAIN','CHECK','APPLY'),'LEARNING_REMOTE_PHASE','Неизвестный этап.')
+    route_train=phase=='TRAIN' and bool(p.get('route_execution_contract'))
+    known_dispatch=route_train and ((root/'remote-state.json').exists() or any((root/'remote-commands').glob('*.json')))
+    if route_train:
+        from .learning_route_execution import verify_admission
+        a=verify_admission(root,p)
+        require(a['location']=='REMOTE' and read_json(root/'status.json')['state']!='FROZEN',
+                'LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
+        if not provider:require(configuration and Path(configuration).resolve()==Path(a['configuration']['path']).resolve(),
+                                'LEARNING_ROUTE_SERVER_CHANGED','Выбран другой профиль сервера.')
     def phase_budget():return read_json(root/('application-budget.json' if phase=='APPLY' else 'check-budget.json')) if phase!='TRAIN' else budget(root)
     control_file=root/('application-control.json' if phase=='APPLY' else 'control.json')
     if provider:client,project,chosen=provider();profiles=[chosen];configuration=None
@@ -222,7 +246,7 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
         url=cfg['url']
         if cfg['mode']=='SSH':tunnel=Tunnel(cfg['ssh'],root/'remote-ssh.log');url=tunnel.start()
         client=Client(url,Path(cfg['token_file']).expanduser().read_text().strip(),root/'remote-client',expected_server=cfg['expected_server'],expected_workspace=cfg['expected_workspace'])
-        client.connect();profiles=_profiles(client,p)
+        client.connect();profiles=_profiles(client,p,allow_empty=known_dispatch)
         if cfg['mode']=='LOOPBACK_TEST':require(client.snapshot['test_server'],'TEST_SERVER_REQUIRED','LOOPBACK_TEST требует явный fixture server.')
         from .experiment_manager import read_snapshot
         snapshot=read_snapshot(root/'experiment-snapshot.json',expected_commit=p.get('experiment_commit'));anchor=sorted({s['project_id'] for s in p['sources']})[0]
@@ -237,10 +261,13 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
             saved=client.command_path(command)
             if saved.exists() and read_json(saved)['state'] in ('PENDING','OUTCOME_UNKNOWN'):client.reconcile(command)
             client.import_project(stub,command_id=command);project=client.request('GET','/v1/projects/'+anchor)
-    client.bound();available=_profiles(client,p)
+    client.bound();available=_profiles(client,p,allow_empty=known_dispatch)
+    if route_train:
+        require(client.expected_server==a['configuration']['server_id'] and client.expected_workspace==a['configuration']['workspace_id'],
+                'LEARNING_ROUTE_SERVER_CHANGED','Выбран другой профиль сервера.')
     if p['schema'].endswith('/2') and p['route']=='XY' and (phase=='CHECK' or phase=='TRAIN' and p['auto_check']) and __import__('czi_route.learning_workflow',fromlist=['check_authority']).check_authority(root,p):
         require(any(q.get('qualified') and q['environment_kind']==p['data_environment'] and q.get('device')=='cpu' and CHECK3D in q.get('operations',[]) for q in client.snapshot['profiles']),'LEARNING_CPU_PROFILE','До запуска нужен отдельный qualified CPU профиль CHECK 3D.')
-    require(all(q['id'] in {v['id'] for v in available} for q in profiles),'LEARNING_REMOTE_PROFILE','Несовместимый профиль.')
+    require(known_dispatch or all(q['id'] in {v['id'] for v in available} for q in profiles),'LEARNING_REMOTE_PROFILE','Несовместимый профиль.')
     binding=dict(server_id=client.expected_server,workspace_id=client.expected_workspace,source_hash=client.expected_source,project_id=project['id'])
     generation=read_json(root/'application-plan.json')['application_id'] if phase=='APPLY' else digest(read_json(root/'check-plan.json')) if phase=='CHECK' else None
     state_path=root/('remote-state.json' if phase=='TRAIN' else 'remote-'+phase.lower()+'-'+generation+'.json');saved=read_json(state_path) if state_path.exists() else dict(binding=binding,jobs={},configuration_file=str(configuration) if configuration else None)
@@ -253,9 +280,19 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
             fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
             def ensure(label,op,target,source=None):
                 if label in saved['jobs']:return saved['jobs'][label]
-                choices=([q for q in client.snapshot['profiles'] if q['environment_kind']==p['data_environment'] and q.get('device')=='cpu' and CHECK3D in q.get('operations',[]) and q.get('qualified')] if op==CHECK3D else profiles)
-                require(choices,'LEARNING_CPU_PROFILE','Нужен отдельный qualified CPU профиль CHECK 3D.')
-                profile=choices[p['targets'].index(target)%len(choices)]
+                def allowed():return read_json(control_file)['intent']=='RUN' and time.time()<phase_budget()['deadline']
+                marker=root/'remote-commands'/(label+'.json')
+                if not allowed() and not marker.exists():return None
+                choices=([q for q in client.snapshot['profiles'] if q['environment_kind']==p['data_environment'] and q.get('device')=='cpu' and CHECK3D in q.get('operations',[]) and q.get('qualified')] if op==CHECK3D else [q for q in profiles if q['id'] in {v['id'] for v in available}])
+                existing=read_json(marker) if marker.exists() else None
+                selected=next((q for q in choices if existing and q['id']==existing['profile_id']),None)
+                # A previously accepted command can be read back even if its
+                # GPU profile lost current qualification; never newly submit it.
+                if existing:profile=selected or dict(id=existing['profile_id'],operations=[op])
+                else:
+                    if op==CHECK3D:require(choices,'LEARNING_CPU_PROFILE','Нужен отдельный qualified CPU профиль CHECK 3D.')
+                    require(choices,'LEARNING_REMOTE_PROFILE','Нет qualified профиля накопительного обучения.')
+                    profile=choices[p['targets'].index(target)%len(choices)]
                 require(op in profile.get('operations',[]),'LEARNING_REMOTE_PROFILE','Профиль не поддерживает '+op+'.')
                 try:files,args=payload(root,target,op,source=source,deadline=phase_budget()['deadline'])
                 except CheckSourceUnavailable as error:
@@ -264,7 +301,14 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
                 if op==CHECK:
                     from .learning_results import check_failure
                     check_failure(root,source);saved.get('skipped',{}).pop(label,None)
-                reply=submit(client,project,profile,root,label,op,files,args)
+                def upload_progress(*_):
+                    if not allowed():raise Boundary('PAUSED')
+                qualified=not existing or selected is not None
+                try:reply=submit(client,project,profile,root,label,op,files,args,progress=upload_progress if p.get('route_execution_contract') else None,dispatch_allowed=lambda:qualified and allowed())
+                except Boundary:return None
+                if reply is None:
+                    require(not allowed() or qualified,'LEARNING_REMOTE_PROFILE','Нет qualified профиля накопительного обучения.')
+                    return None
                 item=dict(id=reply['id'],operation=op,target=target,source_id=source['id'] if source else None,received=False)
                 saved['jobs'][label]=item;persist();return item
             if phase=='APPLY' and not saved['jobs']:
@@ -294,6 +338,8 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
             checks_submitted=False
             while True:
                 b=phase_budget();intent=read_json(control_file)['intent'];expired=time.time()>=b['deadline']
+                if phase=='TRAIN' and intent=='RUN' and not expired:
+                    for target in p['targets']:ensure('train-'+target,TRAIN,target)
                 rx_pause=read_json(root/'receiving-intent.json')['intent']=='PAUSE'
                 if intent in ('PAUSE','CANCEL') or expired:rx_cancel.set()
                 elif rx_pause:rx_cancel.set()
@@ -365,7 +411,7 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
                         accept_remote(root,destination,result)
                     item['received']=True;persist()
                 targets_ready={t for t in p['targets'] if (root/'targets'/t/'training-report.json').exists()}
-                train_received=all(j['received'] or j.get('failure') for j in saved['jobs'].values() if j['operation']==TRAIN)
+                train_received=all('train-'+t in saved['jobs'] for t in p['targets']) and all(j['received'] or j.get('failure') for j in saved['jobs'].values() if j['operation']==TRAIN)
                 if phase=='TRAIN' and train_received and training_terminal and p['auto_check'] and not checks_submitted and intent=='RUN' and not expired:
                     checks=read_json(root/'check-plan.json')['sources']
                     for source in checks:
@@ -391,7 +437,7 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
                 if intent in ('PAUSE','CANCEL') or expired:
                     if not live and not futures:
                         final='CANCELLED' if intent=='CANCEL' else 'PAUSED_LIMIT' if expired else 'PAUSED';break
-                elif not live and not futures and all(j['received'] or j.get('failure') for j in saved['jobs'].values()):
+                elif not live and not futures and (phase!='TRAIN' or train_received) and all(j['received'] or j.get('failure') for j in saved['jobs'].values()):
                     final='COMPLETE' if models==len(p['targets']) else 'PARTIAL'
                     if any(j.get('failure') for j in saved['jobs'].values()):final='PARTIAL'
                     if phase=='APPLY':
@@ -438,6 +484,7 @@ def configuration_from_provider(root,provider):
 def launch(root,configuration,python,*,phase='TRAIN'):
     root=Path(root).resolve();configuration=Path(configuration).resolve();p=plan(root)
     from .server.qualification import code_identity
+    if phase=='TRAIN':require(not p.get('route_execution_contract'),'LEARNING_ROUTE_WAIT_EXECUTION','Откройте монитор закреплённого маршрута обучения.')
     require(p['source_hash']==code_identity(),'LEARNING_SOURCE_CHANGED','Нужна исходная immutable-сборка для продолжения.')
     require(not __import__('czi_route.learning_run',fromlist=['alive']).alive(root),'LEARNING_ALREADY_RUNNING','Получатель уже работает.')
     source=Path(__file__).resolve().parents[1];entry=root/('remote-'+phase.lower()+'-entry.py')

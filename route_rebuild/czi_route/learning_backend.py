@@ -68,8 +68,7 @@ class FullBackend(XYFullBackend):
         torch.manual_seed(seed)
         if self.model.device.type=='cuda':torch.cuda.manual_seed_all(seed)
         cfg=self.recipe['optimizer']
-        self.optimizer=torch.optim.AdamW(self.model.net.parameters(),lr=cfg['warmup_start_lr'],betas=tuple(cfg['betas']),
-                                        eps=cfg['eps'],weight_decay=cfg['weight_decay'],foreach=False,fused=False)
+        state=None
         if checkpoint:
             from .learning_tensor_io import load
             state=load(checkpoint,device=self.model.device);m=state['metadata']
@@ -77,7 +76,19 @@ class FullBackend(XYFullBackend):
                     and m['seed']==seed and m['runtime']==self.runtime and m['initial_sha256']==self.initial_sha256,
                     'LEARNING_RESUME_IDENTITY','Full-state относится к другим весам/плану/runtime.')
             if self.recipe.get('metric_policy'):require(m.get('sampler')==self.recipe['sampler'] and m.get('recipe_sha256')==digest(self.recipe),'LEARNING_RESUME_IDENTITY','Full-state относится к другому sampler/recipe.')
-            self.model.net.load_state_dict(state['model'],strict=True);self.optimizer.load_state_dict(state['optimizer'])
+            self.model.net.load_state_dict(state['model'],strict=True,assign=self.model.device.type=='cpu')
+        # On CPU bind mapped restored parameters before constructing AdamW.
+        # This avoids a second resident 1.2 GB copy without changing arithmetic.
+        self.optimizer=torch.optim.AdamW(self.model.net.parameters(),lr=cfg['warmup_start_lr'],betas=tuple(cfg['betas']),
+                                        eps=cfg['eps'],weight_decay=cfg['weight_decay'],foreach=False,fused=False)
+        if self.model.device.type=='cpu':
+            from .full_cellpose import memory_bounded_optimizer
+            self.optimizer=memory_bounded_optimizer(self.optimizer)
+        if checkpoint:
+            self.optimizer.load_state_dict(state['optimizer'])
+            steps={float(v['step'].item()) for v in self.optimizer.state.values() if 'step' in v}
+            require(type(m['update']) is int and m['update']>=0 and steps==({float(m['update'])} if m['update'] else set()),
+                    'LEARNING_RESUME_IDENTITY','Full-state относится к другим весам/плану/runtime.')
             torch.set_rng_state(state['cpu_rng'].cpu())
             if self.model.device.type=='cuda':torch.cuda.set_rng_state_all([r.cpu() for r in state['cuda_rng']])
             self.loaded_update=m['update'];del state
@@ -152,6 +163,8 @@ class SyntheticBackend:
         if checkpoint:
             s=read_json(checkpoint);m=s['metadata']
             require(m['plan_sha256']==plan_hash and m['fold']==fold and m['seed']==seed and m['initial_sha256']==self.initial_sha256,
+                    'LEARNING_RESUME_IDENTITY','Чужое SYN полное состояние.')
+            require(m['runtime']==self.runtime and type(m['update']) is int and m['update']>=0 and type(s['optimizer_update']) is int and s['optimizer_update']==m['update'],
                     'LEARNING_RESUME_IDENTITY','Чужое SYN полное состояние.')
             if self.recipe.get('metric_policy'):require(m.get('sampler')==self.recipe['sampler'] and m.get('recipe_sha256')==digest(self.recipe),'LEARNING_RESUME_IDENTITY','Изменён sampler/recipe SYN состояния.')
             self.loaded_update=m['update'];self.level=s['level']

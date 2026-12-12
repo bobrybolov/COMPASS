@@ -838,6 +838,9 @@ class Manager(QDialog):
         if is_application(path):
             from .learning_application_ui import Monitor
             dialog=keep_dialog(self.dialogs,Monitor(path,self))
+        elif (Path(path)/'plan.json').is_file() and read_json(Path(path)/'plan.json').get('route_execution_contract'):
+            from .learning_route_execution_ui import RouteRunDialog
+            dialog=keep_dialog(self.dialogs,RouteRunDialog(self.root,Path(path).name,self))
         else:dialog=keep_dialog(self.dialogs,RunDialog(path,self,provider=self.provider))
         dialog.show()
 

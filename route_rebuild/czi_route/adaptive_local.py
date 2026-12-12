@@ -33,7 +33,7 @@ def reconcile(root):
     elif service=='UNKNOWN':return dict(state,view_state='OUTCOME_UNKNOWN',reason='Состояние исходного сервиса не подтверждено; повторный запуск заблокирован.')
     return state
 
-def create(project,input_path,base,profile_path,*,synthetic=False,seed=42,no_gain=False,wall_seconds=86400,run_directory=None,run_id=None):
+def create(project,input_path,base,profile_path,*,synthetic=False,seed=42,no_gain=False,wall_seconds=86400,run_directory=None,run_id=None,route_bound=False):
     from .server.qualification import code_identity
     require(type(wall_seconds) is int and 3600<=wall_seconds<=604800,'ADAPTIVE_WALL_BUDGET','Нужен лимит от1 до168 часов.')
     if run_id is not None:
@@ -50,6 +50,7 @@ def create(project,input_path,base,profile_path,*,synthetic=False,seed=42,no_gai
         base_checkpoint=str(Path(base).resolve()) if not synthetic else None,validation_profile=str(Path(profile_path).resolve()) if not synthetic else None,
         validation_profile_sha256=digest(profile) if profile else None,seed=seed,no_gain=no_gain,maximum_wall_seconds=wall_seconds,
         disk=estimate(weight_bytes,cache_bytes=512*1024**2 if not synthetic else 0,reserve_bytes=2*1024**3 if not synthetic else 0),minimum_available_RAM_bytes=7*1024**3 if not synthetic else 256*1024**2)
+    if route_bound:plan['route_execution_contract']='compass.training-route-execution/1'
     database=Path(project)/'project.sqlite3'
     if database.exists():
         import sqlite3
@@ -66,6 +67,7 @@ def control(root,intent):
 def launch(root,python):
     root=Path(root).resolve();plan=read_json(root/'launch-plan.json')
     require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
+    require(not plan.get('route_execution_contract'),'LEARNING_ROUTE_WAIT_EXECUTION','Откройте монитор закреплённого маршрута обучения.')
     with (root/'launch.lock').open('a+b') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX);require(not alive(root),'ADAPTIVE_ALREADY_RUNNING','Этот запуск уже работает.')
         require(read_json(root/'control.json')['intent']=='RUN','ADAPTIVE_NOT_RUN','Нужно явное продолжение.')
@@ -86,12 +88,16 @@ def launch(root,python):
         atomic_json(root/'launch.json',dict(unit=unit,exit_code=r.returncode,state='DISPATCHED' if r.returncode==0 else 'DISPATCH_FAILED',at=time.time()))
         require(r.returncode==0,'ADAPTIVE_LAUNCH_FAILED','Ubuntu не запустила сервис.',reason=r.stderr[-2000:]);return unit
 
-def supervise(root):
+def supervise(root,*,external_intent=None,external_progress=None):
     from .server.qualification import code_identity
     from .adaptive_engine import AdaptiveEngine
     from .adaptive_storage import StoragePressure
     root=Path(root).resolve();plan=read_json(root/'launch-plan.json');require(plan['source_hash']==code_identity(),'ADAPTIVE_SOURCE_CHANGED','Исходники изменились; старый запуск не продолжается автоматически.')
     require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
+    if plan.get('route_execution_contract'):
+        from .learning_route_execution import verify_admission,boundary as route_boundary
+        verify_admission(root,plan)
+        external_intent=lambda:route_boundary(root)
     with (root/'owner.lock').open('a+b') as owner:
         fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
         guard=Path.home()/'.cache/compass-czi63x/local-adaptive-resources.lock';guard.parent.mkdir(parents=True,exist_ok=True);admission=guard.open('a+b')
@@ -104,8 +110,13 @@ def supervise(root):
             previous_signal=signal.getsignal(signal.SIGTERM)
             signal.signal(signal.SIGTERM,lambda *_:termination.update(requested=True))
         def intent():
+            if external_intent:
+                requested=external_intent()
+                if requested:return requested
             value=read_json(root/'control.json')['intent'];return 'CANCEL' if value=='CANCEL' else 'PAUSE' if value=='PAUSE' or termination['requested'] else None
-        def progress(**row):atomic_json(root/'progress.json',dict(row,at=time.time()))
+        def progress(**row):
+            atomic_json(root/'progress.json',dict(row,at=time.time()))
+            if external_progress:external_progress(**row)
         try:
             requested=intent()
             if requested:raise Boundary(requested)
@@ -143,7 +154,7 @@ def supervise(root):
                 model_set=root/'final-model-set.json';atomic_json(model_set,dict(schema='compass.final-model-set/1',project_id=project_id,models=models,provenance=provenance,frozen_profiles=frozen_profiles))
             report=dict(schema='compass.adaptive-local-result/1',environment_kind=plan['environment_kind'],targets=reports,model_set=str(model_set) if model_set else None,CHECK_arrays_read=0,quality_metrics=None,scientific_model_C=False)
             atomic_json(root/'report.json',report);state.update(state='COMPLETE',model_set=str(model_set) if model_set else None,report_sha256=file_hash(root/'report.json'))
-        except Boundary as e:state.update(state='PAUSED' if e.state in ('PAUSE','PAUSED') else 'CANCELLED')
+        except Boundary as e:state.update(state='PAUSED_LIMIT' if e.state=='PAUSED_LIMIT' else 'PAUSED' if e.state in ('PAUSE','PAUSED') else 'CANCELLED')
         except StoragePressure as e:state.update(state='PAUSED_DISK',reason=str(e))
         except BaseException as e:state.update(state='FAILED',reason=str(e));raise
         finally:

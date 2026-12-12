@@ -35,16 +35,22 @@ def run(root,base,*,execution_profile=None,artifact_directory=None,recipe=None):
     plan_hash=digest(dict(proof='WARM_START_FULL_CPSAM_V1',recipe=recipe,source_hash=runtime.get('source_hash')))
     backend=FullBackend(base,MODEL_SHA256,root/'experiment',root/'dataset',target,'XY',runtime,execution_profile=execution_profile,recipe=recipe)
     event('ROOT_UPDATE');backend.open('ROOT_PROOF',None,42,plan_hash)
-    first=backend.update([s['id'] for s in sources],0,42,1e-6);parent=artifacts/'parent.pt';backend.save_weights(parent);backend.close()
-    parent_sha=file_hash(parent);require(parent_sha!=MODEL_SHA256,'LEARNING_NO_UPDATE','Не изменились веса после настоящего update.')
+    base_tensor_hash=tensor_hash(backend.model.net.state_dict())
+    first=backend.update([s['id'] for s in sources],0,42,1e-6)
+    parent_tensor_hash=tensor_hash(backend.model.net.state_dict())
+    parent=artifacts/'parent.pt';backend.save_weights(parent);backend.close()
+    parent_sha=file_hash(parent);require(parent_sha!=MODEL_SHA256 and base_tensor_hash!=parent_tensor_hash and first['gradient_parameters']>0,
+                'LEARNING_NO_UPDATE','Не изменились веса после настоящего update.')
     event('WARM_LOAD');backend=FullBackend(parent,parent_sha,root/'experiment',root/'dataset',target,'XY',runtime,execution_profile=execution_profile,recipe=recipe)
     backend.open('WARM_PROOF',None,43,plan_hash);optimizer_reset=not backend.optimizer.state
+    require(tensor_hash(backend.model.net.state_dict())==parent_tensor_hash,'LEARNING_INITIAL_CHANGED','Изменились объявленные исходные веса.')
     require(optimizer_reset,'LEARNING_OPTIMIZER_RESET','Новый optimizer должен быть пустым.')
     event('WARM_UPDATE');second=backend.update([s['id'] for s in sources],0,43,1e-6)
     state=artifacts/'warm-full-state.pt';metadata=dict(schema='compass.learning-full-state/1',plan_sha256=plan_hash,fold='WARM_PROOF',update=1,
                     seed=43,runtime=runtime,initial_sha256=parent_sha,sampler=recipe.get('sampler','EQUAL_N_THEN_TRAIN_THEN_SECTION_V1'),recipe_sha256=digest(recipe))
     backend.save_checkpoint(state,metadata)
     parameter_hash=tensor_hash(backend.model.net.state_dict());rng_hash=hashlib.sha256(torch.get_rng_state().cpu().numpy().tobytes()).hexdigest()
+    require(parameter_hash!=parent_tensor_hash and second['gradient_parameters']>0,'LEARNING_NO_UPDATE','Не изменились веса после настоящего update.')
     steps=sorted({int(v['step'].item()) for v in backend.optimizer.state.values() if 'step' in v})
     backend.close();event('FULL_STATE_RESTORE');backend.open('WARM_PROOF',state,43,plan_hash)
     restored=backend.loaded_update==1 and tensor_hash(backend.model.net.state_dict())==parameter_hash
@@ -57,5 +63,6 @@ def run(root,base,*,execution_profile=None,artifact_directory=None,recipe=None):
     value=dict(runtime=runtime,recipe_sha256=digest(recipe),custom_weights_loaded=True,optimizer_reset=optimizer_reset,full_state_restored=restored,warm_update_finite=np.isfinite(second['loss']).item(),
                full_CPSAM_updates=2,predicted_acquired_XY_planes=1,full_100_epoch_cycle=False,data_environment='SYNTHETIC',scientific_qualification=False,
                parent_sha256=parent_sha,full_state_sha256=file_hash(state),full_state_bytes=state.stat().st_size,
-               parameter_sha256=parameter_hash,optimizer_steps=steps,first_update=first,warm_update=second,artifact_directory=str(artifacts),seconds=time.monotonic()-start)
+               base_tensor_sha256=base_tensor_hash,parent_tensor_sha256=parent_tensor_hash,parameter_sha256=parameter_hash,
+               optimizer_steps=steps,first_update=first,warm_update=second,artifact_directory=str(artifacts),seconds=time.monotonic()-start)
     atomic_json(root/'proof.json',value);event('COMPLETE');return value

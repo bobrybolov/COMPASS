@@ -11606,10 +11606,6 @@ IoU {3:.3f} · перекрытие меньшей маски {4:.3f} · отн�
             <translation>Вырожденные границы W.</translation>
         </message>
         <message>
-            <source>Вырожденные границы нормализации.</source>
-            <translation>Вырожденные границы нормализации.</translation>
-        </message>
-        <message>
             <source>Вырожденный W; normalization не выполнена.</source>
             <translation>Вырожденный W; normalization не выполнена.</translation>
         </message>
@@ -55046,10 +55042,6 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
             <translation>Закреплённые планы</translation>
         </message>
         <message>
-            <source>Закреплённый план · выполнение не запускалось</source>
-            <translation>Закреплённый план · выполнение не запускалось</translation>
-        </message>
-        <message>
             <source>Изменена связь плана, запуска или CHECK.</source>
             <translation>Изменена связь плана, запуска или CHECK.</translation>
         </message>
@@ -55400,6 +55392,234 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
         <message>
             <source>Редакция CHECK уже актуальна.</source>
             <translation>Редакция CHECK уже актуальна.</translation>
+        </message>
+        <message>
+            <source>CHECK не используется при обучении.</source>
+            <translation>CHECK не используется при обучении.</translation>
+        </message>
+        <message>
+            <source>CHECK: отдельная редакция.</source>
+            <translation>CHECK: отдельная редакция.</translation>
+        </message>
+        <message>
+            <source>COMPASS · выполнение закреплённого обучения</source>
+            <translation>COMPASS · выполнение закреплённого обучения</translation>
+        </message>
+        <message>
+            <source>ETA градиента: неизвестно до измерения скорости.</source>
+            <translation>ETA градиента: неизвестно до измерения скорости.</translation>
+        </message>
+        <message>
+            <source>RAM · доступно / минимум: {0} / {1}</source>
+            <translation>RAM · доступно / минимум: {0} / {1}</translation>
+        </message>
+        <message>
+            <source>W и GT проверены. Профили закреплены до первого обновления.</source>
+            <translation>W и GT проверены. Профили закреплены до первого обновления.</translation>
+        </message>
+        <message>
+            <source>Веса отсутствуют или изменены</source>
+            <translation>Веса отсутствуют или изменены</translation>
+        </message>
+        <message>
+            <source>Внутренние inference · верхняя граница: </source>
+            <translation>Внутренние inference · верхняя граница: </translation>
+        </message>
+        <message>
+            <source>Выберите сохранённый профиль совместимого сервера до закрепления плана.</source>
+            <translation>Выберите сохранённый профиль совместимого сервера до закрепления плана.</translation>
+        </message>
+        <message>
+            <source>Выбран другой профиль сервера.</source>
+            <translation>Выбран другой профиль сервера.</translation>
+        </message>
+        <message>
+            <source>Выполнено / этап</source>
+            <translation>Выполнено / этап</translation>
+        </message>
+        <message>
+            <source>Диск · доступно / требуется: {0} / {1}</source>
+            <translation>Диск · доступно / требуется: {0} / {1}</translation>
+        </message>
+        <message>
+            <source>Для исполнения нужен план текущей immutable-сборки. Закрепите новый план; старый сохранён.</source>
+            <translation>Для исполнения нужен план текущей immutable-сборки. Закрепите новый план; старый сохранён.</translation>
+        </message>
+        <message>
+            <source>Для нового запуска нужен профиль, рассчитанный отдельно по fit TRAIN.</source>
+            <translation>Для нового запуска нужен профиль, рассчитанный отдельно по fit TRAIN.</translation>
+        </message>
+        <message>
+            <source>Доступный диск сервера: </source>
+            <translation>Доступный диск сервера: </translation>
+        </message>
+        <message>
+            <source>Завершённый запуск не переисполняется.</source>
+            <translation>Завершённый запуск не переисполняется.</translation>
+        </message>
+        <message>
+            <source>Закреплённый план · состояние в мониторе обучения</source>
+            <translation>Закреплённый план · состояние в мониторе обучения</translation>
+        </message>
+        <message>
+            <source>Исход / модель</source>
+            <translation>Исход / модель</translation>
+        </message>
+        <message>
+            <source>Калибровка</source>
+            <translation>Калибровка</translation>
+        </message>
+        <message>
+            <source>Калибровка и запуск</source>
+            <translation>Калибровка и запуск</translation>
+        </message>
+        <message>
+            <source>Калибровка относится к другому плану или каналу.</source>
+            <translation>Калибровка относится к другому плану или каналу.</translation>
+        </message>
+        <message>
+            <source>Контрольные суммы полученного результата подтверждены.</source>
+            <translation>Контрольные суммы полученного результата подтверждены.</translation>
+        </message>
+        <message>
+            <source>Начать дообучение</source>
+            <translation>Начать дообучение</translation>
+        </message>
+        <message>
+            <source>Не совпали закреплённые границы нормирования W.</source>
+            <translation>Не совпали закреплённые границы нормирования W.</translation>
+        </message>
+        <message>
+            <source>Недостаточно доступной памяти для исполнения.</source>
+            <translation>Недостаточно доступной памяти для исполнения.</translation>
+        </message>
+        <message>
+            <source>Несогласованные приобретённые CORE и halo.</source>
+            <translation>Несогласованные приобретённые CORE и halo.</translation>
+        </message>
+        <message>
+            <source>Нет подтверждённого завершения обучения.</source>
+            <translation>Нет подтверждённого завершения обучения.</translation>
+        </message>
+        <message>
+            <source>Нет свободного совместимого вычислительного профиля.</source>
+            <translation>Нет свободного совместимого вычислительного профиля.</translation>
+        </message>
+        <message>
+            <source>Нет сохранённого доказательства W и области её нормирования.</source>
+            <translation>Нет сохранённого доказательства W и области её нормирования.</translation>
+        </message>
+        <message>
+            <source>Нормирование W</source>
+            <translation>Нормирование W</translation>
+        </message>
+        <message>
+            <source>Нормирование W / идентичность</source>
+            <translation>Нормирование W / идентичность</translation>
+        </message>
+        <message>
+            <source>Нужна исходная immutable-сборка.</source>
+            <translation>Нужна исходная immutable-сборка.</translation>
+        </message>
+        <message>
+            <source>Нужна конечная float32 W.</source>
+            <translation>Нужна конечная float32 W.</translation>
+        </message>
+        <message>
+            <source>Общий прошедший срок: {0}</source>
+            <translation>Общий прошедший срок: {0}</translation>
+        </message>
+        <message>
+            <source>Объёмная сборка Z: </source>
+            <translation>Объёмная сборка Z: </translation>
+        </message>
+        <message>
+            <source>Остаток общего лимита: {0}</source>
+            <translation>Остаток общего лимита: {0}</translation>
+        </message>
+        <message>
+            <source>Откройте монитор закреплённого маршрута обучения.</source>
+            <translation>Откройте монитор закреплённого маршрута обучения.</translation>
+        </message>
+        <message>
+            <source>Отменить только этот запуск? Сохранённые результаты и история останутся.</source>
+            <translation>Отменить только этот запуск? Сохранённые результаты и история останутся.</translation>
+        </message>
+        <message>
+            <source>Параметры</source>
+            <translation>Параметры</translation>
+        </message>
+        <message>
+            <source>План · поиск / финал</source>
+            <translation>План · поиск / финал</translation>
+        </message>
+        <message>
+            <source>Получение: {0} / {1}</source>
+            <translation>Получение: {0} / {1}</translation>
+        </message>
+        <message>
+            <source>Проверить W, профиль и ресурсы</source>
+            <translation>Проверить W, профиль и ресурсы</translation>
+        </message>
+        <message>
+            <source>Размер недоступен · плотный маршрут</source>
+            <translation>Размер недоступен · плотный маршрут</translation>
+        </message>
+        <message>
+            <source>Расчёт закончен · сверить результат</source>
+            <translation>Расчёт закончен · сверить результат</translation>
+        </message>
+        <message>
+            <source>Ресурсы и отчёт</source>
+            <translation>Ресурсы и отчёт</translation>
+        </message>
+        <message>
+            <source>Сверить завершение</source>
+            <translation>Сверить завершение</translation>
+        </message>
+        <message>
+            <source>Состояние сервиса неизвестно</source>
+            <translation>Состояние сервиса неизвестно</translation>
+        </message>
+        <message>
+            <source>Среда Python…</source>
+            <translation>Среда Python…</translation>
+        </message>
+        <message>
+            <source>Среда продолжения не совпала с исходным допуском. Нужен совместимый full state или новый warm start.</source>
+            <translation>Среда продолжения не совпала с исходным допуском. Нужен совместимый full state или новый warm start.</translation>
+        </message>
+        <message>
+            <source>Факт · поиск / финал</source>
+            <translation>Факт · поиск / финал</translation>
+        </message>
+        <message>
+            <source>Чтение состояния…</source>
+            <translation>Чтение состояния…</translation>
+        </message>
+        <message>
+            <source>Штатный профиль старого рецепта</source>
+            <translation>Штатный профиль старого рецепта</translation>
+        </message>
+        <message>
+            <source>Этот исторический рецепт выполняется в локальном штатном исполнителе. Для сервера выберите межпроектный рецепт.</source>
+            <translation>Этот исторический рецепт выполняется в локальном штатном исполнителе. Для сервера выберите межпроектный рецепт.</translation>
+        </message>
+        <message>
+            <source>Явное продление, часов</source>
+            <translation>Явное продление, часов</translation>
+        </message>
+        <message>
+            <source>TRAIN или исходные веса изменились. Проверьте новый состав в мастере.</source>
+            <translation>TRAIN или исходные веса изменились. Проверьте новый состав в мастере.</translation>
+        </message>
+        <message>
+            <source>Для этого результата выберите новый маршрут и состав в мастере.</source>
+            <translation>Для этого результата выберите новый маршрут и состав в мастере.</translation>
+        </message>
+        <message>
+            <source>Новый fixed100 с теми же TRAIN</source>
+            <translation>Новый fixed100 с теми же TRAIN</translation>
         </message>
     </context>
 </TS>

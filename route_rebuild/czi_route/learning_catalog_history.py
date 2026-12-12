@@ -89,7 +89,7 @@ def describe(root, value, model_id):
         rows.append(dict(id=model['id'], weights=model['weights'], card=model['card'], target=model['target'],
             route=model['route'], parent=model.get('parent_model_id'), selection_parents=model.get('selection_model_ids', []),
             parent_weights={p: value['models'][p]['weights']['sha256'] for p in parents},
-            base_sha256=card.get('base_root_sha256', card.get('base_sha256', card.get('base_model_sha256'))),
+            base_sha256=card.get('base_root_sha256', card.get('base_sha256', card.get('base_model_sha256',card.get('base_checkpoint_sha256')))),
             declared_TRAIN=sorted(ids), TRAIN=sorted(s['id'] for s in exact),
             exposure=sorted(model['exposure']['source_identities']),
             inference_sha256=model['profile_sha256'], training_recipe=card.get('recipe_sha256'),

@@ -39,7 +39,7 @@ def learning_rate(update):
     return cfg['warmup_start_lr']+(cfg['peak_lr']-cfg['warmup_start_lr'])*min(1.,update/499.)
 
 
-def create_run(project_directory, input_path, checkpoint, *, seed=42, threads=2, run_directory=None, run_id=None):
+def create_run(project_directory, input_path, checkpoint, *, seed=42, threads=2, run_directory=None, run_id=None, route_bound=False):
     input_path, checkpoint = Path(input_path).resolve(), Path(checkpoint).expanduser().resolve()
     inputs = input_manifest(input_path)
     if type(seed) is not int or not 0<=seed<2**31-4096 or threads not in (1,2,3,4):
@@ -67,6 +67,7 @@ def create_run(project_directory, input_path, checkpoint, *, seed=42, threads=2,
         resources=dict(initial_free_disk_required=disk_budget,checkpoint_estimate_bytes=checkpoint.stat().st_size*3+16*1024**2,
                        RSS_limit_bytes=6*GIB,swap_limit_bytes=2*GIB,minimum_available_bytes=256*1024**2,
                        minimum_free_disk_bytes=GIB,maximum_wall_seconds=cfg['runtime']['maximum_service_wall_seconds']))
+    if route_bound:plan['route_execution_contract']='compass.training-route-execution/1'
     atomic_json(directory/'plan.json',plan)
     atomic_json(directory/'control.json',dict(intent='RUN',sequence=0))
     atomic_json(directory/'run.json',dict(schema=SCHEMA,run_id=directory.name,state='PENDING',
@@ -138,6 +139,8 @@ def launch_service(directory, python):
     with (directory/'launch.lock').open('a+b') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         plan=validate_plan(directory)
+        if plan.get('route_execution_contract'):
+            raise RouteError('LEARNING_ROUTE_WAIT_EXECUTION','Откройте монитор закреплённого маршрута обучения.')
         if read(directory/'control.json')['intent']!='RUN':
             raise RouteError('REAL_TRAIN_NOT_RUN_INTENT','Для запуска нужен явный RUN intent.')
         with (directory/'owner.lock').open('a+b') as owner:
@@ -237,6 +240,9 @@ def supervise(directory):
         try:fcntl.flock(resource_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:raise RouteError('REAL_TRAIN_RESOURCE_OWNED','Полное реальное обучение уже владеет ресурсом.')
         plan=validate_plan(directory);state=read(directory/'run.json')
+        if plan.get('route_execution_contract'):
+            from .learning_route_execution import verify_admission
+            verify_admission(directory,plan)
         limits,resource_profile=execution_limits(directory,plan)
         if state.get('error'):
             atomic_json(directory/'supervisor_history'/(str(time.time_ns())+'.json'),state)
@@ -282,7 +288,7 @@ def supervise(directory):
                     elif row['swap']>limits['swap_limit_bytes']:reason='SWAP_LIMIT'
                     elif row['available']<limits['minimum_available_bytes']:reason='SYSTEM_MEMORY_RESERVE'
                     elif shutil.disk_usage(directory).free<limits['minimum_free_disk_bytes']:reason='DISK_RESERVE'
-                    elif time.monotonic()-start>limits['maximum_wall_seconds']:reason='TIME_LIMIT'
+                    elif not plan.get('route_execution_contract') and time.monotonic()-start>limits['maximum_wall_seconds']:reason='TIME_LIMIT'
                     if reason:
                         state['resources']=row;state['resource_limit_reason']=reason;persist()
                         child.terminate()
