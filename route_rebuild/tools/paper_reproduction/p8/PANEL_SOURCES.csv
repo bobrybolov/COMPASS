@@ -1,0 +1,10 @@
+panel,script,numerical_source,analysis_unit,scope
+Fig1a,artwork/Fig1/render.py,artwork/Fig1/data/title.png + V_RGB.npy + deck.json + passport.json,M4 optical planes,illustration from title slide on its acquired grid
+Fig1b,artwork/Fig1/render.py,training inputs and selection decisions,12 local vs 3 fixed vs 0 pooled adaptive models,2 TRAIN per animal and channel
+Fig1c,artwork/Fig1/render.py,artwork/Fig1/data/panel_data.csv with BASE/LOCAL/FIXED100 per_mouse sources,4 animals per marker,3D AP50 by summed TP FP FN over 4 CHECK per animal
+Fig1d,artwork/Fig1/render.py,artwork/Fig1/data/panel_data.csv with per_mouse sources,4 animals per marker,per-field absolute count error then equal weight mice
+S4f,artwork/Supplement/build_figures.py,inputs/TH_transitions.csv + S4f_TH.csv,4 animals,prior TH reference matching at historical G0
+S19,artwork/Supplement/build_figures.py,artwork/Supplement/tables/S17B* and S17C* and S17D*,TRAIN per-channel within validation and 16 distinct CHECK,XY adaptive selection then 3D AP75 recall precision and count error
+S20,artwork/Supplement/build_figures.py,artwork/Supplement/tables/S18* backed by biology/server/masks + fields,per animal per channel per domain,FULL_9Z or common P10 as specified
+S17A-D,rebuild_supplement.py,inputs and training/ plus BASE/LOCAL and FIXED100 field exports,animal+marker+site+model or source check,denominators in workbook
+S18A-E,replay.py biology and rebuild_supplement.py,biology/server and expected/biology,4 equally weighted individual mice; six dependent pairs,volumes in cubic micrometres and densities per stated cubic millimetre
