@@ -27,7 +27,9 @@ def python_for(root):
 def execute(root,operation):
     root=Path(root);p=plan(root);require(operation in ('CHECK','APPLY'),'LEARNING_OPERATION','Неизвестная дополнительная работа.')
     from .server.qualification import code_identity
-    require(p['source_hash']==code_identity(),'LEARNING_SOURCE_CHANGED','Продолжение требует исходную immutable-сборку.')
+    from .learning_workflow import check_executor,read_check
+    expected=check_executor(p,read_check(root)) if operation=='CHECK' else p['source_hash']
+    require(expected==code_identity(),'LEARNING_SOURCE_CHANGED','Продолжение требует закреплённую immutable-сборку.')
     from .learning_results import report
     stopped={'value':False};prior=signal.getsignal(signal.SIGTERM);signal.signal(signal.SIGTERM,lambda *_:stopped.update(value=True))
     with (root/'owner.lock').open('a+b') as owner,ExitStack() as locks:
@@ -92,6 +94,9 @@ def launch(root,operation,*,python=None):
 
 def launch_check(root,*,resume=False,remote_configuration=None):
     root=Path(root)
+    from .learning_workflow import check_executor,read_check
+    from .server.qualification import code_identity
+    require(check_executor(plan(root),read_check(root))==code_identity(),'LEARNING_SOURCE_CHANGED','Нужна закреплённая сборка CHECK.')
     from .learning_run import control
     control(root,'RUN')
     from .remote_contracts import digest

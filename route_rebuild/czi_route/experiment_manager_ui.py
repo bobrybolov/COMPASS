@@ -151,6 +151,7 @@ class Manager(QDialog):
         pv.addLayout(route_row)
         new_route=self._ui_button(lambda: self.tr("Новый запуск обучения…"), self.open_training_route, route_row)
         style_action(new_route,primary=True);new_route.setObjectName('experimentTrainingRoute')
+        self._ui_button(lambda: self.tr("Общая Z-калибровка…"),self.open_common_z,route_row).setObjectName('experimentCommonZ')
         route_row.addStretch(1)
         import_row = QHBoxLayout()
         pv.addLayout(import_row)
@@ -403,6 +404,13 @@ class Manager(QDialog):
             return dialog
         except Exception as error:
             self.error(error)
+
+    def open_common_z(self,*_):
+        from .learning_z_ui import CommonZDialog
+        try:
+            dialog=keep_dialog(self.dialogs,CommonZDialog(self.need(),self));dialog.show();dialog.raise_()
+            return dialog
+        except Exception as error:self.error(error)
 
     def open_training_route(self,checked=False,*,project_id=None):
         from .learning_route_ui import TrainingRouteWizard

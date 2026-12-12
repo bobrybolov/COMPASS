@@ -321,8 +321,8 @@ class Wizard(QDialog):
         self.start.setEnabled(False);self.summary.setText(ui('Проверка привязок и диска, закрепление TRAIN и исходных весов…'))
         def work():
             if assembly_path:
-                from .learning_assembly import from_selected_set,validate_authority
-                value=read_json(assembly_path);args['assembly']=validate_authority(value) if value.get('schema')=='compass.experiment-assembly/1' else from_selected_set(self.experiment,assembly_path,preview['check_project_ids'])
+                from .learning_assembly import from_selected_set,validate_authority,is_authority
+                value=read_json(assembly_path);args['assembly']=validate_authority(value) if is_authority(value) else from_selected_set(self.experiment,assembly_path,preview['check_project_ids'])
             root=R.create(self.experiment,destination,ids,targets,**args);self.frozen.emit(root)
             if place=='LOCAL':R.launch(root,python if args['model_engine']=='FULL_CPSAM' else sys.executable)
             elif server=='PROVIDER':

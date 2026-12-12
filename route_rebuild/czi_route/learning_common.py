@@ -107,7 +107,9 @@ def conditions(experiment,models,*,assembly=None,project_ids=None):
         validate_authority(assembly);freshness(experiment,assembly)
         require(set(project_ids)<=set(assembly['allowed_project_ids']) and set(assembly['profiles'])==set(TARGETS),
                 'COMMON_ASSEMBLY_SCOPE','Сборка не охватывает проекты и все каналы.')
-    else:assembly=dict(schema='compass.common-native-orthogonal/1',profiles={t:i['profile_sha256'] for t,i in inference.items()},CHECK_used=False)
+    else:
+        require(assembly is None,'XZ_XY_PROFILE','Ортогональный маршрут не принимает XY сборку.')
+        assembly=dict(schema='compass.common-native-orthogonal/1',profiles={t:i['profile_sha256'] for t,i in inference.items()},CHECK_used=False)
     from .measurements import PROFILE
     guard=dict(schema='compass.experiment-guard-conditions/1',profile=copy.deepcopy(PROFILE),
                readiness='OBSERVED_MEASUREMENTS_ONLY_GUARD_QUALIFICATION_SEPARATE',CHECK_used=False,scientific_qualification=False)
@@ -135,7 +137,8 @@ def validate(experiment,value,models):
     # the same exact project/scene bindings is semantically immaterial.
     actual['bindings']=sorted(actual['bindings'],key=digest);expected['bindings']=sorted(expected['bindings'],key=digest)
     require(actual==expected,'COMMON_PREPARATION_STALE','Изменилась подготовка проекта.')
-    if parts['assembly'].get('schema')=='compass.experiment-assembly/1':
+    from .learning_assembly import is_authority
+    if is_authority(parts['assembly']):
         from .learning_assembly import freshness
         freshness(experiment,parts['assembly'])
     return parts

@@ -131,7 +131,9 @@ def preview(experiment,project_ids,models,*,branch='AS_PROCESSED',assembly=None,
         validate_authority(assembly);freshness(experiment,assembly)
         require(set(project_ids)<=set(assembly['allowed_project_ids']) and set(targets)<=set(assembly['profiles']),
             'APPLICATION_ASSEMBLY_SCOPE','Сборка не охватывает проекты/каналы.')
-    else:assembly=None
+    else:
+        require(route=='XY' or assembly is None,'XZ_XY_PROFILE','Ортогональный маршрут не принимает XY сборку.')
+        assembly=None
     prepared_bytes=0
     project_records={}
     for pid in project_ids:
@@ -251,7 +253,19 @@ def create(experiment,directory,project_ids,models,*,branch='AS_PROCESSED',assem
         for before, after in zip(shown['roster'],roster,strict=True):
             if 'AF488_GEOMETRY_INCOMPATIBLE' in before['reasons']:
                 after.update(source_id=None,state='BLOCKED',reasons=before['reasons'])
-        for row in roster:row['biological_unit_id']=v['projects'][row['project_id']]['biological_unit_id']
+        from .learning_assembly import common_extent
+        from . import learning_observed as O
+        for row in roster:
+            row['biological_unit_id']=v['projects'][row['project_id']]['biological_unit_id']
+            extent=common_extent(shown['assembly'],row['target'])
+            if extent and row['source_id']:
+                source=v['sources'][row['source_id']]
+                try:
+                    _,_,grid=O.neutral(experiment,source,extent);O.normalization(source)
+                    require(grid['spacing_zyx_um']==shown['assembly']['profiles'][row['target']]['calibration']['spacing_zyx_um'],
+                            'LEARNING_ASSEMBLY_GRID','Несовместимый физический шаг.')
+                except (OSError,RouteError,RemoteError,ValueError) as error:
+                    row.update(source_id=None,state='BLOCKED',reasons=[getattr(error,'code','XZ_INPUT_UNAVAILABLE')])
         require(len(roster)==shown['expected_units'],'APPLICATION_PREVIEW_STALE','Состав сцен изменился при подготовке.')
         sources=[];input_refs={}
         for row in roster:
@@ -473,7 +487,9 @@ def reuse_prediction(root,p,source,archived,profile,*,runtime=None):
     old=read_unit(where)
     validate_plan_unit(previous,old,where)
     target=source['target'];old_model=previous['models'][target];model=p['models'][target]
+    from .learning_assembly import common_extent
     fit=(old['phase']=='PREDICTION' and p['source_hash']==previous['source_hash']
+         and common_extent(p['assembly'],target)==common_extent(previous['assembly'],target)
          and p['route']==previous['route'] and p['data_environment']==previous['data_environment']
          and source==old['source'] and old_model['row']['id']==model['row']['id']
          and old_model['profile']==model['profile'] and old_model['row']['weights']==model['row']['weights']
@@ -506,8 +522,24 @@ def prediction(root,p,source,backend,*,boundary=lambda:None,progress=lambda **kw
     if (folder/'commit.json').exists():
         v=read_unit(path);require(v['binding']==binding,'APPLICATION_RUNTIME_CHANGED','Нельзя продолжить prediction с другой средой.');return path
     folder.mkdir(parents=True,exist_ok=True);boundary();backend.application_capture=True;backend.inference_profile=m['profile']
-    backend.open_weights(E.checked(root/'pool',m['row']['weights']),m['row']['weights']['sha256']);backend.inference_profile=m['profile']
-    try:_,labels=backend.predict_source(source,folder/'prediction')
+    from .learning_assembly import common_extent
+    from . import learning_observed as O
+    from .xy_protocol import FIXED,ADAPTIVE
+    from .full_route_data import save_npz
+    extent=common_extent(p['assembly'],source['target']);observed=None
+    weight=E.checked(root/'pool',m['row']['weights'])
+    try:
+        if extent:
+            require(p['route']=='XY','XZ_XY_PROFILE','Нужен маршрут XY.')
+            pred=O.prediction(root/'xy-inference-cache',root/'pool',source,extent,m['row']['weights']['sha256'],
+                m['profile'],backend.runtime,backend=backend,weight_path=weight,fields=True,
+                mode=ADAPTIVE if m['card'].get('mode')=='ADAPTIVE' else FIXED,boundary=boundary)
+            ix=pred['receipt']['binding']['grid']['core_indices'];labels=pred['labels'][ix]
+            save_npz(folder/'prediction/fields.npz',dict(cellprob=pred['fields']['cellprob'][ix],flow=pred['fields']['flow'][:,ix]))
+            observed=O.payload(folder,pred)
+        else:
+            backend.open_weights(weight,m['row']['weights']['sha256']);backend.inference_profile=m['profile']
+            _,labels=backend.predict_source(source,folder/'prediction')
     finally:backend.close()
     require(labels.dtype==np.uint32 and list(labels.shape)==source['geometry']['shape_zyx'],'APPLICATION_RETURN_GRID','Модель вернула другую сетку.')
     from .learning_remote import copy_verified
@@ -534,6 +566,7 @@ def prediction(root,p,source,backend,*,boundary=lambda:None,progress=lambda **kw
         state='COMPLETE',phase='PREDICTION',assembly=p['assembly'],actual_runtime=backend.runtime,model_engine=p['model_engine'],data_environment=p['data_environment'],
         field_origin='ORIGINAL_INFERENCE' if p['model_engine']=='FULL_CPSAM' else 'ANALYTICAL_FIXTURE_NOT_CPSAM',object_count_core=None,
         operation_context=p['project_contexts'][source['project_id']])
+    if observed is not None:v['xy_observed']=observed;names.add('xy-observed.npz')
     publish(folder,v,names);progress(stage='PREDICTION_READY',project_id=source['project_id'],scene=source['scene_id'],target=source['target']);return path
 
 
@@ -550,15 +583,23 @@ def assemble_unit(root,p,source,*,boundary=lambda:None,progress=lambda **kw:None
     for n in names-{'labels.ome.tif'}:copy_verified(prior.parent/n,folder/n)
     assembly=None
     if p['route']=='XY' and p['assembly']:
-        from .learning_assembly import assemble
-        image,truth,support=arrays(root/'pool',source,reference=False);require(truth is None,'APPLICATION_GT_FORBIDDEN','GT запрещена.')
+        from .learning_assembly import assemble,common_extent
+        from . import learning_observed as O
+        extent=common_extent(p['assembly'],source['target'])
+        if extent:
+            b=v['binding']
+            labels,_,_=O.read_payload(prior.parent,v['xy_observed'],source,labels,weights=b['weights_sha256'],
+                profile_sha=b['inference_profile_sha256'],runtime=v['actual_runtime'],extent=extent,pool=root/'pool',fields=True)
+            image,support,_=O.neutral(root/'pool',source,extent)
+        else:
+            image,truth,support=arrays(root/'pool',source,reference=False);require(truth is None,'APPLICATION_GT_FORBIDDEN','GT запрещена.')
         labels,assembly=assemble(labels,image,support,source,p['assembly'],folder/'assembly',python=python or p.get('useg_python'),boundary=boundary,progress=progress)
         names|={str(f.relative_to(folder)) for f in (folder/'assembly').rglob('*') if f.is_file() and not f.is_symlink()}
     global3d=p['route']=='ORTHOGONAL' or p['assembly'] is not None;objects=None
     if global3d:
         from .xy_volume_input import grid
         from .xy_volume_runtime import objects as object_rows
-        objects=object_rows(labels,grid(list(labels.shape),source['geometry']['source_z'],source['geometry']['spacing_zyx_um']))
+        objects=assembly['objects'] if assembly and assembly.get('extent') else object_rows(labels,grid(list(labels.shape),source['geometry']['source_z'],source['geometry']['spacing_zyx_um']))
         durable_json(folder/'objects.json',objects);names.add('objects.json')
     _tiff(folder/'labels.ome.tif',labels,source['geometry'])
     v={k:x for k,x in v.items() if k not in ('id','files','required_files')}

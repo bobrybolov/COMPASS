@@ -45,9 +45,15 @@ def execute(ctx,operation):
         from ..learning_application_remote import server
         return server(ctx,operation,original)
     require('expected_execution_profile_sha256' not in args,'LEARNING_REMOTE_REQUEST','Новый execution binding не относится к legacy learning plan.')
+    expected_source=original.get('source_hash')
+    if operation in ('CHECK_EXPERIMENT','CHECK_EXPERIMENT_3D') and original.get('schema')=='compass.experiment-learning-run/2':
+        from ..learning_workflow import check_executor
+        from ..analysis_contracts import verify_sealed
+        selection=verify_sealed(read_json(ctx.file(args['files']['check-plan.json'])),'compass.experiment-check-plan/2')
+        expected_source=check_executor(original,selection)
     require(original.get('schema') in ('compass.experiment-learning-run/1','compass.experiment-learning-run/2') and digest(original)==args['plan_sha256']
             and original['experiment_id']==args['experiment_id'] and original['run_id']==args['run_id']
-            and original['source_hash']==code_identity() and original['recipe']==(MULTIPROJECT_RECIPE if original['schema'].endswith('/2') else RECIPE) and args['target'] in original['targets']
+            and expected_source==code_identity() and original['recipe']==(MULTIPROJECT_RECIPE if original['schema'].endswith('/2') else RECIPE) and args['target'] in original['targets']
             and original['data_environment']==ctx.request['environment_kind'], 'LEARNING_REMOTE_BINDING','Чужой эксперимент, запуск, рецепт или код.')
     synthetic=ctx.request['environment_kind']=='SYNTHETIC';runtime=None;profile=None
     if synthetic:require(original['model_engine']=='ANALYTICAL','LEARNING_SYN_ONLY','Тестовая очередь не подменяет полный Cellpose.')
@@ -140,7 +146,8 @@ def execute(ctx,operation):
         files=[]
         for row in value['rows']:
             folder=(root/row['unit_file']).parent
-            files += [folder/n for n in ('result.json','commit.json','labels.npz','labels.ome.tif')]
+            from ..learning_check3d_remote import names
+            files += [folder/n for n in names(read_json(folder/'result.json'))]
         files=list(dict.fromkeys(files));result=dict(operation=operation,target=args['target'],source_id=args['source_id'],state='CHECK_READY',rows=value['rows'],missing=value['missing'])
     else:
         application=read_json(root/'application-plan.json')

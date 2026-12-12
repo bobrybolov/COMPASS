@@ -17,6 +17,21 @@ def read_unit(path):
     require_volume_reference(v['source'])
     for name,h in v['files'].items():require(file_hash(path.parent/relative(name))==h,'LEARNING_CHECK3D_CHANGED','Изменена маска CHECK 3D.')
     require(v['CHECK_selection'] is False and v['state']=='COMPLETE','LEARNING_CHECK3D_CHANGED','Частичный результат не получает primary 3D score.')
+    if v.get('xy_support_policy'):
+        from .learning_assembly import read_common_assembly,common_extent
+        from .learning_observed import grid_for
+        import tifffile
+        a=path.parent/'assembly';binding=read_json(a/'binding.json');authority=read_json(a/'authority.json')
+        require({'assembly/assembly-commit.json','assembly/labels-context.npz'}<=set(v['files'])
+                and digest(authority)==v['binding']['assembly_sha256']
+                and binding['source_id']==v['source']['id'] and binding['source_data_sha256']==v['source']['data']['sha256']
+                and binding['grid']==grid_for(v['source'],v['xy_support_policy'])
+                and common_extent(authority,v['source']['target'])==v['xy_support_policy'],
+                'LEARNING_CHECK3D_CHANGED','Чужая наблюдаемая опора CHECK.')
+        core,r=read_common_assembly(a,binding,authority)
+        with np.load(path.parent/'labels.npz',allow_pickle=False) as dat:
+            require(np.array_equal(core,dat['labels']) and np.array_equal(core,tifffile.imread(path.parent/'labels.ome.tif')),
+                    'LEARNING_CHECK3D_CHANGED','Изменены глобальные IDs CORE.')
     return v
 
 

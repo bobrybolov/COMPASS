@@ -180,9 +180,10 @@ def create(experiment, directory, source_ids, targets, *, initializations=None, 
                     binding='execution-bindings/<target>.json',freeze='BEFORE_FIRST_UPDATE',resume='EXACT_RUNTIME_PROFILE_AND_FULL_STATE'),
                 metric_policy=recipe['metric_policy'])
             if assembly:
+                require(route=='XY','XZ_XY_PROFILE','Ортогональный маршрут не принимает XY сборку.')
                 from .learning_assembly import freshness
                 freshness(experiment,assembly)
-                require(assembly['experiment_id']==v['experiment_id'] and set(prepared['check_project_ids'])<=set(assembly['allowed_project_ids']),
+                require(assembly['experiment_id']==v['experiment_id'] and set(prepared['check_project_ids'])<=set(assembly['allowed_project_ids']) and set(targets)<=set(assembly['profiles']),
                         'LEARNING_ASSEMBLY_SCOPE','Сборка не покрывает выбранные проекты CHECK.')
                 plan['check_assembly']=copy.deepcopy(assembly)
             elif environment=='SYNTHETIC' and route=='XY':

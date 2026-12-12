@@ -78,6 +78,8 @@ def create(root,experiment,project_ids,*,assembly=None,maximum_seconds=86400,use
             first=next(s for s in v['sources'].values() if s['project_id'] in project_ids)
             assembly=synthetic(p['experiment_id'],list(v['projects']),p['targets'],first['geometry']['spacing_zyx_um'])
         require(assembly is not None,'WAIT_ASSEMBLY_PROFILE','Выберите замороженный комплект сборки или явно примените только XY.')
+        from .learning_assembly import COMMON_SCHEMA
+        require(assembly['schema']!=COMMON_SCHEMA,'XZ_MODERN_APPLICATION','Для общего Z используйте применение моделей из каталога эксперимента.')
         validate_authority(assembly);freshness(experiment,assembly)
         require(assembly['experiment_id']==p['experiment_id'] and set(project_ids)<=set(assembly['allowed_project_ids'])
                 and set(p['targets'])<=set(assembly['profiles']),'LEARNING_APPLICATION_ASSEMBLY','Комплект сборки не покрывает проекты/каналы.')

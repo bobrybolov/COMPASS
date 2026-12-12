@@ -165,8 +165,8 @@ def artifacts_for(result,operation,target):
         name=a['name'];require(name.startswith('learning/'),'LEARNING_RETURN_PATH','Чужой prefix результата.')
         name=relative(name[len('learning/'):])
         if operation==TRAIN:require(name.startswith('targets/'+target+'/') and Path(name).name in MODEL_FILES,'LEARNING_RETURN_PATH','Чужой файл модели.')
-        elif operation==CHECK3D:require(name.startswith('check3d/') and (Path(name).name in ('result.json','commit.json','labels.npz','labels.ome.tif','binding.json','authority.json','runtime.json','diagnostics.json','objects.json')),'LEARNING_RETURN_PATH','Чужой CPU CHECK файл.')
-        elif operation==CHECK:require(name.startswith('checks/') and Path(name).name in ('result.json','commit.json','labels.npz','labels.ome.tif'),'LEARNING_RETURN_PATH','Чужой CHECK файл.')
+        elif operation==CHECK3D:require(name.startswith('check3d/') and (Path(name).name in ('result.json','commit.json','labels.npz','labels.ome.tif','binding.json','authority.json','runtime.json','diagnostics.json','objects.json','assembly-commit.json','labels-context.npz')),'LEARNING_RETURN_PATH','Чужой CPU CHECK файл.')
+        elif operation==CHECK:require(name.startswith('checks/') and Path(name).name in ('result.json','commit.json','labels.npz','labels.ome.tif','xy-observed.npz'),'LEARNING_RETURN_PATH','Чужой CHECK файл.')
         else:require(name.startswith('application/') and Path(name).name in ('result.json','commit.json','labels.npz','labels.ome.tif','input.json','image.ome.tif','support.ome.tif','graph.npz','objects.json','diagnostics.json'),
                      'LEARNING_RETURN_PATH','Чужой PROJECT файл.')
         out.append(dict(a,export_path=name))
@@ -205,9 +205,23 @@ def accept_check(root,received,result):
         require(unit['binding']['plan_sha256']==digest(plan(root)) and unit['binding']['source_id']==row['source_id']==source['id'] and unit['source']==source,
                 'LEARNING_RETURN_BINDING','Чужой CHECK запуска.')
         require(unit['binding']['evaluation_id']==selection['generation_id'],'LEARNING_RETURN_BINDING','Чужая генерация CHECK.')
+        if unit['binding'].get('xy_support_policy') or (selection.get('executor') is not None):
+            from .learning_check import binding,cards,weight_refs
+            from .learning_observed import read_payload
+            import numpy as np
+            p=plan(root);card=cards(root,p,strict=True)[source['target']]
+            weights=weight_refs(root,p,source['target'],card)[row['variant']][1]
+            require(unit['binding']==binding(p,selection,source,card,weights,unit['actual_runtime']),
+                    'LEARNING_RETURN_BINDING','Чужая модель или наблюдаемая CHECK-опора.')
+            with np.load(path.parent/'labels.npz',allow_pickle=False) as a:core=a['labels']
+            read_payload(path.parent,unit['xy_observed'],source,core,weights=weights,
+                profile_sha=card['inference_profile_sha256'],runtime=unit['actual_runtime'],
+                extent=unit['binding']['xy_support_policy'],pool=root/'pool')
         check_runtime(root,selection,unit['source']['target'],unit['actual_runtime'])
         dest=generation/'units'/digest(unit['binding'])
-        for name in ('result.json','labels.npz','labels.ome.tif'):copy_verified(path.parent/name,dest/name)
+        from .learning_check3d_remote import names
+        for name in names(unit):
+            if name!='commit.json':copy_verified(path.parent/name,dest/name)
         copy_verified(path.parent/'commit.json',dest/'commit.json')
     if result.get('missing'):
         from .learning_results import check_failure
@@ -216,8 +230,8 @@ def accept_check(root,received,result):
     return collect_checks(root)
 
 
-def _profiles(client,p,*,allow_empty=False):
-    require(('EXPERIMENT_LEARNING_V2' if p['schema'].endswith('/2') else 'EXPERIMENT_LEARNING_V1') in client.snapshot.get('capabilities',[]) and client.expected_source==p['source_hash'],
+def _profiles(client,p,*,allow_empty=False,expected_source=None):
+    require(('EXPERIMENT_LEARNING_V2' if p['schema'].endswith('/2') else 'EXPERIMENT_LEARNING_V1') in client.snapshot.get('capabilities',[]) and client.expected_source==(expected_source or p['source_hash']),
             'LEARNING_REMOTE_VERSION','Нужен отдельный совместимый сервер COMPASS с поддержкой накопительного обучения. Работающие прежние задания сохраняются в своей версии.')
     profiles=[q for q in client.snapshot['profiles'] if q['environment_kind']==p['data_environment'] and TRAIN in q.get('operations',[]) and q.get('qualified')]
     require(profiles or allow_empty,'LEARNING_REMOTE_PROFILE','Нет qualified профиля накопительного обучения.')
@@ -227,6 +241,8 @@ def _profiles(client,p,*,allow_empty=False):
 def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'):
     root=Path(root).resolve();p=plan(root);tunnel=None
     require(phase in ('TRAIN','CHECK','APPLY'),'LEARNING_REMOTE_PHASE','Неизвестный этап.')
+    from .learning_workflow import check_executor,read_check
+    source_expected=check_executor(p,read_check(root)) if phase=='CHECK' else p['source_hash']
     route_train=phase=='TRAIN' and bool(p.get('route_execution_contract'))
     known_dispatch=route_train and ((root/'remote-state.json').exists() or any((root/'remote-commands').glob('*.json')))
     if route_train:
@@ -246,7 +262,7 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
         url=cfg['url']
         if cfg['mode']=='SSH':tunnel=Tunnel(cfg['ssh'],root/'remote-ssh.log');url=tunnel.start()
         client=Client(url,Path(cfg['token_file']).expanduser().read_text().strip(),root/'remote-client',expected_server=cfg['expected_server'],expected_workspace=cfg['expected_workspace'])
-        client.connect();profiles=_profiles(client,p,allow_empty=known_dispatch)
+        client.connect();profiles=_profiles(client,p,allow_empty=known_dispatch,expected_source=source_expected)
         if cfg['mode']=='LOOPBACK_TEST':require(client.snapshot['test_server'],'TEST_SERVER_REQUIRED','LOOPBACK_TEST требует явный fixture server.')
         from .experiment_manager import read_snapshot
         snapshot=read_snapshot(root/'experiment-snapshot.json',expected_commit=p.get('experiment_commit'));anchor=sorted({s['project_id'] for s in p['sources']})[0]
@@ -261,7 +277,7 @@ def drive(root,*,provider=None,configuration=None,poll_seconds=.25,phase='TRAIN'
             saved=client.command_path(command)
             if saved.exists() and read_json(saved)['state'] in ('PENDING','OUTCOME_UNKNOWN'):client.reconcile(command)
             client.import_project(stub,command_id=command);project=client.request('GET','/v1/projects/'+anchor)
-    client.bound();available=_profiles(client,p,allow_empty=known_dispatch)
+    client.bound();available=_profiles(client,p,allow_empty=known_dispatch,expected_source=source_expected)
     if route_train:
         require(client.expected_server==a['configuration']['server_id'] and client.expected_workspace==a['configuration']['workspace_id'],
                 'LEARNING_ROUTE_SERVER_CHANGED','Выбран другой профиль сервера.')
@@ -485,9 +501,12 @@ def launch(root,configuration,python,*,phase='TRAIN'):
     root=Path(root).resolve();configuration=Path(configuration).resolve();p=plan(root)
     from .server.qualification import code_identity
     if phase=='TRAIN':require(not p.get('route_execution_contract'),'LEARNING_ROUTE_WAIT_EXECUTION','Откройте монитор закреплённого маршрута обучения.')
-    require(p['source_hash']==code_identity(),'LEARNING_SOURCE_CHANGED','Нужна исходная immutable-сборка для продолжения.')
+    from .learning_workflow import check_executor,read_check
+    source_expected=check_executor(p,read_check(root)) if phase=='CHECK' else p['source_hash']
+    require(source_expected==code_identity(),'LEARNING_SOURCE_CHANGED','Нужна закреплённая immutable-сборка для продолжения.')
     require(not __import__('czi_route.learning_run',fromlist=['alive']).alive(root),'LEARNING_ALREADY_RUNNING','Получатель уже работает.')
-    source=Path(__file__).resolve().parents[1];entry=root/('remote-'+phase.lower()+'-entry.py')
+    source=Path(__file__).resolve().parents[1]
+    entry=root/('remote-'+phase.lower()+('-'+digest(read_check(root))[:20] if phase=='CHECK' and read_check(root).get('executor') else '')+'-entry.py')
     content='import sys\nfrom pathlib import Path\nsys.path.insert(0,'+repr(str(source))+')\nfrom czi_route.learning_remote import drive\ndrive(Path('+repr(str(root))+'),configuration=Path('+repr(str(configuration))+'),phase='+repr(phase)+')\n'
     if entry.exists():require(entry.read_text()==content,'LEARNING_REMOTE_CHANGED','Изменился исходный клиентский entry.')
     else:atomic_bytes(entry,content.encode())
@@ -501,7 +520,7 @@ def launch(root,configuration,python,*,phase='TRAIN'):
     from .learning_dispatch import dispatch
     result=dispatch(root,command,dict(operation=phase,unit=unit,system=os.getuid()==0,python=str(python),configuration_file=str(configuration)),env)
     require(result.returncode==0,'LEARNING_REMOTE_LAUNCH','Не запущен отдельный получатель.',reason=result.stderr[-2000:])
-    atomic_json(root/'remote-launch.json',dict(configuration_file=str(configuration),configuration_sha256=file_hash(configuration),source_hash=p['source_hash'],unit=unit,phase=phase))
+    atomic_json(root/'remote-launch.json',dict(configuration_file=str(configuration),configuration_sha256=file_hash(configuration),source_hash=source_expected,unit=unit,phase=phase))
     atomic_json(root/'active-operation.json',dict(operation=phase,unit=unit,system=os.getuid()==0,python=str(python),configuration_file=str(configuration)))
 
 

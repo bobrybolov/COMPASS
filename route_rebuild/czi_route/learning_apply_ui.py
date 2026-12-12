@@ -67,9 +67,9 @@ class ApplicationDialog(QDialog):
         def work():
             authority=None
             if path and not xy_only:
-                from .learning_assembly import from_selected_set,validate_authority
+                from .learning_assembly import from_selected_set,validate_authority,is_authority
                 value=read_json(path)
-                authority=validate_authority(value) if value.get('schema')=='compass.experiment-assembly/1' else from_selected_set(self.experiment,path,list(self.value['projects']))
+                authority=validate_authority(value) if is_authority(value) else from_selected_set(self.experiment,path,ids,targets=self.plan['targets'])
             app=A.create(self.root,self.experiment,ids,assembly=authority,maximum_seconds=hours*3600,useg_python=python,xy_only=xy_only,common_set_id=common_set_id)
             from .learning_jobs import launch_apply
             configuration=read_json(self.root/'remote-launch.json')['configuration_file'] if place=='REMOTE' else None

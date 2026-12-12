@@ -109,8 +109,8 @@ class Wizard(QDialog):
     def options(self,s):
         options={k:v for k,v in s.items() if k not in ('project_ids','models','assembly_path')};path=s['assembly_path']
         if path and s['branch']=='AS_PROCESSED' and not s['xy_only']:
-            from .learning_assembly import validate_authority,from_selected_set
-            value=read_json(path);options['assembly']=validate_authority(value) if value.get('schema')=='compass.experiment-assembly/1' else from_selected_set(self.experiment,path,s['project_ids'])
+            from .learning_assembly import validate_authority,from_selected_set,is_authority
+            value=read_json(path);options['assembly']=validate_authority(value) if is_authority(value) else from_selected_set(self.experiment,path,s['project_ids'],targets=list(s['models']))
         return options
     def request_preview(self):
         if self.preview_task or self.task:self.pending=True;return

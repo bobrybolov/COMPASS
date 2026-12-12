@@ -48,9 +48,9 @@ class CommonDialog(QDialog):
             from .learning_common import conditions
             authority=None
             if path:
-                from .learning_assembly import from_selected_set,validate_authority
+                from .learning_assembly import from_selected_set,validate_authority,is_authority
                 value=read_json(path);ids=project_ids
-                authority=validate_authority(value) if value.get('schema')=='compass.experiment-assembly/1' else from_selected_set(self.experiment,path,ids)
+                authority=validate_authority(value) if is_authority(value) else from_selected_set(self.experiment,path,ids)
             require(project_ids,'LEARNING_COMMON_PROJECTS',ui('Выберите область применения.'))
             return common(self.experiment,models,conditions=conditions(self.experiment,models,assembly=authority,project_ids=project_ids))
         task=Task(work,self);self.task=task;task.done.connect(self.received_result);task.failed.connect(self.failed);task.finished.connect(lambda:self.finished(task));task.start()

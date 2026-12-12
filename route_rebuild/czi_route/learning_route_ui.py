@@ -91,6 +91,7 @@ class TrainingRouteWizard(QDialog):
         self.execution_button.setObjectName('routeExecution');self.execution_button.setEnabled(False)
         self.check_revision_button=button(ui('Новая редакция CHECK'),self.revise_check,saved_row)
         self.check_revision_button.setObjectName('routeNewCheckRevision');self.check_revision_button.setEnabled(False)
+        self.z_button=button(ui('Общая Z-калибровка…'),self.open_common_z,saved_row);self.z_button.setObjectName('routeCommonZ')
         self.tabs=QTabWidget();outer.addWidget(self.tabs,1)
         self._route_page(_page(self.tabs,ui('1 · Маршрут')),preset)
         self._membership_page(_page(self.tabs,ui('2 · Проекты и TRAIN')))
@@ -572,6 +573,12 @@ class TrainingRouteWizard(QDialog):
             self.status.setText(message+' · '+current_eval[:12])
             self.frozen.emit(result)
         self.work(run,done)
+
+    def open_common_z(self,*_):
+        if self.busy():return None
+        from .learning_z_ui import CommonZDialog
+        dialog=keep_dialog(self.run_dialogs,CommonZDialog(self.root,self))
+        dialog.show();dialog.raise_();return dialog
 
     def open_execution(self,*_):
         if not self.saved_result or self.busy():return None

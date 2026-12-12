@@ -78,16 +78,40 @@ def read_unit(path,*,arrays=False):
                     'APPLICATION_RETURN_GRID','W в контексте и на CORE не совпадают.')
         elif v['data_environment']=='REAL':
             require(False,'APPLICATION_RETURN_GRID','Нет подготовленной W CORE + наблюдаемый контекст.')
+    from .learning_assembly import common_extent
+    extent=common_extent(v['assembly'],v['target'])
     with np.load(path.parent/'fields.npz',allow_pickle=False) as a:
         require(set(a.files)=={'cellprob','flow'} and a['cellprob'].shape==image.shape and a['cellprob'].dtype==np.float32
                 and a['flow'].shape==((2 if v['route']=='XY' else 3),*image.shape) and a['flow'].dtype==np.float32
                 and np.isfinite(a['cellprob']).all() and np.isfinite(a['flow']).all(),'APPLICATION_RETURN_FIELDS','Нужны исходные logits/flows на объявленной сетке.')
+        if extent:core_fields={k:a[k] for k in ('cellprob','flow')}
     mask=tifffile.imread(path.parent/'labels.ome.tif')
     require(mask.dtype==np.uint32 and mask.shape==image.shape and not np.any(mask[support==0]),'APPLICATION_RETURN_GRID','Неверная сетка/опора масок.')
     if v['route']=='XY':
         require('labels_xy.ome.tif' in v['files'],'APPLICATION_RETURN_CLOSURE','Нет исходных XY масок.')
         xy=tifffile.imread(path.parent/'labels_xy.ome.tif')
         require(xy.dtype==np.uint32 and xy.shape==image.shape and not np.any(xy[support==0]),'APPLICATION_RETURN_GRID','Неверная сетка исходных XY масок.')
+    if extent:
+        from .learning_observed import read_payload
+        require(v['route']=='XY' and 'xy-observed.npz' in v['files'] and v.get('xy_observed'),
+                'APPLICATION_RETURN_CLOSURE','Нет исходной observed XY и диагностических полей.')
+        full,fields,g=read_payload(path.parent,v['xy_observed'],v['source'],xy,
+            weights=binding['weights_sha256'],profile_sha=binding['inference_profile_sha256'],runtime=v['actual_runtime'],
+            extent=extent,input_path=path.parent/'input.npz',fields=True)
+        ix=g['core_indices']
+        require(v['phase']!='PREDICTION' or np.array_equal(mask,xy),'APPLICATION_RETURN_BINDING','Изменены исходные XY-маски.')
+        require(np.array_equal(fields['cellprob'][ix],core_fields['cellprob']) and np.array_equal(fields['flow'][:,ix],core_fields['flow']),
+                'APPLICATION_RETURN_FIELDS','CORE logits/flows отличаются от наблюдаемых.')
+        if v['phase']=='FINAL' and v['state']=='COMPLETE':
+            from .learning_assembly import read_common_assembly
+            a=path.parent/'assembly';ab=read_json(a/'binding.json');ob=v['xy_observed']['binding']
+            require({'assembly/assembly-commit.json','assembly/labels-context.npz'}<=set(v['files'])
+                    and ab['source_id']==v['source']['id'] and ab['source_data_sha256']==v['source']['data']['sha256']
+                    and ab['grid']==g and ab['W_sha256']==ob['image_sha256'] and ab['support_sha256']==ob['support_sha256'],
+                    'APPLICATION_RETURN_BINDING','Чужая общая сборка.')
+            core,r=read_common_assembly(a,ab,v['assembly'],full)
+            require(np.array_equal(core,mask) and r['objects']==read_json(path.parent/'objects.json')
+                    and r['object_count_core']==v['object_count_core'],'APPLICATION_RETURN_BINDING','Изменён CORE или объекты общей сборки.')
     if 'observation-support.ome.tif' in v['files']:
         support_tif=tifffile.imread(path.parent/'observation-support.ome.tif')
         require(np.array_equal(support_tif,support),'APPLICATION_RETURN_GRID','TIFF опоры отличается от входной опоры.')
