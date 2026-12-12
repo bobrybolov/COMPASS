@@ -8,4 +8,7 @@ authors:
     orcid: "https://orcid.org/0000-0002-6768-2152"
 license: MIT
 repository-code: "https://github.com/bobrybolov/COMPASS"
-version: "article-revision-18-p8-rc.1"
+version: "article-revision-24-rc.1"
+doi: "10.5281/zenodo.25136521"
+date-released: "2026-12-13"
+url: "https://github.com/bobrybolov/COMPASS/releases/tag/article-revision-24-rc.1"

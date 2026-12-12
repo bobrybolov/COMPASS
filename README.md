@@ -2,6 +2,12 @@
 
 COMPASS is an Ubuntu desktop application for 3D confocal microscopy. It prepares CZI stacks, supports interactive instance annotation, trains and evaluates channel-specific segmentation models, and reports measurements for individual projects and experiments.
 
+## Manuscript revision 24
+
+[Reproduce Figures 1 and 6 and verify the supplementary tables](route_rebuild/tools/paper_reproduction/r24/README.md). The revision identifies the TRAIN inputs for Z linking, checks signed counting errors on 16 CHECK fields and tests the transfer of fixed NeuN profiles between segmentations in the four-mouse study.
+
+[Archived code](https://doi.org/10.5281/zenodo.25136521) · [Derived data](https://doi.org/10.5281/zenodo.25136524) · [Primary measurements](https://doi.org/10.5281/zenodo.24648512). Zenodo files have restricted access.
+
 ## Run from source
 
 The desktop application has been tested on Ubuntu 26.04 amd64 with CPython 3.12. From the repository root, create an environment and install COMPASS.
