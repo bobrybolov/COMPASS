@@ -39,7 +39,7 @@ def reconcile(root):
         elif service=='UNKNOWN':return dict(state,view_state='OUTCOME_UNKNOWN')
     return state
 
-def create(directory,project_id,mode,selected,*,input_path=None,check_path=None,base=None,synthetic=False,seed=42,auto_check=True,no_gain=False,delay=0.,wall_seconds=86400,project_snapshot=None,run_id=None):
+def create(directory,project_id,mode,selected,*,input_path=None,check_path=None,base=None,synthetic=False,seed=42,auto_check=True,no_gain=False,delay=0.,wall_seconds=86400,project_snapshot=None,run_id=None,route_bound=False):
     from .server.qualification import code_identity
     selected=targets(selected);require(mode in (FIXED,ADAPTIVE) and type(seed) is int and 0<=seed<2**31-4096,'XY_OPTIONS','Неверные настройки XY.')
     require(type(wall_seconds) is int and 60<=wall_seconds<=604800,'XY_BUDGET','Нужен конечный лимит задания.')
@@ -51,6 +51,7 @@ def create(directory,project_id,mode,selected,*,input_path=None,check_path=None,
         environment_kind='SYNTHETIC' if synthetic else 'REAL',source_hash=code_identity(),recipe_sha256=digest(RECIPE),profile_sha256=digest(PROFILE),
         maximum_wall_seconds=wall_seconds,auto_check=bool(auto_check),no_gain=bool(no_gain),fixture_delay=float(delay),
         input_manifest=None,input_sha256=digest(dict(fixture='XY',targets=selected)),check_input=None,check_sha256=None,base_checkpoint=None)
+    if route_bound:plan['route_execution_contract']='compass.training-route-execution/1'
     atomic_json(root/'status.json',dict(state='PREPARING',models=0,total=len(selected),completed_CHECK=0,expected_CHECK=4*len(selected)))
     try:
         if not synthetic:
@@ -83,6 +84,7 @@ def launch(root,python,*,check_only=False):
     from .server.qualification import code_identity
     root=Path(root).resolve();plan=read_json(root/'launch-plan.json');require(plan['source_hash']==code_identity(),'XY_SOURCE_CHANGED','Продолжайте в исходном release.')
     require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
+    require(not plan.get('route_execution_contract'),'LEARNING_ROUTE_WAIT_EXECUTION','Откройте монитор закреплённого маршрута обучения.')
     with (root/'launch.lock').open('a+b') as f:
         fcntl.flock(f,fcntl.LOCK_EX);require(not alive(root),'XY_ALREADY_RUNNING','Исходное задание ещё работает.')
         if (root/'launch.json').exists():require(service_state(root) in ('inactive','failed'),'XY_OUTCOME_UNKNOWN','Исходный сервис ещё активен или неизвестен.')
@@ -122,6 +124,10 @@ def execute(root,*,backend_factory=None,external_intent=None,external_progress=N
     from .xy_check import run as check,report_all
     root=Path(root).resolve();plan=read_json(root/'launch-plan.json');require(plan['source_hash']==code_identity() and plan['recipe_sha256']==digest(RECIPE),'XY_SOURCE_CHANGED','Изменился XY source/recipe.')
     require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
+    if plan.get('route_execution_contract'):
+        from .learning_route_execution import verify_admission,boundary as route_boundary
+        verify_admission(root,plan)
+        external_intent=lambda:route_boundary(root)
     with (root/'owner.lock').open('a+b') as owner,ExitStack() as resource_locks:
         fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
         if plan['environment_kind']=='REAL' and execution_profile is None:
@@ -140,7 +146,7 @@ def execute(root,*,backend_factory=None,external_intent=None,external_progress=N
                 v=external_intent()
                 if v:return v
             control_=read_json(root/'control.json')['intent']
-            return 'CANCELLED' if control_=='CANCEL' else 'PAUSED' if control_=='PAUSE' or termination['requested'] or time.monotonic()-started>plan['maximum_wall_seconds'] else None
+            return 'CANCELLED' if control_=='CANCEL' else 'PAUSED' if control_=='PAUSE' or termination['requested'] or not plan.get('route_execution_contract') and time.monotonic()-started>plan['maximum_wall_seconds'] else None
         def boundary():
             v=intent()
             if v:raise Boundary(v)

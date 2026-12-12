@@ -11603,10 +11603,6 @@ This is a preliminary window for review; the final suitability of the crop is no
             <translation>Degenerate boundaries W.</translation>
         </message>
         <message>
-            <source>Вырожденные границы нормализации.</source>
-            <translation>The degenerate boundaries of normalization.</translation>
-        </message>
-        <message>
             <source>Вырожденный W; normalization не выполнена.</source>
             <translation>Degenerate W; normalization is not performed.</translation>
         </message>
@@ -55043,10 +55039,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
             <translation>Frozen plans</translation>
         </message>
         <message>
-            <source>Закреплённый план · выполнение не запускалось</source>
-            <translation>Frozen plan · execution not started</translation>
-        </message>
-        <message>
             <source>Изменена связь плана, запуска или CHECK.</source>
             <translation>The binding between the plan, run or CHECK has changed.</translation>
         </message>
@@ -55397,6 +55389,234 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         <message>
             <source>Редакция CHECK уже актуальна.</source>
             <translation>CHECK revision is already current.</translation>
+        </message>
+        <message>
+            <source>CHECK не используется при обучении.</source>
+            <translation>CHECK is not used in training.</translation>
+        </message>
+        <message>
+            <source>CHECK: отдельная редакция.</source>
+            <translation>CHECK: separate generation.</translation>
+        </message>
+        <message>
+            <source>COMPASS · выполнение закреплённого обучения</source>
+            <translation>COMPASS · frozen training run</translation>
+        </message>
+        <message>
+            <source>ETA градиента: неизвестно до измерения скорости.</source>
+            <translation>Gradient ETA: unknown until throughput is measured.</translation>
+        </message>
+        <message>
+            <source>RAM · доступно / минимум: {0} / {1}</source>
+            <translation>RAM · available / minimum: {0} / {1}</translation>
+        </message>
+        <message>
+            <source>W и GT проверены. Профили закреплены до первого обновления.</source>
+            <translation>W and GT verified. Profiles frozen before the first update.</translation>
+        </message>
+        <message>
+            <source>Веса отсутствуют или изменены</source>
+            <translation>Weights are missing or changed</translation>
+        </message>
+        <message>
+            <source>Внутренние inference · верхняя граница: </source>
+            <translation>Inner inference · upper bound: </translation>
+        </message>
+        <message>
+            <source>Выберите сохранённый профиль совместимого сервера до закрепления плана.</source>
+            <translation>Select a saved compatible server profile before freezing the plan.</translation>
+        </message>
+        <message>
+            <source>Выбран другой профиль сервера.</source>
+            <translation>A different server profile was selected.</translation>
+        </message>
+        <message>
+            <source>Выполнено / этап</source>
+            <translation>Done / stage</translation>
+        </message>
+        <message>
+            <source>Диск · доступно / требуется: {0} / {1}</source>
+            <translation>Disk · available / required: {0} / {1}</translation>
+        </message>
+        <message>
+            <source>Для исполнения нужен план текущей immutable-сборки. Закрепите новый план; старый сохранён.</source>
+            <translation>Execution requires a plan from the current immutable build. Freeze a new plan; the old one is preserved.</translation>
+        </message>
+        <message>
+            <source>Для нового запуска нужен профиль, рассчитанный отдельно по fit TRAIN.</source>
+            <translation>A new run requires a profile computed separately from its fit TRAIN.</translation>
+        </message>
+        <message>
+            <source>Доступный диск сервера: </source>
+            <translation>Server disk available: </translation>
+        </message>
+        <message>
+            <source>Завершённый запуск не переисполняется.</source>
+            <translation>A terminal run is not executed again.</translation>
+        </message>
+        <message>
+            <source>Закреплённый план · состояние в мониторе обучения</source>
+            <translation>Frozen plan · state in the training monitor</translation>
+        </message>
+        <message>
+            <source>Исход / модель</source>
+            <translation>Outcome / model</translation>
+        </message>
+        <message>
+            <source>Калибровка</source>
+            <translation>Calibration</translation>
+        </message>
+        <message>
+            <source>Калибровка и запуск</source>
+            <translation>Calibration and execution</translation>
+        </message>
+        <message>
+            <source>Калибровка относится к другому плану или каналу.</source>
+            <translation>The calibration belongs to another plan or channel.</translation>
+        </message>
+        <message>
+            <source>Контрольные суммы полученного результата подтверждены.</source>
+            <translation>Checksums of the received result are verified.</translation>
+        </message>
+        <message>
+            <source>Начать дообучение</source>
+            <translation>Start fine-tuning</translation>
+        </message>
+        <message>
+            <source>Не совпали закреплённые границы нормирования W.</source>
+            <translation>The frozen W normalization limits do not match.</translation>
+        </message>
+        <message>
+            <source>Недостаточно доступной памяти для исполнения.</source>
+            <translation>Insufficient available memory for execution.</translation>
+        </message>
+        <message>
+            <source>Несогласованные приобретённые CORE и halo.</source>
+            <translation>Inconsistent acquired CORE and halo.</translation>
+        </message>
+        <message>
+            <source>Нет подтверждённого завершения обучения.</source>
+            <translation>No confirmed training completion.</translation>
+        </message>
+        <message>
+            <source>Нет свободного совместимого вычислительного профиля.</source>
+            <translation>No compatible compute profile has sufficient resources.</translation>
+        </message>
+        <message>
+            <source>Нет сохранённого доказательства W и области её нормирования.</source>
+            <translation>There is no saved evidence of W and its normalization support.</translation>
+        </message>
+        <message>
+            <source>Нормирование W</source>
+            <translation>W normalization</translation>
+        </message>
+        <message>
+            <source>Нормирование W / идентичность</source>
+            <translation>W normalization / identity</translation>
+        </message>
+        <message>
+            <source>Нужна исходная immutable-сборка.</source>
+            <translation>The original immutable build is required.</translation>
+        </message>
+        <message>
+            <source>Нужна конечная float32 W.</source>
+            <translation>Finite float32 W is required.</translation>
+        </message>
+        <message>
+            <source>Общий прошедший срок: {0}</source>
+            <translation>Total elapsed time: {0}</translation>
+        </message>
+        <message>
+            <source>Объёмная сборка Z: </source>
+            <translation>3D Z assembly: </translation>
+        </message>
+        <message>
+            <source>Остаток общего лимита: {0}</source>
+            <translation>Remaining shared budget: {0}</translation>
+        </message>
+        <message>
+            <source>Откройте монитор закреплённого маршрута обучения.</source>
+            <translation>Open the frozen training route monitor.</translation>
+        </message>
+        <message>
+            <source>Отменить только этот запуск? Сохранённые результаты и история останутся.</source>
+            <translation>Cancel only this run? Saved results and history will be preserved.</translation>
+        </message>
+        <message>
+            <source>Параметры</source>
+            <translation>Parameters</translation>
+        </message>
+        <message>
+            <source>План · поиск / финал</source>
+            <translation>Planned · search / final</translation>
+        </message>
+        <message>
+            <source>Получение: {0} / {1}</source>
+            <translation>Receiving: {0} / {1}</translation>
+        </message>
+        <message>
+            <source>Проверить W, профиль и ресурсы</source>
+            <translation>Verify W, profile and resources</translation>
+        </message>
+        <message>
+            <source>Размер недоступен · плотный маршрут</source>
+            <translation>Size unavailable · dense route</translation>
+        </message>
+        <message>
+            <source>Расчёт закончен · сверить результат</source>
+            <translation>Computation ended · reconcile result</translation>
+        </message>
+        <message>
+            <source>Ресурсы и отчёт</source>
+            <translation>Resources and report</translation>
+        </message>
+        <message>
+            <source>Сверить завершение</source>
+            <translation>Verify completion</translation>
+        </message>
+        <message>
+            <source>Состояние сервиса неизвестно</source>
+            <translation>Service state unknown</translation>
+        </message>
+        <message>
+            <source>Среда Python…</source>
+            <translation>Python environment…</translation>
+        </message>
+        <message>
+            <source>Среда продолжения не совпала с исходным допуском. Нужен совместимый full state или новый warm start.</source>
+            <translation>Resume environment does not match the original admission. A compatible full state or a new warm start is required.</translation>
+        </message>
+        <message>
+            <source>Факт · поиск / финал</source>
+            <translation>Actual · search / final</translation>
+        </message>
+        <message>
+            <source>Чтение состояния…</source>
+            <translation>Reading state…</translation>
+        </message>
+        <message>
+            <source>Штатный профиль старого рецепта</source>
+            <translation>Original legacy recipe profile</translation>
+        </message>
+        <message>
+            <source>Этот исторический рецепт выполняется в локальном штатном исполнителе. Для сервера выберите межпроектный рецепт.</source>
+            <translation>This historical recipe uses its original local engine. For server execution, choose the multi-project recipe.</translation>
+        </message>
+        <message>
+            <source>Явное продление, часов</source>
+            <translation>Explicit extension, hours</translation>
+        </message>
+        <message>
+            <source>TRAIN или исходные веса изменились. Проверьте новый состав в мастере.</source>
+            <translation>TRAIN or initial weights have changed. Review the new roster in the wizard.</translation>
+        </message>
+        <message>
+            <source>Для этого результата выберите новый маршрут и состав в мастере.</source>
+            <translation>For this outcome, choose a new route and roster in the wizard.</translation>
+        </message>
+        <message>
+            <source>Новый fixed100 с теми же TRAIN</source>
+            <translation>New fixed100 with the same TRAIN</translation>
         </message>
     </context>
 </TS>

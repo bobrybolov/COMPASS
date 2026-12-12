@@ -200,7 +200,7 @@ def _initial(root,value,r,target,base):
         require(row['target']==target and row['route']==r['route'] and row['model_engine']==r['model_engine']
                 and row['data_environment']==r['environment']
                 and card.get('target')==target and card.get('sha256')==row['weights']['sha256']
-                and card.get('base_root_sha256',card.get('base_sha256',card.get('base_model_sha256')))==MODEL_SHA256,
+                and card.get('base_root_sha256',card.get('base_sha256',card.get('base_model_sha256',card.get('base_checkpoint_sha256'))))==MODEL_SHA256,
                 'LEARNING_ROUTE_BASE_LINEAGE','Корневые BASE, канал или маршрут предшественника не совпали.')
     history=describe(root,value,mid)
     exposure=E.exposures(value,mid)
@@ -445,7 +445,11 @@ def preview(root, request, *, op=None, value=None):
         except ERRORS as e:blockers.append(error_issue(e))
     if r['route']=='XY':warnings.append(issue('WAIT_Z_ASSEMBLY',ui('Объёмная сборка Z — отдельный этап после обучения XY.')))
     if r['execution']['location']=='REMOTE':
-        warnings.append(issue('WAIT_EXECUTION_PROFILE',ui('Серверное выполнение проверяется отдельно; задания сейчас не отправляются.')))
+        if r['recipe_id']!=MULTI:
+            blockers.append(issue('LEARNING_ROUTE_LEGACY_LOCAL',ui('Этот исторический рецепт выполняется в локальном штатном исполнителе. Для сервера выберите межпроектный рецепт.')))
+        elif not r['execution']['profile']:
+            blockers.append(issue('LEARNING_ROUTE_SERVER_REQUIRED',ui('Выберите сохранённый профиль совместимого сервера до закрепления плана.')))
+        else:warnings.append(issue('WAIT_EXECUTION_PROFILE',ui('Серверное выполнение проверяется отдельно; задания сейчас не отправляются.')))
     profiles=_profiles(r,legacy);source_hash=code_identity()
     replay={t:[s['id'] for s in rows if s['target']==t and s['native_identity'] in
         initials.get(t,{}).get('ancestry',{}).get('source_identities',[])] for t in r['targets']}

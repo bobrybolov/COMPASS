@@ -20,12 +20,19 @@ class Engine:
         self.pool_root=self.root.parents[1]/'pool';self.factory=factory;self.intent=intent;self.progress=progress
         self.sources={s['id']:s for s in plan['sources'] if s['target']==target};self.plan_hash=digest(plan)
         self.recipe=plan['recipe']
+        self.calibration=None
+        if plan.get('route_execution_contract'):
+            from .learning_route_calibration import verify_target
+            self.calibration=verify_target(self.root.parents[1]/'calibration'/(target+'.json'),plan,target)
         self.storage=OwnedArtifacts(self.root,self.plan_hash)
         path=self.root/'state.json'
         self.state=read_json(path) if path.exists() else dict(schema='compass.learning-state/1',plan_sha256=self.plan_hash,target=target,
                 phase='PENDING',stages={},candidates={},evaluations={},selection=None,result=None)
         require(self.state['plan_sha256']==self.plan_hash and self.state['target']==target,'LEARNING_STATE_CHANGED','Чужое состояние канала.')
         for row in list(self.storage.ledger['files'].values()):self.storage.checked(row)
+        if self.calibration is not None:
+            for stage,st in self.state['stages'].items():
+                self.checkpoint_event(stage,st['update'],st['checkpoint'])
         self.save()
 
     def save(self):atomic_json(self.root/'state.json',self.state)
@@ -50,13 +57,16 @@ class Engine:
         if self.plan['schema'].endswith('/2'):metadata['recipe_sha256']=self.plan['recipe_sha256']
         row=self.storage.write(self.storage.unique('states/'+stage,'state.pt'),'CHECKPOINT',lambda p:backend.save_checkpoint(p,metadata),group=stage,update=update)
         self.state['stages'][stage]=dict(update=update,checkpoint=row);self.save()
-        if self.plan['schema'].endswith('/2'):
-            # Lightweight durable history survives full-state retention. It does
-            # not promise that a released heavy checkpoint remains resumable.
-            event=dict(stage=stage,update=update,sha256=row['sha256'],file=row['file'],plan_sha256=self.plan_hash)
-            atomic_json(self.root/'checkpoint-history'/ (stage+'-'+str(update)+'-'+row['sha256']+'.json'),event)
+        if self.plan['schema'].endswith('/2'):self.checkpoint_event(stage,update,row)
         self.storage.retain('CHECKPOINT',stage,2,protected=[s['checkpoint']['file'] for s in self.state['stages'].values()],replacement=row)
         self.emit('CHECKPOINT_SAVED',fold=stage,update=update,total=total,checkpoint_sha256=row['sha256'])
+
+    def checkpoint_event(self,stage,update,row):
+        # Reconstruct a lost event after the checkpoint/state atomic write.
+        event=dict(stage=stage,update=update,sha256=row['sha256'],file=row['file'],plan_sha256=self.plan_hash)
+        path=self.root/'checkpoint-history'/(stage+'-'+str(update)+'-'+row['sha256']+'.json')
+        if path.exists():require(read_json(path)==event,'LEARNING_RESUME_IDENTITY','Full-state относится к другим весам/плану/runtime.')
+        else:atomic_json(path,event)
 
     def train(self, backend, stage, sources, epochs, changes):
         n=dose([self.sources[s] for s in sources],self.plan['route'],recipe=self.recipe)['updates_per_epoch'];end=n*epochs
@@ -81,13 +91,43 @@ class Engine:
                     self.checkpoint(backend,stage,step,initial_seed,end);saved=step
         finally:backend.close()
 
+    def inference(self,fit,validation=()):
+        if self.calibration is None:
+            return profile(self.pool_root,[self.sources[s] for s in fit],self.plan['route'])
+        rows=[self.calibration['final'],*self.calibration['folds'].values()]
+        candidates=[p for p in rows if p['fit']==list(fit) and p['validation']==list(validation)]
+        require(len(candidates)==1 and digest(candidates[0]['profile'])==candidates[0]['profile_sha256'],
+                'LEARNING_CALIBRATION_CHANGED','Калибровка относится к другому плану или каналу.')
+        return candidates[0]['profile']
+
+    def evidence(self):
+        result=epochs_log.report_fields(self.state)
+        if self.calibration is not None:
+            from .learning_route_calibration import verify_target
+            actual=verify_target(self.root.parents[1]/'calibration'/(self.target+'.json'),self.plan,self.target)
+            require(actual==self.calibration,'LEARNING_CALIBRATION_CHANGED','Калибровка относится к другому плану или каналу.')
+            counts={}
+            for row in result['epoch_history']:
+                counts[row['fold']]=counts.get(row['fold'],0)+row['updates_observed']
+            history=[]
+            for path in sorted((self.root/'checkpoint-history').glob('*.json')):
+                event=read_json(path)
+                require(event['plan_sha256']==self.plan_hash,'LEARNING_RESUME_IDENTITY','Full-state относится к другим весам/плану/runtime.')
+                history.append(dict(event,retained=event['file'] in self.storage.ledger['files']))
+            result.update(calibration_sha256=self.calibration['id'],actual_dose=dict(by_stage=counts,
+                search=sum(u for stage,u in counts.items() if stage!='FINAL'),final=counts.get('FINAL',0),total=sum(counts.values())),
+                checkpoint_history=history)
+        return result
+
     def evaluation(self, backend, key, validation, fit, *, checkpoint=None, stage=None):
         previous=self.state['evaluations'].get(key)
         if previous:
             value=read_json(self.storage.checked(previous['report']))
             for row in value['masks'].values():self.storage.checked(row)
+            require(value['profile']==self.inference(fit,validation) if self.calibration is not None else True,
+                    'LEARNING_CALIBRATION_CHANGED','Калибровка относится к другому плану или каналу.')
             return value['metrics']
-        self.boundary();inference=profile(self.pool_root,[self.sources[s] for s in fit],self.plan['route'])
+        self.boundary();inference=self.inference(fit,validation)
         if checkpoint:
             backend.open(stage,self.storage.checked(checkpoint),seed(self.plan['seed'],self.target,stage),self.plan_hash)
         else:backend.open_weights(backend.base,backend.initial_sha256)
@@ -135,16 +175,23 @@ class Engine:
             self.state['candidates'][key]=dict(controller=controller.export(),baseline_individual=baseline);self.save()
             self.emit('TRAIN_SELECTION',candidate=index,epoch=epoch,AP50=event['score'],AP75=event['AP75'],admissible=event['admissible'],stop_reason=controller.state)
         result=controller.selection();self.state['candidates'][key]['selection']=result;self.save()
-        self.retire_stages('C'+key+'-');return result
+        if self.calibration is None or result['selected_epochs'] is not None or len(self.plan['initializations'][self.target])>1:
+            self.retire_stages('C'+key+'-')
+        return result
 
     def run(self):
-        if self.state.get('result'):return read_json(self.storage.checked(self.state['result']))
+        if self.state.get('result'):
+            result=read_json(self.storage.checked(self.state['result']))
+            require(read_json(self.root/'training-report.json')==result,'LEARNING_MODEL_REPORT','Нет связанного отчёта финального обучения.')
+            return result
         selections={str(i):self.candidate(i) for i in range(len(self.plan['initializations'][self.target]))}
         selection=choose(selections,self.plan['initializations'][self.target])
         if selection is None:
             result=dict(state='NO_INNER_GAIN',model=None,candidates=selections,candidate_evidence=self.state['candidates'],plan_sha256=self.plan_hash,CHECK_used=False)
-            result.update(epochs_log.report_fields(self.state))
-            atomic_json(self.root/'training-report.json',result);self.emit('NO_INNER_GAIN');return result
+            result.update(self.evidence())
+            atomic_json(self.root/'training-report.json',result)
+            row=self.storage.write(self.storage.unique('results','result.json'),'RESULT',lambda p:atomic_json(p,result))
+            self.state.update(phase='COMPLETE',result=row);self.save();self.emit('NO_INNER_GAIN');return result
         index=selection['selected_candidate'];chosen=selections[str(index)]
         if self.state['selection'] is not None:require(self.state['selection']==selection,'LEARNING_SELECTION_CHANGED','Изменился выбор до финального обучения.')
         self.state.update(selection=selection,phase='FINAL');self.save();atomic_json(self.root/'selection.json',selection)
@@ -160,7 +207,7 @@ class Engine:
                 require(len(rows)==1,'LEARNING_MODEL_UNCOMMITTED','Нет verified final weights.');self.storage.checked(rows[0])
         finally:backend.close()
         output.chmod(0o444)
-        inference=profile(self.pool_root,list(self.sources.values()),self.plan['route'])
+        inference=self.inference(list(self.sources))
         atomic_json(self.root/'inference-profile.json',inference)
         fitted_bio=sorted({s['biological_unit_id'] for s in self.sources.values()})
         exposure=dict(source_identities=sorted({s['native_identity'] for s in self.sources.values()}),biological_units=fitted_bio,history_known=initial['ancestry']['history_known'])
@@ -175,7 +222,7 @@ class Engine:
                   fresh_final_from_declared_initial=True,new_final_optimizer=True,CHECK_used_for_selection=False,
                   scientific_qualification=False,file='last_model.pt',sha256=file_hash(output))
         result=dict(state='FINAL_MODEL_READY',plan_sha256=self.plan_hash,selection=selection,model=card,candidate_evidence=self.state['candidates'])
-        result.update(epochs_log.report_fields(self.state))
+        result.update(self.evidence())
         atomic_json(self.root/'model-card.json',card);atomic_json(self.root/'training-report.json',result)
         atomic_json(self.root/'model-commit.json',dict(card_sha256=file_hash(self.root/'model-card.json'),plan_sha256=self.plan_hash,weights_sha256=card['sha256']))
         accept(self.root,self.plan)

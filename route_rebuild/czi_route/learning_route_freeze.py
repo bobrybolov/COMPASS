@@ -277,7 +277,7 @@ def _create_legacy(root,folder,p,value):
         run=create(target_dir,p['project_ids'][0],FIXED if r['mode']=='FIXED_100' else ADAPTIVE,r['targets'],
             input_path=legacy['input_ref']['path'] if not syn else None,base=base,synthetic=syn,seed=r['seed'],
             auto_check=False,wall_seconds=r['execution']['maximum_seconds'],
-            project_snapshot=context['snapshot'] if context else None,run_id=op)
+            project_snapshot=context['snapshot'] if context else None,run_id=op,route_bound=True)
         plan=read_json(run/'launch-plan.json')
     elif r['recipe_id']==R.ADAPTIVE3D:
         from .adaptive_local import create
@@ -287,12 +287,12 @@ def _create_legacy(root,folder,p,value):
             ref=legacy['profile_ref'];old=verify_pointer(ref);profile=folder/'legacy-profile.json'
             atomic_bytes(profile,old.read_bytes());require(file_hash(profile)==ref['sha256'],'LEARNING_ROUTE_PROFILE','Изменился сохранённый профиль.')
         run=create(project,inputs,base,profile,synthetic=syn,seed=r['seed'],
-                   wall_seconds=r['execution']['maximum_seconds'],run_directory=target_dir,run_id=op)
+                   wall_seconds=r['execution']['maximum_seconds'],run_directory=target_dir,run_id=op,route_bound=True)
         plan=read_json(run/'launch-plan.json')
     else:
         from .real_training import create_run
         inputs=_copy_legacy_train(folder,legacy)
-        run=create_run(project,inputs,base,seed=r['seed'],run_directory=target_dir,run_id=op)
+        run=create_run(project,inputs,base,seed=r['seed'],run_directory=target_dir,run_id=op,route_bound=True)
         plan=read_json(run/'plan.json')
     control=read_json(run/'control.json');control['intent']='PAUSE';atomic_json(run/'control.json',control)
     state_path=run/('run.json' if r['recipe_id']==R.FIXED50 else 'status.json')

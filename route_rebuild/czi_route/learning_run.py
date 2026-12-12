@@ -118,6 +118,14 @@ def create(experiment, directory, source_ids, targets, *, initializations=None, 
             for s in sources:
                 proof=read_evidence(pool,s)
                 if proof:closure[s['target']].extend([s['catalog_evidence'],*proof['files']])
+                elif route_intent is not None and s['environment']=='REAL':
+                    # Older ingestion kept hash-bound external W paths. Freeze
+                    # those bytes now; the worker never follows mutable origins.
+                    files=(s.get('origin') or {}).get('files',{})
+                    for name in ('W','context_W','preparation_manifest'):
+                        ref=files.get(name)
+                        require(ref,'LEARNING_NORMALIZATION_EVIDENCE','Нет сохранённого доказательства W и области её нормирования.')
+                        closure[s['target']].append(E.capture(pool,Path(ref['path']),expected_sha256=ref['sha256']))
         for t in targets:
             supplied=(initializations or {}).get(t,[None])
             require(supplied and len(supplied)==len(set(supplied)) and len(supplied)<=8,'LEARNING_INITIALS','Нужно от 1 до 8 разных исходных вариантов канала.')
@@ -153,6 +161,7 @@ def create(experiment, directory, source_ids, targets, *, initializations=None, 
                   model_engine=model_engine,data_environment=environment,sources=sources,initializations=choices,base_weights=base_row,folds=fold_map,dose=doses,
                   maximum_seconds=maximum_seconds,auto_check=bool(auto_check))
         plan['execution_location']=execution_location
+        if route_intent is not None:plan['route_execution_contract']='compass.training-route-execution/1'
         if collection_revisions:
             plan['collection_revisions'] = copy.deepcopy(collection_revisions)
         if v.get('_composite_commit'):plan['experiment_commit']=v['_composite_commit']
@@ -282,7 +291,7 @@ def alive(root):
     return False
 
 
-def execute(root, *, execution_profile=None, runtime=None, only_target=None, external_intent=None, external_progress=None, register=True):
+def execute(root, *, execution_profile=None, runtime=None, only_target=None, external_intent=None, external_progress=None, register=True, route_server=False):
     from .server.qualification import code_identity
     from .learning_data import prepare, prepare_analytical
     from .learning_backend import FullBackend,SyntheticBackend
@@ -290,6 +299,18 @@ def execute(root, *, execution_profile=None, runtime=None, only_target=None, ext
     root=Path(root).resolve();p=plan(root)
     require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     require(p['source_hash']==code_identity(),'LEARNING_SOURCE_CHANGED','Продолжение требует исходную immutable-сборку.')
+    if p.get('route_execution_contract'):
+        from .learning_route_execution import verify_admission,verify_server_proof
+        from .learning_route_calibration import freeze_target
+        if route_server:
+            require(only_target and not register,'LEARNING_ROUTE_BINDING','План исполнителя не совпал с подтверждённым маршрутом.')
+            verify_server_proof(root,p,only_target)
+        else:
+            a=verify_admission(root,p)
+            require(a['location']=='LOCAL','LEARNING_ROUTE_BINDING','План исполнителя не совпал с подтверждённым маршрутом.')
+            if runtime is not None:require(runtime==a['runtime'],'WAIT_RESUME_COMPATIBILITY','Среда продолжения не совпала с исходным допуском. Нужен совместимый full state или новый warm start.')
+            runtime=a['runtime']
+        for t in ([only_target] if only_target else p['targets']):freeze_target(root,p,t)
     with (root/'owner.lock').open('a+b') as owner,ExitStack() as locks:
         fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
         if p['model_engine']=='FULL_CPSAM' and execution_profile is None:
@@ -393,6 +414,7 @@ def launch(root, python):
     from .server.qualification import code_identity
     root=Path(root).resolve();p=plan(root);require(p['source_hash']==code_identity(),'LEARNING_SOURCE_CHANGED','Нужна исходная сборка.')
     require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
+    require(not p.get('route_execution_contract'),'LEARNING_ROUTE_WAIT_EXECUTION','Откройте монитор закреплённого маршрута обучения.')
     require(not alive(root),'LEARNING_ALREADY_RUNNING','Запуск уже выполняется.')
     b=budget(root);remaining=int(b['deadline']-time.time())
     require(remaining>0,'LEARNING_BUDGET_EXPIRED','Лимит исчерпан. Задайте явное продление.')

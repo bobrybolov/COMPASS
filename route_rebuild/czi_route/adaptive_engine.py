@@ -2,6 +2,7 @@
 import copy,errno,time,shutil
 from pathlib import Path
 from .core import atomic_json,file_hash
+from . import learning_epoch_history as epochs_log
 from .remote_contracts import read_json,require,digest
 from .adaptive_protocol import AdaptiveController,learning_rate,protocol,protocol_identity
 from .adaptive_storage import OwnedArtifacts,StoragePressure
@@ -80,12 +81,17 @@ class AdaptiveEngine:
                     if step!=last_saved:self.checkpoint(fold,step,controller)
                     self.boundary()
                 self.storage.room(0,self.backend.reserve_bytes)
-                tick=time.monotonic();detail=self.backend.update(fold,sources,step,self.seed,learning_rate(step,n,changes));step+=1
+                rate=learning_rate(step,n,changes)
+                tick=time.monotonic();detail=self.backend.update(fold,sources,step,self.seed,rate);step+=1
+                epochs_log.record(self.state,fold,step,n,rate,detail.get('loss'))
                 self.emit('FINAL' if fold=='FINAL' else 'INNER',fold=fold,update=step,completed=step,total=end_update,committed=last_saved,
                     sections_per_epoch=n,seconds=time.monotonic()-tick,selected_epochs=self.state.get('selection',{}).get('selected_epochs'),**detail)
                 if step==1 or step%(10*n)==0 or step==end_update:
                     self.checkpoint(fold,step,controller);last_saved=step
         except StoragePressure:
+            # Only checkpointed epoch history is resumable. Keep diagnostics
+            # of the discarded suffix separately; never double-count it.
+            self.state['epoch_history']=read_json(self.path).get('epoch_history',{})
             self.state.update(state='PAUSED_DISK',uncommitted_updates=step-last_saved);self.save();raise
         finally:
             self.backend.close()
@@ -181,6 +187,7 @@ class AdaptiveEngine:
         self.boundary()
         result=dict(schema='compass.adaptive-result/1',operation='FINETUNE_ADAPTIVE',target=self.plan['target'],state='FINAL_MODEL_READY' if card else 'NO_INNER_GAIN',
             selection=selection,model=card,plan_sha256=self.plan_hash,controller=controller.state(),CHECK_arrays_read=0,quality_metrics=None,scientific_model_C=False)
+        result.update(epochs_log.report_fields(self.state))
         atomic_json(self.root/'adaptive-report.json',result);descriptor=self.storage.register(self.root/'adaptive-report.json','RESULT',group='FINAL')
         s.update(phase='DONE',state='SUCCEEDED',result=descriptor);self.save()
         # Terminal decisions are already durable; retain no optimizer or inner weight copies.

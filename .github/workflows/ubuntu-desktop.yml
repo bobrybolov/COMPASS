@@ -64,6 +64,10 @@ jobs:
           "$python_bin" -m venv "$CI_VENV"
           . "$CI_VENV/bin/activate"
           python -m pip install "$GITHUB_WORKSPACE/route_rebuild[gui,test]"
+          # CPU-only, exact CPython 3.12 x86_64 wheel for the genuine tensor
+          # checkpoint regression. No training weights, CUDA or GPU required.
+          python -m pip install "https://download-r2.pytorch.org/whl/cpu/torch-2.14.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=a09987c95ec4cffdb6df798d3d641558110a334cfccce22f2f046d83142bc260"
+          python -c "import torch; assert torch.__version__ == '2.14.0+cpu' and not torch.cuda.is_available()"
           python -m pip check
           compass --version
           SH

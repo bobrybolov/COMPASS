@@ -138,7 +138,10 @@ def test_exact_old_engine_projection(experiment,tmp_path,preset,mode,epochs,per)
         from czi_route.xy_protocol import FIXED,ADAPTIVE
         direct=create(tmp_path/'direct',a,FIXED if mode=='FIXED_100' else ADAPTIVE,targets,synthetic=True,seed=r['seed'],auto_check=False)
     actual=read_json(direct/'launch-plan.json')
-    assert {k:v for k,v in actual.items() if k!='run_id'}=={k:v for k,v in out['plan'].items() if k!='run_id'}
+    # L03 adds only a separate admission marker to the legacy launch
+    # envelope. All numerical and input fields must remain identical.
+    assert out['plan']['route_execution_contract']=='compass.training-route-execution/1'
+    assert {k:v for k,v in actual.items() if k!='run_id'}=={k:v for k,v in out['plan'].items() if k not in ('run_id','route_execution_contract')}
     # Local engine plans are addressed by the intent, not misrepresented as D04.
     assert not E.read(experiment)['runs']
     run=experiment/out['intent']['run_directory']
@@ -434,6 +437,11 @@ def test_real_format_legacy_xy_and_fixed50_exact_adapter(experiment,real_format_
     expected=read_json(direct/'launch-plan.json')
     assert out['plan']['input_sha256']==expected['input_sha256']
     assert out['plan']['recipe_sha256']==expected['recipe_sha256']
+    # L03 uses the preserved actual input bytes and the original normalizer.
+    from czi_route import learning_route_calibration as calibration
+    profiles=calibration.legacy(experiment/out['intent']['run_directory'],out['intent'],out['plan'])
+    assert len(profiles[T]['sources'])==2 and profiles[T]['final']['fit']==out['intent']['legacy']['effective_scenes']
+    assert all(r['normalization']['source_z']==list(range(9)) and r['normalization']['P99_8']>r['normalization']['P1'] for r in profiles[T]['sources'])
     # A mixed legacy roster can change only CHECK metadata in the same file.
     # The exact original manifest remains part of the engine plan, but the
     # scientific gradient signature depends on the selected TRAIN closure.
@@ -453,6 +461,9 @@ def test_real_format_legacy_xy_and_fixed50_exact_adapter(experiment,real_format_
     for key in ('protocol_sha256','epochs','updates_per_target','sections_per_epoch','targets','sources','input_manifest_sha256','base_checkpoint_sha256'):
         assert out['plan'][key]==actual[key]
     assert out['plan']['updates_per_target']==2500
+    profiles=calibration.legacy(experiment/out['intent']['run_directory'],out['intent'],out['plan'])
+    assert set(profiles)==set(TARGETS)
+    assert all(p['dose']['fixed_updates']==2500 and not p['folds'] and len(p['sources'])==2 for p in profiles.values())
     from czi_route.core import RouteError
     run=experiment/out['intent']['run_directory']
     for action in (lambda:real_training.control_run(run,'RUN'),lambda:real_training.launch_service(run,'not-an-executor'),
