@@ -1,5 +1,6 @@
 """The experiment workspace for sample revisions, model releases and assignment."""
 
+from .learning_gui_support import language_bar,bounded_header
 from .ui_text import ui, join_text, diagnostic
 from pathlib import Path
 
@@ -68,8 +69,7 @@ def table(headers, stretch):
     widget.setSelectionBehavior(QTableWidget.SelectRows)
     widget.setEditTriggers(QTableWidget.NoEditTriggers)
     h = widget.horizontalHeader()
-    h.setSectionResizeMode(QHeaderView.ResizeToContents)
-    h.setSectionResizeMode(stretch, QHeaderView.Stretch)
+    bounded_header(widget,stretch)
     widget.verticalHeader().hide()
     return widget
 
@@ -110,10 +110,10 @@ class Catalog(QDialog):
         self.pending_refresh = False
         self.verified_roster = None
         self.verified_rosters = {}
-        self.preferred_project=None
+        self.preferred_project=None;self.preferred_model=None
         self.setWindowTitle(ui('COMPASS · участники и модели'))
         self.resize(1160, 780)
-        outer = QVBoxLayout(self)
+        outer = QVBoxLayout(self);self.language_selector=language_bar(self,outer)
         top = QHBoxLayout()
         outer.addLayout(top)
         self.caption = QLabel()
@@ -247,7 +247,9 @@ class Catalog(QDialog):
         row = QHBoxLayout()
         layout.addLayout(row)
         button(ui('История и файлы…'), self.model_details, row)
+        self.route_button = button(ui('Новый маршрут обучения…'),self.open_route,row)
         self.train_button = button(ui('Продолжить обучение…'), self.continue_training, row)
+        self.train_button.setToolTip(ui('Использовать прежний маршрут с точной замороженной коллекцией TRAIN.'))
         self.check_button = button(ui('Подготовить CHECK'), self.prepare_check, row)
         self.run_check_button = button(ui('Запустить CHECK'), self.run_check, row)
         self.publish_button = button(ui('Закрепить выпуск канала…'), self.publish, row)
@@ -341,11 +343,13 @@ class Catalog(QDialog):
         writable = not self.value.get('_portable')
         for action in (self.import_sources, self.import_models, self.import_old, self.save_button,
                        self.freeze_button, self.overlap_button, self.train_button, self.check_button,
-                       self.publish_button, self.assign_button, self.policy_button, self.compose_button, self.from_project):
+                       self.publish_button, self.assign_button, self.policy_button, self.compose_button, self.from_project,self.route_button):
             action.setEnabled(writable)
         self.draw_member()
         self.draw_series()
         self.draw_models()
+        if self.preferred_model:
+            model=self.preferred_model;self.preferred_model=None;self.choose_history_model(model)
 
     def saved(self, message):
         self.changed.emit()
@@ -782,6 +786,20 @@ class Catalog(QDialog):
         if ok and title.strip():
             self.work(lambda: O.compose(self.root,title,env,ids,expected_revision=revision),
                       lambda r: self.saved(ui('Составной выпуск сохранён · ')+r['id'][:12]))
+
+    def open_route(self):
+        if not self.value or self.value.get('_portable') or self.task:return
+        from .learning_route_ui import TrainingRouteWizard
+        mid=self.model.currentData();target=self.target.currentData();env=self.operator_env.currentData()
+        model=self.value['models'].get(mid)
+        prefill=dict(targets=[target],environment=env)
+        if model:prefill.update(parents={target:mid},route=model['route'])
+        d=keep_dialog(self.dialogs,TrainingRouteWizard(self.root,self,preset='CUMULATIVE' if model else 'JOINT_BASE',prefill=prefill))
+        owner=self.parentWidget()
+        while owner is not None and not hasattr(owner,'open_roster_task'):owner=owner.parentWidget()
+        if owner is not None:d.annotationRequested.connect(owner.open_roster_task)
+        d.frozen.connect(lambda _:self.refresh())
+        d.show()
 
     def continue_training(self):
         from .learning_catalog_history import training_selection

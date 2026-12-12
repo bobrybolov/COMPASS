@@ -1,14 +1,14 @@
 """Disposable, source-bound monitor metadata; no arrays or execution commands."""
 from pathlib import Path
 from .analysis_contracts import sealed,require
-from .core import file_hash
+from .core import file_hash, TARGETS
 from .remote_contracts import read_json
 
 SCHEMA='compass.learning-monitor-snapshot/1'
 HEADS=('CHECK_HEAD.json','CHECK3D_HEAD.json','APPLICATION_HEAD.json','report.html')
 JSON_FILES=('status.json','model-collection.json','remote-receive.json','registered-models.json',
     'receiving-intent.json','check-plan.json','application-plan.json','application-progress.json')
-FLAGS=('origin.json','active-operation.json','remote-launch.json','report.json','report.html')
+FLAGS=('origin.json','active-operation.json','remote-launch.json','report.json','report.html','EVALUATION_HEAD.json')
 
 
 def collect(root,index,previous,source,progress=lambda _:None):
@@ -21,6 +21,8 @@ def collect(root,index,previous,source,progress=lambda _:None):
         cache={key:R.plan(root)};index.learning_plans=cache
     plan=cache[key];progress('Проверяется состояние процесса')
     active=R.alive(root) if (root/'origin.json').is_file() else False
+    selection=root/'check-plan.json'
+    selection_stamp=selection.stat().st_mtime_ns if selection.is_file() else None
     files={name:read_json(root/name) for name in JSON_FILES if (root/name).is_file()}
     require('status.json' in files,'LEARNING_MONITOR_STATUS','Нет сохранённого состояния запуска.')
     flags={name:(root/name).is_file() for name in (*JSON_FILES,*FLAGS)}
@@ -41,17 +43,30 @@ def collect(root,index,previous,source,progress=lambda _:None):
         # Bind the displayed revision to the exact head used for the read.
         require((root/head).stat().st_mtime_ns==stamps[head],
             'LEARNING_MONITOR_STALE','Результат обновился во время чтения; повторяем проверку.')
-        results[name]=value or {}
+        if value:
+            # This disposable projection is presentation data, not a rewritten
+            # CHECK or application artifact. Sort outside the Qt process.
+            rows=sorted(value.get('rows',[]),key=lambda r:(
+                r.get('biological_unit_id',r.get('project_id','')),r['scene_id'],
+                TARGETS.index(r['target']),({'BASE':0,'PARENT':1,'CHILD':2}.get(r.get('variant','CHILD'),3),r.get('variant','CHILD'))))
+            results[name]=dict(value,rows=rows,ui_sorted=True)
+        else:results[name]={}
     html=None
     if stamps['report.html'] is not None and stamps['report.html']!=previous.get('report.html'):
-        require((root/'report.html').stat().st_size<=8*1024**2,'LEARNING_MONITOR_BUDGET','Отчёт превышает лимит монитора.')
-        html=(root/'report.html').read_text()
+        # Qt's rich-text layout cost grows with the report. The full saved
+        # HTML remains directly openable, including offline; no data truncated.
+        if (root/'report.html').stat().st_size<=128*1024:html=(root/'report.html').read_text()
+        require((root/'report.html').stat().st_mtime_ns==stamps['report.html'],
+            'LEARNING_MONITOR_STALE','Результат обновился во время чтения; повторяем проверку.')
+    require(selection_stamp==(selection.stat().st_mtime_ns if selection.is_file() else None),
+        'LEARNING_MONITOR_STALE','Состав CHECK обновился во время чтения; повторяем проверку.')
     require(file_hash(root/'plan.json')==pin,'LEARNING_MONITOR_STALE','План запуска изменился во время чтения.')
     from .learning_jobs import python_for
     try:python=str(python_for(root))
     except Exception:python=''
     return sealed(dict(schema=SCHEMA,root=str(root),source=source,plan=plan,plan_sha256=pin,
         active=active,files=files,flags=flags,stamps=stamps,results=results,report_html=html,python=python,
+        check_plan_stamp=selection_stamp,
         progress={t:read_json(root/'progress'/(t+'.json')) if (root/'progress'/(t+'.json')).is_file() else {} for t in plan['targets']},
         received={t:(root/'targets'/t/'model-commit.json').is_file() for t in plan['targets']},
         cards={t:read_json(root/'targets'/t/'model-card.json') if (root/'targets'/t/'model-commit.json').is_file() else {} for t in plan['targets']},

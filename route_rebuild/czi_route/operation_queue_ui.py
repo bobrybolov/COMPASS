@@ -1,6 +1,7 @@
 """Shared view, explicitly scoped controls. Switching context never cancels work."""
 
 from .ui_text import ui, diagnostic
+from .learning_gui_support import language_bar,PageRows,label
 import json,time
 from pathlib import Path
 from PySide6.QtCore import QTimer,Qt
@@ -14,7 +15,7 @@ from .operation_ui_text import OPERATIONS, PLACES, STATES, caption, problem_text
 from .operation_progress_ui import TARGET_NAMES
 
 def state_text(row):
-    state=ui('Требуется сверка') if row['state']=='OUTCOME_UNKNOWN' else caption(STATES,row['state'],ui('Неизвестное состояние'))
+    state=ui('Требуется сверка') if row['state']=='OUTCOME_UNKNOWN' else label(row['state']) if row.get('run_projection') else caption(STATES,row['state'],ui('Неизвестное состояние'))
     workflow=row.get('workflow_state')
     if workflow:
         labels={'PAUSED':ui('пауза'),'COMPLETE':ui('завершён'),'CANCELLED':ui('отменён')}
@@ -33,10 +34,11 @@ class OperationQueue(QDialog):
     def __init__(self,router,parent=None):
         super().__init__(parent);self.router=router;self.task=None;self.rows=[];self.resize(1140,720)
         self.setWindowTitle(ui('COMPASS · очередь всех проектов'));self.setAttribute(Qt.WA_DeleteOnClose,True)
-        layout=QVBoxLayout(self);self.summary=QLabel(ui('Отдельные project / run / target. Старые результаты не переотправляются.'));self.summary.setWordWrap(True);layout.addWidget(self.summary)
+        layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout);self.summary=QLabel(ui('Отдельные project / run / target. Старые результаты не переотправляются.'));self.summary.setWordWrap(True);layout.addWidget(self.summary)
         self.table=QTableWidget(0,8);self.table.setHorizontalHeaderLabels([ui('Проект'),ui('Запуск / команда'),ui('Канал'),ui('Операция'),ui('Место'),ui('Состояние'),ui('Вычислено'),ui('Проверено')])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive);self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setSelectionBehavior(QTableWidget.SelectRows);self.table.setSelectionMode(QTableWidget.SingleSelection);self.table.setEditTriggers(QTableWidget.NoEditTriggers);layout.addWidget(self.table,2)
+        self.pager=PageRows(self.table,layout,key=row_key,cells=self.queue_cells)
         self.selected_summary=QLabel(ui('Выберите задание в очереди.'))
         self.selected_summary.setWordWrap(True)
         self.selected_summary.setTextFormat(Qt.PlainText)
@@ -50,18 +52,19 @@ class OperationQueue(QDialog):
         self.open=QPushButton(ui('Открыть исходный проект'));self.pause=QPushButton(ui('Пауза выбранного запуска'));self.cancel=QPushButton(ui('Отменить выбранный запуск'));self.reconcile=QPushButton(ui('Сверить исходную попытку'))
         for b in (self.open,self.pause,self.cancel,self.reconcile):bar.addWidget(b)
         self.open.clicked.connect(self.open_origin);self.pause.clicked.connect(lambda:self.control('PAUSE'));self.cancel.clicked.connect(lambda:self.control('CANCEL'));self.reconcile.clicked.connect(self.reconcile_selected)
-        self._drawing=False;self.draw_timer=QTimer(self);self.draw_timer.timeout.connect(self.draw_chunk)
+        self._drawing=False;self.pager.changed=self.selected_changed
         self.table.itemSelectionChanged.connect(self.selected_changed);self.timer=QTimer(self);self.timer.timeout.connect(self.refresh);self.timer.start(1000);self.refresh()
 
     def selected(self):
-        i=self.table.currentRow();return self.rows[i] if 0<=i<len(self.rows) else None
+        return self.pager.record()
 
     def refresh(self):
         if self.task is not None or self._drawing:return
         paths={str(Path(path).resolve()):title for title,path in self.router.project_rows()}
         paths.update({p:w.project.meta('title') for p,w in self.router.windows.items() if w.project})
         registry=self.router.registry
-        self.task=Task(lambda:read_rows(paths,registry),self)
+        experiment=getattr(self.router,'experiment',None)
+        self.task=Task(lambda:read_rows(paths,registry,experiment_root=experiment),self)
         task=self.task;task.done.connect(self.accept_rows);task.failed.connect(lambda e:self.summary.setText(ui('Очередь: ')+diagnostic(e)))
         task.finished.connect(lambda:self.finished_task(task));task.start()
 
@@ -90,26 +93,15 @@ class OperationQueue(QDialog):
             self.show_count()
             return
         self.rows=ordered
-        self.table.blockSignals(True);self.table.setEnabled(False)
-        self.table.setCurrentCell(-1,-1);self.table.clearSelection();self.table.setRowCount(len(self.rows))
-        self._draw_position=0;self._draw_selected=key;self._drawing=True;self.draw_timer.start(0)
+        self.pager.set(ordered)
+        self.show_count()
 
-    def draw_chunk(self):
-        end=min(self._draw_position+32,len(self.rows))
-        for i in range(self._draw_position,end):
-            row=self.rows[i];c=row['context']
-            values=[row['project_title'],(c.get('run_id') or 'legacy')[:8]+' / '+(c.get('command_id') or '—')[:8],
-                    TARGET_NAMES.get(c.get('target'),c.get('target') or ui('все выбранные')),
-                    caption(OPERATIONS,c.get('operation'),ui('Неизвестная операция')),
-                    caption(PLACES,row['location'],ui('Место выполнения неизвестно')),state_text(row),
-                    row.get('compute'),row.get('verified')]
-            for j,v in enumerate(values):
-                self.table.setItem(i,j,QTableWidgetItem(v if isinstance(v,str) else '—' if v is None else str(v)))
-            if self._draw_selected==row_key(row):self.table.selectRow(i)
-        self._draw_position=end
-        if end==len(self.rows):
-            self.draw_timer.stop();self._drawing=False;self.table.blockSignals(False);self.table.setEnabled(True);self.selected_changed()
-            self.show_count()
+    def queue_cells(self,row):
+        c=row['context']
+        return [row['project_title'],(c.get('run_id') or 'legacy')[:8]+' / '+(c.get('command_id') or '—')[:8],
+                TARGET_NAMES.get(c.get('target'),c.get('target') or ui('все выбранные')),
+                caption(OPERATIONS,c.get('operation'),ui('Неизвестная операция')),
+                caption(PLACES,row['location'],ui('Место выполнения неизвестно')),state_text(row),row.get('compute'),row.get('verified')]
 
     def show_count(self):
         self.summary.setText(ui('Заданий: ')+str(len(self.rows))+ui('. Серверные строки — последний снимок; устаревшие и legacy доступны для просмотра.'))
@@ -127,6 +119,8 @@ class OperationQueue(QDialog):
             if row.get('snapshot_only') and row.get('server_state') is not None:
                 summary+=ui(' · при последнем опросе: {0}',
                             caption(STATES,row['server_state'],ui('Неизвестное состояние')))
+            if row.get('verification_basis')=='SAVED_RECEIPT':
+                summary+=' · '+ui('Последняя подтверждённая квитанция; полная SHA-сверка в мониторе.')
             problem=problem_text(row.get('error'),reason=row.get('reason'))
             if problem:summary+='\n'+problem
             self.selected_summary.setText(summary)
@@ -144,6 +138,10 @@ class OperationQueue(QDialog):
     def open_origin(self):
         row=self.selected()
         if not row:return
+        if row.get('run_path'):
+            manager=self.router.manager_for(self.router.current,row.get('experiment_root') or self.router.experiment)
+            manager.show_run(row['run_path'],managed=bool(row.get('managed_route')))
+            return
         target=self.router.activate_safe(self.router.current,row['directory'])
         if target is None or target.project is None:return
         context=row['context'];op=context.get('operation') or '';run=context.get('run_id')
@@ -190,7 +188,7 @@ class OperationQueue(QDialog):
             task.done.connect(lambda r:self.summary.setText(problem_text(r.get('error'),reason=r.get('reason')) or state_text(r)));task.failed.connect(lambda e:self.summary.setText(diagnostic(e)));task.finished.connect(lambda:self.finished_task(task));task.start()
 
     def closeEvent(self,event):
-        self.draw_timer.stop();self._drawing=False
+        self._drawing=False
         self.timer.stop()
         if self.task is not None:event.ignore();self.task.finished.connect(self.close);return
         super().closeEvent(event)

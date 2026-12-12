@@ -1,5 +1,6 @@
 """Read-only acquired XY/XZ/YZ using the existing physical SliceCanvas."""
 
+from .learning_gui_support import language_bar,bounded_header,label as route_label,reason
 from .ui_text import ui
 from pathlib import Path
 import numpy as np
@@ -7,7 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage,QShortcut,QKeySequence
 from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QSplitter, QApplication, QAbstractSpinBox
 from PySide6 import QtWidgets
-from .qt_text import QDialog, QLabel, QCheckBox, QSpinBox, QDoubleSpinBox, QPushButton, QWidget, QLineEdit
+from .qt_text import source_text, QDialog, QLabel, QCheckBox, QSpinBox, QDoubleSpinBox, QPushButton, QWidget, QLineEdit
 from .remote_contracts import require
 from .xy_volume_canvas import SliceCanvas
 from .learning_results import read_unit,metric_value
@@ -54,11 +55,11 @@ class Viewer(QDialog):
         self.independent=first['unit'].get('label_space','INDEPENDENT_XY' if first['unit']['binding']['route']=='XY' else 'GLOBAL_3D')=='INDEPENDENT_XY'
         require(all(a['unit']['source']['id']==first['unit']['source']['id'] and a['unit']['geometry']==self.geometry for a in self.loaded),
                 'LEARNING_VIEW_GRID',ui('Для сравнения нужны одна сцена/канал и физическая сетка.'))
-        layout=QVBoxLayout(self);self.intro=QLabel(first['row']['biological_unit_id']+' · '+first['row']['scene_id']+' · '+first['row']['target']+
+        layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout);self.intro=QLabel(first['row']['biological_unit_id']+' · '+first['row']['scene_id']+' · '+first['row']['target']+
               ui('\nОбработанная W на приобретённой сетке. ')+(ui('XY: ID отдельны для каждого слоя; это ещё не глобальные 3D-объекты.') if self.independent else ui('Объёмная сегментация. ')+(ui('Доступна исходная 3D GT.') if first['truth'] is not None else ui('GT для применения не загружается.'))))
         self.intro.setWordWrap(True);layout.addWidget(self.intro)
         if first['unit']['schema']=='compass.experiment-inference-unit/2':
-            self.intro.setText(self.intro.text()+ui('\nПроект ')+first['unit']['project_id']+' · generation '+first['unit']['application_id'][:12])
+            self.intro.setText(source_text(self.intro)+ui('\nПроект ')+first['unit']['project_id']+' · generation '+first['unit']['application_id'][:12])
         if catalog_source:
             self.intro.setText(first['row']['biological_unit_id']+' · '+first['row']['scene_id']+' · '+first['row']['target']+ui('\nПринятая GT на обработанной W, в приобретённых координатах. ')+
                 (ui('Связь ID между Z подтверждена для этой редакции.') if not self.independent else ui('Связь ID между Z не подтверждена; объёмная ветвь удерживается.')))
@@ -113,17 +114,26 @@ class Viewer(QDialog):
         for w,v in ((self.z,z+self.z0),(self.y,yy),(self.x,xx)):
             w.blockSignals(True);w.setValue(v);w.blockSignals(False)
         id_=int(self.loaded[index]['labels'][z,yy,xx]);self.selected=(index,id_,z)
-        self.info.setText(self.loaded[index]['row']['variant']+' · ID '+str(id_)+' · acquired Z '+str(z+self.z0));self.render()
+        self.info.setText(self.loaded[index]['row']['variant']+' · ID '+str(id_)+ui(' · исходный Z {0}',z+self.z0));self.render()
 
     def render(self,*_):
         if not self.loaded:return
         z=self.z.value()-self.z0;y=self.y.value();x=self.x.value();dz,dy,dx=self.geometry['spacing_zyx_um']
         cut=lambda a:[a[z],a[:,y,:],a[:,:,x]]
         for index,(a,group) in enumerate(zip(self.loaded,self.canvases)):
-            selected=(a['labels']==self.selected[1]) if self.selected and self.selected[0]==index and self.selected[1]>0 else np.zeros(a['labels'].shape,bool)
-            if self.independent and self.selected:selected &= np.arange(self.shape[0])[:,None,None]==self.selected[2]
+            # Highlight only the displayed planes, not a full ZYX allocation
+            # on every navigation or object selection.
+            selected_id=self.selected[1] if self.selected and self.selected[0]==index else 0
+            label_planes=cut(a['labels'])
+            highlight=[]
+            for axis,plane in enumerate(label_planes):
+                mask=(plane==selected_id) if selected_id>0 else np.zeros(plane.shape,bool)
+                if self.independent and selected_id>0:
+                    if axis==0 and z!=self.selected[2]:mask[:]=False
+                    elif axis!=0:mask &= np.arange(self.shape[0])[:,None]==self.selected[2]
+                highlight.append(mask)
             truths=cut(a['truth']) if a['truth'] is not None else [None]*3
-            for image,labels,truth,highlight,canvas,spacing,point in zip(cut(a['image']),cut(a['labels']),truths,cut(selected),group,((dy,dx),(dz,dx),(dz,dy)),((x,y),(x,z),(y,z))):
+            for image,labels,truth,highlight,canvas,spacing,point in zip(cut(a['image']),label_planes,truths,highlight,group,((dy,dx),(dz,dx),(dz,dy)),((x,y),(x,z),(y,z))):
                 gray=np.clip(image*255,0,255).astype(np.uint8);rgb=np.repeat(gray[...,None],3,axis=2)
                 if self.masks.isChecked():
                     colors=np.stack(((labels*67+29)%220+35,(labels*101+59)%220+35,(labels*137+97)%220+35),axis=2).astype(np.uint8)

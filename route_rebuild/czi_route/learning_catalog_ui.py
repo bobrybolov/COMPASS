@@ -1,5 +1,6 @@
 """Addressed, asynchronous catalogue preview; no training starts from this screen."""
 
+from .learning_gui_support import language_bar,bounded_header,label as route_label,reason
 from .ui_text import ui, join_text, diagnostic
 from pathlib import Path
 from PySide6.QtCore import Qt,Signal
@@ -71,7 +72,7 @@ class CatalogDialog(QDialog):
         super().__init__(parent);self.root=Path(root).resolve();self.kind=kind;self.project_id=project_id
         self.task=None;self.preview=None;self.views=[];self.result=None;self.weight_locations={}
         self.value=E.read(root);self.setWindowTitle(ui('COMPASS · каталог · ')+('TRAIN / CHECK' if kind=='SOURCES' else ui('модели и происхождение')));self.resize(1170,800)
-        layout=QVBoxLayout(self)
+        layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout)
         pid=E.canonical(self.value,project_id) if project_id else None
         label=self.value['projects'][pid]['title'] if pid else ui('проект указан в коллекции')
         self.address=QLabel(self.value['title']+' · '+label+'\n'+str(self.root));self.address.setWordWrap(True);layout.addWidget(self.address)
@@ -93,7 +94,7 @@ class CatalogDialog(QDialog):
         self.status=QLabel(ui('Проверка закрепляет копии входов, но не меняет состав эксперимента. Обучение не запускается.'));self.status.setWordWrap(True);layout.addWidget(self.status)
         split=QSplitter(Qt.Vertical);layout.addWidget(split,1)
         self.table=QTableWidget(0,6);self.table.setHorizontalHeaderLabels([ui('Стек / канал'),ui('Роль / маршрут'),ui('GT / веса'),ui('Z / эпохи'),ui('История / 3D'),ui('Готовность')])
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents);self.table.horizontalHeader().setSectionResizeMode(5,QHeaderView.Stretch)
+        bounded_header(self.table,5)
         readonly_table(self.table);self.table.setSelectionBehavior(QTableWidget.SelectRows);split.addWidget(self.table)
         self.tree=QTreeWidget();self.tree.setHeaderLabels([ui('Происхождение текущего шага и предшественников')]);split.addWidget(self.tree);self.tree.setVisible(kind=='MODELS')
         self.detail=QTextBrowser();split.addWidget(self.detail);split.setSizes([260,120,200])

@@ -16,6 +16,7 @@ from .adaptive_ui import Task
 from . import experiment_manager as E
 from . import learning_protocol as P
 from . import learning_run as R
+from .learning_gui_support import PageRows, result_key, language_bar, bounded_header, label, reason
 
 NAMES={'488_soma':ui('AF488 · сомы'),'647_soma':ui('AF647 · сомы'),'DAPI_nucleus':ui('DAPI · ядра')}
 STATES={'PENDING':ui('Готов к запуску'),'RUNNING':ui('Выполняется'),'COMPLETE':ui('Завершён'),'PARTIAL':ui('Частичный результат'),'PAUSED':ui('Пауза'),
@@ -61,7 +62,7 @@ class Wizard(QDialog):
         require(rows and all(s['role']=='TRAIN' for s in rows),'LEARNING_SOURCES',ui('Выберите TRAIN текущего запуска.'))
         self.environment=rows[0]['environment'];require(all(s['environment']==self.environment for s in rows),'LEARNING_ENVIRONMENT',ui('Разделите REAL и SYN наборы.'))
         self.setWindowTitle(ui('COMPASS · накопительное обучение и CHECK'));self.resize(1160,840)
-        layout=QVBoxLayout(self);intro=QLabel(self.value['title']+' · '+(ui('SYN: инженерная проверка без Cellpose') if self.environment=='SYNTHETIC' else ui('Реальные данные'))+'\n'+str(self.experiment))
+        layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout);intro=QLabel(self.value['title']+' · '+(ui('SYN: инженерная проверка без Cellpose') if self.environment=='SYNTHETIC' else ui('Реальные данные'))+'\n'+str(self.experiment))
         intro.setWordWrap(True);layout.addWidget(intro);self.steps=QTabWidget();layout.addWidget(self.steps,1)
         pages=[]
         for title in (ui('1 · Каналы'),ui('2 · Исходные веса'),ui('3 · Текущий TRAIN'),ui('4 · Режим и folds'),ui('5 · CHECK и проекты'),ui('6 · Ресурсы'),ui('7 · Проверка и запуск')):
@@ -367,15 +368,16 @@ class RunDialog(QDialog):
     def __init__(self,root,parent=None,*,python=None,provider=None):
         super().__init__(parent);self.root=Path(root).resolve();self.plan=None;self.python=python;self.provider=provider;self.task=None;self.views=[]
         from .experiment_metadata import Client
-        self.metadata_client=Client();self.metadata_task=None;self.close_pending=False;self.snapshot=None
+        self.metadata_client=Client();self.metadata_task=None;self.close_pending=False;self.snapshot=None;self._action_generation=0;self._source_lookup={}
         from . import __version__
         self.setWindowTitle('COMPASS '+__version__+ui(' · накопительное дообучение · ')+self.root.name[:8]);self.resize(1230,850)
-        layout=QVBoxLayout(self);self.status=QLabel(ui('Проверяются сохранённые данные запуска…'));self.status.setWordWrap(True);layout.addWidget(self.status)
+        layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout)
+        self.status=QLabel(ui('Проверяются сохранённые данные запуска…'));self.status.setWordWrap(True);layout.addWidget(self.status)
         bars=QFormLayout();self.compute=QProgressBar();self.receive=QProgressBar();bars.addRow(ui('Вычисление'),self.compute);bars.addRow(ui('Получение'),self.receive);layout.addLayout(bars)
         self.notice=QLabel();self.notice.setWordWrap(True);self.notice.setTextFormat(Qt.PlainText);self.notice.setTextInteractionFlags(Qt.TextSelectableByMouse);layout.addWidget(self.notice)
         self.coverage=QLabel();self.coverage.setWordWrap(True);self.coverage.setTextFormat(Qt.PlainText);self.coverage.setTextInteractionFlags(Qt.TextSelectableByMouse);layout.addWidget(self.coverage)
         self.progress_table=QTableWidget(0,7);self.progress_table.setHorizontalHeaderLabels([ui('Канал'),ui('Этап'),ui('Эпоха модели'),ui('Выполнено на этапе'),ui('Модель'),ui('Доза текущих n'),ui('Сохранено')]);self.progress_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch);layout.addWidget(self.progress_table)
-        actions=QHBoxLayout();layout.addLayout(actions);self.pause=button(ui('Пауза'),lambda:self.control('PAUSE'),actions)
+        actions=QHBoxLayout();layout.addLayout(actions);self.pause=button(ui('Приостановить'),lambda:self.control('PAUSE'),actions)
         self.resume=button(ui('Продолжить этот запуск'),self.resume_run,actions);self.cancel=button(ui('Отменить'),lambda:self.control('CANCEL'),actions)
         self.extra=QSpinBox();self.extra.setRange(1,168);self.extra.setValue(24);actions.addWidget(QLabel(ui('Продление при исчерпании, ч')));actions.addWidget(self.extra)
         actions=QHBoxLayout();layout.addLayout(actions)
@@ -396,15 +398,27 @@ class RunDialog(QDialog):
         self.check_table=QTableWidget(0,7);self.check_table.setHorizontalHeaderLabels(['n',ui('Стек'),ui('Канал'),ui('Вариант'),'AP50','AP75',ui('Состояние')]);self.check_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.check_table.setSelectionBehavior(QTableWidget.SelectRows);self.check_table.cellDoubleClicked.connect(lambda *_:self.open_mask())
         check_page=QWidget();check_layout=QVBoxLayout(check_page);check_layout.addWidget(self.check_table)
+        self.check_pager=PageRows(self.check_table,check_layout,key=result_key,cells=lambda r:self.result_cells(r,'CHECK'))
         self.mask_button=button(ui('Открыть XY / XZ / YZ выбранного CHECK'),self.open_mask,check_layout);self.tabs.addTab(check_page,ui('CHECK и маски'))
         check3d_page=QWidget();c3=QVBoxLayout(check3d_page);self.check3d_table=QTableWidget(0,7);self.check3d_table.setHorizontalHeaderLabels(['n',ui('Стек'),ui('Канал'),ui('Вариант'),'AP50 · 3D','AP75 · 3D',ui('Метод / состояние')]);self.check3d_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch);self.check3d_table.setSelectionBehavior(QTableWidget.SelectRows);c3.addWidget(self.check3d_table)
+        self.check3d_pager=PageRows(self.check3d_table,c3,key=result_key,cells=lambda r:self.result_cells(r,'CHECK 3D'))
         self.check3d_button=button(ui('Открыть объёмный CHECK'),lambda:self.open_saved_mask(self.check3d_table,getattr(self,'check3d_rows',[])),c3);self.tabs.addTab(check3d_page,ui('CHECK · сборка 3D'))
         project_page=QWidget();pv=QVBoxLayout(project_page);self.application_table=QTableWidget(0,5);self.application_table.setHorizontalHeaderLabels([ui('Проект / n'),ui('Сцена'),ui('Канал'),ui('Состояние'),ui('Объекты 3D')]);self.application_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch);self.application_table.setSelectionBehavior(QTableWidget.SelectRows);pv.addWidget(self.application_table)
+        self.application_pager=PageRows(self.application_table,pv,key=result_key,cells=lambda r:self.result_cells(r,'APPLICATION'))
         self.project_mask_button=button(ui('Открыть готовый объём XY / XZ / YZ'),lambda:self.open_saved_mask(self.application_table,getattr(self,'application_rows',[])),pv);self.tabs.addTab(project_page,ui('Проект · все сцены'))
         self.macro_view=QTextBrowser();self.tabs.addTab(self.macro_view,ui('CHECK · сводка по n'))
-        self.history=QTextBrowser();self.tabs.addTab(self.history,ui('Исходные веса и TRAIN'));self.report_view=QTextBrowser();self.tabs.addTab(self.report_view,ui('Отчёт'))
+        self.history=QTextBrowser();self.tabs.addTab(self.history,ui('Исходные веса и TRAIN'))
+        report_page=QWidget();report_layout=QVBoxLayout(report_page)
+        self.report_view=QTextBrowser();report_layout.addWidget(self.report_view,1)
+        self.full_report_button=button(ui('Открыть полный сохранённый HTML'),self.open_full_report,report_layout)
+        self.full_report_button.setEnabled(False);self.tabs.addTab(report_page,ui('Отчёт'))
         self.selection_detail=QLabel();self.selection_detail.setWordWrap(True);self.selection_detail.setTextFormat(Qt.PlainText);self.selection_detail.setTextInteractionFlags(Qt.TextSelectableByMouse);layout.addWidget(self.selection_detail)
         self.result_tables=[self.check_table,self.check3d_table,self.application_table]
+        self.result_pagers=[self.check_pager,self.check3d_pager,self.application_pager]
+        for pager in self.result_pagers:pager.changed=self.selection_info
+        self._history_pin=None
+        from .ui_language import application_language
+        application_language().language_changed.connect(self.selection_info)
         for table in [self.progress_table,*self.result_tables]:readonly_table(table)
         for table in self.result_tables:
             table.itemSelectionChanged.connect(self.selection_info);table.currentCellChanged.connect(self.selection_info)
@@ -415,6 +429,8 @@ class RunDialog(QDialog):
 
     def work(self,fn,accept=lambda value:None):
         if self.task:return
+        self._action_generation+=1
+        for control in (self.pause,self.resume,self.cancel,self.new_button,self.check_scope_button,self.evaluation_button,self.apply_button,self.receive_pause):control.setEnabled(False)
         self.task=Task(fn,self);task=self.task;task.done.connect(accept);task.failed.connect(lambda e:QMessageBox.warning(self,'COMPASS',diagnostic(e)))
         task.finished.connect(lambda:self.finish(task));task.start()
 
@@ -428,26 +444,27 @@ class RunDialog(QDialog):
     def busy(self):return bool(self.metadata_task or self.operation_busy())
 
     def control(self,intent):
-        try:
+        if not self.snapshot or not self.snapshot['flags'].get('origin.json'):return
+        def run():
             operation=read_json(self.root/'active-operation.json').get('operation','TRAIN') if (self.root/'active-operation.json').exists() else 'TRAIN'
             if operation=='APPLY':
                 from .learning_apply import control
-                control(self.root,intent)
-            else:R.control(self.root,intent)
-            self.status.setText(ui('Ожидается подтверждение ')+(ui('паузы') if intent=='PAUSE' else ui('отмены'))+ui('. Полное состояние будет сохранено.'));self.refresh()
-        except Exception as error:QMessageBox.warning(self,'COMPASS',diagnostic(error))
+                return control(self.root,intent)
+            return R.control(self.root,intent)
+        self.status.setText(ui('Ожидается подтверждение ')+(ui('паузы') if intent=='PAUSE' else ui('отмены'))+ui('. Полное состояние будет сохранено.'))
+        self.work(run)
 
     def resume_run(self):
-        state=read_json(self.root/'status.json')['state']
-        operation=read_json(self.root/'active-operation.json').get('operation','TRAIN') if (self.root/'active-operation.json').exists() else 'TRAIN'
-        budget_file=self.root/('application-budget.json' if operation=='APPLY' else 'check-budget.json' if operation=='CHECK' else 'budget.json')
-        import time
-        expired=budget_file.exists() and read_json(budget_file)['deadline']<=time.time()
-        extension=self.extra.value()*3600 if state=='PAUSED_LIMIT' or expired else None
+        extra=self.extra.value()*3600
         requested_python=self.runtime_python.text().strip() or self.python
         def run():
             active=read_json(self.root/'active-operation.json') if (self.root/'active-operation.json').exists() else dict(operation='TRAIN')
             operation=active['operation']
+            state=read_json(self.root/'status.json')['state']
+            budget_file=self.root/('application-budget.json' if operation=='APPLY' else 'check-budget.json' if operation=='CHECK' else 'budget.json')
+            import time
+            expired=budget_file.exists() and read_json(budget_file)['deadline']<=time.time()
+            extension=extra if state=='PAUSED_LIMIT' or expired else None
             from .learning_jobs import python_for
             python=sys.executable if active.get('configuration_file') else str(requested_python or python_for(self.root))
             if not active.get('configuration_file'):require(Path(python).is_file(),'LEARNING_ENVIRONMENT',ui('Выберите Python полной совместимой среды для продолжения.'))
@@ -474,25 +491,38 @@ class RunDialog(QDialog):
         if path:self.runtime_python.setText(path)
 
     def missing_source(self,row):
-        sources=list(self.plan['sources'])
-        if self.snapshot and self.snapshot['files'].get('check-plan.json'):sources+=self.snapshot['files']['check-plan.json']['sources']
-        source=next((s for s in sources if s['id']==row.get('source_id')),{});source=dict(source,**row)
-        labels={s['project_id']:s['biological_unit_id'] for s in sources}
-        n=source.get('biological_unit_id') or labels.get(source.get('project_id'),source.get('project_id','—'))
-        return [n,source.get('scene_id',ui('Не готова GT')),NAMES.get(source.get('target'),'—')]
+        source=dict(self._source_lookup.get(row.get('source_id'),{}),**row)
+        n=source.get('biological_unit_id') or source.get('project_id','—')
+        return [n,source.get('scene_id') or ui('Не готова GT'),NAMES.get(source.get('target'),'—')]
+
+    def result_cells(self,row,kind):
+        status=label(row.get('state'))
+        if row.get('reason'):status=status+' · '+reason(row['reason'])
+        variant=row.get('variant') or '—'
+        if variant.startswith('MODEL:'):variant=variant[:18]
+        if not row.get('unit_file'):
+            return self.missing_source(row)+([variant,'—','—',status] if kind!='APPLICATION' else [status,'—'])
+        values=[row.get('biological_unit_id',row.get('project_id','—')),row['scene_id'],NAMES.get(row['target'],row['target'])]
+        from .learning_results import metric_value
+        if kind=='APPLICATION':return values+[status,row.get('object_count_core')]
+        metrics=row['metrics']
+        if kind=='CHECK':
+            status=ui('Готов') if row['state']=='COMPLETE' else ui('Маски готовы · метрика не определена')
+        else:status=row.get('method',status)
+        return values+[variant,metric_value(metrics,'AP50'),metric_value(metrics,'AP75'),status]
 
     def selection_info(self,*_):
+        if not hasattr(self,'result_pagers'):return
         buttons=(self.mask_button,self.check3d_button,self.project_mask_button)
-        rows=(getattr(self,'check_rows',[]),getattr(self,'check3d_rows',[]),getattr(self,'application_rows',[]))
-        for table,button,available in zip(self.result_tables,buttons,rows):
-            index=table.currentRow();ready=0<=index<len(available) and bool(available[index].get('unit_file'))
-            button.setEnabled(ready)
-        tab=self.tabs.currentIndex();self.selection_detail.setVisible(tab<3)
-        if tab>=3:return
+        for pager,button in zip(self.result_pagers,buttons):
+            row=pager.record();button.setEnabled(bool(row and row.get('unit_file')))
+        tab=self.tabs.currentIndex();self.selection_detail.setVisible(0<=tab<3)
+        if not 0<=tab<3:return
         table=self.result_tables[tab];index=table.currentRow()
         if index<0:self.selection_detail.setText(ui('Выберите строку: здесь появятся полные сведения и причина ожидания.'));return
-        values=[table.horizontalHeaderItem(i).text()+': '+table.item(index,i).text() for i in range(table.columnCount()) if table.item(index,i) and table.item(index,i).text()!='—']
-        self.selection_detail.setText(join_text(' · ', (values))+(ui(' · Маска для этой строки пока недоступна.') if not buttons[tab].isEnabled() else ''))
+        from .qt_text import source_text
+        values=[source_text(table.horizontalHeaderItem(i))+': '+source_text(table.item(index,i)) for i in range(table.columnCount()) if table.item(index,i) and table.item(index,i).text()!='—']
+        self.selection_detail.setText(join_text(' · ',values)+(ui(' · Маска для этой строки пока недоступна.') if not buttons[tab].isEnabled() else ''))
 
     def coverage_text(self):
         result=[]
@@ -508,15 +538,16 @@ class RunDialog(QDialog):
         if self.close_pending or self.metadata_task or self.task:return
         stamps={'CHECK_HEAD.json':self._check_stamp,'CHECK3D_HEAD.json':self._check3d_stamp,
             'APPLICATION_HEAD.json':self._application_stamp,'report.html':self._report_stamp}
+        generation=self._action_generation
         task=Task(lambda:self.metadata_client.request(self.root,run_stamps=stamps),self);self.metadata_task=task
         def accepted(value):
-            if self.close_pending:return
+            if self.close_pending or generation!=self._action_generation:return
             self.snapshot=value;self.plan=value['plan']
             if not self.runtime_python.text():self.runtime_python.setText(value['python'])
             self.runtime_widget.setVisible(self.plan['model_engine']=='FULL_CPSAM')
             self.display_metadata(value)
         def failed(error):
-            if self.close_pending:return
+            if self.close_pending or generation!=self._action_generation:return
             self.status.setText(ui('Не удалось обновить состояние: ')+diagnostic(error))
             for control in (self.pause,self.resume,self.cancel,self.apply_button,self.new_button,self.check_scope_button):control.setEnabled(False)
         def finished():
@@ -531,18 +562,18 @@ class RunDialog(QDialog):
             state=saved('status.json');active=data['active']
             if not active and state['state'] in ('RUNNING','PREPARING','WAIT_RECEIVE','PENDING') and has('active-operation.json'):
                 state=dict(state,state='INTERRUPTED',reason=ui('Сервис завершился. Продолжение использует последнюю подтверждённую точку и прежние задания.'))
-            status=STATES.get(state['state'],state['state'])
-            description=('2D · XY' if self.plan['route']=='XY' else ui('3D · ортогональные сечения'))+' · '+(ui('100 эпох') if self.plan['mode']=='FIXED_100' else ui('адаптивное обучение'))+' · '+(ui('SYN · аналитическая проверка, без Cellpose') if self.plan['model_engine']=='ANALYTICAL' else ui('полный Cellpose · ')+(ui('реальные данные') if self.plan['data_environment']=='REAL' else 'SYN'))
-            self.status.setText(status+' · '+description+'\n'+str(state.get('reason') or state.get('error') or ''))
+            status=label(state['state'])
+            description=('2D · XY' if self.plan['route']=='XY' else ui('3D · ортогональные сечения'))+' · '+label(self.plan['mode'])+' · '+(ui('SYN · аналитическая проверка, без Cellpose') if self.plan['model_engine']=='ANALYTICAL' else ui('полный Cellpose · ')+(ui('реальные данные') if self.plan['data_environment']=='REAL' else 'SYN'))
+            self.status.setText(status+' · '+description+'\n'+reason(state.get('reason') or state.get('error')))
             self.progress_table.setRowCount(len(self.plan['targets']));total_done=0;total_updates=0
             collection=saved('model-collection.json') if has('model-collection.json') else {}
             for i,t in enumerate(self.plan['targets']):
                 v=data['progress'][t];done=data['received'][t]
-                stage=v.get('stage',ui('Ожидается'));values=[NAMES[t],STAGES.get(stage,stage),f"{v['epoch']:.2f}" if v.get('epoch') is not None else '—',str(v.get('update',v.get('completed','—')))+' / '+str(v.get('total','—')),ui('Получена') if done else ui('Ожидается')]
+                stage=v.get('stage',ui('Ожидается'));values=[NAMES[t],STAGES.get(stage,label(stage)) if isinstance(stage,str) and stage not in ('Ожидается',) else stage,f"{v['epoch']:.2f}" if v.get('epoch') is not None else '—',str(v.get('update',v.get('completed','—')))+' / '+str(v.get('total','—')),ui('Получена') if done else ui('Ожидается')]
                 if done:
                     card=data['cards'][t];values[2]=str(card['epochs'])
                 if not done and (stage=='NO_INNER_GAIN' or collection.get('outcomes',{}).get(t)=='NO_INNER_GAIN'):values[-1]=ui('Нет прироста по TRAIN · модель не создана')
-                if not done and t in collection.get('failures',{}):values[1]=ui('Ошибка обучения');values[-1]=collection['failures'][t]['message']
+                if not done and t in collection.get('failures',{}):values[1]=ui('Ошибка обучения');values[-1]=reason(collection['failures'][t]['message'])
                 if (stage=='CHECK' or state.get('phase')=='CHECK') and hasattr(self,'check_rows'):
                     selection=saved('check-plan.json');count=sum(r['target']==t for r in self.check_rows);expected=sum(r['target']==t for r in self.coverage_values.get('CHECK',{}).get('roster',[])) if selection['schema'].endswith('/2') else 3*sum(s['target']==t for s in selection['sources'])
                     values[3]=str(count)+' / '+str(expected)
@@ -554,8 +585,8 @@ class RunDialog(QDialog):
             received=sum(data['received'].values());self.receive.setRange(0,len(self.plan['targets']));self.receive.setValue(received);self.receive.setFormat(str(received)+' / '+str(len(self.plan['targets']))+ui(' моделей'))
             if has('remote-receive.json'):
                 rx=saved('remote-receive.json');self.receive.setFormat(rx.get('text',self.receive.format()))
-            self.pause.setEnabled(state['state'] in ('RUNNING','PENDING','WAIT_RECEIVE'))
-            self.cancel.setEnabled(state['state'] not in ('COMPLETE','CANCELLED'))
+            self.pause.setEnabled(has('origin.json') and state['state'] in ('RUNNING','PENDING','WAIT_RECEIVE'))
+            self.cancel.setEnabled(has('origin.json') and state['state'] not in ('COMPLETE','CANCELLED'))
             self.resume.setEnabled(has('origin.json') and not active and state['state'] in ('PAUSED','PAUSED_LIMIT','PAUSED_DISK','WAIT_RESOURCE','WAIT_CONNECTION','FAILED','PARTIAL','INTERRUPTED'))
             self.resume.setText(ui('Продолжить этот запуск · ещё ')+str(self.extra.value())+ui(' ч') if state['state']=='PAUSED_LIMIT' else ui('Продолжить этот запуск'))
             registered=has('registered-models.json') and bool(saved('registered-models.json'))
@@ -563,7 +594,7 @@ class RunDialog(QDialog):
             self.check_scope_button.setEnabled(has('model-collection.json') and state['state']!='CANCELLED' and not active and not self.task and registered and has('origin.json'))
             self.report_button.setEnabled(has('report.html'));self.export_button.setEnabled(has('report.json') and not self.task)
             self.evaluation_button.setEnabled(bool(not active and not self.task and registered and has('origin.json') and self.plan['schema'].endswith('/2'))
-                                              or (self.root/'EVALUATION_HEAD.json').is_file())
+                                              or has('EVALUATION_HEAD.json'))
             self.apply_button.setEnabled(not active and not self.task and all(data['received'].values()) and has('origin.json'))
             managed='operation_context' in self.plan
             self.backup_button.setEnabled(not managed and not active and not self.task and has('origin.json'))
@@ -571,75 +602,69 @@ class RunDialog(QDialog):
             self.receive_pause.setEnabled(active and has('remote-launch.json'))
             paused=has('receiving-intent.json') and saved('receiving-intent.json')['intent']=='PAUSE'
             self.receive_pause.setText(ui('Продолжить получение') if paused else ui('Пауза получения'))
-            groups={}
-            for s in self.plan['sources']:groups.setdefault(s['biological_unit_id'],set()).add(s['scene_id'])
-            text=ui('<h3>TRAIN текущего запуска</h3>')+join_text('', ('<p>'+html.escape(n)+': '+html.escape(join_text(', ', (sorted(ids))))+'</p>' for n,ids in sorted(groups.items())))
-            text+=ui('<h3>Исходные веса</h3>')
-            for t,choices in self.plan['initializations'].items():
-                for item in choices:text+='<p>'+html.escape(NAMES[t])+': '+html.escape(item['model_id'] or 'BASE')+ui(' · история ')+html.escape(join_text(', ', (item['ancestry']['biological_units'])) or ui('нет проектов эксперимента'))+'</p>'
-            self.history.setHtml(text+ui('<p>CHECK не используется для подбора. Равный вклад n относится к текущему запуску.</p>'))
-            stamp=data['stamps']['CHECK_HEAD.json']
-            if stamp!=self._check_stamp:
-                check=data['results'].get('CHECK',{});self.check_rows=sorted(check.get('rows',[]),key=lambda r:(r['biological_unit_id'],r['scene_id'],TARGETS.index(r['target']),({'BASE':0,'PARENT':1,'CHILD':2}.get(r['variant'],3),r['variant'])))
-                self.coverage_values['CHECK']=check
-                self.check_table.setRowCount(len(self.check_rows)+len(check.get('missing',[])))
-                for i,row in enumerate(self.check_rows):
-                    values=[row['biological_unit_id'],row['scene_id'],NAMES[row['target']],row['variant'] if not row['variant'].startswith('MODEL:') else row['variant'][:18],row['metrics']['AP50'],row['metrics']['AP75'],ui('Готов') if row['state']=='COMPLETE' else ui('Маски готовы · метрика не определена')]
-                    for j,x in enumerate(values):self.check_table.setItem(i,j,QTableWidgetItem('—' if x is None else str(x)))
-                for i,row in enumerate(check.get('missing',[]),len(self.check_rows)):
-                    status=STATES.get(row['state'],row['state'])+(' · '+reason_text(row['reason']) if row.get('reason') else '')
-                    for j,x in enumerate(self.missing_source(row)+[row.get('variant','—'),'—','—',status]):
-                        item=QTableWidgetItem(text_value(x));item.setToolTip(text_value(x));self.check_table.setItem(i,j,item)
-                self._check_stamp=stamp
-            for name,table,attr,stamp_attr in [('CHECK3D_HEAD.json',self.check3d_table,'check3d_rows','_check3d_stamp'),('APPLICATION_HEAD.json',self.application_table,'application_rows','_application_stamp')]:
-                stamp=data['stamps'][name]
+            source_pin=(data['plan_sha256'],data.get('check_plan_stamp'))
+            if source_pin!=getattr(self,'_source_pin',None):
+                self._source_lookup={s['id']:s for s in self.plan['sources']}
+                self._source_lookup.update({s['id']:s for s in saved('check-plan.json').get('sources',[])})
+                self._source_pin=source_pin
+            if self._history_pin!=data['plan_sha256']:
+                groups={}
+                for source in self.plan['sources']:groups.setdefault(source['biological_unit_id'],set()).add(source['scene_id'])
+                from .ui_text import escape_text
+                text=ui('<h3>TRAIN текущего запуска</h3>')+join_text('', ('<p>'+html.escape(n)+': '+html.escape(', '.join(sorted(ids)))+'</p>' for n,ids in sorted(groups.items())))
+                text+=ui('<h3>Исходные веса</h3>')
+                for t,choices in self.plan['initializations'].items():
+                    for item in choices:
+                        text+='<p>'+escape_text(NAMES[t])+': '+html.escape(item['model_id'] or 'BASE')+ui(' · история ')+escape_text(', '.join(item['ancestry']['biological_units']) or ui('нет проектов эксперимента'))+'</p>'
+                self.history.setHtml(text+ui('<p>CHECK не используется для подбора. Равный вклад n относится к текущему запуску.</p>'))
+                self._history_pin=data['plan_sha256']
+            for head,key,pager,attr,stamp_attr in (
+                ('CHECK_HEAD.json','CHECK',self.check_pager,'check_rows','_check_stamp'),
+                ('CHECK3D_HEAD.json','CHECK 3D',self.check3d_pager,'check3d_rows','_check3d_stamp'),
+                ('APPLICATION_HEAD.json','APPLICATION',self.application_pager,'application_rows','_application_stamp')):
+                stamp=data['stamps'][head]
                 if stamp==getattr(self,stamp_attr):continue
-                result=data['results'].get('CHECK 3D' if name.startswith('CHECK3D') else 'APPLICATION',{})
-                self.coverage_values['CHECK 3D' if name.startswith('CHECK3D') else 'Проект']=result
-                rows=sorted(result.get('rows',[]),key=lambda r:(r.get('biological_unit_id',r['project_id']),r['scene_id'],TARGETS.index(r['target']),({'BASE':0,'PARENT':1,'CHILD':2}.get(r.get('variant','CHILD'),3),r.get('variant','CHILD'))))
-                setattr(self,attr,rows);missing=result.get('missing',[]);table.setRowCount(len(rows)+len(missing))
-                for i,row in enumerate(rows):
-                    values=[row.get('biological_unit_id',row['project_id']),row['scene_id'],NAMES[row['target']]]
-                    from .learning_results import metric_value
-                    values+=([row['variant'],metric_value(row['metrics'],'AP50'),metric_value(row['metrics'],'AP75'),row['method']] if name.startswith('CHECK3D') else [STATES.get(row['state'],row['state'])+(' · '+reason_text(row['reason']) if row.get('reason') else ''),row.get('object_count_core')])
-                    for j,x in enumerate(values):
-                        item=QTableWidgetItem('—' if x is None else str(x));item.setToolTip(item.text());table.setItem(i,j,item)
-                for i,row in enumerate(missing,len(rows)):
-                    status=STATES.get(row['state'],row['state'])+(' · '+reason_text(row['reason']) if row.get('reason') else '')
-                    values=self.missing_source(row)+([row.get('variant','—'),'—','—',status] if name.startswith('CHECK3D') else [status,'—'])
-                    for j,x in enumerate(values):
-                        item=QTableWidgetItem(text_value(x));item.setToolTip(text_value(x));table.setItem(i,j,item)
+                result=data['results'].get(key,{})
+                rows=result.get('rows',[])
+                # Sorting is performed by the disposable metadata reader.
+                # Legacy test snapshots can still arrive without this projection.
+                if not result.get('ui_sorted'):
+                    rows=sorted(rows,key=lambda r:(r.get('biological_unit_id',r.get('project_id','')),r['scene_id'],TARGETS.index(r['target']),({'BASE':0,'PARENT':1,'CHILD':2}.get(r.get('variant','CHILD'),3),r.get('variant','CHILD'))))
+                setattr(self,attr,rows)
+                self.coverage_values['Проект' if key=='APPLICATION' else key]=result
+                pager.set([*rows,*result.get('missing',[])])
                 setattr(self,stamp_attr,stamp)
             # Saved final-model events have no update denominator. During CHECK
             # or project processing use their own committed unit counts instead.
             phase=state.get('phase')
             if phase=='APPLY' and has('application-plan.json'):
                 application=saved('application-plan.json');denominator=len(application['roster'])
-                completed=sum(r.get('state')=='COMPLETE' for r in getattr(self,'application_rows',[]));label=ui('Сцены')
+                completed=sum(r.get('state')=='COMPLETE' for r in getattr(self,'application_rows',[]));caption=ui('Сцены')
                 for i,t in enumerate(self.plan['targets']):
                     expected=sum(r['target']==t for r in application['roster']);count=sum(r.get('state')=='COMPLETE' and r['target']==t for r in getattr(self,'application_rows',[]))
                     self.progress_table.setItem(i,1,QTableWidgetItem(STAGES['APPLICATION']));self.progress_table.setItem(i,3,QTableWidgetItem(text_value(count)+' / '+str(expected)))
                 progress=saved('application-progress.json')
-                if progress.get('stage')=='CHECK_3D' and not completed:completed=progress.get('completed',0);denominator=progress.get('total',0);label='CHECK · 3D'
-            elif self.coverage_values.get('CHECK 3D'):
-                value=self.coverage_values['CHECK 3D'];completed=value['completed_rows'];denominator=value['expected_rows'] or value.get('known_expected_rows',0);label='CHECK · 3D'
+                if progress.get('stage')=='CHECK_3D' and not completed:completed=progress.get('completed',0);denominator=progress.get('total',0);caption='CHECK · 3D'
+            elif phase!='TRAIN' and self.coverage_values.get('CHECK 3D'):
+                value=self.coverage_values['CHECK 3D'];completed=value['completed_rows'];denominator=value['expected_rows'] or value.get('known_expected_rows',0);caption='CHECK · 3D'
                 for i,t in enumerate(self.plan['targets']):
                     expected=sum(r['target']==t for r in value['roster']) if 'roster' in value else 3*sum(r['target']==t for r in saved('check-plan.json')['sources']);count=sum(r['target']==t for r in value['rows'])
                     self.progress_table.setItem(i,1,QTableWidgetItem(STAGES['CHECK_3D']));self.progress_table.setItem(i,3,QTableWidgetItem(text_value(count)+' / '+str(expected)))
             elif (phase=='CHECK' or any(p.get('stage')=='CHECK' for p in data['progress'].values())) and has('check-plan.json'):
-                check=self.coverage_values.get('CHECK',{});denominator=check.get('expected_rows') or check.get('known_expected_rows') or 3*len(saved('check-plan.json')['sources']);completed=len(getattr(self,'check_rows',[]));label='CHECK'
+                check=self.coverage_values.get('CHECK',{});denominator=check.get('expected_rows') or check.get('known_expected_rows') or 3*len(saved('check-plan.json')['sources']);completed=len(getattr(self,'check_rows',[]));caption='CHECK'
                 for i,t in enumerate(self.plan['targets']):
                     expected=sum(r['target']==t for r in check.get('roster',[])) if check.get('roster') else 3*sum(s['target']==t for s in saved('check-plan.json')['sources']);count=sum(r['target']==t for r in check.get('rows',[]))
                     self.progress_table.setItem(i,1,QTableWidgetItem(STAGES['CHECK']));self.progress_table.setItem(i,3,QTableWidgetItem(text_value(count)+' / '+str(expected)))
             elif total_updates:
-                completed=total_done;denominator=total_updates;label=ui('Обновления')
+                completed=total_done;denominator=total_updates;caption=ui('Обновления')
             else:
-                completed=received+sum(v=='NO_INNER_GAIN' for v in collection.get('outcomes',{}).values());denominator=len(self.plan['targets']);label=ui('Каналы')
+                completed=received+sum(v=='NO_INNER_GAIN' for v in collection.get('outcomes',{}).values());denominator=len(self.plan['targets']);caption=ui('Каналы')
             self.compute.setRange(0,max(1,denominator));self.compute.setValue(min(completed,max(1,denominator)))
-            self.compute.setFormat(label+' · '+str(completed)+' / '+str(denominator)+' · %p%')
+            self.compute.setFormat(caption+' · '+str(completed)+' / '+str(denominator)+' · %p%')
             stamp=data['stamps']['report.html']
             if stamp!=self._report_stamp:
-                self.report_view.setHtml(data['report_html'] if data['report_html'] is not None else ui('Отчёт появится после сохранения первого результата.'));self._report_stamp=stamp
+                self.report_view.setHtml(data['report_html'] if data['report_html'] is not None else ui('Полный сохранённый отчёт доступен по кнопке ниже.') if has('report.html') else ui('Отчёт появится после сохранения первого результата.'))
+                self.full_report_button.setEnabled(has('report.html'));self._report_stamp=stamp
             macro_stamp=(self._check_stamp,self._check3d_stamp)
             if macro_stamp!=getattr(self,'_macro_stamp',None):
                 position=self.macro_view.verticalScrollBar().value();self.macro_view.setHtml(self.summary_html());self.macro_view.verticalScrollBar().setValue(position);self._macro_stamp=macro_stamp
@@ -648,17 +673,23 @@ class RunDialog(QDialog):
 
     def summary_html(self):
         from .learning_report_views import check_html
-        return join_text('', ('<h2>'+title+'</h2>'+check_html(value) for title,value in [(ui('XY / ортогональная'),self.coverage_values.get('CHECK')),(ui('Сборка 3D'),self.coverage_values.get('CHECK 3D'))]))
+        return join_text('', ('<h2>'+title+'</h2>'+check_html(value,include_rows=False) for title,value in [(ui('XY / ортогональная'),self.coverage_values.get('CHECK')),(ui('Сборка 3D'),self.coverage_values.get('CHECK 3D'))]))
 
     def new_from_weights(self):
-        origin=read_json(self.root/'origin.json')['experiment']
-        def load():return E.read(origin)
-        def show(value):
-            preferred={t:mid for t,mid in (read_json(self.root/'registered-models.json') if (self.root/'registered-models.json').exists() else {}).items() if mid in value['models']}
+        def load():
+            origin=read_json(self.root/'origin.json')['experiment']
+            value=E.read(origin)
+            preferred={t:mid for t,mid in read_json(self.root/'registered-models.json').items() if mid in value['models']}
             require(preferred,'LEARNING_PARENT_MISSING',ui('Веса ещё не зарегистрированы. Дождитесь приёма модели.'))
-            ids=[s['id'] for s in E.latest_sources(value) if s['role']=='TRAIN' and s['target'] in preferred and s['environment']==self.plan['data_environment'] and not value['projects'][s['project_id']]['archived']]
-            dialog=keep_dialog(self.views,Wizard(origin,ids,self,preferred=preferred,python=self.python,base=str(self.root/'pool'/self.plan['base_weights']['file']),snapshot=value))
-            dialog.created.connect(lambda root:self.open_new_monitor(root));dialog.show()
+            return origin,value,preferred
+        def show(result):
+            origin,value,preferred=result
+            from .learning_route_ui import TrainingRouteWizard
+            dialog=keep_dialog(self.views,TrainingRouteWizard(origin,self,preset='CUMULATIVE',prefill=dict(parents=preferred,targets=list(preferred),route=self.plan['route'],environment=self.plan['data_environment'])))
+            owner=self.parentWidget()
+            while owner is not None and not hasattr(owner,'open_roster_task'):owner=owner.parentWidget()
+            if owner is not None:dialog.annotationRequested.connect(owner.open_roster_task)
+            dialog.show()
         self.work(load,show)
 
     def open_new_monitor(self,root):
@@ -666,11 +697,16 @@ class RunDialog(QDialog):
 
     def open_evaluation(self):
         from .learning_evaluation_ui import Dialog
-        origin=read_json(self.root/'origin.json')['experiment'] if (self.root/'origin.json').is_file() else None
-        def show(value):
-            dialog=keep_dialog(self.views,Dialog(self.root,origin,self,snapshot=value))
+        def load():
+            from .learning_workflow import read_check
+            origin=read_json(self.root/'origin.json')['experiment'] if (self.root/'origin.json').is_file() else None
+            value=E.read(origin) if origin and Path(origin).is_dir() else None
+            return origin,value,R.plan(self.root),read_check(self.root)
+        def show(out):
+            origin,value,plan,selection=out
+            dialog=keep_dialog(self.views,Dialog(self.root,origin,self,snapshot=value,prepared=(plan,selection)))
             dialog.started.connect(lambda:self.refresh());dialog.show()
-        self.work(lambda:E.read(origin) if origin and Path(origin).is_dir() else None,show)
+        self.work(load,show)
 
     def choose_check_scope(self):
         from .learning_workflow import read_check
@@ -680,12 +716,22 @@ class RunDialog(QDialog):
             dialog=keep_dialog(self.views,CheckScopeDialog(self.root,origin,value,self));dialog.started.connect(lambda:self.refresh());dialog.show()
         self.work(lambda:E.read(origin),show)
 
-    def open_report(self):self.tabs.setCurrentWidget(self.report_view);self.refresh()
+    def open_report(self):self.tabs.setCurrentWidget(self.report_view.parentWidget());self.refresh()
+
+    def open_full_report(self):
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        path=self.root/'report.html'
+        if self.snapshot and self.snapshot['flags'].get('report.html'):
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
     def toggle_receiving(self):
         from .core import atomic_json
-        path=self.root/'receiving-intent.json';old=read_json(path) if path.exists() else dict(intent='RUN')
-        atomic_json(path,dict(intent='RUN' if old['intent']=='PAUSE' else 'PAUSE'));self.refresh()
+        path=self.root/'receiving-intent.json'
+        def run():
+            old=read_json(path) if path.exists() else dict(intent='RUN')
+            atomic_json(path,dict(intent='RUN' if old['intent']=='PAUSE' else 'PAUSE'))
+        self.work(run)
 
     def apply_projects(self):
         try:
@@ -706,9 +752,10 @@ class RunDialog(QDialog):
         self.open_saved_mask(self.check_table,getattr(self,'check_rows',[]))
 
     def open_saved_mask(self,table,available):
-        index=table.currentRow()
-        if not 0<=index<len(available) or not available[index].get('unit_file'):return
-        selected=available[index];rows=[r for r in available if r['source_id']==selected['source_id'] and r.get('unit_file')]
+        pager=self.result_pagers[self.result_tables.index(table)]
+        selected=pager.record()
+        if not selected or not selected.get('unit_file'):return
+        rows=[r for r in available if r['source_id']==selected['source_id'] and r.get('unit_file')]
         if len(rows)>3:rows=[selected]+[r for r in rows if r!=selected][:2]
         def load():
             from .learning_viewer import load_rows
@@ -749,7 +796,7 @@ class CheckScopeDialog(QDialog):
     started=Signal()
     def __init__(self,root,experiment,value,parent=None):
         super().__init__(parent);self.root=Path(root);self.experiment=experiment;self.value=value;self.plan=R.plan(root);self.task=None
-        self.setWindowTitle(ui('CHECK · независимый состав проектов'));self.resize(780,650);layout=QVBoxLayout(self)
+        self.setWindowTitle(ui('CHECK · независимый состав проектов'));self.resize(780,650);layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout)
         note=QLabel(ui('Новая редакция CHECK не меняет TRAIN, политику или веса. Недостающая GT остаётся в составе как ожидание. Повторно просмотренные CHECK не считаются впервые слепой оценкой.'));note.setWordWrap(True);layout.addWidget(note)
         self.projects=QListWidget();layout.addWidget(self.projects)
         chosen=read_json(self.root/'check-plan.json')['expected_projects']

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Callable
+from html import escape
 
 
 Translate = Callable[[str], str]
@@ -55,6 +56,8 @@ class UiText(str):
             values = ({k: render(v, translate) for k, v in args.items()}
                       if isinstance(args, dict) else render(args, translate))
             return render(template, translate) % values
+        if self.operation == "escape":
+            return escape(render(self.parts[0], translate))
         separator, values = self.parts
         return render(separator, translate).join(render(values, translate))
 
@@ -102,3 +105,9 @@ def diagnostic(value):
         source = value.args[0] if len(value.args) == 1 and isinstance(value.args[0], str) else str(value)
         return source if isinstance(source, UiText) else ui(source)
     return value if isinstance(value, UiText) else ui(str(value))
+
+
+def escape_text(value):
+    """Escape both the source and its translation at an HTML boundary."""
+    text = escape(str(value))
+    return UiText(text, "escape", (value,)) if isinstance(value, UiText) else text

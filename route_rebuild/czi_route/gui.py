@@ -113,8 +113,31 @@ def table(headers):
 
 
 class RouteWindow(QMainWindow):
-    def __init__(self, initial_project: Path | None = None, remote_profile=None, *, workspace_router=None):
+    def __init__(self, initial_project: Path | None = None, remote_profile=None, *, workspace_router=None, staged=False):
         super().__init__()
+        self._setup=self._construct(initial_project,remote_profile,workspace_router)
+        if not staged:
+            for _ in self._setup:pass
+            self._setup=None
+
+    def advance_setup(self):
+        """Construct a hidden destination in bounded GUI-thread chunks.
+
+        The destination is not registered, opened as writer or interactive
+        until the final handoff. Existing synchronous startup is preserved.
+        """
+        if self._setup is None:return 'READY'
+        try:return next(self._setup)
+        except StopIteration:
+            self._setup=None;return 'READY'
+
+    def abandon_setup(self):
+        if self._setup is not None:self._setup.close();self._setup=None
+        if getattr(self,'project',None) is not None:
+            self.project.close();self.project=None
+        self.deleteLater()
+
+    def _construct(self,initial_project,remote_profile,workspace_router):
         # Use the native style and palette. A window-wide stylesheet repolishes
         # every hidden workflow page when the central tree is attached (>170ms
         # on Ubuntu), in addition to constructing that tree.
@@ -188,12 +211,15 @@ class RouteWindow(QMainWindow):
         self.project_selector.currentIndexChanged.connect(self.select_project_context)
         self.tabs = RouteTabs()
         outer.addWidget(self.tabs, 1)
+        yield 'CONTINUE'
         self._sources_page()
         self._rating_page()
         self._window_page()
         self._preparation_page()
         self._sampling_page()
+        yield 'CONTINUE'
         self._annotation_page()
+        yield 'CONTINUE'
         self.training_page = TrainingPage(TARGET_NAMES)
         self.training_page.failed.connect(self.show_error)
         self.training_page.message.connect(lambda text: self.status.setText(text))
@@ -201,6 +227,7 @@ class RouteWindow(QMainWindow):
         self.training_page.flowRequested.connect(lambda selection: self.guard(lambda: self.export_training_flows(selection)))
         self._ui_tab(self.tabs, self.training_page, lambda: self.tr("7 · Сечения для обучения"))
         self.tabs.currentChanged.connect(lambda index: self.training_page.set_project(self.project) if index == 6 else None)
+        yield 'CONTINUE'
         self.finetune_page = FinetunePage(TARGET_NAMES)
         self.finetune_page.content.currentChanged.connect(lambda i:self.navigation.set('training_tab',i) if self.navigation and self.project else None)
         self.finetune_page.experimentRequested.connect(self.open_experiment_manager)
@@ -230,6 +257,7 @@ class RouteWindow(QMainWindow):
         self.finetune_page.synthetic.controlRequested.connect(lambda value:self.guard(lambda:self.training_control(value)))
         self._ui_tab(self.tabs, self.finetune_page, lambda: self.tr("8 · Дообучение"))
         self.tabs.currentChanged.connect(lambda index: self.finetune_page.set_project(self.project) if index == 7 else None)
+        yield 'CONTINUE'
         self.application_page = ApplicationPage(TARGET_NAMES)
         self.application_page.failed.connect(self.show_error)
         self.application_page.freezeRequested.connect(lambda value: self.guard(lambda: self.freeze_application(value)))
@@ -237,6 +265,7 @@ class RouteWindow(QMainWindow):
         self.application_page.controlRequested.connect(lambda value: self.guard(lambda: self.application_control(value)))
         self._ui_tab(self.tabs, self.application_page, lambda: self.tr('9 · Применение модели'))
         self.tabs.currentChanged.connect(lambda index: self.application_page.set_project(self.project) if index == 8 else None)
+        yield 'CONTINUE'
         self.measurement_page = MeasurementPage(TARGET_NAMES)
         self.measurement_page.freezeRequested.connect(lambda value: self.guard(lambda: self.freeze_measurements(value)))
         self.measurement_page.executeRequested.connect(lambda value: self.guard(lambda: self.launch_measurements(value)))
@@ -247,6 +276,7 @@ class RouteWindow(QMainWindow):
         self.analysis_page.statusChanged.connect(lambda text:self.stage_hint.setText(text) if self.tabs.currentIndex()==9 and hasattr(self,'stage_hint') else None)
         self._ui_tab(self.tabs, self.analysis_page, lambda: self.tr('10 · Анализ'))
         self.tabs.currentChanged.connect(lambda index: self.analysis_page.set_project(self.project) if index == 9 else None)
+        yield 'CONTINUE'
         self.report_page = ReportPage()
         from .analysis_report_ui import AnalysisReportPanel
         self.analysis_report_panel=AnalysisReportPanel(self.report_page)
@@ -259,6 +289,7 @@ class RouteWindow(QMainWindow):
         self.report_page.exportRequested.connect(lambda value:self.guard(lambda:self.export_project_report(value)))
         self._ui_tab(self.tabs, self.report_page, lambda: self.tr('11 · Отчёт проекта'))
         self.tabs.currentChanged.connect(lambda index:self.report_page.set_project(self.project) if index==10 else None)
+        yield 'CONTINUE'
         self.experiment_page = ExperimentPage(lambda: self.report_page.root)
         self.experiment_page.failed.connect(self.show_error)
         self._ui_tab(self.tabs, self.experiment_page, lambda: self.tr('12 · Эксперимент 2×4'))
@@ -268,6 +299,7 @@ class RouteWindow(QMainWindow):
         self.generalization_page.failed.connect(self.show_error)
         self.generalization_page.busyChanged.connect(self._research_busy_changed)
         self._ui_tab(self.tabs, self.generalization_page, lambda: self.tr('13 · Исследование переноса'))
+        yield 'CONTINUE'
         navigation = QHBoxLayout()
         self.previous_page = self._ui_button(lambda: self.tr("← Назад"), lambda: self.navigate_to_step(self.tabs.currentIndex()-1), navigation)
         self.step_selector = QComboBox()
@@ -300,6 +332,7 @@ class RouteWindow(QMainWindow):
         self.cancel_button = self._ui_button(lambda: self.tr("Остановить расчёт"), self.cancel_work, bottom)
         self.cancel_button.setEnabled(False)
         outer.addLayout(bottom)
+        yield 'CONTINUE'
         self.setCentralWidget(central)
         self.tabs.currentChanged.connect(self.page_changed)
         self.experiment_page.statusChanged.connect(lambda _: self.page_changed() if self.tabs.currentIndex() == 11 else None)
@@ -312,6 +345,7 @@ class RouteWindow(QMainWindow):
         self._texts.language.language_changing.connect(self.capture_locale_view)
         self._texts.refresh_started.connect(self.capture_locale_view)
         self._texts.refresh_finished.connect(lambda: self._locale_view_timer.start(0) if self._locale_view else None)
+        yield 'HANDOFF'
         if initial_project:
             if (Path(initial_project)/'.remote-authority.json').exists():
                 self.remote_archive_path=Path(initial_project)
@@ -2799,6 +2833,33 @@ class RouteWindow(QMainWindow):
             self.finetune_page.content.setCurrentWidget(self.finetune_page.owner_data)
             self.status.setText(ui('Подключены исправленные TRAIN/CHECK. 3D ID и фактический review сохранены; CHECK в обучение не включён.'))
         self._launch('OWNER_CORRECTED_DATA_IMPORT',{'bundle':path},lambda cancel,progress:stage(project,path,cancel,progress),install)
+
+    def open_training_roster_task(self,row):
+        """Navigate to the exact declared scene and channel; do not edit GT."""
+        project=self.require_project()
+        if self.navigation_busy():raise RouteError('JOB_ALREADY_RUNNING',ui('Дождитесь текущей операции.'))
+        tasks=[t for t in project.list('annotation_task') if not t.get('stale')
+               and t['scene_key']==row['scene_id'] and t['target']==row['target']
+               and t['role'].removeprefix('DEMO_').startswith(row['role'])]
+        self.tabs.setCurrentIndex(5)
+        if len(tasks)!=1:
+            self.status.setText(ui('Задание {0} / {1} / {2}: {3}. Подготовьте входы и откройте нужную аннотацию.',
+                row['label'],row['target'],row['role'],ui('не создано') if not tasks else ui('несколько редакций')))
+            return False
+        # Respect the existing annotation draft/suggestion guard in refresh_tasks.
+        for widget in (self.task_search,self.task_target,self.task_role,self.task_history):
+            widget.blockSignals(True)
+        try:
+            self.task_search.clear();self.task_target.setCurrentIndex(self.task_target.findData(row['target']))
+            self.task_role.setCurrentIndex(self.task_role.findData(row['role']));self.task_history.setChecked(False)
+        finally:
+            for widget in (self.task_search,self.task_target,self.task_role,self.task_history):widget.blockSignals(False)
+        self.refresh_tasks()
+        index=self.task_combo.findData(tasks[0]['id'])
+        if index<0:
+            self.status.setText(ui('Задание не переключено · сохранена текущая разметка.'));return False
+        self.task_combo.setCurrentIndex(index)
+        return bool(self.task and self.task['id']==tasks[0]['id'])
 
     def open_owner_task(self,task_id):
         self.refresh()

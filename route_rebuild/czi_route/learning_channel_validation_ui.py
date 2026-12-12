@@ -1,5 +1,6 @@
 """Experiment → common operators → P10 / CHECK."""
 
+from .learning_gui_support import language_bar,bounded_header,label as route_label,reason
 from .ui_text import ui, join_text, diagnostic
 from pathlib import Path
 from threading import Event
@@ -43,7 +44,7 @@ STATES={
 
 
 def human(key):
-    return STATES.get(key,key or '—')
+    return STATES.get(key,route_label(key))
 
 
 def number(value):
@@ -520,7 +521,7 @@ class CheckDialog(QDialog):
         self.views=[]
         self.setWindowTitle(ui('Общие операторы · Проверка'))
         self.resize(1280,790)
-        layout=QVBoxLayout(self)
+        layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout)
         self.tabs=QTabWidget()
         self.tabs.setObjectName('densityTabs')
         layout.addWidget(self.tabs,1)

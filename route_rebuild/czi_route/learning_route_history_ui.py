@@ -4,6 +4,8 @@ from pathlib import Path
 from PySide6.QtCore import Qt, Signal, QSignalBlocker
 from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QHeaderView
 from .qt_text import QDialog, QWidget, QComboBox, QLabel, QLineEdit, QPlainTextEdit, QFileDialog, QTableWidget, QTableWidgetItem, QTreeWidget, QTreeWidgetItem
+from .learning_gui_support import language_bar,bounded_header,PageRows,label as route_label,reason
+from .learning_training_plot import DosePlot
 from .ui_text import ui, join_text, diagnostic
 from .adaptive_ui import Task
 from .learning_ui import NAMES, button, readonly_table, keep_dialog
@@ -17,6 +19,7 @@ STATES={
     'VERIFIED_REGISTERED_MODEL':ui('Проверенные веса'),
     'VERIFIED_NO_INNER_GAIN':ui('Поиск завершён · нет прироста'),
     'WEIGHTS_MISSING':ui('Веса недоступны'),
+    'ARCHIVE_RESULT_NOT_REGISTERED':ui('Сохранённый результат · без модели в каталоге'),
     'EVIDENCE_UNAVAILABLE':ui('Основания недоступны'),
     'RESEARCH_HISTORY':ui('Исследовательская история'),
     'RESEARCH_ARCHIVE_READBACK':ui('Архив исследовательской истории'),
@@ -76,7 +79,7 @@ class ArchiveDialog(QDialog):
         self.pick_buttons=[]
         self.setWindowTitle(ui('COMPASS · проверка архива обучения'))
         self.resize(970, 680)
-        layout = QVBoxLayout(self)
+        layout = QVBoxLayout(self);self.language_selector=language_bar(self,layout)
         label = QLabel(ui('Выберите терминальный отчёт и исходный план. Для F07 доступны cursor.json + job.json либо архив inputs.json. Проект и обучение не изменяются.'))
         label.setWordWrap(True)
         layout.addWidget(label)
@@ -245,12 +248,15 @@ class HistoryPanel(QWidget):
         self.channel.addItem(ui('Все каналы'), None)
         for t in TARGETS:self.channel.addItem(NAMES[t], t)
         line.addWidget(self.channel)
+        self.mode=QComboBox();self.mode.addItem(ui('Все режимы'),None);line.addWidget(self.mode)
         self.archive = button(ui('Проверить архив обучения…'), self.import_archive, line)
         self.archive.setObjectName('learningHistoryArchive')
         self.verify_button = button(ui('Проверить веса и происхождение'), self.verify, line)
         self.verify_button.setObjectName('learningHistoryVerify')
         self.choose_button = button(ui('Выбрать исходные веса'), self.use, line)
         self.choose_button.setObjectName('learningHistoryChoose')
+        self.export_button=button(ui('Экспорт проверочного манифеста…'),self.export,line)
+        self.export_button.setObjectName('learningHistoryManifest')
         line.addStretch(1)
         self.caption = QLabel()
         self.caption.setWordWrap(True)
@@ -260,9 +266,12 @@ class HistoryPanel(QWidget):
         self.table.setHorizontalHeaderLabels([ui('Канал / маршрут'), ui('Режим'), ui('Текущие n'),
             ui('История n'), ui('Эпохи / обновления'), ui('Результат'), 'SHA256'])
         readonly_table(self.table);self.table.setSelectionBehavior(QTableWidget.SelectRows)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(5, QHeaderView.Stretch)
         layout.addWidget(self.table, 3)
+        self.pager=PageRows(self.table,layout,key=self.row_identity,cells=self.cells)
+        self.plot=DosePlot(self)
+        layout.addWidget(self.plot)
+        legend=QLabel(ui('Синий — от BASE; бирюзовый — от предшественника; оранжевый — 3D; фиолетовый — F07.'))
+        legend.setWordWrap(True);layout.addWidget(legend)
         bottom = QHBoxLayout();layout.addLayout(bottom, 2)
         self.tree = QTreeWidget();self.tree.setHeaderLabels([ui('Граф происхождения')])
         bottom.addWidget(self.tree, 2)
@@ -270,40 +279,48 @@ class HistoryPanel(QWidget):
         self.detail.setReadOnly(True)
         bottom.addWidget(self.detail, 3)
         self.channel.currentIndexChanged.connect(self.draw)
+        self.mode.currentIndexChanged.connect(self.draw)
+        self.pager.changed=self.selected
         self.table.itemSelectionChanged.connect(self.selected)
+
+    @staticmethod
+    def row_identity(row):
+        return row.get('model_id') or row.get('id') or (row.get('plan_sha256'),row.get('target'),row.get('mode'),row.get('weights_sha256'),row.get('updates'))
+
+    @staticmethod
+    def cells(r):
+        return [NAMES.get(r.get('target'), '—')+' · '+route_label(r.get('route')), route_label(r.get('mode')),
+                show(len(r['gradient_n']) if r.get('gradient_n') is not None else None),
+                show(len(r['trained_n']) if r.get('trained_n') is not None else None),
+                show(r.get('epochs'))+' / '+show(r.get('updates')), state_text(r.get('state')),
+                (r.get('weights_sha256') or '—')[:12]]
 
     def loaded(self, rows):
         self.rows = rows
         self.verified = None
+        previous=self.mode.currentData()
+        with QSignalBlocker(self.mode):
+            self.mode.clear();self.mode.addItem(ui('Все режимы'),None)
+            for mode in sorted({r['mode'] for r in rows if r.get('mode')}):self.mode.addItem(route_label(mode),mode)
+            self.mode.setCurrentIndex(max(0,self.mode.findData(previous)))
         self.draw()
 
     def draw(self, *_):
-        t = self.channel.currentData()
-        self.selected_rows = [r for r in self.rows if t is None or r.get('target') == t]
-        old = self.table.currentRow()
-        with QSignalBlocker(self.table):
-            self.table.setRowCount(len(self.selected_rows))
-            for i,r in enumerate(self.selected_rows):
-                values = [NAMES.get(r.get('target'), '—')+' · '+show(r.get('route')), show(r.get('mode')),
-                    show(len(r['gradient_n']) if r.get('gradient_n') else None),
-                    show(len(r['trained_n']) if r.get('trained_n') else None),
-                    show(r.get('epochs'))+' / '+show(r.get('updates')), state_text(r.get('state')),
-                    (r.get('weights_sha256') or '—')[:12]]
-                for j,v in enumerate(values):
-                    item=QTableWidgetItem(v);item.setToolTip(v);self.table.setItem(i,j,item)
-            if self.selected_rows:
-                self.table.selectRow(max(0,min(old,len(self.selected_rows)-1)))
+        t=self.channel.currentData();mode=self.mode.currentData()
+        self.selected_rows=[r for r in self.rows if (t is None or r.get('target')==t) and (mode is None or r.get('mode')==mode)]
+        self.pager.set(self.selected_rows)
+        if self.current() is None and self.pager.visible:self.table.selectRow(0)
         self.caption.setText(ui('Записей: {0}. Сохранённый поиск без прироста не создаёт исходные веса.', len(self.selected_rows)))
-        self.selected()
 
     def current(self):
-        i=self.table.currentRow()
-        return self.selected_rows[i] if 0<=i<len(self.selected_rows) else None
+        return self.pager.record()
 
     def selected(self, *_):
         row = self.current()
         mid = row.get('model_id') if row else None
         self.verify_button.setEnabled(bool(mid) and self.catalog.task is None)
+        self.export_button.setEnabled(bool(mid) and self.catalog.task is None)
+        self.plot.set_rows(self.pager.visible,row)
         self.choose_button.setEnabled(bool(mid and self.verified==mid))
         self.detail.setPlainText(history_text(row) if row else '')
         self.tree.clear()
@@ -366,6 +383,25 @@ class HistoryPanel(QWidget):
                 ui('Сохранённые проверки CHECK: ')+str(len(item['check_generations'])))
             self.catalog.status.setText(ui('Файлы весов и карточек проверены по SHA256.'))
         self.catalog.work(check,done)
+
+    def export(self):
+        row=self.current()
+        if not row or not row.get('model_id') or self.catalog.task:return
+        mid=row['model_id'];v=self.catalog.value
+        path=QFileDialog.getSaveFileName(self,ui('Проверочный манифест модели'),mid[:12]+'-manifest.json','JSON (*.json)')[0]
+        if not path:return
+        def collect():
+            from .learning_catalog_history import describe
+            from .analysis_contracts import sealed,require
+            from .core import atomic_json
+            info=describe(self.catalog.root,v,mid)
+            require(E.read(self.catalog.root)['revision']==v['revision'],'EXPERIMENT_STALE','Состав изменился.')
+            evidence=sealed(dict(schema='compass.model-audit-manifest/1',experiment_id=v['experiment_id'],revision=v['revision'],
+                history=info,source_bindings={sid:{'data_sha256':v['sources'][sid]['data']['sha256'],
+                    'native_identity':v['sources'][sid]['native_identity'],'role':'TRAIN'} for sid in info['TRAIN']},
+                arrays_included=False,scientific_qualification=False))
+            atomic_json(Path(path),evidence)
+        self.catalog.work(collect,lambda _:self.catalog.status.setText(ui('Манифест сохранён. Большие массивы не копировались.')))
 
     def use(self):
         row=self.current()
