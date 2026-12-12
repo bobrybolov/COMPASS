@@ -152,6 +152,12 @@ def check_executor(plan,selection):
     from .remote_contracts import sha256
     v=selection.get('executor')
     if v is None:return plan['source_hash']
+    if v.get('schema')=='compass.learning-check-executor/2':
+        from .learning_evaluation import validate
+        validate(plan,selection)
+        require(modern(plan) and v['training_plan_sha256']==digest(plan),
+                'LEARNING_EVALUATION_BINDING','Нужна отдельная закреплённая CHECK-редакция.')
+        sha256(v['source_hash']);return v['source_hash']
     from .learning_assembly import COMMON_SCHEMA
     require(modern(plan) and plan['route']=='XY' and selection['assembly']['schema']==COMMON_SCHEMA
             and v['schema']=='compass.common-z-check-executor/1'

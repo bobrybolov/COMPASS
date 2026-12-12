@@ -244,6 +244,42 @@ def _model_history(root, base, people, manual, boundary, index, tracked):
                 level=row['level'], mode=row['mode'], check_revision=row['check_revision'],
                 independence=row['independence'], check_look=row['check_look'], current_GT=fresh,
                 value_origin='OBSERVED', evidence=cell))
+    from .learning_evaluation_report import read as read_evaluation,dependencies
+    from .remote_contracts import relative
+    for registered in base['runs'].values():
+        boundary()
+        run=Path(registered['path']);head=run/'EVALUATION_HEAD.json';tracked.add(head)
+        if not head.is_file():continue
+        try:
+            pointer=read(head);path=run/relative(pointer['file']);tracked.add(path)
+            paths=[head,*dependencies(run,path)];tracked.extend(paths)
+            report=index.resolve((str(run),'L05_CHECK',pointer['sha256']),paths,
+                lambda:read_evaluation(run))
+            require(report['experiment_id']==base['experiment_id'],'TRANSFER_REPORT','CHECK другого эксперимента.')
+        except density.INPUT_ERRORS as error:
+            failures.append(issue(error,'CHECK_PREDICTIONS_UNAVAILABLE'));continue
+        for row in report['rows']:
+            pid,target=row['project_id'],row['target']
+            if pid not in people or people[pid]['biological_unit_id']!=row['biological_unit_id'] or people[pid]['environment']!=report['evaluation']['environment']:
+                continue
+            current_row=manual.get(pid,{}).get((row['scene_id'],target),{})
+            source=base['sources'].get(row['source_id'],{})
+            fresh=bool(current_row.get('source_id') and current_row['source_id']==row['source_id']
+                       and current_row.get('GT_sha256')==source.get('provenance',{}).get('GT_sha256'))
+            if row['unit_file']:
+                unit=run/relative(row['unit_file']);tracked.add(unit)
+            m=row['metrics'];p10=row['endpoints'].get('P10',{})
+            evidence=dict(AP50=m.get('AP50'),AP75=m.get('AP75'),AP50_counts=m.get('metrics',{}).get('AP50'),
+                AP75_counts=m.get('metrics',{}).get('AP75'),splits=m.get('split_candidates'),merges=m.get('merge_candidates'),
+                count_error=m.get('count_error'),density={k:p10[k] for k in ('N_pred','N_GT','V_um3')} if p10.get('state')=='READY' else None,
+                density_reason=p10.get('reason'),reason=row['reason'],conditions=row['conditions'],
+                endpoints=row['endpoints'],qualification='DESCRIPTIVE_CHECK',variant=row['variant'])
+            values[pid,target].append(dict(scene_id=row['scene_id'],target=target,role='CHECK',label=current_row.get('label',row['scene_id']),
+                report_id=report['id'],source_id=row['source_id'],model_id=row['model_id'] or 'BASE-'+target,
+                weights_sha256=row['weights_sha256'],GT_sha256=source.get('provenance',{}).get('GT_sha256'),
+                GT_data_sha256=(source.get('data') or {}).get('sha256'),geometry=source.get('geometry'),
+                level=row['level'],mode='W',check_revision=report['selection_sha256'],independence=row.get('independence'),
+                check_look=row.get('check_look'),current_GT=fresh,value_origin='OBSERVED' if row['state']=='MEASURED' else None,evidence=evidence))
     return values, failures
 
 

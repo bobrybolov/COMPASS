@@ -116,6 +116,9 @@ def preview(experiment,project_ids,models,*,branch='AS_PROCESSED',assembly=None,
                 'APPLICATION_COMMON','Модели не относятся к этому комплекту.')
         if af488:
             parts=AF.parts(experiment,v,common,project_ids)
+        elif common['schema']=='compass.experiment-common-model-set/3':
+            from .learning_evaluation_admission import validate
+            parts=validate(experiment,common,project_ids)
         else:
             require(set(models)==set(TARGETS) and set(project_ids)<=set(common['conditions']['project_ids']),
                     'APPLICATION_COMMON','Трёхканальный комплект должен покрывать все выбранные проекты.')
@@ -180,7 +183,7 @@ def preview(experiment,project_ids,models,*,branch='AS_PROCESSED',assembly=None,
         xy_only=bool(xy_only),roster=roster,expected_units=len(roster),expected_scenes=len({(r['project_id'],r['scene_id']) for r in roster if r['scene_id'] is not None}),blocked_inputs=sum(bool(r['reasons']) for r in roster),
         conservative_bytes=required,return_requirements=RECIPE['return_policy'],methods={t:assembly['profiles'][t]['method'] for t in targets} if assembly else {},
         disk_formula='128_BYTES_PER_CORE_VOXEL_PLUS_ORIGINAL_P05_PLUS_MODELS_AND_BOUNDED_BACKLOG',
-        common_semantics='FROZEN' if common else 'CHANNEL_TECHNICAL_ONLY' if catalog else 'DESCRIPTIVE_WITH_LIMITATIONS',
+        common_semantics='CHECK_ADMITTED_TECHNICAL' if common and common['schema']=='compass.experiment-common-model-set/3' else 'FROZEN' if common else 'CHANNEL_TECHNICAL_ONLY' if catalog else 'DESCRIPTIVE_WITH_LIMITATIONS',
         local_af488_check={pid:value['state'] for pid,value in check.items()},training_started=False,**extra)
 
 
@@ -296,6 +299,9 @@ def create(experiment,directory,project_ids,models,*,branch='AS_PROCESSED',assem
                         binding=bindings.get((source['project_id'],source['scene_id']),{})
                         require(all(source['origin'][k]==binding.get(k) for k in ('prepared_sha256','window_sha256')),
                                 'APPLICATION_PREVIEW_STALE','W в запуске относится к другой подготовке AF488.',scene=source['scene_id'])
+            elif common['schema']=='compass.experiment-common-model-set/3':
+                from .learning_evaluation_admission import validate
+                common_parts=validate(experiment,common,project_ids)
             else:
                 from .learning_common import validate
                 common_parts=validate(experiment,common['conditions'],models)
@@ -386,10 +392,15 @@ def plan(root):
         else:
             from .core import canonical
             import hashlib
-            require(set(p['models'])==set(TARGETS),'APPLICATION_COMMON','Нужны все три канала комплекта.')
-            for k,value in p['common_parts'].items():
+            admitted=p['common_receipt']['schema']=='compass.experiment-common-model-set/3'
+            require(admitted or set(p['models'])==set(TARGETS),'APPLICATION_COMMON','Нужны все три канала комплекта.')
+            for k in ('preparation','inference','assembly','guard'):
+                value=p['common_parts'][k]
                 require(hashlib.sha256(canonical(value)+b'\n').hexdigest()==p['common_receipt']['conditions'][k]['sha256'],
                     'APPLICATION_COMMON','Изменены замороженные общие условия.')
+            if admitted:
+                from .learning_evaluation_admission import verify_application
+                verify_application(p)
     return p
 
 
@@ -621,6 +632,7 @@ def execute(root,*,runtime=None,execution_profile=None,external_intent=None,exte
             'APPLICATION_AUTHORITY_CHANGED','Сверьте право записи исходного эксперимента.')
         if local:
             verify_local_check(origin,p)
+        if not only_source:verify_qualified_current(root,p)
     require(only_source or p['execution_location']=='LOCAL','APPLICATION_LOCATION','Для этого плана выбран сервер; скрытый локальный fallback запрещён.')
     if runtime is None:
         if p['model_engine']=='FULL_CPSAM' and not assembly_only:
@@ -728,6 +740,13 @@ def launch(root,*,configuration=None,python=None,reconcile_only=False):
     return dispatch(root,command,dict(unit=unit,system=system,operation='APPLICATION',python=str(python)),env)
 
 
+def verify_qualified_current(root,p):
+    if (p.get('common_receipt') or {}).get('schema')=='compass.experiment-common-model-set/3':
+        from .learning_evaluation_admission import validate
+        experiment=read_json(Path(root)/'origin.json')['experiment']
+        validate(experiment,p['common_receipt'],p['project_ids'])
+
+
 def worker(root,*,configuration=None,external_intent=None,external_progress=None):
     import signal
     from contextlib import ExitStack
@@ -735,6 +754,7 @@ def worker(root,*,configuration=None,external_intent=None,external_progress=None
     root=Path(root);p=plan(root)
     try:
         if configuration:
+            verify_qualified_current(root,p)
             from .learning_application_remote import drive
             drive(root,configuration=configuration,external_intent=lambda:'PAUSE' if stop['value'] else None);return
         with ExitStack() as locks:

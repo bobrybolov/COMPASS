@@ -9,7 +9,7 @@ OP='CHECK_EXPERIMENT_3D'
 NAMES=('result.json','commit.json','labels.npz','labels.ome.tif')
 
 def names(unit):
-    return NAMES+(('xy-observed.npz',) if unit.get('xy_observed') else ())
+    return NAMES+(('xy-observed.npz',) if unit.get('xy_observed') else ())+(('inference-fields.npz',) if unit.get('inference_fields') else ())
 
 
 def packet(root,source):
@@ -20,7 +20,10 @@ def packet(root,source):
             'WAIT_ASSEMBLY','Для CPU CHECK нужен frozen комплект сборки XY.')
     rows=[r for r in xy['rows'] if r['source_id']==source['id']]
     roster=[r for r in xy['roster'] if r['source_id']==source['id']]
-    require(rows and len(rows)==len(roster),'WAIT_XY_CHECK','Сначала получите все XY arms этой единицы.')
+    if xy.get('evaluation_plan_sha256'):
+        # A held arm must not block independent results of ready arms.
+        roster=[r for r in roster if r['variant'] in {v['variant'] for v in rows}]
+    require(rows and len(rows)==len(roster),'WAIT_XY_CHECK','Сначала получите XY arms этой единицы.')
     files={}
     for row in rows:
         path=root/relative(row['unit_file']);unit=read_unit(path)
@@ -49,6 +52,15 @@ def server(root,p,args,*,python,boundary,progress):
             and not xy['missing'] and not xy['unknown_rosters'],'LEARNING_CHECK3D_CHANGED','Неполные arms CPU пакета.')
     for row in xy['rows']:
         path=root/relative(row['unit_file']);u=read_unit(path)
+        if xy.get('evaluation_plan_sha256'):
+            from .learning_workflow import read_check
+            from .learning_evaluation import validate,arm,issue
+            selection=read_check(root);ev=validate(p,selection)
+            selected_arm=arm(selection,s['target'],row['variant'])
+            require(ev['id']==xy['evaluation_plan_sha256']==u['binding']['evaluation_plan_sha256']
+                    and selection['generation_id']==u['binding']['evaluation_id']
+                    and not issue(selection,row) and selected_arm['weights']['sha256']==row['weights_sha256'],
+                    'LEARNING_CHECK3D_CHANGED','Чужой вариант CPU CHECK.')
         require(u['source']==s and u['binding']['plan_sha256']==digest(p) and u['binding']['source_id']==s['id']
             and row['unit_sha256']==file_hash(path) and u['metrics']==row['metrics']
             and u['binding']['weights_sha256']==row['weights_sha256'],'LEARNING_CHECK3D_CHANGED','Изменён committed XY input.')
@@ -67,12 +79,28 @@ def accept(root,received,result):
     from .learning_remote import copy_verified
     root=Path(root);p=plan(root);xy=latest_check(root);authority=check_authority(root,p)
     expected=[r for r in xy['rows'] if r['source_id']==result['source_id'] and r['target']==result['target']]
-    require(expected and {r['variant'] for r in result['rows']}<={r['variant'] for r in expected},
+    variants={r['variant'] for r in expected}
+    require(expected and len({r['variant'] for r in result['rows']})==len(result['rows'])
+            and {r['variant'] for r in result['rows']}<=variants
+            and (not xy.get('evaluation_plan_sha256') or
+                 len({r.get('variant') for r in result.get('missing',[])})==len(result.get('missing',[]))
+                 and not {r['variant'] for r in result['rows']}&{r.get('variant') for r in result.get('missing',[])}
+                 and all(r.get('source_id')==result['source_id'] and r.get('target')==result['target']
+                     and r.get('variant') in variants for r in result.get('missing',[]))),
             'LEARNING_RETURN_BINDING','Чужой CPU CHECK result.')
     for row in result['rows']:
         prior=next(r for r in expected if r['variant']==row['variant']);source=read_xy(root/prior['unit_file'])['source']
         path=Path(received)/relative(row['unit_file']);unit=read_unit(path);binding=token(prior,source,authority)
         require(unit['binding']==binding and row['unit_sha256']==file_hash(path),'LEARNING_RETURN_BINDING','Чужая сборка CHECK.')
+        if xy.get('evaluation_plan_sha256'):
+            import numpy as np
+            from .learning_data import arrays
+            from .learning_check_metrics import evaluate
+            _,gt,support=arrays(root/'pool',source)
+            with np.load(path.parent/'labels.npz',allow_pickle=False) as data:labels=data['labels']
+            require(unit['source']==source and unit['metrics']==row['metrics']
+                    and unit['metrics']==evaluate(gt,labels,support,source['geometry']['spacing_zyx_um'],'ORTHOGONAL'),
+                    'LEARNING_RETURN_BINDING','Метрики 3D не воспроизводятся на закреплённой GT.')
         dest=location(root,xy,authority)/'units'/digest(binding)
         for name in [*unit['files'],'result.json']:copy_verified(path.parent/relative(name),dest/relative(name))
         copy_verified(path.parent/'commit.json',dest/'commit.json')

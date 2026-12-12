@@ -86,13 +86,13 @@ def preparation(experiment,project_ids,*,af488=False,scene_scope=None,records_by
     return result
 
 
-def conditions(experiment,models,*,assembly=None,project_ids=None):
+def conditions(experiment,models,*,assembly=None,project_ids=None,require_all=True):
     from .learning_application_models import resolve
-    v=E.read(experiment);require(set(models)==set(TARGETS),'LEARNING_COMMON_TARGETS','Нужны три поканальные модели.')
+    v=E.read(experiment);targets=[t for t in TARGETS if t in models];require(targets and set(models)==set(targets) and (not require_all or set(targets)==set(TARGETS)),'LEARNING_COMMON_TARGETS','Выберите необходимые поканальные модели.')
     project_ids=project_ids or [pid for pid,p in v['projects'].items() if not p['archived']]
     require(project_ids,'LEARNING_COMMON_PROJECTS','Нет активных проектов.')
-    rows={t:v['models'][models[t]] for t in TARGETS};route=rows[TARGETS[0]]['route']
-    require(all(r['route']==route and r['data_environment']==rows[TARGETS[0]]['data_environment'] for r in rows.values()),
+    rows={t:v['models'][models[t]] for t in targets};route=rows[targets[0]]['route']
+    require(all(r['route']==route and r['data_environment']==rows[targets[0]]['data_environment'] for r in rows.values()),
             'LEARNING_COMMON_MIXED','Несовместимые маршруты или REAL/SYN модели.')
     inference={}
     for target,row in rows.items():
@@ -101,11 +101,11 @@ def conditions(experiment,models,*,assembly=None,project_ids=None):
     prep=preparation(experiment,project_ids)
     if route=='XY':
         from .learning_assembly import synthetic,validate_authority,freshness
-        if assembly is None and rows[TARGETS[0]]['data_environment']=='SYNTHETIC':
-            source=next(s for s in v['sources'].values() if s['role']=='TRAIN');assembly=synthetic(v['experiment_id'],project_ids,TARGETS,source['geometry']['spacing_zyx_um'])
+        if assembly is None and rows[targets[0]]['data_environment']=='SYNTHETIC':
+            source=next(s for s in v['sources'].values() if s['role']=='TRAIN');assembly=synthetic(v['experiment_id'],project_ids,targets,source['geometry']['spacing_zyx_um'])
         require(assembly,'WAIT_ASSEMBLY_PROFILE','Выберите замороженную сборку для общего применения.')
         validate_authority(assembly);freshness(experiment,assembly)
-        require(set(project_ids)<=set(assembly['allowed_project_ids']) and set(assembly['profiles'])==set(TARGETS),
+        require(set(project_ids)<=set(assembly['allowed_project_ids']) and set(assembly['profiles'])==set(targets),
                 'COMMON_ASSEMBLY_SCOPE','Сборка не охватывает проекты и все каналы.')
     else:
         require(assembly is None,'XZ_XY_PROFILE','Ортогональный маршрут не принимает XY сборку.')

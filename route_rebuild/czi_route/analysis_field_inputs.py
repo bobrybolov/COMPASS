@@ -251,7 +251,7 @@ class FieldInputs:
         self.unit_rows={(scene,t):r for (g,scene,t),r in source.units.items() if g==group}
         self.units={key:r.data for key,r in self.unit_rows.items()}
         self.targets=application_scope(self.units.values())
-        self.common_operator_id=next(iter(self.units.values()))['common_operator_id'] if len(self.targets)==1 else None
+        self.common_operator_id=next(iter(self.units.values())).get('common_operator_id') if len(self.targets)==1 else None
         self.objects=ObjectReader(source,self.snapshot,self.files,cache=cache)
         self.supplement,self.supplement_source=S.open_supplement(supplement,source,self.units,cancel=cancel)
 

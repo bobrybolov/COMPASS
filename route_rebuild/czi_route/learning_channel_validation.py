@@ -27,14 +27,19 @@ def _release(root, value, release_id):
     from .learning_assembly import validate_authority
     from .xy_protocol import PROFILE
     release=Catalog.index(value)['releases'].get(release_id)
-    require(release and release['route']=='XY' and release['inference']==PROFILE and release['assembly'],
-            'WAIT_CHANNEL_RELEASE','Выберите поканальный XY-выпуск с совместимым профилем и сборкой.')
+    require(release and ((release['route']=='XY' and release['inference']==PROFILE and release['assembly'])
+                    or release['route']=='ORTHOGONAL' and release['assembly'] is None),
+            'WAIT_CHANNEL_RELEASE','Выберите поканальный выпуск с закреплённым профилем.')
     model=resolve(root,release['model_id'])
     require(model['row']['weights']==release['weights'] and model['row']['card']==release['card']
             and model['profile']==release['inference'] and model['history']['history_known'],
             'CHANNEL_MODEL_CHANGED','Веса, карта или история выпуска изменились.')
     donor_projects=sorted({E.canonical(value,value['sources'][sid]['project_id']) for sid in release['TRAIN']})
-    validate_authority(dict(release['assembly'],allowed_project_ids=donor_projects))
+    if release['assembly']:
+        from .learning_assembly import COMMON_SCHEMA,restrict
+        if release['assembly']['schema']==COMMON_SCHEMA:
+            restrict(release['assembly'],donor_projects,[release['target']])
+        else:validate_authority(dict(release['assembly'],allowed_project_ids=donor_projects))
     return release
 
 
@@ -118,9 +123,22 @@ def _address(root,value,source,release,guard):
     require(list(image.shape)==g['shape_zyx'],'CHANNEL_WORK_INPUT','W не совпадает с объявленной сеткой ZYX.')
     scope_=P10.resolve(root,native['project_id'],release['environment'])
     require(scope_ and scope_[0]['id']==guard['id'],'COMMON_P10_SCOPE','P10 относится к другому проекту.')
+    extra={}
+    from .learning_assembly import common_extent
+    extent=common_extent(release['assembly'],source['target'])
+    if extent:
+        from . import learning_observed as O
+        acquired,observed,grid=O.neutral(root,source,extent)
+        extra.update(observed_extent=extent,observed_grid=grid,observed_W_sha256=image_hash(acquired),
+                     observed_support_sha256=image_hash(observed))
+    elif release['route']=='ORTHOGONAL':
+        import numpy as np
+        with np.load(E.checked(root,source['data']),allow_pickle=False) as data:
+            context=data['context_image'] if 'context_image' in data.files else image
+        extra['orthogonal_context_sha256']=image_hash(context)
     return dict(**native,grid=g,coordinate_error_xyz_um=[0.,0.,0.],
                 W_sha256=image_hash(image),support_sha256=image_hash(support.astype('uint8')),
-                p10_scope=scope_[1],reference_sha256=source['provenance'].get('GT_sha256'))
+                p10_scope=scope_[1],reference_sha256=source['provenance'].get('GT_sha256'),**extra)
 
 
 def _entry(value,pid,scene,release,role,source=None,geometry=None,reason=None):
@@ -200,7 +218,7 @@ def _checks(root,value,release,guard,projects,revision,*,per_stack=False):
         selected=_selected(root,value,target,'CHECK',projects)
     selected=[s for s in selected if E.canonical(value,s['project_id']) in projects]
     history=describe(root,value,release['model_id'])
-    calibration=[source_by_id[r['id']] for r in release['assembly']['calibration_sources']]
+    calibration=[source_by_id[r['id']] for r in (release['assembly'] or {}).get('calibration_sources',[])]
     independence={r['source_id']:r['state'] for r in independent(value,history,selected,training=calibration)}
     groups={pid:{} for pid in projects}
     for s in selected:
@@ -397,7 +415,9 @@ def _stage_check(root,destination,scope_,release,guard,threshold,revision,*,per_
     members=scope_['members']
     rows,conditions,history=_checks(root,value,release,guard,members,revision,per_stack=per_stack)
     exposure={r['source']['native_identity'] for r in rows if r['source']}
-    previously_opened=_opened_history(value,history,release['target'])|_previous_looks(root,target=release['target'])
+    from .learning_evaluation import _prior_looks,assisted_reference
+    previously_opened=_opened_history(value,history,release['target'])|_prior_looks(root,value,release['target'])
+    previously_opened.update(r['source']['native_identity'] for r in rows if r['source'] and assisted_reference(root,r['source']))
     prior=state.get(PLANNED,{})
     for ref in prior.values():
         if ref['target']!=release['target']:

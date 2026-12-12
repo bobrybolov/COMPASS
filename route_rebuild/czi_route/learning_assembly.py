@@ -278,3 +278,41 @@ def read_common_assembly(folder,binding,authority,input_labels=None):
                 and (np.array_equal(full>0,input_labels>0) if r['method'] in ('G0','G1') else not np.any((full>0)&(input_labels==0))),
                 'LEARNING_ASSEMBLY_CHANGED','Изменён foreground.')
     return full[g['core_indices']],r
+
+
+def restrict(value, project_ids, targets):
+    """A narrowed use of an already authorized common set; never a transfer."""
+    validate_authority(value)
+    require(project_ids and targets and set(project_ids)<=set(value['allowed_project_ids'])
+            and set(targets)<=set(value['profiles']),'LEARNING_ASSEMBLY_SCOPE',
+            'Комплект не разрешён для этого проекта/канала/маршрута.')
+    result=copy.deepcopy(value)
+    result['allowed_project_ids']=sorted(set(project_ids))
+    result['profiles']={t:value['profiles'][t] for t in TARGETS if t in targets}
+    result['calibration_sources']=[x for x in value['calibration_sources'] if x['target'] in targets]
+    if value['schema']==COMMON_SCHEMA:
+        for key in ('calibration_rosters','calibration_base_sha256'):
+            result[key]={t:value[key][t] for t in TARGETS if t in targets}
+        result['transferred_project_ids']=sorted(set(project_ids)&set(value['transferred_project_ids']))
+    return validate_authority(result)
+
+
+def combine(parts):
+    """Compose only channels of the very same common calibration generation."""
+    require(parts and len({a['schema'] for a in parts})==1,'LEARNING_ASSEMBLY_SCOPE','Несовместимые редакции Z.')
+    if parts[0]['schema']!=COMMON_SCHEMA:
+        result=dict(copy.deepcopy(parts[0]),profiles={},calibration_sources=[],selection_sha256=None,scope='CATALOG_CHANNELS')
+        for part in parts:
+            result['profiles'].update(part['profiles']);result['calibration_sources'].extend(part['calibration_sources'])
+        return validate_authority(result)
+    for a in parts:validate_authority(a)
+    fixed=('experiment_id','allowed_project_ids','selection_sha256','selection_schema','application_extent','transferred_project_ids')
+    require(all(all(a[k]==parts[0][k] for k in fixed) for a in parts),'LEARNING_ASSEMBLY_SCOPE',
+            'Поканальные выпуски не принадлежат одному общему Z.')
+    result=copy.deepcopy(parts[0])
+    for key in ('profiles','calibration_rosters','calibration_base_sha256'):
+        values={t:r for a in parts for t,r in a[key].items()}
+        require(sum(len(a[key]) for a in parts)==len(values),'LEARNING_ASSEMBLY_SCOPE','Повторный канал.')
+        result[key]={t:values[t] for t in TARGETS if t in values}
+    result['calibration_sources']=[r for t in TARGETS for a in parts for r in a['calibration_sources'] if r['target']==t]
+    return validate_authority(result)

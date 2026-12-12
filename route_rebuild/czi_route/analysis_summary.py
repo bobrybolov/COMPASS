@@ -136,6 +136,10 @@ def build(source, group, *, assets=None, plan=None, supplement=None, mixed=None,
         context['guard_resolution'] = inputs.guard_resolution
     if inputs.common_operator_id:
         context.update(target_scope=list(inputs.targets),common_operator_id=inputs.common_operator_id)
+    first=next(iter(inputs.units.values()),{})
+    if first.get('qualified_target_scope'):
+        context.update(qualified_target_scope=list(inputs.targets),common_set_id=first['common_set_id'],
+                       check_qualification='ENGINEERING_ONLY',admission_p10_reference_id=first['admission_p10_reference_id'])
     context = sealed(context)
     check_dir = Path(checkpoint)/context['id'] if checkpoint else None
 

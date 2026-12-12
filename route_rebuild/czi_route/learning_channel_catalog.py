@@ -55,6 +55,11 @@ def _fixed_assembly(root, v, model, authority, project_ids):
     require(profile['environment_kind'] == row['data_environment'] and
             (row['data_environment'] == 'SYNTHETIC' or profile['calibration']['target'] == t),
             'CHANNEL_ASSEMBLY_SCOPE', 'Профиль Z-сборки относится к другому каналу или типу данных.')
+    from .learning_assembly import COMMON_SCHEMA,restrict
+    if authority['schema']==COMMON_SCHEMA:
+        require(set(project_ids)<=set(authority['allowed_project_ids']),'LEARNING_ASSEMBLY_SCOPE','Комплект Z не покрывает TRAIN выпуска.')
+        fixed=restrict(authority,authority['allowed_project_ids'],[t]);freshness(root,fixed)
+        return fixed
     fixed = deepcopy(authority)
     fixed['profiles'] = {t: deepcopy(profile)}
     fixed['calibration_sources'] = [r for r in fixed['calibration_sources'] if r['target'] == t]
@@ -220,9 +225,10 @@ def _admit(root, v, row, checked_input):
     latest_train = {train_key(s) for s in E.latest_sources(v) if s['role'] == 'TRAIN'}
     require(all(train_key(v['sources'][sid]) in latest_train for sid in row['TRAIN']), 'WAIT_TRAIN_REVISION',
             'В каталоге изменились W или GT исходного TRAIN этого выпуска.')
-    assembly = dict(deepcopy(row['assembly']), allowed_project_ids=[pid]) if row['assembly'] else None
-    if assembly:
-        freshness(root, assembly)
+    from .learning_assembly import COMMON_SCHEMA,restrict
+    assembly = (restrict(row['assembly'],[pid],[row['target']]) if row['assembly']['schema']==COMMON_SCHEMA
+                else dict(deepcopy(row['assembly']),allowed_project_ids=[pid])) if row['assembly'] else None
+    if assembly:freshness(root,assembly)
     if row['legacy_id']:
         from . import learning_af488 as AF
         legacy = v['common_sets'][row['legacy_id']]
@@ -352,11 +358,8 @@ def application_parts(root, v, assignment_keys):
     assembly = None
     if authorities:
         # Each operator retains its own complete numerical profile and calibration.
-        assembly = dict(deepcopy(authorities[0]), profiles={}, calibration_sources=[],
-                        selection_sha256=None, scope='CATALOG_CHANNELS')
-        for part in authorities:
-            assembly['profiles'].update(part['profiles'])
-            assembly['calibration_sources'].extend(part['calibration_sources'])
+        from .learning_assembly import combine
+        assembly=combine(authorities)
     return dict(project_id=pid, models={t: r['model_id'] for t, r in releases.items()},
                 assembly=assembly, channels=current)
 
@@ -381,7 +384,11 @@ def verify_application(plan):
                 and release['inference'] == model['profile'],
                 'CHANNEL_ASSIGNMENT_CHANGED', 'Модель, выпуск или снимок входов изменились.')
         if release['assembly']:
-            require(plan['assembly'] and plan['assembly']['profiles'][target] == release['assembly']['profiles'][target],
+            from .learning_assembly import COMMON_SCHEMA,restrict
+            require(plan['assembly'] and plan['assembly']['profiles'][target] == release['assembly']['profiles'][target]
+                    and (release['assembly']['schema']!=COMMON_SCHEMA or
+                         restrict(plan['assembly'],plan['project_ids'],[target])==
+                         restrict(release['assembly'],plan['project_ids'],[target])),
                     'CHANNEL_ASSIGNMENT_CHANGED', 'Изменился профиль сборки Z.')
         entries = {r['scene_id']: r for r in row['input']['rows']}
         require(set(entries) == {r['scene_id'] for r in plan['roster'] if r['target'] == target},

@@ -62,10 +62,21 @@ def execute(root,operation):
                     from .full_cellpose import runtime_check
                     runtime=runtime_check(2)
                 value=check(root,boundary=boundary,progress=progress,runtime=runtime);state='COMPLETE' if not value['missing'] and value.get('numeric_complete',True) else 'PARTIAL'
-                if p['schema'].endswith('/2') and p['route']=='XY':
+                selected=read_check(root);ev=selected.get('evaluation')
+                if p['schema'].endswith('/2') and p['route']=='XY' and not (ev and ev['assembly_mode']=='XY_ONLY'):
+                    if ev:
+                        from .learning_evaluation_report import publish
+                        # Publish accepted XY before potentially long 3D
+                        # assembly. The paired table can be inspected while
+                        # the next phase runs; no second inference is needed.
+                        publish(root,boundary=boundary,progress=progress)
                     from .learning_check3d import execute as check3d
                     volume=check3d(root,__import__('czi_route.learning_workflow',fromlist=['check_authority']).check_authority(root,p),boundary=boundary,progress=progress)
                     if not volume['numeric_complete']:state='PARTIAL'
+                if ev:
+                    from .learning_evaluation_report import publish
+                    paired=publish(root,boundary=boundary,progress=progress)
+                    if paired['state']!='COMPLETE':state='PARTIAL'
             atomic_json(root/'status.json',dict(state=state,phase=operation,models=len(p['targets']),total=len(p['targets'])))
             report(root)
         except Boundary as error:
@@ -92,11 +103,19 @@ def launch(root,operation,*,python=None):
     atomic_json(root/'active-operation.json',dict(operation=operation,unit=unit,system=os.getuid()==0,python=str(python)))
 
 
-def launch_check(root,*,resume=False,remote_configuration=None):
+def launch_check(root,*,resume=False,remote_configuration=None,maximum_seconds=86400):
     root=Path(root)
+    require(type(maximum_seconds) is int and 60<=maximum_seconds<=604800,'LEARNING_BUDGET','Задайте лимит CHECK от минуты до недели.')
     from .learning_workflow import check_executor,read_check
     from .server.qualification import code_identity
-    require(check_executor(plan(root),read_check(root))==code_identity(),'LEARNING_SOURCE_CHANGED','Нужна закреплённая сборка CHECK.')
+    p=plan(root);selection=read_check(root)
+    require(check_executor(p,selection)==code_identity(),'LEARNING_SOURCE_CHANGED','Нужна закреплённая сборка CHECK.')
+    if selection.get('evaluation'):
+        from .learning_evaluation import freshness
+        freshness(selection['reference_root'],p,selection)
+        if not remote_configuration and any(prof['method']=='U0' for prof in (selection['assembly'] or {}).get('profiles',{}).values()):
+            from .xy_volume_useg import verify_environment
+            verify_environment(selection['executor'].get('useg_python'))
     from .learning_run import control
     control(root,'RUN')
     from .remote_contracts import digest
@@ -104,7 +123,7 @@ def launch_check(root,*,resume=False,remote_configuration=None):
     previous=read_json(path) if path.exists() else None
     if not previous or plan(root)['schema'].endswith('/1') and not resume or previous.get('generation_id') not in (None,generation):
         if previous:atomic_json(root/'check-budget-history'/(str(previous.get('generation_id','legacy'))+'.json'),previous)
-        atomic_json(path,dict(started_at=time.time(),deadline=time.time()+86400,extensions=[],generation_id=generation))
+        atomic_json(path,dict(started_at=time.time(),deadline=time.time()+maximum_seconds,extensions=[],generation_id=generation))
     require(read_json(path)['deadline']>time.time(),'LEARNING_BUDGET_EXPIRED','Продлите сохранённый лимит CHECK явно.')
     if remote_configuration:
         from .learning_remote import launch as remote_launch

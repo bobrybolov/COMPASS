@@ -180,7 +180,23 @@ def validate_inference_files(plan,args,source,metadata,root=None):
     from ..learning_remote import MODEL_FILES
     target=args['target'];allowed={'experiment-snapshot.json',metadata,'pool/'+source['data']['file'],'pool/'+plan['base_weights']['file']}
     allowed|={'targets/'+target+'/'+name for name in MODEL_FILES}
-    allowed|={'pool/'+i['weights']['file'] for i in plan['initializations'][target]}
+    selection=read_json(root/'check-plan.json') if metadata=='check-plan.json' and root is not None else {}
+    if selection.get('evaluation'):
+        from ..learning_evaluation import validate
+        ev=validate(plan,selection)
+        for arm in ev['arms'][target]:
+            if arm['state']=='READY':
+                allowed|={'pool/'+r['file'] for r in (arm['weights'],arm['card']) if r}
+                if arm['model_id']:
+                    from .. import experiment_manager as E
+                    snap=read_json(root/'experiment-snapshot.json')
+                    row=snap['models'].get(arm['model_id'])
+                    require(row and row['target']==target and row['route']==plan['route']
+                            and row['weights']==arm['weights'] and row['card']==arm['card']
+                            and row['profile_sha256']==arm['profile_sha256'],
+                            'LEARNING_REMOTE_CHECK','Модель не относится к закреплённому каталогу.')
+                    E.checked(root/'pool',arm['card'])
+    else:allowed|={'pool/'+i['weights']['file'] for i in plan['initializations'][target]}
     if plan['schema'].endswith('/2'):
         allowed.add('plan-commit.json')
         if metadata=='check-plan.json' and source.get('catalog_evidence'):

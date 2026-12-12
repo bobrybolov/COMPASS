@@ -253,7 +253,7 @@ def annexes(plan,request,supports,objects,scope,cohorts,retention,save,boundary)
         'variant','model_sha256','prepared_input_sha256','preparation_sha256','profile_sha256','runtime',
         'upstream','native','labels','support','inference_profile_sha256','model_input_contract_sha256',
         'observed_support_authority','assembly_diagnostics','assembly_graph_files')},
-        **{k:u[k] for k in ('preparation_policy_sha256','common_set_id','common_operator_id','target_scope','channel_release_id') if u.get(k)},
+        **{k:u[k] for k in ('preparation_policy_sha256','common_set_id','common_operator_id','target_scope','channel_release_id','check_receipt_id','check_qualification','admission_p10_reference_id','qualified_target_scope') if u.get(k)},
         **({'p10_reference_id':plan['profiles']['guard']['id']} if plan['profiles'].get('guard') else {}),
         **({'environment_kind':u['environment_kind']} if u.get('target_scope') else {})) for u in plan['units']))
     windows=list(_window_rows(plan,up));save('P18_WINDOWS',windows)
