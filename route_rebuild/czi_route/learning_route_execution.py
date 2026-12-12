@@ -642,6 +642,56 @@ def fixed_after_no_gain(experiment,op):
     return R.freeze(experiment,preview)
 
 
+def _monitor_evidence(root,intent,target,progress):
+    """Presentation from committed metadata only; no optimizer/weight tensors."""
+    import math
+    def number(v):return v if type(v) in (int,float) and math.isfinite(v) else None
+    recipe=intent['recipe_id'];folder=root/'targets'/target
+    state=_read(folder/'state.json',{}) or {}
+    if recipe==R.FIXED50:
+        state={}
+    controllers=[]
+    if isinstance(state.get('controller'),dict):controllers.append(('0',state['controller']))
+    for key,value in (state.get('candidates') or {}).items():
+        if isinstance(value,dict) and isinstance(value.get('controller'),dict):controllers.append((key,value['controller']))
+    curves=[]
+    for key,c in controllers:
+        base=c.get('baseline',{}) or {}
+        def baseline_metric(metric):
+            value=number(base.get(metric)) if isinstance(base,dict) else None
+            if value is None and isinstance(base,dict) and len(base)==2:
+                values=[number(x.get(metric)) for x in base.values() if isinstance(x,dict)]
+                if len(values)==2 and all(x is not None for x in values):value=sum(values)/2
+            return value
+        baseline=baseline_metric('AP50')
+        events=[]
+        for e in c.get('events',[]):
+            epoch=number(e.get('epoch'));score=number(e.get('score',e.get('AP50')))
+            if epoch is not None and score is not None:
+                ap75=number(e.get('AP75'))
+                folds=e.get('folds') or {}
+                if ap75 is None and isinstance(folds,dict) and len(folds)==2:
+                    points=[number(x.get('AP75')) for x in folds.values() if isinstance(x,dict)]
+                    if len(points)==2 and all(x is not None for x in points):ap75=sum(points)/2
+                events.append(dict(epoch=epoch,AP50=score,AP75=ap75,
+                    admissible=e.get('admissible'),action=e.get('action')))
+        curves.append(dict(candidate=key,baseline=baseline,baseline_AP75=baseline_metric('AP75'),events=events,state=c.get('state',c.get('state_name'))))
+    stages=state.get('stages',state.get('folds',{}));fold=progress.get('fold')
+    if not fold and progress.get('stage') in ('FINAL','FINAL_MODEL_READY'):fold='FINAL'
+    cp=(stages.get(fold) or {}) if isinstance(stages,dict) and fold else {}
+    if not isinstance(cp,dict):cp={}
+    checkpoint=cp.get('checkpoint',{}) or {}
+    if not isinstance(checkpoint,dict):checkpoint={}
+    saved=cp.get('update',progress.get('committed',progress.get('committed_update')))
+    if recipe==R.FIXED50:
+        latest=_read(root/target/'latest.json',{}) or {}
+        saved=latest.get('update',saved)
+        checkpoint=latest
+    return dict(curves=curves,checkpoint_update=saved,
+        checkpoint_sha256=checkpoint.get('sha256',progress.get('checkpoint_sha256')),
+        checkpoint_epochs=10,checkpoint_interval_updates=500 if recipe==R.FIXED50 else None,checkpoint_LR=cp.get('lr'))
+
+
 def snapshot(root,intent,p):
     """Lightweight live monitor; never opens TRAIN/CHECK arrays or weights."""
     root=Path(root)
@@ -663,7 +713,7 @@ def snapshot(root,intent,p):
     else:view=state['state']
     rows={}
     for t in intent['targets']:
-        progress=_read(root/'progress'/(t+'.json'),{})
+        progress=_read(root/'progress'/(t+'.json'),{}) or _read(root/'targets'/t/'progress.json',{})
         if intent['recipe_id']==R.FIXED50:progress=_read(root/t/'progress.json',{})
         term=(done or {}).get('targets',{}).get(t)
         # Metadata-only check on every refresh; explicit reconcile hashes
@@ -673,9 +723,11 @@ def snapshot(root,intent,p):
             if not w.is_file() or w.is_symlink() or w.stat().st_size!=term['weights']['bytes']:
                 term=dict(term,state='WEIGHTS_MISSING_OR_CHANGED')
         actual=_committed_dose(root,intent,t)
-        rows[t]=dict(progress=progress,terminal=term,committed_dose=actual)
+        rows[t]=dict(progress=progress,terminal=term,committed_dose=actual,evidence=_monitor_evidence(root,intent,t,progress))
     if done and any((r['terminal'] or {}).get('state')=='WEIGHTS_MISSING_OR_CHANGED' for r in rows.values()):view='WEIGHTS_MISSING_OR_CHANGED'
     return dict(state=view,engine_state=state,active=active,unknown=unknown,admitted=a is not None,
         preflight=_read(root/'route-preflight.json'),rows=rows,terminal=done,control=_read(root/'control.json',{}),
         budget=b,remaining_seconds=max(0,b['deadline']-(done['finished_at'] if done else time.time())) if b else None,
-        receive=_read(root/'remote-receive.json'),remote=_read(root/'remote-state.json',{}).get('jobs',{}))
+        receive=_read(root/'remote-receive.json'),remote=_read(root/'remote-state.json',{}).get('jobs',{}),
+        check_head=_read(root/'CHECK_HEAD.json'),check3d_head=_read(root/'CHECK3D_HEAD.json'),
+        evaluation_head=_read(root/'EVALUATION_HEAD.json'),registered=_read(root/'registered-models.json',{}))

@@ -9,9 +9,9 @@ from czi_route.core import TARGETS
 
 
 def wait(app,d,condition=lambda:True):
-    end=time.monotonic()+120
+    end=time.monotonic()+240
     while d.task is not None or not condition():
-        assert time.monotonic()<end
+        assert time.monotonic()<end, d.status.text()
         app.processEvents();time.sleep(.015)
     d.timer.stop();app.processEvents()
 

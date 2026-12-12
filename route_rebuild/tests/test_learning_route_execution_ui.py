@@ -39,10 +39,10 @@ def test_execution_handlers_preflight_fixed_start_and_offline_reopen(tmp_path):
         settle(app,monitor,lambda:monitor.view is not None)
         monitor.timer.stop()
         assert monitor.view['state']=='FROZEN' and not monitor.start_button.isEnabled()
-        original_snapshot=X.snapshot
-        def slow(*args):
-            time.sleep(.1);return original_snapshot(*args)
-        with patch.object(X,'snapshot',side_effect=slow):
+        original_snapshot=monitor.reader.request
+        def slow(*args,**kwargs):
+            time.sleep(.1);return original_snapshot(*args,**kwargs)
+        with patch.object(monitor.reader,'request',side_effect=slow):
             monitor.refresh()
             assert monitor.task_kind=='refresh' and monitor.prepare_button.isEnabled()
             monitor.prepare_button.click()
@@ -60,6 +60,9 @@ def test_execution_handlers_preflight_fixed_start_and_offline_reopen(tmp_path):
             monitor.start_button.click()
             settle(app,monitor,lambda:monitor.view['state']=='COMPLETE')
         assert monitor.view['terminal']['targets'][t]['dose']['final']==1800
+        assert monitor.view['rows'][t]['evidence']['checkpoint_update']==1800
+        assert monitor.progress.item(0,3).text()=='100 / 100'
+        assert monitor.progress.item(0,6).text().startswith('1800 /')
         assert not monitor.start_button.isEnabled()
         assert monitor.reconcile_button.isEnabled()
         monitor.reconcile_button.click();wait(app,monitor)

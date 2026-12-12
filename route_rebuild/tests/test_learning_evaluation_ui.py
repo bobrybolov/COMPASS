@@ -26,6 +26,8 @@ def test_l05_actual_handlers_and_language_keep_scope(tmp_path,monkeypatch):
         Report.publish(r);Q.report(r)
     monkeypatch.setattr(Jobs,'launch_check',execute)
     try:
+        assert d.scope.currentData()=='EXPLICIT'
+        assert {d.projects.item(i).data(Qt.UserRole) for i in range(d.projects.count()) if d.projects.item(i).checkState()==Qt.Checked}=={a,b}
         d.budget.setValue(120)
         d.scope.setCurrentIndex(d.scope.findData('ALL_ACTIVE'))
         d.extras.item(0).setCheckState(Qt.Checked)
@@ -39,6 +41,11 @@ def test_l05_actual_handlers_and_language_keep_scope(tmp_path,monkeypatch):
         d.metric.setCurrentIndex(d.metric.findData('AP75'))
         d.after.setCurrentIndex(d.after.findData('CHILD'))
         assert d.fields.rowCount()==4 and len(d.chart.rows)==2
+        d.fields.selectRow(1)
+        selected=d.visible_rows[d.fields.currentRow()]
+        d.draw(keep_page=True)
+        assert d.visible_rows[d.fields.currentRow()]['seat']==selected['seat']
+        assert d.visible_rows[d.fields.currentRow()]['variant']==selected['variant']
         stamp=file_hash(run/'EVALUATION_HEAD.json')
         from czi_route.ui_language import application_language
         lang=application_language();previous=lang.language
@@ -47,6 +54,11 @@ def test_l05_actual_handlers_and_language_keep_scope(tmp_path,monkeypatch):
             assert d.preview_button.text()=='Verify roster and weights'
             assert d.tabs.tabText(1)=='CHECK · paired measurements'
             assert d.metric.currentData()=='AP75' and d.level_filter.currentData()=='3D'
+            import re
+            assert all(not re.search(r'[А-Яа-яЁё]',d.fields.item(i,8).text()) for i in range(d.fields.rowCount()))
+            from czi_route.learning_evaluation_ui import _status
+            from czi_route.qt_text import display
+            assert display(_status('Нет общего эталона P10.'))=='No common P10 reference.'
             assert file_hash(run/'EVALUATION_HEAD.json')==stamp
         finally:lang.request(previous,persist=False);app.processEvents()
         d.choices[T].setCurrentIndex(d.choices[T].findData('CHILD'))

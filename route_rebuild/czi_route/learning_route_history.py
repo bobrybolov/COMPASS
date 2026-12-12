@@ -659,10 +659,79 @@ def _registered_mode(card, run_plan=None):
     return card.get('mode') or (run_plan or {}).get('mode') or 'UNKNOWN'
 
 
+def _route_history(root, value):
+    """Read sealed route receipts, including completed searches without a model.
+
+    Verify the frozen intent and small report, not every weights/optimizer file.
+    This is a history projection; it cannot authorize a new initialization.
+    """
+    from . import learning_route as R, learning_route_execution as X
+    result = {}
+    for op, entry in R.index(value)['entries'].items():
+        try:
+            folder = Path(root)/relative(entry['run_directory'])
+            if not (folder/'route-terminal.json').is_file():
+                continue
+            bound = R.read_intent(root, op, value=value)
+            intent, plan = bound['intent'], bound['plan']
+            terminal = verify_sealed(read_json(folder/'route-terminal.json'), X.TERMINAL)
+            require(terminal['operation_id']==op and terminal['intent_id']==intent['id']
+                    and terminal['plan_sha256']==digest(plan) and set(terminal['targets'])==set(intent['targets'])
+                    and terminal['CHECK_arrays_read']==0,
+                    'LEARNING_ROUTE_BINDING', 'Изменена связь плана, запуска или CHECK.')
+            for t, row in terminal['targets'].items():
+                if row['state'] not in ('FINAL_MODEL_READY','NO_INNER_GAIN'):
+                    continue
+                try:
+                    current = [r for r in intent['source_bindings'] if r['target']==t]
+                    require(row['current_TRAIN']==[r['id'] for r in current] and row['replay_TRAIN']==intent['replay_roster'][t]
+                            and row['initial_sha256']==intent['initializations'][t]['weights_sha256']
+                            and row['parent']==intent['initializations'][t]['model_id'],
+                            'LEARNING_ROUTE_BINDING', 'Изменена связь плана, запуска или CHECK.')
+                    E.checked(folder,row['report'])
+                    ready = row['state']=='FINAL_MODEL_READY'
+                    dose = row.get('dose')
+                    if dose is not None:
+                        require(all(type(dose[k]) is int and dose[k]>=0 for k in ('search','final','total'))
+                                and dose['total']==dose['search']+dose['final']
+                                and (ready or dose['final']==0),
+                                'LEARNING_MODEL_DOSE','Не воспроизводится финальная доза.')
+                    weights = row.get('weights')
+                    require(bool(weights)==ready and (ready or row.get('model_id') is None),
+                            'MODEL_PROVENANCE_CONFLICT','Поиск без прироста не является моделью.')
+                    present = False
+                    if weights:
+                        path=folder/relative(weights['file'])
+                        present=path.resolve().is_relative_to(folder.resolve()) and path.is_file() and not path.is_symlink() and path.stat().st_size==weights['bytes']
+                    result[(op,t)]=dict(id=terminal['id']+'-'+t,run_id=op,model_id=row.get('model_id'),
+                        target=t,route=intent['route'],mode=intent['mode'],environment=intent['request']['environment'],
+                        kind='FROZEN_ROUTE_TERMINAL',terminal=row['state'],
+                        state=('REGISTERED_NOT_RECHECKED' if row.get('model_id') else 'ARCHIVE_RESULT_NOT_REGISTERED') if ready and present
+                            else 'WEIGHTS_MISSING' if ready else 'VERIFIED_NO_INNER_GAIN',
+                        weights_sha256=weights['sha256'] if weights else None,epochs=row.get('epochs'),
+                        updates=dose['final'] if ready and dose is not None else None,
+                        observed_search_updates=dose['search'] if dose is not None else None,
+                        plan_sha256=terminal['plan_sha256'],recipe_sha256=intent['recipe_sha256'],
+                        current_TRAIN=row['current_TRAIN'],source_bindings=current,replay_TRAIN=row['replay_TRAIN'],
+                        gradient_n=sorted({r['biological_unit_id'] for r in current}),
+                        trained_n=None,ancestry_known=False,selected_parent=row['parent'],
+                        optimizer=dict(state='NOT_CHECKED'),initial_eligible=False,
+                        CHECK_algorithm_selection=False,CHECK_human_use='UNKNOWN',
+                        reasons=[] if present or not ready else ['MODEL_NOT_RETURNED'])
+                except ERRORS:
+                    # No unsupported dose or weight state inferred from a broken report.
+                    continue
+        except ERRORS:
+            continue
+    return result
+
+
 def registered_rows(root, value):
     """Small metadata projection for browsing. Never hash every model weight."""
     from .learning_catalog_contracts import read_evidence_header
+    from .learning_route import index as route_index
     observations = list(index(value)['entries'].values())
+    managed = _route_history(root, value)
     rows = []
     for mid, model in sorted(value['models'].items()):
         row = dict(model_id=mid, target=model['target'], route=model['route'], kind='REGISTERED_MODEL',
@@ -692,6 +761,11 @@ def registered_rows(root, value):
                        source_bindings=facts.get('current_TRAIN', []),
                        CHECK_algorithm_selection=card.get('CHECK_used_for_selection', card.get('CHECK_used')),
                        CHECK_human_use=facts.get('CHECK_human_use', 'UNKNOWN'))
+            receipt = managed.get((model['run_id'], model['target']))
+            if receipt and receipt['model_id']==mid and receipt['weights_sha256']==row['weights_sha256'] and receipt['epochs']==row['epochs'] and receipt['updates']==row['updates']:
+                row.update(observed_search_updates=receipt['observed_search_updates'],
+                           current_TRAIN=receipt['current_TRAIN'],replay_TRAIN=receipt['replay_TRAIN'],
+                           gradient_n=receipt['gradient_n'],plan_sha256=receipt['plan_sha256'])
             weight = Path(root)/relative(model['weights']['file'])
             if not weight.is_file() or weight.is_symlink() or weight.stat().st_size != model['weights']['bytes']:
                 row.update(state='WEIGHTS_MISSING', reasons=['MODEL_NOT_RETURNED'])
@@ -699,6 +773,8 @@ def registered_rows(root, value):
                 if saved.get('model_id') == mid:
                     row.update(mode=saved['mode'], optimizer=saved['optimizer'],
                                source_bindings=saved.get('source_bindings', row['source_bindings']))
+                    if row.get('observed_search_updates') is None and saved.get('observed_search_updates') is not None:
+                        row['observed_search_updates']=saved['observed_search_updates']
         except ERRORS as error:
             row.update(state='EVIDENCE_UNAVAILABLE', reasons=[getattr(error, 'code', 'MODEL_INPUT_MISSING')])
         row['initial_eligible'] = False  # explicit byte verification is a separate action
@@ -718,9 +794,17 @@ def registered_rows(root, value):
                 if not path.is_file() or path.stat().st_size != locator['bytes']:
                     row['reasons'] = sorted(set(row['reasons']+['MODEL_NOT_RETURNED']))
             rows.append(row)
+    # A sealed managed route can finish without a catalogue model (no gain
+    # or own-engine historical formats). Preserve it without making weights
+    # eligible; deduplicate an explicitly saved historical observation.
+    for (op,t), receipt in managed.items():
+        if not receipt['model_id'] and not any(r.get('plan_sha256')==receipt['plan_sha256']
+                and r.get('target')==t and r.get('terminal')==receipt['terminal'] for r in rows):
+            rows.append(receipt)
     # Complete no-gain runs produced by the existing D04 engine have no
     # registered model. Include the actual report if it is still available.
     for run_id, run in sorted(value['runs'].items()):
+        if run_id in route_index(value)['entries']:continue
         folder = Path(run['path'])
         plan_path = folder/'plan.json'
         if not plan_path.is_file():

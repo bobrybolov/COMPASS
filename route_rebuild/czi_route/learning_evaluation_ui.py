@@ -8,6 +8,7 @@ from .qt_text import (QDialog, QWidget, QLabel, QPushButton, QComboBox, QCheckBo
                       QListWidget, QListWidgetItem, QTableWidget, QTableWidgetItem, QTabWidget,
                       QFormLayout, QFileDialog, QMessageBox, QSpinBox)
 from .ui_text import ui, diagnostic
+from .learning_gui_support import language_bar,label as route_label,reason
 from .adaptive_ui import Task
 from .core import TARGETS
 from .remote_contracts import read_json, require, digest
@@ -50,7 +51,10 @@ STATUS={'MEASURED':ui('Измерено'),'HELD':ui('Не готово'),'READY'
 
 
 def _status(code):
-    return STATUS.get(code,code)
+    if isinstance(code,str) and code in STATUS:return STATUS[code]
+    # Stored reasons can be actual historical sentences, not state codes.
+    # Retain their exact translation recipe instead of nesting them as an ID.
+    return reason(code) or route_label(code)
 
 
 def _arm_label(a):
@@ -111,21 +115,24 @@ class Effects(QWidget):
 class Dialog(QDialog):
     started=Signal()
     PAGE=80
-    def __init__(self,run,experiment,parent=None,*,snapshot=None):
+    def __init__(self,run,experiment,parent=None,*,snapshot=None,prepared=None,preferred_extras=None):
         super().__init__(parent);self.run=Path(run);self.experiment=Path(experiment) if experiment else None
         from .learning_run import plan
         from .learning_workflow import read_check,check_authority
-        self.plan=plan(self.run);self.old=read_check(self.run);self.snapshot=snapshot
+        self.plan,self.old=prepared if prepared is not None else (plan(self.run),read_check(self.run));self.snapshot=snapshot
+        self.preferred_extras=preferred_extras
         self.task=None;self.shown=None;self.report=None;self.admission=None;self.views=[]
         self.serial=0;self.head_stamp=None;self.page=0;self.setup_page=0;self.setup_lines=[]
         self.setWindowTitle(ui('Многопроектный CHECK · сравнение и допуск'));self.resize(1440,900)
-        layout=QVBoxLayout(self)
+        layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout)
         intro=QLabel(ui('Закрепите модели и CHECK до расчёта. AP и конечные измерения сравниваются только на одних полях и общей опоре. CHECK не выбирает модель или параметры.'))
         intro.setWordWrap(True);layout.addWidget(intro);self.tabs=QTabWidget();layout.addWidget(self.tabs,1)
         setup=QWidget();sl=QVBoxLayout(setup);form=QFormLayout();sl.addLayout(form)
         self.scope=QComboBox()
         for k,label in SCOPES.items():self.scope.addItem(label,k)
-        self.scope.setCurrentIndex(self.scope.findData((self.old.get('evaluation') or {}).get('scope','CONTRIBUTING')))
+        # L02 uses different scope names. Preserve its exact frozen project
+        # roster rather than silently interpreting it as a new dynamic scope.
+        self.scope.setCurrentIndex(self.scope.findData((self.old.get('evaluation') or {}).get('scope','EXPLICIT')))
         form.addRow(ui('Область CHECK'),self.scope)
         self.projects=QListWidget();self.projects.setMaximumHeight(125)
         self.targets={};bar=QHBoxLayout()
@@ -134,12 +141,13 @@ class Dialog(QDialog):
         form.addRow(ui('Каналы'),bar)
         self.extras=QListWidget();self.extras.setMaximumHeight(125)
         if snapshot:
+            active=set(V.active_projects(snapshot,self.plan['data_environment']))
             for pid,p in sorted(snapshot['projects'].items(),key=lambda x:x[1]['biological_unit_id']):
-                if pid not in V.active_projects(snapshot,self.plan['data_environment']):continue
+                if pid not in active and pid not in self.old['expected_projects']:continue
                 item=QListWidgetItem(p['biological_unit_id']+' · '+p['title']);item.setData(Qt.UserRole,pid)
                 item.setFlags(item.flags()|Qt.ItemIsUserCheckable);item.setCheckState(Qt.Checked if pid in self.old['expected_projects'] else Qt.Unchecked)
                 self.projects.addItem(item)
-            extra=(self.old.get('evaluation') or {}).get('extras',{})
+            extra=preferred_extras if preferred_extras is not None else (self.old.get('evaluation') or {}).get('extras',{})
             for mid,m in sorted(snapshot['models'].items()):
                 if (m['target'] not in self.targets or (m['route'],m['data_environment'],m['model_engine'])!=
                     (self.plan['route'],self.plan['data_environment'],self.plan['model_engine'])):continue
@@ -448,7 +456,7 @@ class Dialog(QDialog):
         p10=value['endpoint_coverage']['P10']
         self.status.setText(ui('Сохранено: {0} / {1} · {2}',value['completed'],_num(value['expected']),_status(value['state']))+
             ' · '+ui('P10: {0}/{1}',p10['ready'],p10['expected']))
-        if first:self.tabs.setCurrentIndex(1)
+        if first:self.tabs.setCurrentIndex(0 if self.preferred_extras is not None else 1)
 
     def filters_changed(self,*_,keep_page=False):
         if not self.report:return
@@ -470,6 +478,9 @@ class Dialog(QDialog):
     def draw(self,*_,keep_page=False):
         if not self.report:return
         if not keep_page:self.page=0
+        prior=getattr(self,'visible_rows',[]);idx=self.fields.currentRow()
+        identity=lambda r:(r['seat'],r['variant'],r['level'])
+        selected_key=identity(prior[idx]) if keep_page and 0<=idx<len(prior) else None
         t=self.target_filter.currentData();level=self.level_filter.currentData();a,b=self.before.currentData(),self.after.currentData()
         group=self.relation.currentData();metric=self.metric.currentData()
         selected=next((x for x in self.report['statistics']['pairs'] if (x['target'],x['level'],x['before'],x['after']) in
@@ -491,11 +502,15 @@ class Dialog(QDialog):
                     chart.append((x['n'],sign*v if v is not None else None,z['full_mean'] is not None))
             expected=len(animals)
         self.chart.set_values(chart)
-        self.macro.setText(ui('Парное различие {0} − {1}: полный состав {2} · доступные пары {3} · биологических n {4}',
+        self.macro.setText(ui('Средняя парная разность {0} − {1}: по полному составу {2} · по доступным парам {3} · биологических n {4}',
             _caption({'variant':b or ''}),_caption({'variant':a or ''}),_num(sign*full if full is not None else None),
             _num(sign*available if available is not None else None),expected))
         rows=[r for r in self.report['rows'] if r['target']==t and r['level']==level and r['variant'] in (a,b)
               and (group=='ALL' or r.get('relation')==group or not r.get('relation'))]
+        rows.sort(key=lambda r:(r['biological_unit_id'],r['scene_id'] or '',r['variant']))
+        if selected_key is not None:
+            i=next((i for i,r in enumerate(rows) if identity(r)==selected_key),None)
+            if i is not None:self.page=i//self.PAGE
         self.filtered=rows;self.page=max(0,min(self.page,(len(rows)-1)//self.PAGE));start=self.page*self.PAGE
         self.visible_rows=rows[start:start+self.PAGE]
         def line(r):
@@ -503,13 +518,18 @@ class Dialog(QDialog):
             d=(_num(p.get('N_GT'))+' / '+_num(p.get('N_pred'))+' / '+_num(p.get('V_um3'))) if p.get('state')=='READY' else _status(p.get('reason'))
             return (r['biological_unit_id'],r['scene_id'],_caption(r),_status(r['reason'] or r['state']),m.get('AP50'),m.get('AP75'),m.get('count_error'),
                     _num(m.get('split_candidates'))+' / '+_num(m.get('merge_candidates')),d,_status(r.get('check_look')))
-        _fill(self.fields,[line(r) for r in self.visible_rows])
+        with QSignalBlocker(self.fields):
+            self.fields.clearSelection();self.fields.setCurrentCell(-1,-1)
+            _fill(self.fields,[line(r) for r in self.visible_rows])
+            if selected_key is not None:
+                for i,r in enumerate(self.visible_rows):
+                    if identity(r)==selected_key:self.fields.selectRow(i);break
         for index,r in enumerate(self.visible_rows):
             if r.get('reason'):
                 self.fields.item(index,3).setToolTip(str(r['reason'])+' · '+str(r.get('reason_detail','')))
         self.page_label.setText(str(min(len(rows),start+1))+'–'+str(min(start+self.PAGE,len(rows)))+' / '+str(len(rows)))
 
-    def page_move(self,step):self.page+=step;self.draw(keep_page=True)
+    def page_move(self,step):self.fields.clearSelection();self.fields.setCurrentCell(-1,-1);self.page+=step;self.draw(keep_page=True)
 
     def open_masks(self):
         if not hasattr(self,'visible_rows') or not 0<=self.fields.currentRow()<len(self.visible_rows):return
@@ -517,8 +537,9 @@ class Dialog(QDialog):
         rows=[r for r in self.filtered if r['seat']==picked['seat'] and r['unit_file']]
         if not rows:return
         from .learning_viewer import load_rows,Viewer
+        from .learning_ui import keep_dialog
         def show(value):
-            d=Viewer(self.run,rows,self,prepared=value);self.views.append(d);d.show()
+            d=keep_dialog(self.views,Viewer(self.run,rows,self,prepared=value));d.show();self.status.setText(ui('Закреплённые маски открыты.'))
         self.work(lambda:load_rows(self.run,rows),show,ui('Читаю закреплённые маски и W…'))
 
     def clear_admission(self,*_):
@@ -557,10 +578,12 @@ class Dialog(QDialog):
             self.views.append(d);d.created.connect(lambda root:self.views.append(Monitor(root,self)) or self.views[-1].show());d.show()
         self.work(lambda:E.read(self.experiment),show,ui('Сверяю комплект применения…'))
 
+    def busy(self):return self.task is not None or any(getattr(d,'busy',lambda:False)() for d in self.views)
+
     def reject(self):
-        if self.task and self.task.isRunning():return
+        if self.busy():return
         self.timer.stop();super().reject()
 
     def closeEvent(self,event):
-        if self.task and self.task.isRunning():event.ignore();return
+        if self.busy():event.ignore();return
         self.timer.stop();super().closeEvent(event)

@@ -1,6 +1,6 @@
 """Live projects, cumulative references, model ancestry and experiment runs."""
 
-from .ui_text import ui, join_text, diagnostic
+from .ui_text import ui, join_text, diagnostic, escape_text
 from importlib import import_module
 import html
 import time
@@ -10,7 +10,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt,QTimer,QSettings,Signal
 from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QHeaderView, QDialogButtonBox
 from PySide6 import QtWidgets
-from .qt_text import text_value, source_text, QDialog, QFormLayout, QLabel, QLineEdit, QPushButton, QComboBox, QTableWidget, QTableWidgetItem, QFileDialog, QInputDialog, QMessageBox, QWidget, QTextBrowser, QCheckBox
+from .qt_text import display, text_value, source_text, QDialog, QFormLayout, QLabel, QLineEdit, QPushButton, QComboBox, QTableWidget, QTableWidgetItem, QFileDialog, QInputDialog, QMessageBox, QWidget, QTextBrowser, QCheckBox
 
 from .core import TARGETS
 from .remote_contracts import require,read_json
@@ -22,6 +22,7 @@ from .ui_language import LocalizedTexts
 from .adaptive_ui import Task
 from . import experiment_manager as E
 from .learning_ui import NAMES,STATES,button,Wizard,RunDialog,keep_dialog,readonly_table
+from .learning_gui_support import PageRows,bounded_header,label,reason
 
 
 class AddProject(QDialog):
@@ -90,6 +91,7 @@ class Manager(QDialog):
     metadataProgress=Signal(object)
     transferProgress=Signal(object)
     openStage=Signal(str,str)
+    openTrainingTask=Signal(str,object)
     def __init__(self,parent=None,*,experiment=None,context_provider=None,remote_provider=None):
         from . import __version__
         super().__init__(parent)
@@ -103,7 +105,7 @@ class Manager(QDialog):
         from .experiment_readiness import Index
         self.readiness_index=Index();self.matrices={}
         from .experiment_metadata import Client
-        self.metadata_client=Client();self.run_views=[]
+        self.metadata_client=Client();self.run_views=[];self.model_metadata={};self._run_view_pin=None
         layout = QVBoxLayout(self)
         self.header = BrandHeader(self._texts.language)
         layout.addWidget(self.header)
@@ -144,8 +146,7 @@ class Manager(QDialog):
         self._texts.bind(self.projects.setHorizontalHeaderLabels,
                          lambda: [self.tr("Биологический n"), self.tr("Проект"), self.tr("Назначенные факторы"),
                                   self.tr("Наблюдений"), "TRAIN", "CHECK", self.tr("Состояние"), self.tr("Тип данных")])
-        header=self.projects.horizontalHeader();header.setSectionResizeMode(QHeaderView.ResizeToContents)
-        header.setSectionResizeMode(1,QHeaderView.Stretch)
+        bounded_header(self.projects,1)
         self.projects.setSelectionBehavior(QTableWidget.SelectRows);self.projects.cellDoubleClicked.connect(lambda *_:self.open_project());pv.addWidget(self.projects)
         route_row = QHBoxLayout()
         pv.addLayout(route_row)
@@ -164,7 +165,7 @@ class Manager(QDialog):
         for t in TARGETS:self.ready_target.addItem(NAMES[t],t)
         rb.addWidget(self.ready_project,1);rb.addWidget(self.ready_target)
         self.ready_table=QTableWidget(0,9);self.ready_table.setHorizontalHeaderLabels([ui('Этап'),ui('Состояние'),ui('Ожидается'),ui('Расчёт'),ui('Получено'),ui('Проверено'),ui('Числа'),ui('Актуальность'),ui('Причина')])
-        self.ready_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents);self.ready_table.horizontalHeader().setSectionResizeMode(8,QHeaderView.Stretch)
+        bounded_header(self.ready_table,8)
         readonly_table(self.ready_table);rv.addWidget(self.ready_table,2)
         self.ready_evidence=QTextBrowser();rv.addWidget(self.ready_evidence,1)
         button(ui('Открыть выбранный проект и этап'),self.open_ready_stage,rv)
@@ -175,9 +176,10 @@ class Manager(QDialog):
         source_page=QWidget();sv=QVBoxLayout(source_page);tools=QHBoxLayout();sv.addLayout(tools)
         self.filter=QLineEdit();self.filter.setPlaceholderText(ui('Поиск по n или стеку'));tools.addWidget(self.filter)
         self.role=QComboBox();self.role.addItem(ui('TRAIN и CHECK'),None);self.role.addItem('TRAIN','TRAIN');self.role.addItem('CHECK','CHECK');tools.addWidget(self.role)
-        button(ui('Выбрать все видимые TRAIN'),self.select_train,tools);button(ui('Снять выбор'),self.clear_selection,tools)
+        button(ui('Выбрать все отфильтрованные TRAIN'),self.select_train,tools);button(ui('Снять выбор'),self.clear_selection,tools)
         self.sources=QTableWidget(0,8);self.sources.setHorizontalHeaderLabels([ui('Выбрать'),ui('Биологический n'),ui('Стек'),ui('Роль'),'AF488','AF647','DAPI',ui('Редакция')])
         self.sources.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch);self.sources.itemChanged.connect(self.source_changed);sv.addWidget(self.sources)
+        self.source_pager=PageRows(self.sources,sv,key=lambda rows:(rows[0]['project_id'],rows[0]['scene_id'],rows[0]['role']),cells=self.source_cells)
         row=QHBoxLayout();sv.addLayout(row);self.selected_note=QLabel(ui('TRAIN не выбран'));row.addWidget(self.selected_note,1)
         self.write_button(ui('Расширить набор и обучить…'),self.train,row);self.write_button(ui('Проверить выбранные CHECK…'),self.check_selected,row)
         self.write_button(ui('Подтвердить объёмные ID GT…'),self.confirm_ids,row)
@@ -188,15 +190,18 @@ class Manager(QDialog):
         self.write_button(ui('Импортировать прежний комплект…'),self.import_models,tools);self.write_button(ui('Дообучить от выбранного комплекта…'),self.train_from_selected,tools)
         self.write_button(ui('Назначить общий комплект…'),self.publish_common,tools)
         application_tools=QHBoxLayout();mv.addLayout(application_tools)
-        self.write_button('Применить к проектам…',self.apply_models,application_tools).setObjectName('multiprojectApplication')
+        self.write_button(ui('Применить к проектам…'),self.apply_models,application_tools).setObjectName('multiprojectApplication')
         button(ui('Подробные основания…'),self.model_details,application_tools).setObjectName('catalogModelDetails')
+        button(ui('График доз и история…'),self.open_dose_history,application_tools)
         button(ui('Происхождение на полях…'),self.open_method_history,application_tools).setObjectName('experimentMethodHistory')
         application_tools.addStretch(1)
-        self.models=QTableWidget(0,8);self.models.setHorizontalHeaderLabels([ui('Канал'),ui('Маршрут'),ui('История обученных n'),ui('Последний запуск'),ui('Предшественник'),ui('Тип модели'),ui('История TRAIN'),'SHA256'])
+        self.models=QTableWidget(0,10);self.models.setHorizontalHeaderLabels([ui('Канал'),ui('Маршрут'),ui('Режим'),ui('Текущие n'),ui('Replay'),ui('История экспозиции n'),ui('Эпохи / updates'),ui('Предшественник'),ui('Модель / допуск'),'SHA-256'])
         self.models.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch);self.models.setSelectionBehavior(QTableWidget.SelectRows);self.models.itemSelectionChanged.connect(self.show_history);mv.addWidget(self.models)
-        self.history=QTextBrowser();self.history.setMaximumHeight(210);mv.addWidget(self.history);self._ui_tab(model_page, lambda: self.tr("Модели и происхождение"))
+        self.model_pager=PageRows(self.models,mv,key=lambda r:r['id'],cells=self.model_cells)
+        self.history=QTextBrowser();self.history.setMaximumHeight(210);mv.addWidget(self.history);self.model_pager.changed=self.show_history;self._ui_tab(model_page, lambda: self.tr("Модели и происхождение"))
         jobs_page=QWidget();jv=QVBoxLayout(jobs_page);self.runs=QTableWidget(0,6);self.runs.setHorizontalHeaderLabels([ui('Запуск'),ui('Геометрия'),ui('Режим'),ui('Каналы'),ui('Состояние'),ui('Результаты')])
         self.runs.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch);self.runs.setSelectionBehavior(QTableWidget.SelectRows);self.runs.cellDoubleClicked.connect(lambda *_:self.open_run());jv.addWidget(self.runs)
+        self.run_pager=PageRows(self.runs,jv,key=lambda r:r['row']['run_id'],cells=self.run_cells)
         tools=QHBoxLayout();jv.addLayout(tools);button(ui('Открыть ход работы / результат'),self.open_run,tools);button(ui('Открыть переносимый результат…'),self.open_offline,tools)
         button(ui('Открыть результат из ZIP…'),self.import_bundle,tools)
         button(ui('Перенести эксперимент…'),self.portable,tools).setObjectName('experimentPortable')
@@ -412,7 +417,7 @@ class Manager(QDialog):
             return dialog
         except Exception as error:self.error(error)
 
-    def open_training_route(self,checked=False,*,project_id=None):
+    def open_training_route(self,checked=False,*,project_id=None,preset=None,prefill=None):
         from .learning_route_ui import TrainingRouteWizard
         try:
             root=self.need()
@@ -422,12 +427,18 @@ class Manager(QDialog):
             if project_id and self.value is not None and project_id not in self.value['projects']:
                 self.status.setText(ui('Текущий проект ещё не подключён к эксперименту.'))
                 return None
-            dialog=keep_dialog(self.dialogs,TrainingRouteWizard(root,self,project_id=project_id))
+            dialog=keep_dialog(self.dialogs,TrainingRouteWizard(root,self,project_id=project_id,preset=preset,prefill=prefill))
             dialog.frozen.connect(lambda _:self.refresh(force=True))
+            dialog.annotationRequested.connect(self.open_roster_task)
             dialog.show();dialog.raise_()
             return dialog
         except Exception as error:
             self.error(error)
+
+    def open_roster_task(self,row):
+        if self.value and row.get('experiment_id')==self.value['experiment_id'] and row['project_id'] in self.value['projects']:
+            self.openTrainingTask.emit(self.value['projects'][row['project_id']]['directory'],row)
+        else:self.status.setText(ui('Состав изменился. Откройте мастер нужного эксперимента заново.'))
 
     def open_channel_catalog(self):
         from .learning_catalog_versions_ui import Catalog
@@ -443,6 +454,10 @@ class Manager(QDialog):
             return dialog
         except Exception as error:
             self.error(error)
+
+    def open_dose_history(self):
+        dialog=self.open_channel_catalog()
+        if dialog:dialog.tabs.setCurrentWidget(dialog.history_panel)
 
     def set_root(self,root):
         require(self.task is None or getattr(self,'_applying_result',False),'EXPERIMENT_OPERATION_ACTIVE',ui('Сначала дождитесь сохранения операции исходного эксперимента.'))
@@ -580,12 +595,12 @@ class Manager(QDialog):
 
     def source_details(self):
         try:
-            i=self.sources.currentRow();require(0<=i<len(self.source_rows),'CATALOG_SOURCE_REQUIRED',ui('Выберите TRAIN/CHECK.'))
-            rows=self.source_rows[i];labels=[NAMES[s['target']] for s in rows]
+            rows=self.source_pager.record();require(rows,'CATALOG_SOURCE_REQUIRED',ui('Выберите TRAIN/CHECK.'))
+            labels=[NAMES[s['target']] for s in rows]
             name,ok=QInputDialog.getItem(self,ui('Принятая W / GT'),ui('Канал'),labels,editable=False)
             if not ok:return
             from .learning_catalog_ui import RecordDialog
-            keep_dialog(self.dialogs,RecordDialog(self.root,rows[labels.index(name)],self)).show()
+            keep_dialog(self.dialogs,RecordDialog(self.root,rows[display(labels).index(name)],self)).show()
         except Exception as error:self.error(error)
 
     def open_method_history(self):
@@ -595,9 +610,9 @@ class Manager(QDialog):
 
     def model_details(self):
         try:
-            i=self.models.currentRow();require(0<=i<len(self.model_rows),'CATALOG_MODEL_REQUIRED',ui('Выберите модель.'))
+            m=self.model_pager.record();require(m,'CATALOG_MODEL_REQUIRED',ui('Выберите модель.'))
             from .learning_catalog_ui import RecordDialog
-            keep_dialog(self.dialogs,RecordDialog(self.root,self.model_rows[i],self)).show()
+            keep_dialog(self.dialogs,RecordDialog(self.root,m,self)).show()
         except Exception as error:self.error(error)
 
     def ingested(self,value):
@@ -630,11 +645,12 @@ class Manager(QDialog):
         self.metadata_note.setText(self._metadata_phase+'…')
         def read():
             result=self.metadata_client.request(root,lambda message:self.metadataProgress.emit((generation,root,message)))
-            return result['manager'],result['comparison'],result['projects'],result['matrices'],result['runs']
+            return result['manager'],result['comparison'],result['projects'],result['matrices'],result['runs'],result['model_metadata']
         task=Task(read,self);self.refresh_task=task
         def accepted(result):
             if self.root!=root or self._request_generation!=generation:return
-            v,comparison,project_rows,self.matrices,self.run_views=result
+            v,comparison,project_rows,self.matrices,self.run_views,model_info=result
+            self._model_info_changed=model_info!=self.model_metadata;self.model_metadata=model_info
             self._accept_refresh(v,comparison,project_rows,force)
             self.metadata_note.setText(ui('Последний проверенный снимок · ')+time.strftime('%H:%M:%S')+ui(' · источники, вычисление и численные статусы показаны отдельно.'))
             if source_text(self.status).startswith('Готовность:'):self.status.setText(ui('Проверка обновлена. Расчёт, получение, проверка и численная готовность учитываются отдельно.'))
@@ -665,25 +681,27 @@ class Manager(QDialog):
                 for i,p in enumerate(self.project_rows):
                     member=members[p['project_id']]
                     observations=sum(r['project_id']==p['project_id'] for r in v.get('_identities',{}).get('observations',{}).values()) or 1
-                    values=[p['biological_unit_id'],p['title'],assignment_text(comparison['design'],member['values']),observations,p['TRAIN'],p['CHECK'],{'AVAILABLE':ui('Подключён'),'ARCHIVED':ui('В архиве'),'ORIGIN_UNAVAILABLE':ui('Каталог недоступен')}.get(p['state'],p['state']),ui('Реальный') if p['environment']=='REAL' else ui('Виртуальный SYN')]
+                    values=[p['biological_unit_id'],p['title'],ui('Не заданы') if not member['values'] else assignment_text(comparison['design'],member['values']),observations,p['TRAIN'],p['CHECK'],{'AVAILABLE':ui('Подключён'),'ARCHIVED':ui('В архиве'),'ORIGIN_UNAVAILABLE':ui('Каталог недоступен')}.get(p['state'],p['state']),ui('Реальный') if p['environment']=='REAL' else ui('Виртуальный SYN')]
                     for j,x in enumerate(values):
                         item=QTableWidgetItem(text_value(x));item.setData(Qt.UserRole,p['project_id']);item.setToolTip(text_value(x)+'\nUUID: '+p['project_id']);self.projects.setItem(i,j,item)
                     if p['project_id']==selected_id:self.projects.selectRow(i)
-                self.draw_sources();self.model_rows=sorted(v['models'].values(),key=lambda m:(m['run_id'],m['target'],m['id']),reverse=True);self.models.setRowCount(len(self.model_rows))
-                for i,m in enumerate(self.model_rows):
-                    values=[NAMES[m['target']],'2D · XY' if m['route']=='XY' else '3D',join_text(', ', (m['trained_biological_units'])),m['run_id'][:8],(m['parent_model_id'] or 'BASE')[:12],ui('Полный Cellpose') if m['model_engine']=='FULL_CPSAM' else ui('SYN-проверка'),ui('Подтверждена') if E.exposures(v,m['id'])['history_known'] else ui('Неполная'),m['weights']['sha256'][:16]]
-                    for j,x in enumerate(values):
-                        item=QTableWidgetItem(text_value(x));item.setToolTip(text_value(x));self.models.setItem(i,j,item)
+                self.draw_sources()
+                self.model_rows=sorted(v['models'].values(),key=lambda m:(m['run_id'],m['target'],m['id']),reverse=True)
+                self.model_pager.set(self.model_rows)
                 self._refreshing=False
+            elif getattr(self,'_model_info_changed',False):self.model_pager.set(self.model_rows)
             if getattr(self,'_pending_directory',None):
                 self.select_directory(self._pending_directory);self._pending_directory=None
             self.draw_runs();self.update_selection()
             self.registryChanged.emit(v)
-            selected=self.ready_project.currentData();self.ready_project.blockSignals(True);self.ready_project.clear()
-            for p in self.project_rows:self.ready_project.addItem(p['title'],p['project_id'])
-            index=self.ready_project.findData(selected)
-            if index>=0:self.ready_project.setCurrentIndex(index)
-            self.ready_project.blockSignals(False);self.draw_readiness()
+            ready_items=[(p['title'],p['project_id']) for p in self.project_rows]
+            if ready_items!=getattr(self,'_ready_items',None):
+                selected=self.ready_project.currentData();self.ready_project.blockSignals(True);self.ready_project.clear()
+                for title,pid in ready_items:self.ready_project.addItem(title,pid)
+                index=self.ready_project.findData(selected)
+                if index>=0:self.ready_project.setCurrentIndex(index)
+                self.ready_project.blockSignals(False);self._ready_items=ready_items
+            self.draw_readiness()
         except Exception as error:self._refreshing=False;self.status.setText(ui('Ошибка чтения эксперимента: ')+diagnostic(error))
 
     def select_ready_project(self):
@@ -738,24 +756,25 @@ class Manager(QDialog):
             if s['role']=='PROJECT':continue
             key=(*E.scene_key(self.value,s['project_id'],s['scene_id']),s['role']);groups.setdefault(key,[]).append(s)
         self.source_rows=sorted(groups.values(),key=lambda rows:(rows[0]['biological_unit_id'],rows[0]['role'],rows[0]['scene_id']))
-        self.sources.setRowCount(len(self.source_rows))
-        for i,rows in enumerate(self.source_rows):
-            first=rows[0];item=QTableWidgetItem();item.setFlags(Qt.ItemIsEnabled|Qt.ItemIsUserCheckable|Qt.ItemIsSelectable)
-            if first['role']=='TRAIN' and self.value['projects'][E.canonical(self.value,first['project_id'])]['archived']:
-                item.setFlags(Qt.ItemIsSelectable);item.setToolTip(ui('TRAIN архивного проекта не включается в новый запуск. История моделей сохранена.'))
-            item.setCheckState(Qt.Checked if any(s['id'] in self.source_selection for s in rows) else Qt.Unchecked);self.sources.setItem(i,0,item)
-            values=[first['biological_unit_id'],first['scene_id'],first['role'],*[ui('Готов') if any(s['target']==t for s in rows) else ui('Нет GT') for t in TARGETS],max(s.get('registered_revision',0) for s in rows)]
-            for j,x in enumerate(values,1):self.sources.setItem(i,j,QTableWidgetItem(text_value(x)))
         self.filter_sources()
 
+    def source_cells(self,rows):
+        first=rows[0];item=QTableWidgetItem()
+        selectable=not(first['role']=='TRAIN' and self.value['projects'][E.canonical(self.value,first['project_id'])]['archived'])
+        item.setFlags(Qt.ItemIsSelectable|(Qt.ItemIsEnabled|Qt.ItemIsUserCheckable if selectable else Qt.NoItemFlags))
+        if not selectable:item.setToolTip(ui('TRAIN архивного проекта не включается в новый запуск. История моделей сохранена.'))
+        item.setCheckState(Qt.Checked if any(s['id'] in self.source_selection for s in rows) else Qt.Unchecked)
+        return [item,first['biological_unit_id'],first['scene_id'],first['role'],*[ui('Готов') if any(s['target']==t for s in rows) else ui('Нет GT') for t in TARGETS],max(s.get('registered_revision',0) for s in rows)]
+
     def filter_sources(self,*_):
-        for i,rows in enumerate(getattr(self,'source_rows',[])):
-            s=rows[0];text=(s['biological_unit_id']+' '+s['scene_id']).casefold();hidden=bool(self.filter.text().casefold() not in text or self.role.currentData() and self.role.currentData()!=s['role'])
-            self.sources.setRowHidden(i,hidden)
+        query=self.filter.text().casefold();role=self.role.currentData()
+        self.source_pager.set([rows for rows in getattr(self,'source_rows',[]) if
+            query in (rows[0]['biological_unit_id']+' '+rows[0]['scene_id']).casefold() and (not role or role==rows[0]['role'])])
 
     def source_changed(self,item):
-        if self._refreshing or item.column()!=0:return
-        for s in self.source_rows[item.row()]:
+        if self._refreshing or self.source_pager.rendering or item.column()!=0:return
+        rows=self.source_pager.record(item.row()) or []
+        for s in rows:
             if item.checkState()==Qt.Checked:self.source_selection.add(s['id'])
             else:self.source_selection.discard(s['id'])
         self.update_selection()
@@ -767,27 +786,31 @@ class Manager(QDialog):
         self.selected_note.setText(ui('Выбрано: ')+str(len(train))+' TRAIN · '+str(len(check))+' CHECK · '+str(len({s['biological_unit_id'] for s in rows}))+' n')
 
     def select_train(self):
-        for i,rows in enumerate(getattr(self,'source_rows',[])):
-            if not self.sources.isRowHidden(i) and rows[0]['role']=='TRAIN' and self.sources.item(i,0).flags()&Qt.ItemIsEnabled:self.sources.item(i,0).setCheckState(Qt.Checked)
+        for rows in self.source_pager.records:
+            first=rows[0]
+            if first['role']=='TRAIN' and not self.value['projects'][E.canonical(self.value,first['project_id'])]['archived']:
+                self.source_selection.update(s['id'] for s in rows)
+        self.source_pager.draw();self.update_selection()
 
     def clear_selection(self):
-        self.source_selection.clear()
-        for i in range(self.sources.rowCount()):self.sources.item(i,0).setCheckState(Qt.Unchecked)
+        self.source_selection.clear();self.source_pager.draw();self.update_selection()
 
     def train(self,checked=False,*,preferred=None):
         try:
             self.need();ids=[s for s in self.source_selection if self.value['sources'][s]['role']=='TRAIN']
             require(ids,'LEARNING_SOURCES',ui('Отметьте TRAIN текущего запуска во вкладке «Накопительный TRAIN / CHECK».'))
-            first=self.value['projects'][self.value['sources'][ids[0]]['project_id']];context=E.project_context(first['directory'])
-            dialog=Wizard(self.root,ids,self,python=context.get('python') or None,base=context.get('checkpoint'),preferred=preferred,remote_provider=self.provider,snapshot=self.value)
-            dialog.created.connect(self.open_created_run);keep_dialog(self.dialogs,dialog);dialog.show()
+            first=self.value['sources'][ids[0]]
+            parents=preferred or {};routes={self.value['models'][mid]['route'] for mid in parents.values()}
+            require(len(routes)<=1,'LEARNING_ROUTE_INITIAL',ui('Выбранные исходные веса должны иметь один маршрут.'))
+            return self.open_training_route(project_id=first['project_id'],preset='CUMULATIVE' if parents else 'JOINT_BASE',
+                prefill=dict(source_ids=ids,parents=parents,route=next(iter(routes),'XY')))
         except Exception as error:self.error(error)
 
     def train_from_selected(self):
-        i=self.models.currentRow()
-        if not 0<=i<len(getattr(self,'model_rows',[])):return
-        m=self.model_rows[i];preferred={r['target']:r['id'] for r in self.model_rows if r['run_id']==m['run_id'] and r['route']==m['route']}
-        self.train(preferred=preferred)
+        m=self.model_pager.record()
+        if m:
+            preferred={r['target']:r['id'] for r in self.model_rows if r['run_id']==m['run_id'] and r['route']==m['route']}
+            self.train(preferred=preferred)
 
     def import_models(self):
         try:
@@ -795,22 +818,35 @@ class Manager(QDialog):
             keep_dialog(self.dialogs,CatalogDialog(self.need(),'MODELS',self)).show()
         except Exception as error:self.error(error)
 
+    def model_cells(self,m):
+        info=self.model_metadata.get(m['id'],{})
+        dose=ui('Неизвестно') if info.get('epochs') is None or info.get('updates') is None else str(info['epochs'])+' / '+str(info['updates'])
+        replay=ui('Неизвестно') if info.get('replay') is None else ', '.join(info['replay']) or '—'
+        scope=', '.join(info.get('gradient',[])) or '—'
+        qualification=ui('Есть закреплённые комплекты: {0}',len(info.get('common_sets',[]))) if info.get('common_sets') else ui('Допуск отдельно по CHECK')
+        return [NAMES[m['target']],label(m['route']),label(info.get('mode')),scope,replay,', '.join(info.get('ancestry',[])) or '—',
+                dose,(m['parent_model_id'] or 'BASE')[:12],label(info.get('state',m['status']))+' · '+qualification,m['weights']['sha256'][:16]]
+
     def show_history(self):
-        i=self.models.currentRow()
-        if not 0<=i<len(getattr(self,'model_rows',[])):return
-        m=self.model_rows[i];rows=E.lineage(self.value,m['id'])
-        text='<h3>'+html.escape(NAMES[m['target']])+' · '+html.escape(m['route'])+'</h3>'
-        if not E.exposures(self.value,m['id'])['history_known']:text+=ui('<p><b>История TRAIN подтверждена не полностью.</b> Совпадения названий недостаточно. Доступна фиксированная доза; адаптивная проверка требует исходной frozen W/GT либо старта от BASE.</p>')
-        for r in rows:text+=ui('<p>Модель ')+html.escape(r['id'][:12])+' ← '+html.escape((r['parent_model_id'] or 'BASE')[:12])+ ui('<br>Обучалась: ')+html.escape(join_text(', ', (r['trained_biological_units'])))+ui('<br>Последний запуск: ')+html.escape(r['run_id'])+'</p>'
-        text+=ui('<p>В последнем шаге: ')+html.escape(join_text(', ', (m['exposure']['biological_units'])))+ui('<br>История использования при разработке: ')+html.escape(join_text(', ', (E.exposures(self.value,m['id'])['biological_units'])))+'</p>'
-        for key,common in self.value['common_sets'].items():
-            if m['id'] in common['models'].values():text+=ui('<p><b>Общий замороженный комплект</b> ')+html.escape(key[:16])+ui(' · проектов ')+str(len(common['conditions']['project_ids']))+ui('<br>Измерения и биологическая приёмка учитываются отдельно.</p>')
+        m=self.model_pager.record()
+        if not m:
+            if hasattr(self,'history'):self.history.clear()
+            return
+        rows=E.lineage(self.value,m['id']);info=self.model_metadata.get(m['id'],{})
+        text='<h3>'+escape_text(NAMES[m['target']])+' · '+escape_text(label(m['route']))+'</h3>'
+        if not info.get('history_known'):text+=ui('<p><b>История TRAIN подтверждена не полностью.</b> Совпадения названий недостаточно. Доступна фиксированная доза; адаптивная проверка требует исходной frozen W/GT либо старта от BASE.</p>')
+        for r in rows:
+            text+=ui('<p>Модель ')+html.escape(r['id'][:12])+' ← '+html.escape((r['parent_model_id'] or 'BASE')[:12])+ui('<br>Обучалась: ')+html.escape(', '.join(r['trained_biological_units']))+ui('<br>Последний запуск: ')+html.escape(r['run_id'])+'</p>'
+        text+=ui('<p>В последнем шаге: ')+html.escape(', '.join(info.get('gradient',[])))+ui('<br>История использования при разработке: ')+html.escape(', '.join(info.get('ancestry',[])))+'</p>'
+        text+=ui('<p>Эпохи / updates: {0} / {1}</p>',info.get('epochs') if info.get('epochs') is not None else '—',info.get('updates') if info.get('updates') is not None else '—')
+        for key in info.get('common_sets',[]):
+            common=self.value['common_sets'][key]
+            text+=ui('<p><b>Общий замороженный комплект</b> ')+html.escape(key[:16])+ui(' · проектов ')+str(len(common['conditions']['project_ids']))+ui('<br>Измерения и биологическая приёмка учитываются отдельно.</p>')
         self.history.setHtml(text+ui('<p>История учитывается транзитивно. Уже виденный TRAIN не становится независимой проверкой.</p>'))
 
     def publish_common(self):
         try:
-            i=self.models.currentRow();require(0<=i<len(self.model_rows),'LEARNING_COMMON',ui('Выберите модель нужного запуска.'))
-            m=self.model_rows[i];models={r['target']:r['id'] for r in self.model_rows if r['run_id']==m['run_id']}
+            m=self.model_pager.record();require(m,'LEARNING_COMMON',ui('Выберите модель нужного запуска.'));models={r['target']:r['id'] for r in self.model_rows if r['run_id']==m['run_id']}
             from .learning_common_ui import CommonDialog
             dialog=keep_dialog(self.dialogs,CommonDialog(self.root,models,self))
             if dialog.exec()==QDialog.Accepted:self.status.setText(ui('Общий комплект закреплён. Биологическая квалификация учитывается отдельно.'));self.refresh(force=True)
@@ -819,9 +855,9 @@ class Manager(QDialog):
     def apply_models(self):
         try:
             from .learning_application_ui import Wizard
-            preferred={};i=self.models.currentRow()
-            if 0<=i<len(getattr(self,'model_rows',[])):
-                selected=self.model_rows[i];preferred={r['target']:r['id'] for r in self.model_rows if r['run_id']==selected['run_id']}
+            preferred={};selected=self.model_pager.record()
+            if selected:
+                preferred={r['target']:r['id'] for r in self.model_rows if r['run_id']==selected['run_id']}
             selected=[]
             try:selected=[self.selected_project()['project_id']]
             except Exception:pass
@@ -829,33 +865,41 @@ class Manager(QDialog):
             dialog.created.connect(self.open_created_run);dialog.show()
         except Exception as error:self.error(error)
 
+    def run_cells(self,view):
+        row=view['row'];count=view.get('completed');total=view.get('total')
+        total=total if total is not None else '—'
+        summary=(ui('Исходные файлы недоступны') if count is None else
+                 ui('{0} / {1} единиц',count,total) if row['mode']=='APPLICATION' else ui('{0} / {1} моделей',count,total))
+        state=label(view['state'])
+        if row['mode']!='APPLICATION' and view.get('phase') in ('CHECK','APPLY','PROJECT'):
+            state=ui('Обучение: ')+state+' · '+label(view['phase'])+': '+label(view['phase_state'])
+        return [row['run_id'][:8],label(row['route']),label(row.get('branch',row['mode'])),
+                join_text(', ',(NAMES[t] for t in row['targets'])),state,summary]
+
     def draw_runs(self):
-        self.run_rows=[view['row'] for view in self.run_views];self.runs.setRowCount(len(self.run_rows))
-        for i,view in enumerate(self.run_views):
-            row=view['row'];state=view['state']
-            values=[row['run_id'][:8],row['route'],row.get('branch',row['mode']),join_text(', ', (NAMES[t] for t in row['targets'])),
-                ui('Исходный запуск недоступен') if state=='ORIGIN_UNAVAILABLE' else STATES.get(state,state),view['summary']]
-            for j,x in enumerate(values):
-                item=QTableWidgetItem(text_value(x));item.setToolTip(text_value(x));self.runs.setItem(i,j,item)
+        self.run_rows=[view['row'] for view in self.run_views]
+        key=[(v['row']['run_id'],v['state'],v.get('completed'),v.get('total'),v.get('phase'),v.get('phase_state')) for v in self.run_views]
+        if key!=self._run_view_pin:
+            self.run_pager.set(self.run_views);self._run_view_pin=key
 
     def open_created_run(self,path):
         self.refresh(force=True);self.tabs.setCurrentWidget(self.runs.parentWidget());self.show_run(path)
 
-    def show_run(self,path):
+    def show_run(self,path,*,managed=None):
         from .learning_application import is_application
         if is_application(path):
             from .learning_application_ui import Monitor
             dialog=keep_dialog(self.dialogs,Monitor(path,self))
-        elif (Path(path)/'plan.json').is_file() and read_json(Path(path)/'plan.json').get('route_execution_contract'):
+        elif managed or (managed is None and self.value and Path(path).name in self.value.get('catalog',{}).get('training_routes',{}).get('entries',{})):
             from .learning_route_execution_ui import RouteRunDialog
             dialog=keep_dialog(self.dialogs,RouteRunDialog(self.root,Path(path).name,self))
         else:dialog=keep_dialog(self.dialogs,RunDialog(path,self,provider=self.provider))
         dialog.show()
 
     def open_run(self):
-        i=self.runs.currentRow()
-        if 0<=i<len(getattr(self,'run_rows',[])):
-            try:self.show_run(self.run_rows[i]['path'])
+        view=self.run_pager.record()
+        if view:
+            try:self.show_run(view['row']['path'],managed=view.get('managed'))
             except Exception as error:self.error(error)
 
     def check_selected(self):

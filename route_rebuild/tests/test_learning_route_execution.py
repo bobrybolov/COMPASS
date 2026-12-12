@@ -109,6 +109,17 @@ def test_full_fixed100_all_four_n_and_three_targets(exp):
         assert sum(e['retained'] for e in report['checkpoint_history'])==2
     assert R.read_intent(exp,op)['plan']==original
     assert len(E.read(exp)['models'])==3
+    from czi_route.operation_history import experiment_rows
+    view=lambda: [r for r in experiment_rows(E.read(exp),exp) if r['context']['run_id']==op]
+    assert len(view())==3 and all(r['verified']==1 and r['compute']==7200 for r in view())
+    # The queue carries the saved receipt; a lost weight cannot be shown
+    # as a freshly verified model, even when its terminal is intact.
+    w=root/done['targets'][T]['weights']['file'];saved=w.with_suffix('.test-held')
+    w.rename(saved)
+    try:
+        row=next(r for r in view() if r['context']['target']==T)
+        assert row['state']=='WEIGHTS_MISSING_OR_CHANGED' and row['verified'] is None
+    finally:saved.rename(w)
     with pytest.raises(RemoteError,match='не переисполняется'):admit(exp,op)
     assert X.worker(exp,op)==done
 
@@ -129,6 +140,12 @@ def test_legacy_presets_execute_original_engine(exp,preset,expected):
         else:assert r['dose']['search']>0
         assert r['model_id'] is None  # its own SYN backend, not modern CPSAM
     assert not E.read(exp)['models']
+    from czi_route.learning_route_history import registered_rows
+    rows=registered_rows(exp,E.read(exp))
+    assert {row['target'] for row in rows}==set(targets)
+    assert all(row['state']=='ARCHIVE_RESULT_NOT_REGISTERED' and row['model_id'] is None
+               and row['updates']==done['targets'][row['target']]['dose']['final']
+               and row['observed_search_updates']==done['targets'][row['target']]['dose']['search'] for row in rows)
 
 
 def test_cumulative_replay_and_no_gain_then_explicit_base(exp):
@@ -144,6 +161,13 @@ def test_cumulative_replay_and_no_gain_then_explicit_base(exp):
     assert row['dose']['search']>0 and row['parent']==m1
     assert not (root/'targets'/T/'last_model.pt').exists()
     assert R.read_intent(exp,op)['plan']==old
+    from czi_route.learning_route_history import registered_rows
+    history=registered_rows(exp,E.read(exp))
+    assert len(history)==2
+    search=next(r for r in history if r['terminal']=='NO_INNER_GAIN')
+    assert search['updates'] is None and search['model_id'] is None and search['weights_sha256'] is None
+    assert search['observed_search_updates']==row['dose']['search'] and search['selected_parent']==m1
+    assert next(r for r in history if r['model_id']==m1)['observed_search_updates']==0
     # Read a sealed previous-release terminal, then freeze a new plan.
     # Resuming the old executable plan must still be rejected.
     with patch('czi_route.server.qualification.code_identity',return_value='f'*64):
@@ -178,6 +202,10 @@ def test_actual_adaptive_joint_base_fit_and_fresh_final(exp,preset,route,n):
     assert row['parent'] is None and row['initial_sha256']==R.ANALYTICAL_BASE
     assert row['epochs']==10 and row['dose']['final']==10*n*(50 if route=='ORTHOGONAL' else 18)
     assert row['dose']['search']>0
+    from czi_route.learning_route_history import registered_rows
+    history=registered_rows(exp,E.read(exp))
+    assert len(history)==1 and history[0]['model_id']==row['model_id']
+    assert history[0]['observed_search_updates']==row['dose']['search']
 
 
 def test_pause_resume_corruption_wrong_runtime_budget_and_idempotency(exp):

@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt,QTimer,QSignalBlocker
 from PySide6.QtWidgets import QVBoxLayout,QHBoxLayout,QHeaderView
 from .qt_text import (QDialog,QWidget,QLabel,QComboBox,QCheckBox,QSpinBox,QLineEdit,
     QFormLayout,QTableWidget,QTableWidgetItem,QTabWidget,QFileDialog,QProgressBar,QInputDialog,text_value,display)
+from .learning_gui_support import language_bar,bounded_header,label as route_label,reason
 from .ui_text import ui,diagnostic,join_text
 from .learning_ui import button,NAMES
 from .adaptive_ui import Task
@@ -44,7 +45,7 @@ class CommonZDialog(QDialog):
         super().__init__(parent);self.root=Path(experiment).resolve()
         self.value=None;self.plan=None;self.generation=None;self.current=None;self.task=None;self.pending=None
         self.explicit_run=str(run_path) if run_path else None;self.updating=False;self.edit_serial=0
-        self.setWindowTitle(ui('Общая Z-калибровка · TRAIN'));layout=QVBoxLayout(self)
+        self.setWindowTitle(ui('Общая Z-калибровка · TRAIN'));layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout)
         note=QLabel(ui('Один BASE inference для каждого TRAIN → G0 / G1 / uSegment3D → общий комплект по каналам. CHECK не выбирает метод.'))
         note.setWordWrap(True);layout.addWidget(note)
         row=QHBoxLayout();layout.addLayout(row);row.addWidget(QLabel(ui('Сохранённые калибровки')))
@@ -136,7 +137,7 @@ class CommonZDialog(QDialog):
             self.value,gens=result;prior=self.saved.currentData()
             with QSignalBlocker(self.saved):
                 self.saved.clear()
-                for g in gens:self.saved.addItem(f"{g['state']} · {', '.join(g['targets'])} · {g['id'][:12]}",g['id'])
+                for g in gens:self.saved.addItem(route_label(g['state'])+' · '+join_text(', ',(NAMES.get(t,t) for t in g['targets']))+' · '+g['id'][:12],g['id'])
                 i=self.saved.findData(prior)
                 if i>=0:self.saved.setCurrentIndex(i)
             with QSignalBlocker(self.runs):
@@ -195,9 +196,9 @@ class CommonZDialog(QDialog):
         self.plan=v['plan'];rows=[]
         for x in v['rows']:
             p=self.value['projects'][x['project_id']]
-            rows.append([p.get('title') or x['project_id'],x['scene_id'],NAMES.get(x['target'],x['target']),x['state'],' · '.join(x['reasons'])])
+            rows.append([p.get('title') or x['project_id'],x['scene_id'],NAMES.get(x['target'],x['target']),route_label(x['state']),join_text(' · ',(reason(r) for r in x['reasons']))])
         for x in v['blockers']:
-            if not x.get('scene_id'):rows.append([x.get('project_id') or '—','—',x.get('target') or '—',x['code'],x['reason']])
+            if not x.get('scene_id'):rows.append([x.get('project_id') or '—','—',x.get('target') or '—',route_label(x['code']),reason(x['reason'])])
         fill(self.seats,rows)
         self.preview_note.setText(ui('TRAIN: {0}; максимум кандидатов: {1}; диск: {2} МиБ. CHECK arrays: 0.',
             v['expected_units'],36*len(v['targets']),round(v.get('estimated_bytes',0)/1024**2,1)) if v['ready'] else ui('Нет готового плана. Смотрите причины.'))
@@ -258,18 +259,18 @@ class CommonZDialog(QDialog):
         self.progress.setRange(0,max(1,total_channels*100))
         self.progress.setValue(100*finished+(min(99,round(100*done/total)) if total and work.get('stage')=='Z_COMPARE_TRAIN' else 0))
         self.progress.setFormat(ui('Готовые каналы: {0}/{1} · текущий этап: {2}/{3}',finished,total_channels,done,total))
-        stage_parts=[s['state'],*(t+': '+str(x.get('stage',''))+' '+str(x.get('method',''))+
+        stage_parts=[route_label(s['state']),*(NAMES.get(t,t)+': '+route_label(x.get('stage'))+' '+str(x.get('method',''))+
             f" {x.get('completed',0)}/{x.get('total',0)}" for t,x in channels.items()),
-            ui('Осталось: {0} мин',round(v['remaining']/60,1)) if v['remaining'] is not None and s['state'] not in J.TERMINAL else '',str(s.get('reason') or '')]
+            ui('Осталось: {0} мин',round(v['remaining']/60,1)) if v['remaining'] is not None and s['state'] not in J.TERMINAL else '',reason(s.get('reason'))]
         self.stage.setText(join_text(' · ',[x for x in stage_parts if x]))
         if not previous or previous['reports']!=v['reports']:
             rows=[];ids=[]
             for t,report in v['reports'].items():
                 for method,p in report['methods'].items():
                     for x in p['results']:
-                        reasons=sorted({reason for f in x['failed'] for reason in f['reasons']})
+                        reasons=sorted({code for f in x['failed'] for code in f['reasons']})
                         rows.append([NAMES.get(t,t),'uSegment3D' if method=='U0' else method,x['candidate']+1,number(x['mean_AP50']),
-                            '★' if report['winner']==method and p['chosen']==x['candidate'] else ui('Допущен') if x['admitted'] else ui('Не допущен'),' · '.join(reasons)])
+                            '★' if report['winner']==method and p['chosen']==x['candidate'] else ui('Допущен') if x['admitted'] else ui('Не допущен'),join_text(' · ',(reason(x) for x in reasons))])
                         ids.append((t,method,x['candidate']))
             fill(self.candidates,rows,key=ids);self.detail()
         self.winners.setText(ui('Лучший допустимый на TRAIN (не независимая проверка): {0}',
@@ -277,7 +278,7 @@ class CommonZDialog(QDialog):
             + (' · '+ui('Комплект атомарно заморожен') if sel else ''))
         # Preserve this generation in the reopen menu.
         if v.get('archive'):return
-        i=self.saved.findData(v['plan']['id']);label=f"{s['state']} · {', '.join(v['plan']['targets'])} · {v['plan']['id'][:12]}"
+        i=self.saved.findData(v['plan']['id']);label=route_label(s['state'])+" · "+join_text(", ",(NAMES.get(t,t) for t in v['plan']['targets']))+" · "+v['plan']['id'][:12]
         if i<0:self.saved.addItem(label,v['plan']['id']);self.saved.setCurrentIndex(self.saved.count()-1)
         else:self.saved.setItemText(i,label)
     def detail(self,*_):

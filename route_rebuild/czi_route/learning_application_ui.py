@@ -1,5 +1,6 @@
 """D05 model/project selection and paged compute/receive/verification monitor."""
 
+from .learning_gui_support import language_bar,bounded_header,label as route_label,reason
 from .ui_text import ui, join_text, diagnostic
 from pathlib import Path
 from PySide6.QtCore import Qt,QSignalBlocker,QTimer,Signal
@@ -20,7 +21,7 @@ class Wizard(QDialog):
         self.task=None;self.preview_task=None;self.preview_value=None;self.pending=False;self.serial=0;self.dialogs=[]
         self.assignment_keys = tuple(assignment_keys)
         self.setWindowTitle(ui('Применить модели к выбранным проектам'));self.resize(1020,780)
-        layout=QVBoxLayout(self);intro=QLabel(ui('Новое обучение не запускается. Выберите сохранённые готовые модели и проекты.\nНовая generation сохранит прежние маски, QC и сводки. Полный возврат включает W, поля и манифесты.'));intro.setWordWrap(True);layout.addWidget(intro)
+        layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout);intro=QLabel(ui('Новое обучение не запускается. Выберите сохранённые готовые модели и проекты.\nНовая generation сохранит прежние маски, QC и сводки. Полный возврат включает W, поля и манифесты.'));intro.setWordWrap(True);layout.addWidget(intro)
         form=QFormLayout();layout.addLayout(form);self.branch=QComboBox();self.branch.addItem(ui('AS_PROCESSED · локальная ветвь'),'AS_PROCESSED');self.branch.addItem(ui('COMMON_FROZEN · общий измерительный комплект'),'COMMON_FROZEN');form.addRow(ui('Ветвь'),self.branch)
         self.common=QComboBox();self.common.addItem(ui('Выберите зарегистрированный общий комплект'),None)
         self.branch.addItem(ui('Общий AF488 · автоматически'),'AUTO_AF488')
@@ -224,7 +225,7 @@ class Monitor(QDialog):
         super().__init__(parent);self.root=Path(root);self.task=None;self.refresh_task=None;self.rows=[];self.page=0;self.views=[];self.closed=False;self.plan=None
         from . import __version__
         self.setWindowTitle('COMPASS '+__version__+ui(' · применение моделей'));self.resize(1100,760)
-        layout=QVBoxLayout(self);self.title=QLabel(ui('Открывается сохранённое применение…'));self.title.setWordWrap(True);layout.addWidget(self.title)
+        layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout);self.title=QLabel(ui('Открывается сохранённое применение…'));self.title.setWordWrap(True);layout.addWidget(self.title)
         self.compute=QProgressBar();self.receive=QProgressBar();self.verify=QProgressBar()
         for label,bar in [(ui('Вычислено'),self.compute),(ui('Получено'),self.receive),(ui('Проверено · входы Analysis'),self.verify)]:line=QHBoxLayout();line.addWidget(QLabel(label));line.addWidget(bar,1);layout.addLayout(line)
         self.traffic=QLabel(ui('Передача: готовые единицы и SHA-сверка учитываются отдельно.'));self.traffic.setWordWrap(True);layout.addWidget(self.traffic)
@@ -275,10 +276,10 @@ class Monitor(QDialog):
             receive=[read_json(f) for f in (self.root/'receive-progress').glob('*.json')];now=time.time()
             transfer=dict(known=sum(v.get('known_bytes',0) for v in receive),received=sum(v.get('received_bytes',0) for v in receive),
                 rate=sum(v.get('bytes_per_second',0) for v in receive if now-v.get('at',0)<3),upload=read_json(self.root/'upload-progress.json') if (self.root/'upload-progress.json').exists() else None)
-            return p,r,status,active,read_json(self.root/'application-budget.json') if (self.root/'application-budget.json').exists() else None,transfer
+            return p,r,status,active,read_json(self.root/'application-budget.json') if (self.root/'application-budget.json').exists() else None,transfer,dict(local=(self.root/'origin.json').exists(),remote=(self.root/'remote-launch.json').exists(),paused=(self.root/'receiving-intent.json').exists() and read_json(self.root/'receiving-intent.json')['intent']=='PAUSE')
         task=Task(load,self);self.refresh_task=task
         def done(v):
-            self.plan,r,status,active,budget,traffic=v;self.rows=r['rows'];n=r['expected_units'];self.title.setText(self.plan['branch']+' · generation '+self.plan['application_id'][:12]+' · '+status['state']+ui('\nПроектов ')+str(len(self.plan['project_ids']))+ui('; полный состав ')+str(n)+ui(' сцен/каналов. GT не загружается.'))
+            self.plan,r,status,active,budget,traffic,flags=v;old_rows=self.rows;self.rows=r['rows'];n=r['expected_units'];self.title.setText(route_label(self.plan['branch'])+' · generation '+self.plan['application_id'][:12]+' · '+route_label(status['state'])+ui('\nПроектов ')+str(len(self.plan['project_ids']))+ui('; полный состав ')+str(n)+ui(' сцен/каналов. GT не загружается.'))
             for bar,key in [(self.compute,'computational_complete'),(self.receive,'transfer_complete'),(self.verify,'analysis_inputs_complete')]:
                 count=sum(bool(row.get(key)) for row in self.rows);bar.setRange(0,max(1,n));bar.setValue(count);bar.setFormat(str(count)+' / '+str(n))
             text=ui('Получение доступных файлов: ')+ui('{0:.1f} / {1:.1f} МБ; {2:.1f} МБ/с', (traffic['received'] / 1024 ** 2), (traffic['known'] / 1024 ** 2), (traffic['rate'] / 1024 ** 2))
@@ -286,27 +287,38 @@ class Monitor(QDialog):
             if traffic['upload'] and traffic['upload']['known_bytes']:
                 u=traffic['upload'];text+=ui(' · Последняя передача входа: ')+str(round(100*u['received_bytes']/u['known_bytes']))+'%'
             self.traffic.setText(text if traffic['known'] or traffic['upload'] else ui('Локальные / офлайн данные. Полная готовность подтверждается отдельной SHA-сверкой.'))
-            local=(self.root/'origin.json').exists()
+            local=flags['local']
             individual=local and not A.is_local_dataset(self.plan)
             self.pause.setEnabled(individual and active and not self.task)
             self.cancel.setEnabled(individual and status['state']!='CANCELLED' and not self.task)
             self.resume.setEnabled(individual and not active and status['state'] not in ('COMPLETE','CANCELLED') and not self.task)
-            self.rx.setEnabled(individual and (self.root/'remote-launch.json').exists())
+            self.rx.setEnabled(individual and flags['remote'])
             self.export_button.setEnabled(not active and not self.task)
             self.check_button.setEnabled(not active and not self.task)
             self.local_receive.setEnabled(local and not active and not self.task)
-            self.rx.setText(ui('Продолжить получение') if (self.root/'receiving-intent.json').exists() and read_json(self.root/'receiving-intent.json')['intent']=='PAUSE' else ui('Пауза получения'));self.draw()
+            self.rx.setText(ui('Продолжить получение') if flags['paused'] else ui('Пауза получения'));
+            if old_rows!=self.rows:self.draw()
         def finished():self.refresh_task=None;task.deleteLater()
         task.done.connect(done);task.failed.connect(lambda e:self.note.setText(diagnostic(e)));task.finished.connect(finished);task.start()
-    def move(self,delta):self.page=max(0,min(max(0,(len(self.rows)-1)//50),self.page+delta));self.draw()
+    def move(self,delta):self.table.clearSelection();self.table.setCurrentCell(-1,-1);self.page=max(0,min(max(0,(len(self.rows)-1)//50),self.page+delta));self.draw()
     def draw(self):
-        selected=self.table.currentRow();self.visible_rows=self.rows[self.page*50:(self.page+1)*50];self.table.setRowCount(len(self.visible_rows))
+        index=self.table.currentRow();prior=getattr(self,'visible_rows',[])
+        key=lambda r:(r.get('project_id'),r.get('scene_id'),r.get('target'))
+        selected=key(prior[index]) if 0<=index<len(prior) else None
+        if selected is not None:
+            i=next((i for i,r in enumerate(self.rows) if key(r)==selected),None)
+            if i is not None:self.page=i//50
+        self.page=min(self.page,max(0,(len(self.rows)-1)//50))
+        self.visible_rows=self.rows[self.page*50:(self.page+1)*50];self.table.setRowCount(len(self.visible_rows))
+        self.table.setCurrentCell(-1,-1)
         for i,r in enumerate(self.visible_rows):
             values=[r.get('biological_unit_id',r['project_id'][:12]),r.get('scene_id') or '—',NAMES[r['target']],
                 ui('Готово') if r.get('computational_complete') else ui('Ожидается'),ui('Получено') if r.get('transfer_complete') else ui('Ожидается'),
-                ui('Полные входы') if r.get('analysis_inputs_complete') else ui('Неполно'),r['state']+(' · '+join_text(', ', (map(str,r.get('reasons',[])))) if r.get('reasons') else '')]
+                ui('Полные входы') if r.get('analysis_inputs_complete') else ui('Неполно'),route_label(r['state'])+(' · '+join_text(', ', (reason(x) for x in r.get('reasons',[]))) if r.get('reasons') else '')]
             for j,x in enumerate(values):self.table.setItem(i,j,QTableWidgetItem(text_value(x)))
-        if 0<=selected<len(self.visible_rows):self.table.selectRow(selected)
+        if selected is not None:
+            for index,r in enumerate(self.visible_rows):
+                if key(r)==selected:self.table.selectRow(index);break
         self.page_label.setText(str(self.page*50+1 if self.rows else 0)+'–'+str(min(len(self.rows),(self.page+1)*50))+' / '+str(len(self.rows)))
     def intent(self,value):
         hours=self.hours.value()
@@ -317,7 +329,11 @@ class Monitor(QDialog):
             if value=='RUN':A.launch(self.root,configuration=read_json(self.root/'remote-launch.json')['configuration_file'] if (self.root/'remote-launch.json').exists() else None)
         self.work(work,lambda _:self.note.setText(ui('Управление сохранено. Исходный лимит без явного продления не сбрасывается.')))
     def receive_toggle(self):
-        path=self.root/'receiving-intent.json';v=read_json(path) if path.exists() else dict(intent='RUN');atomic_json(path,dict(intent='RUN' if v['intent']=='PAUSE' else 'PAUSE'));self.refresh()
+        path=self.root/'receiving-intent.json'
+        def run():
+            v=read_json(path) if path.exists() else dict(intent='RUN')
+            atomic_json(path,dict(intent='RUN' if v['intent']=='PAUSE' else 'PAUSE'))
+        self.work(run,lambda _:None)
     def verify_all(self):
         from .learning_application_return import verify_all
         self.work(lambda:verify_all(self.root,ack=True),lambda v:self.note.setText(ui('Полная независимая SHA-сверка: ')+v['state']+ui('. Автоматической очистки/выключения сервера нет.')))

@@ -445,16 +445,21 @@ class QTableWidget(_WidgetText, qt.QTableWidget):
         self._bind_text("setVerticalHeaderLabels", values)
 
     def _refresh_items(self):
-        with core.QSignalBlocker(self):
-            for key, reference in tuple(self._display_items.items()):
-                item = reference()
-                if item is not None and isValid(item) and item.tableWidget() is self:
-                    if has_message(item._source_text):
-                        qt.QTableWidgetItem.setText(item, display(item._source_text))
-                    if has_message(item._source_tooltip):
-                        qt.QTableWidgetItem.setToolTip(item, display(item._source_tooltip))
-                else:
-                    self._display_items.pop(key, None)
+        enabled=self.updatesEnabled()
+        self.setUpdatesEnabled(False)
+        try:
+            with core.QSignalBlocker(self):
+                for key,reference in tuple(self._display_items.items()):
+                    item=reference()
+                    if item is not None and isValid(item) and item.tableWidget() is self:
+                        if has_message(item._source_text):
+                            value=display(item._source_text)
+                            if item.text()!=value:qt.QTableWidgetItem.setText(item,value)
+                        if has_message(item._source_tooltip):
+                            value=display(item._source_tooltip)
+                            if item.toolTip()!=value:qt.QTableWidgetItem.setToolTip(item,value)
+                    else:self._display_items.pop(key,None)
+        finally:self.setUpdatesEnabled(enabled)
 
 
 class QListWidgetItem(qt.QListWidgetItem):

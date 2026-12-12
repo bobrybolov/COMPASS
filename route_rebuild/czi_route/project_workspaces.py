@@ -182,9 +182,10 @@ class Workspaces(QObject):
             self.manager.rootChanged.connect(self.set_experiment)
             self.manager.registryChanged.connect(self.registry_changed)
             self.manager.openStage.connect(self.open_stage)
+            self.manager.openTrainingTask.connect(self.open_training_task)
         elif experiment:self.manager.set_root(experiment)
         if self.manager.root:self.set_experiment(str(self.manager.root))
-        self.manager.timer.start(2000)
+        self.manager.timer.start(1000)
         if self.manager.isMinimized():self.manager.showNormal()
         else:self.manager.show()
         self.manager.raise_();self.manager.activateWindow()
@@ -200,6 +201,53 @@ class Workspaces(QObject):
         if target:
             pages={'CZI':0,'Q_H':1,'Z':2,'W':3,'TRAIN':6,'CHECK':6,'MODELS':7,'APPLICATION':8,'QC':9,'NUMERIC':9,'PUBLICATION':10,'BINDING':10}
             target.tabs.setCurrentIndex(pages.get(stage,0))
+
+    def open_training_task(self,path,row):
+        """Exact roster navigation; cold project setup yields between pages."""
+        path=Path(path).resolve();source=self.current;experiment=self.experiment
+        def notice(message):
+            if self.manager:self.manager.status.setText(message)
+        self._training_navigation=None
+        if str(path) in self.windows:
+            target=self.activate_safe(source,path)
+            if target:target.guard(lambda:target.open_training_roster_task(row))
+            return
+        if not (path/'project.sqlite3').is_file():
+            notice(ui('Каталог проекта недоступен. Сверьте расположение; закрытые сводки открывайте из менеджера эксперимента.'));return
+        if source is not None and source.project and not self.confirm_leave(source):return
+        from .gui import RouteWindow
+        target=RouteWindow(path,workspace_router=self,staged=True)
+        request=object();self._training_navigation=request
+        notice(ui('Открывается проект выбранной задачи…'))
+        def abandon():
+            if getattr(self,'_training_navigation',None) is request:self._training_navigation=None
+            target.abandon_setup()
+        def advance():
+            if getattr(self,'_training_navigation',None) is not request or self.current is not source or self.experiment!=experiment:
+                abandon();return
+            try:
+                stage=target.advance_setup()
+                if stage=='HANDOFF':
+                    # The origin may have been edited while setup was yielding.
+                    if source is not None and source.project and not self.confirm_leave(source):
+                        abandon();return
+                if stage!='READY':
+                    QTimer.singleShot(2,advance);return
+                self._training_navigation=None
+                target.setAttribute(Qt.WA_DeleteOnClose,True)
+                if source is not None and source is not target and source in self.windows.values():
+                    source.hide();self.close_viewers(source)
+                    if not self.busy(source):source.close()
+                target.show();target.raise_();target.activateWindow()
+                self.update_contexts()
+                notice(ui('Открыт проект выбранной задачи.'))
+                target.guard(lambda:target.open_training_roster_task(row))
+            except Exception as error:
+                if target in self.windows.values():
+                    self._training_navigation=None;target.show();target.show_error(error)
+                else:
+                    abandon();notice(ui('Проект не открыт: ')+diagnostic(error))
+        QTimer.singleShot(0,advance)
 
     def bind_window(self,window):
         if not window.project or not self.registry or not self.experiment:return

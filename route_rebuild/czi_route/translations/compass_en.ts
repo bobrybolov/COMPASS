@@ -180,7 +180,7 @@
         </message>
         <message>
             <source>Состояние</source>
-            <translation>Status</translation>
+            <translation>State</translation>
         </message>
         <message>
             <source>Тип данных</source>
@@ -2074,7 +2074,7 @@ Applicants: up to </translation>
         </message>
         <message>
             <source> · накопительное дообучение · </source>
-            <translation> · • Accumulative supplementary training · </translation>
+            <translation> · multi-project training · </translation>
         </message>
         <message>
             <source> · научная модель не создана.</source>
@@ -2342,7 +2342,7 @@ Applicants: up to </translation>
         </message>
         <message>
             <source> · пропуски: </source>
-            <translation> · omissions: </translation>
+            <translation> · missing: </translation>
         </message>
         <message>
             <source> · радиус, мкм</source>
@@ -2470,7 +2470,7 @@ Applicants: up to </translation>
         </message>
         <message>
             <source> · только просмотр</source>
-            <translation> · • Only viewing</translation>
+            <translation> · view only</translation>
         </message>
         <message>
             <source> · только просмотр и экспорт. «Новый вопрос» возвращает текущий эксперимент.</source>
@@ -2856,7 +2856,7 @@ Models: </translation>
         </message>
         <message>
             <source> моделей</source>
-            <translation> model</translation>
+            <translation> models</translation>
         </message>
         <message>
             <source> наблюдаемых</source>
@@ -3162,7 +3162,7 @@ Disc: Preliminary </translation>
         </message>
         <message>
             <source>. Серверные строки — последний снимок; устаревшие и legacy доступны для просмотра.</source>
-            <translation>Server strings are the last shot; legacy and legacy are available for viewing.</translation>
+            <translation>. Server rows are the last recorded snapshot; stale and historical entries are read-only.</translation>
         </message>
         <message>
             <source>. Сначала закрепите входы. Формальный реестр — K по всем ожидаемым единицам и выбранным M0/M1; радиусы фиксируются до наблюдаемых кривых.</source>
@@ -3462,7 +3462,7 @@ For the general scale RAW, select the fixed calibration. Attach the reference fi
         </message>
         <message>
             <source>: не запускался</source>
-            <translation>didn't start.</translation>
+            <translation>: not started</translation>
         </message>
         <message>
             <source>: нет принятой XY-модели</source>
@@ -3942,7 +3942,7 @@ here</translation>
         </message>
         <message>
             <source>CHECK · выбрать проекты…</source>
-            <translation>CHECK Select the projects…</translation>
+            <translation>CHECK · select projects…</translation>
         </message>
         <message>
             <source>CHECK · коэффициент и влияние стека</source>
@@ -6070,7 +6070,7 @@ Server: </translation>
         </message>
         <message>
             <source>SYN · аналитическая проверка, без Cellpose</source>
-            <translation>SYN Analytical testing, no Cellpose</translation>
+            <translation>SYN · analytical verification, no Cellpose</translation>
         </message>
         <message>
             <source>SYN · виртуальных ячеек </source>
@@ -6135,10 +6135,6 @@ Server: </translation>
         <message>
             <source>SYN-пример и реальные источники имеют разные реестры.</source>
             <translation>SYN-example and real sources have different registries.</translation>
-        </message>
-        <message>
-            <source>SYN-проверка</source>
-            <translation>SYN-checking</translation>
         </message>
         <message>
             <source>SYN-профиль использует фиксированную внешнюю функцию, а не fitted reference.</source>
@@ -8568,7 +8564,7 @@ Two mutual learnings → choice of duration → new final model on both TRAIN. W
         </message>
         <message>
             <source>В составе</source>
-            <translation>Composition</translation>
+            <translation>Included</translation>
         </message>
         <message>
             <source>В составе · не просмотрена</source>
@@ -8716,7 +8712,7 @@ Two mutual learnings → choice of duration → new final model on both TRAIN. W
         </message>
         <message>
             <source>Вариант</source>
-            <translation>Option.</translation>
+            <translation>Variant</translation>
         </message>
         <message>
             <source>Вариант </source>
@@ -11411,10 +11407,6 @@ This is a preliminary window for review; the final suitability of the crop is no
             <translation>Choose viewing options…</translation>
         </message>
         <message>
-            <source>Выбрать все видимые TRAIN</source>
-            <translation>Select all visible ones TRAIN</translation>
-        </message>
-        <message>
             <source>Выбрать готовую сводку…</source>
             <translation>Select a ready-made summary…</translation>
         </message>
@@ -11632,7 +11624,7 @@ This is a preliminary window for review; the final suitability of the crop is no
         </message>
         <message>
             <source>Вычисление</source>
-            <translation>Calculation.</translation>
+            <translation>Computation</translation>
         </message>
         <message>
             <source>Вычисление / получение: </source>
@@ -11664,7 +11656,7 @@ This is a preliminary window for review; the final suitability of the crop is no
         </message>
         <message>
             <source>Вычислено</source>
-            <translation>Calculated.</translation>
+            <translation>Computed</translation>
         </message>
         <message>
             <source>Вычислено: </source>
@@ -11784,7 +11776,7 @@ This is a preliminary window for review; the final suitability of the crop is no
         </message>
         <message>
             <source>Готов</source>
-            <translation>Ready.</translation>
+            <translation>Ready</translation>
         </message>
         <message>
             <source>Готов к запуску</source>
@@ -13494,7 +13486,7 @@ This is a preliminary window for review; the final suitability of the crop is no
         </message>
         <message>
             <source>Дообучить от выбранного комплекта…</source>
-            <translation>To learn from the selected set…</translation>
+            <translation>Fine-tune from selected weights…</translation>
         </message>
         <message>
             <source>Дообучить от выбранных весов…</source>
@@ -14210,7 +14202,7 @@ This is a preliminary window for review; the final suitability of the crop is no
         </message>
         <message>
             <source>Завершён</source>
-            <translation>Completed.</translation>
+            <translation>Completed</translation>
         </message>
         <message>
             <source>Завершённая конфигурация относится к другому вопросу.</source>
@@ -14990,7 +14982,7 @@ The program itself collects the exact conditions of preparation and use from cur
         </message>
         <message>
             <source>Запуск / команда</source>
-            <translation>Launch/Command</translation>
+            <translation>Run / command</translation>
         </message>
         <message>
             <source>Запуск выбранного пакета</source>
@@ -17828,7 +17820,7 @@ The denominator {2}
         </message>
         <message>
             <source>Измерено</source>
-            <translation>Measured.</translation>
+            <translation>Measured</translation>
         </message>
         <message>
             <source>Измерено · SYN</source>
@@ -18373,10 +18365,6 @@ CHECK is used after completion of training and profile fixation; it is not inclu
             <translation>History CHECK updated · {0} pairs "field × channel".</translation>
         </message>
         <message>
-            <source>История TRAIN</source>
-            <translation>History TRAIN</translation>
-        </message>
-        <message>
             <source>История TRAIN не подтверждена</source>
             <translation>History of TRAIN Unconfirmed</translation>
         </message>
@@ -18427,10 +18415,6 @@ CHECK is used after completion of training and profile fixation; it is not inclu
         <message>
             <source>История не должна быть ссылкой.</source>
             <translation>History doesn't have to be a reference.</translation>
-        </message>
-        <message>
-            <source>История обученных n</source>
-            <translation>History of trained n</translation>
         </message>
         <message>
             <source>История повреждена; новый запуск не сбрасывает прежнее использование.</source>
@@ -20868,7 +20852,7 @@ The model normalization of O06 is not specified.
         </message>
         <message>
             <source>Масштаб</source>
-            <translation>Scope</translation>
+            <translation>Zoom</translation>
         </message>
         <message>
             <source>Масштаб от вписанного</source>
@@ -21122,7 +21106,7 @@ Select projects: all scenes and missing results will remain in the report.</tran
         </message>
         <message>
             <source>Модель готова</source>
-            <translation>The model is ready.</translation>
+            <translation>Model ready</translation>
         </message>
         <message>
             <source>Модель для 3D-проверки</source>
@@ -27268,7 +27252,7 @@ The new generation will retain the old masks, QC and summaries. Full return incl
         </message>
         <message>
             <source>Новый запуск от весов…</source>
-            <translation>A new launch from the scales…</translation>
+            <translation>New run from weights…</translation>
         </message>
         <message>
             <source>Новый запуск…</source>
@@ -28334,7 +28318,7 @@ Input files {4:.2f} MiB · return arrays about {5:.2f} MiB · initial limit {6} 
         </message>
         <message>
             <source>Нужна готовая GT</source>
-            <translation>We need a finished GT.</translation>
+            <translation>Completed GT required</translation>
         </message>
         <message>
             <source>Нужна готовая TRAIN/calibration единица, не CHECK.</source>
@@ -29698,7 +29682,7 @@ Existing sample retained. Check the relevance of suitability assessments and pre
         </message>
         <message>
             <source>Область CHECK</source>
-            <translation>Area CHECK</translation>
+            <translation>CHECK scope</translation>
         </message>
         <message>
             <source>Область документа флуориметрии изменена.</source>
@@ -29880,7 +29864,7 @@ Existing sample retained. Check the relevance of suitability assessments and pre
         </message>
         <message>
             <source>Обработать проекты…</source>
-            <translation>Processing projects …</translation>
+            <translation>Process projects…</translation>
         </message>
         <message>
             <source>Обработка и возврат</source>
@@ -30678,7 +30662,7 @@ With the continuation of the scales, a new start and a new optimizer are created
         </message>
         <message>
             <source>Ожидается</source>
-            <translation>Expected</translation>
+            <translation>Waiting</translation>
         </message>
         <message>
             <source>Ожидается GT</source>
@@ -32072,7 +32056,7 @@ CHECK does not read or define these settings.</translation>
         </message>
         <message>
             <source>Открыть исходный проект</source>
-            <translation>Open the original project</translation>
+            <translation>Open source project or run</translation>
         </message>
         <message>
             <source>Открыть маски XY / XZ / YZ…</source>
@@ -32432,7 +32416,7 @@ CHECK does not read or define these settings.</translation>
         </message>
         <message>
             <source>Отменён</source>
-            <translation>Cancelled.</translation>
+            <translation>Cancelled</translation>
         </message>
         <message>
             <source>Отменённая версия не возобновляется; создайте новую.</source>
@@ -32809,10 +32793,6 @@ CHECK does not read or define these settings.</translation>
         <message>
             <source>Отчёт появится после сохранения первого результата.</source>
             <translation>The report will appear after saving the first result.</translation>
-        </message>
-        <message>
-            <source>Отчёт превышает лимит монитора.</source>
-            <translation>The report exceeds the monitor limit.</translation>
         </message>
         <message>
             <source>Отчёт проекта</source>
@@ -33672,7 +33652,7 @@ CHECK does not read or define these settings.</translation>
         </message>
         <message>
             <source>Пауза</source>
-            <translation>Pause</translation>
+            <translation>Paused</translation>
         </message>
         <message>
             <source>Пауза выбранного запуска</source>
@@ -33972,7 +33952,7 @@ CHECK does not read or define these settings.</translation>
         </message>
         <message>
             <source>Переносимый ZIP…</source>
-            <translation>Transferable ZIP…</translation>
+            <translation>Portable ZIP…</translation>
         </message>
         <message>
             <source>Переносимый report.json или unit.json · сервер не требуется</source>
@@ -36338,7 +36318,7 @@ Morphometry and spatial coordinates don't stretch. The absence of RAW/reference 
         </message>
         <message>
             <source>Получена</source>
-            <translation>Got it.</translation>
+            <translation>Received</translation>
         </message>
         <message>
             <source>Получена неполная часть результата.</source>
@@ -36358,7 +36338,7 @@ Morphometry and spatial coordinates don't stretch. The absence of RAW/reference 
         </message>
         <message>
             <source>Получение</source>
-            <translation>Obtaining</translation>
+            <translation>Receiving</translation>
         </message>
         <message>
             <source>Получение / причина</source>
@@ -36685,16 +36665,12 @@ Morphometry and spatial coordinates don't stretch. The absence of RAW/reference 
             <translation>After step 9, record the measurements or perform a separate 3D analysis test without the GT.</translation>
         </message>
         <message>
-            <source>Последний запуск</source>
-            <translation>Last launch.</translation>
-        </message>
-        <message>
             <source>Последний приём: </source>
             <translation>Last call: </translation>
         </message>
         <message>
             <source>Последний проверенный снимок · </source>
-            <translation>The last scanned image · </translation>
+            <translation>Last verified snapshot · </translation>
         </message>
         <message>
             <source>Последняя привязанная · черновик</source>
@@ -37856,7 +37832,7 @@ Morphometry and spatial coordinates don't stretch. The absence of RAW/reference 
         </message>
         <message>
             <source>Проверено</source>
-            <translation>Reviewed</translation>
+            <translation>Verified</translation>
         </message>
         <message>
             <source>Проверено {0}/{1} · W восстановлена по содержимому {2} · Сверено с исходным отчётом {3} · XY-логиты сверены {4}/{5}</source>
@@ -41456,7 +41432,7 @@ The scientific qualification of processing by this operation is not established.
         </message>
         <message>
             <source>Сервер</source>
-            <translation>server</translation>
+            <translation>Server</translation>
         </message>
         <message>
             <source>Сервер / SSH host</source>
@@ -41680,7 +41656,7 @@ The scientific qualification of processing by this operation is not established.
         </message>
         <message>
             <source>Синтетика</source>
-            <translation>Synthetics</translation>
+            <translation>Synthetic</translation>
         </message>
         <message>
             <source>Синтетическая проверка</source>
@@ -42964,7 +42940,7 @@ Readiness for training cannot yet be calculated.</translation>
         </message>
         <message>
             <source>Состояние / причина</source>
-            <translation>Condition/cause</translation>
+            <translation>Status / reason</translation>
         </message>
         <message>
             <source>Состояние локального запуска сохранено.</source>
@@ -44967,10 +44943,6 @@ Specify the source of the map and the reason for the exact alignment with this g
         <message>
             <source>Тип данных</source>
             <translation>Data type</translation>
-        </message>
-        <message>
-            <source>Тип модели</source>
-            <translation>Model type</translation>
         </message>
         <message>
             <source>Тип опоры</source>
@@ -47192,7 +47164,7 @@ Full 3D validation: not performed. Scientific Model C: not created.</translation
         </message>
         <message>
             <source>Чтение реестра эксперимента</source>
-            <translation>Reading the experiment register</translation>
+            <translation>Reading experiment registry</translation>
         </message>
         <message>
             <source>Что доступно / что требуется</source>
@@ -48112,7 +48084,7 @@ Full 3D validation: not performed. Scientific Model C: not created.</translation
         </message>
         <message>
             <source>Эпоха модели</source>
-            <translation>The Model Age</translation>
+            <translation>Model epoch</translation>
         </message>
         <message>
             <source>Эпоха повторена.</source>
@@ -48619,10 +48591,6 @@ TRAIN</translation>
         <message>
             <source>автономный снимок · исходники недоступны</source>
             <translation>Self-image · Sources are not available</translation>
-        </message>
-        <message>
-            <source>адаптивное обучение</source>
-            <translation>adaptive learning</translation>
         </message>
         <message>
             <source>актуальных привязок CHECK {0}/4 · требуется сверка</source>
@@ -51620,7 +51588,7 @@ SHA-256: {3}</translation>
         </message>
         <message>
             <source>Ход обучения</source>
-            <translation>Training history</translation>
+            <translation>Training progress</translation>
         </message>
         <message>
             <source>Эффект</source>
@@ -54863,14 +54831,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
             <translation>3 · Initial weights</translation>
         </message>
         <message>
-            <source>4 · Профили и оценка</source>
-            <translation>4 · Profiles and evaluation</translation>
-        </message>
-        <message>
-            <source>5 · План и доза</source>
-            <translation>5 · Plan and dose</translation>
-        </message>
-        <message>
             <source>BASE · исходные cpsam_v2</source>
             <translation>BASE · original cpsam_v2</translation>
         </message>
@@ -55239,10 +55199,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
             <translation>The engine plan belongs to another operation.</translation>
         </message>
         <message>
-            <source>План сохранён. Обучение не запускалось.</source>
-            <translation>The plan has been saved. Training has not started.</translation>
-        </message>
-        <message>
             <source>План этой операции уже сохранён.</source>
             <translation>A plan has already been saved for this operation.</translation>
         </message>
@@ -55416,7 +55372,7 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         </message>
         <message>
             <source>Выполнено / этап</source>
-            <translation>Done / stage</translation>
+            <translation>Completed / stage</translation>
         </message>
         <message>
             <source>Диск · доступно / требуется: {0} / {1}</source>
@@ -55515,10 +55471,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
             <translation>3D Z assembly: </translation>
         </message>
         <message>
-            <source>Остаток общего лимита: {0}</source>
-            <translation>Remaining shared budget: {0}</translation>
-        </message>
-        <message>
             <source>Откройте монитор закреплённого маршрута обучения.</source>
             <translation>Open the frozen training route monitor.</translation>
         </message>
@@ -55533,10 +55485,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         <message>
             <source>План · поиск / финал</source>
             <translation>Planned · search / final</translation>
-        </message>
-        <message>
-            <source>Получение: {0} / {1}</source>
-            <translation>Receiving: {0} / {1}</translation>
         </message>
         <message>
             <source>Проверить W, профиль и ресурсы</source>
@@ -56915,10 +56863,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
             <translation>Exposure history</translation>
         </message>
         <message>
-            <source>Парное различие {0} − {1}: полный состав {2} · доступные пары {3} · биологических n {4}</source>
-            <translation>Paired difference {0} − {1}: full roster {2} · available pairs {3} · biological n {4}</translation>
-        </message>
-        <message>
             <source>Повторная CHECK позиция.</source>
             <translation>Duplicate CHECK position.</translation>
         </message>
@@ -57148,7 +57092,7 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         </message>
         <message>
             <source>Нет записи о просмотре</source>
-            <translation>No recorded look</translation>
+            <translation>No review recorded</translation>
         </message>
         <message>
             <source>Нужен общий P10</source>
@@ -57218,5 +57162,785 @@ Incompatible models, routes or Z spacing: select a different release.</translati
             <source> · инженерный допуск CHECK на выбранной области</source>
             <translation> · technical CHECK qualification for the selected scope</translation>
         </message>
-    </context>
+        <message>
+        <source> · исходный Z {0}</source>
+        <translation> · source Z {0}</translation>
+    </message>
+    <message>
+        <source> Известная часть состава: {0}.</source>
+        <translation> Known roster portion: {0}.</translation>
+    </message>
+    <message>
+        <source> Полный численный результат: {0}.</source>
+        <translation> Complete numerical result: {0}.</translation>
+    </message>
+    <message>
+        <source>4 · Профили и доза</source>
+        <translation>4 · Profiles and dose</translation>
+    </message>
+    <message>
+        <source>5 · CHECK и применение</source>
+        <translation>5 · CHECK and application</translation>
+    </message>
+    <message>
+        <source>6 · Выполнение</source>
+        <translation>6 · Execution</translation>
+    </message>
+    <message>
+        <source>7 · Подтверждение</source>
+        <translation>7 · Review and confirm</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Все стеки и варианты · одни и те же W / GT&lt;/h3&gt;</source>
+        <translation>&lt;h3&gt;All stacks and variants · identical W / GT&lt;/h3&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Изменение относительно BASE / PARENT&lt;/h3&gt;</source>
+        <translation>&lt;h3&gt;Change from BASE / PARENT&lt;/h3&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Каждый биологический n&lt;/h3&gt;</source>
+        <translation>&lt;h3&gt;Each biological n&lt;/h3&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Ожидания и недоступность&lt;/h3&gt;</source>
+        <translation>&lt;h3&gt;Expected and unavailable results&lt;/h3&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;Равновесное среднее по биологическим n&lt;/h3&gt;&lt;p&gt;Сначала среднее стеков внутри n, затем равный вклад n. AVAILABLE_ONLY имеет отдельный состав; пропуски и неопределённые пустые случаи не равны нулю.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;Equal-weight mean across biological n&lt;/h3&gt;&lt;p&gt;Average stacks within each n first, then give each n equal weight. AVAILABLE_ONLY has a separate roster; missing and undefined empty cases are not zero.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Все {0} парных строк доступны в полном отчёте и парных сравнениях.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;All {0} paired rows are available in the full report and paired comparisons.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Все {0} строк отдельных n доступны в полном отчёте и парных сравнениях.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;All {0} individual-n rows are available in the full report and paired comparisons.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Все поля, готовые и недоступные строки: {0}. Откройте соответствующую таблицу CHECK и полный сохранённый отчёт.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;All fields, completed and unavailable rows: {0}. Open the corresponding CHECK table and the full saved report.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Не выполнялся.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Not run.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Получено {0} / {1} логических единиц.</source>
+        <translation>&lt;p&gt;Received {0} / {1} logical units.</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Эпохи / updates: {0} / {1}&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Epochs / updates: {0} / {1}&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>AP50 доступные</source>
+        <translation>AP50 available only</translation>
+    </message>
+    <message>
+        <source>AP50 полный</source>
+        <translation>AP50 full roster</translation>
+    </message>
+    <message>
+        <source>AP75 доступные</source>
+        <translation>AP75 available only</translation>
+    </message>
+    <message>
+        <source>AP75 полный</source>
+        <translation>AP75 full roster</translation>
+    </message>
+    <message>
+        <source>CHECK и Z имеют отдельно сохранённые поколения и лимиты.</source>
+        <translation>CHECK and Z have separate saved generations and time limits.</translation>
+    </message>
+    <message>
+        <source>ETA проверки: {0}</source>
+        <translation>Validation ETA: {0}</translation>
+    </message>
+    <message>
+        <source>Fold / исходные веса</source>
+        <translation>Fold / initial weights</translation>
+    </message>
+    <message>
+        <source>GPU {0} · доступно VRAM {1}</source>
+        <translation>GPU {0} · available VRAM {1}</translation>
+    </message>
+    <message>
+        <source>RAM сервера: </source>
+        <translation>Server RAM: </translation>
+    </message>
+    <message>
+        <source>{0} / {1} единиц</source>
+        <translation>{0} / {1} units</translation>
+    </message>
+    <message>
+        <source>{0} / {1} моделей</source>
+        <translation>{0} / {1} models</translation>
+    </message>
+    <message>
+        <source>Автономный просмотр</source>
+        <translation>Offline viewing</translation>
+    </message>
+    <message>
+        <source>Адаптивное обучение</source>
+        <translation>Adaptive training</translation>
+    </message>
+    <message>
+        <source>Внутренние TRAIN-folds</source>
+        <translation>Internal TRAIN folds</translation>
+    </message>
+    <message>
+        <source>Внутренняя оценка TRAIN · AP50 / AP75 · CHECK не используется</source>
+        <translation>Internal TRAIN evaluation · AP50 / AP75 · CHECK not used</translation>
+    </message>
+    <message>
+        <source>Выберите совместимый запуск и подтвердите полный состав CHECK.</source>
+        <translation>Select a compatible run and confirm the full CHECK roster.</translation>
+    </message>
+    <message>
+        <source>Выбранные TRAIN недоступны: {0}. Снимите явный поднабор и выберите заново; план удержан.</source>
+        <translation>Selected TRAIN sources unavailable: {0}. Clear the explicit subset and select again; the plan is blocked.</translation>
+    </message>
+    <message>
+        <source>Выбранные исходные веса должны иметь один маршрут.</source>
+        <translation>Selected initial weights must use the same training route.</translation>
+    </message>
+    <message>
+        <source>Выбрать все отфильтрованные TRAIN</source>
+        <translation>Select all filtered TRAIN</translation>
+    </message>
+    <message>
+        <source>Готовые CHECK</source>
+        <translation>Ready CHECK</translation>
+    </message>
+    <message>
+        <source>Для продолжения нужна исходная immutable-сборка. План и результаты остаются доступны.</source>
+        <translation>Continuing requires the original immutable build. The plan and results remain available.</translation>
+    </message>
+    <message>
+        <source>Допуск отдельно по CHECK</source>
+        <translation>Admission is separate, based on CHECK</translation>
+    </message>
+    <message>
+        <source>Есть закреплённые комплекты: {0}</source>
+        <translation>Frozen sets: {0}</translation>
+    </message>
+    <message>
+        <source>Задание {0} / {1} / {2}: {3}. Подготовьте входы и откройте нужную аннотацию.</source>
+        <translation>Task {0} / {1} / {2}: {3}. Prepare the inputs and open the required annotation.</translation>
+    </message>
+    <message>
+        <source>Задание не переключено · сохранена текущая разметка.</source>
+        <translation>Task unchanged · current annotation saved.</translation>
+    </message>
+    <message>
+        <source>Закрепить и открыть запуск</source>
+        <translation>Freeze and open run</translation>
+    </message>
+    <message>
+        <source>Запланированный лимит, часов: {0}</source>
+        <translation>Planned time limit, hours: {0}</translation>
+    </message>
+    <message>
+        <source>Импортировать сохранённые модели…</source>
+        <translation>Import saved models…</translation>
+    </message>
+    <message>
+        <source>Инженерная проверка пройдена</source>
+        <translation>Engineering verification passed</translation>
+    </message>
+    <message>
+        <source>История экспозиции n</source>
+        <translation>Animal exposure history</translation>
+    </message>
+    <message>
+        <source>Исходная модель недоступна · </source>
+        <translation>Initial model unavailable · </translation>
+    </message>
+    <message>
+        <source>Исходные файлы недоступны</source>
+        <translation>Source files unavailable</translation>
+    </message>
+    <message>
+        <source>Исходный вариант</source>
+        <translation>Initial variant</translation>
+    </message>
+    <message>
+        <source>Исходный запуск и его веса остаются в прежнем рецепте. Независимый CHECK выполняется через поканальные операторы либо в совместимом многопроектном запуске. Смена процедуры не переобучает веса.</source>
+        <translation>The original run and weights retain their historical recipe. Independent CHECK uses per-channel operators or a compatible multi-project run. Changing the evaluation procedure does not retrain the weights.</translation>
+    </message>
+    <message>
+        <source>Итоговая модель готова</source>
+        <translation>Final model ready</translation>
+    </message>
+    <message>
+        <source>Калибровка TRAIN</source>
+        <translation>TRAIN calibration</translation>
+    </message>
+    <message>
+        <source>Код причины: {0}</source>
+        <translation>Reason code: {0}</translation>
+    </message>
+    <message>
+        <source>Кривые TRAIN</source>
+        <translation>TRAIN curves</translation>
+    </message>
+    <message>
+        <source>Локальный план проверен</source>
+        <translation>Local plan verified</translation>
+    </message>
+    <message>
+        <source>Маршрут и готовность</source>
+        <translation>Route and readiness</translation>
+    </message>
+    <message>
+        <source>Место выполнения: {0}</source>
+        <translation>Execution location: {0}</translation>
+    </message>
+    <message>
+        <source>Модели, CHECK и применение…</source>
+        <translation>Models, CHECK and application…</translation>
+    </message>
+    <message>
+        <source>Модель / допуск</source>
+        <translation>Model / admission</translation>
+    </message>
+    <message>
+        <source>Не заданы</source>
+        <translation>Not assigned</translation>
+    </message>
+    <message>
+        <source>Не закреплён полный состав CHECK</source>
+        <translation>Full CHECK roster not frozen</translation>
+    </message>
+    <message>
+        <source>Не подтверждена независимость CHECK</source>
+        <translation>CHECK independence not established</translation>
+    </message>
+    <message>
+        <source>Не применимо</source>
+        <translation>Not applicable</translation>
+    </message>
+    <message>
+        <source>Не пройдены</source>
+        <translation>Not met</translation>
+    </message>
+    <message>
+        <source>Нет прироста по TRAIN · новой модели нет</source>
+        <translation>No TRAIN gain · no new model</translation>
+    </message>
+    <message>
+        <source>Нет совместимого многопроектного запуска CHECK. В каталоге откройте точную модель и подготовьте поканальный оператор. Прежний результат остаётся доступен.</source>
+        <translation>No compatible multi-project CHECK run. Open the exact model in the catalog and prepare a per-channel operator. The historical result remains available.</translation>
+    </message>
+    <message>
+        <source>Нужен полный CHECK с P10</source>
+        <translation>Complete CHECK with P10 required</translation>
+    </message>
+    <message>
+        <source>Нужен профиль TRAIN</source>
+        <translation>TRAIN profile required</translation>
+    </message>
+    <message>
+        <source>Нужен совместимый исполнитель CHECK</source>
+        <translation>Compatible CHECK executor required</translation>
+    </message>
+    <message>
+        <source>Нужен файл модели</source>
+        <translation>Model artifact required</translation>
+    </message>
+    <message>
+        <source>Нужна общая Z-сборка</source>
+        <translation>Common Z assembly required</translation>
+    </message>
+    <message>
+        <source>Нужны TRAIN</source>
+        <translation>TRAIN required</translation>
+    </message>
+    <message>
+        <source>Нужны независимые внутренние TRAIN-folds</source>
+        <translation>Independent internal TRAIN folds required</translation>
+    </message>
+    <message>
+        <source>Обновления градиента · верхняя граница по каналам:</source>
+        <translation>Gradient updates · upper bound by channel:</translation>
+    </message>
+    <message>
+        <source>Общая Z-калибровка</source>
+        <translation>Common Z calibration</translation>
+    </message>
+    <message>
+        <source>Общий закреплённый комплект</source>
+        <translation>Frozen common set</translation>
+    </message>
+    <message>
+        <source>Ожидается Z-сборка</source>
+        <translation>Waiting for Z assembly</translation>
+    </message>
+    <message>
+        <source>Ожидается допуск</source>
+        <translation>Waiting for admission</translation>
+    </message>
+    <message>
+        <source>Остаток лимита обучения: {0}</source>
+        <translation>Remaining training time budget: {0}</translation>
+    </message>
+    <message>
+        <source>Отдельная проверка после модели.</source>
+        <translation>Separate evaluation after model training.</translation>
+    </message>
+    <message>
+        <source>Отдельная редакция</source>
+        <translation>Separate generation</translation>
+    </message>
+    <message>
+        <source>Откройте общий комплект Z.</source>
+        <translation>Open the common Z assembly set.</translation>
+    </message>
+    <message>
+        <source>Открыть каталог полученных моделей…</source>
+        <translation>Open catalog of received models…</translation>
+    </message>
+    <message>
+        <source>Открыть многопроектный CHECK…</source>
+        <translation>Open multi-project CHECK…</translation>
+    </message>
+    <message>
+        <source>Открыть полный сохранённый HTML</source>
+        <translation>Open full saved HTML</translation>
+    </message>
+    <message>
+        <source>Открыть разметку выбранного CHECK</source>
+        <translation>Open selected CHECK annotation</translation>
+    </message>
+    <message>
+        <source>Открыть разметку выбранного TRAIN</source>
+        <translation>Open selected TRAIN annotation</translation>
+    </message>
+    <message>
+        <source>Открыть точную модель в каталоге…</source>
+        <translation>Open exact model in catalog…</translation>
+    </message>
+    <message>
+        <source>Отчёт сохранён</source>
+        <translation>Report saved</translation>
+    </message>
+    <message>
+        <source>Очередь и получение</source>
+        <translation>Queue and receiving</translation>
+    </message>
+    <message>
+        <source>Память, диск и совместимость исполнителя проверяются до допуска. Скорость и ETA неизвестны до фактического измерения.</source>
+        <translation>Memory, disk and executor compatibility are checked before admission. Speed and ETA remain unknown until measured.</translation>
+    </message>
+    <message>
+        <source>Перед стартом монитор проверит доступный диск, RAM, среду и полные веса. Неизмеренная скорость, время и объём передачи не оцениваются фиктивно.</source>
+        <translation>Before starting, the monitor checks available disk, RAM, runtime and complete weights. Unmeasured speed, time and transfer size are not estimated fictitiously.</translation>
+    </message>
+    <message>
+        <source>Передача до запуска: {0}</source>
+        <translation>Transfer before start: {0}</translation>
+    </message>
+    <message>
+        <source>Подтверждённая готовность</source>
+        <translation>Verified readiness</translation>
+    </message>
+    <message>
+        <source>Полный сохранённый отчёт доступен по кнопке ниже.</source>
+        <translation>Open the full saved report using the button below.</translation>
+    </message>
+    <message>
+        <source>Получение: {0} / {1} · {2} · {3} MiB/s · ETA {4}</source>
+        <translation>Receiving: {0} / {1} · {2} · {3} MiB/s · ETA {4}</translation>
+    </message>
+    <message>
+        <source>Получено стеков</source>
+        <translation>Stacks received</translation>
+    </message>
+    <message>
+        <source>Последнее / следующее сохранение</source>
+        <translation>Last / next checkpoint</translation>
+    </message>
+    <message>
+        <source>Почему удержано</source>
+        <translation>Reason held</translation>
+    </message>
+    <message>
+        <source>Пределы</source>
+        <translation>Limits</translation>
+    </message>
+    <message>
+        <source>Предыдущая страница</source>
+        <translation>Previous page</translation>
+    </message>
+    <message>
+        <source>Применить к проектам…</source>
+        <translation>Apply to projects…</translation>
+    </message>
+    <message>
+        <source>Приём моделей</source>
+        <translation>Model receipt</translation>
+    </message>
+    <message>
+        <source>Происхождение подтверждено не полностью</source>
+        <translation>Provenance not fully established</translation>
+    </message>
+    <message>
+        <source>Пройдены</source>
+        <translation>Met</translation>
+    </message>
+    <message>
+        <source>Пунктир — исходные веса; оранжевый — не пройдены ограничения</source>
+        <translation>Dashed: initial weights; orange: safeguards not met</translation>
+    </message>
+    <message>
+        <source>Результат не получен</source>
+        <translation>Result not received</translation>
+    </message>
+    <message>
+        <source>Синтетический контроль исполнителя</source>
+        <translation>Synthetic executor control</translation>
+    </message>
+    <message>
+        <source>Следующая страница</source>
+        <translation>Next page</translation>
+    </message>
+    <message>
+        <source>Сначала проверка плана по TRAIN. Нормирование W и профиль вычисляются в закреплённом запуске до первого обновления весов. CHECK не читается.</source>
+        <translation>First validate the plan using TRAIN. W normalization and the profile are computed in the frozen run before the first weight update. CHECK is not read.</translation>
+    </message>
+    <message>
+        <source>Совместимый запуск для сравнения CHECK</source>
+        <translation>Compatible run for CHECK comparison</translation>
+    </message>
+    <message>
+        <source>Состав CHECK обновился во время чтения; повторяем проверку.</source>
+        <translation>CHECK roster changed during reading; retrying verification.</translation>
+    </message>
+    <message>
+        <source>Состояние: {0}</source>
+        <translation>State: {0}</translation>
+    </message>
+    <message>
+        <source>Сохранён только план · выполнение недоступно</source>
+        <translation>Only the plan is saved · execution unavailable</translation>
+    </message>
+    <message>
+        <source>Сохранённые модели прежнего рецепта</source>
+        <translation>Saved models from historical recipe</translation>
+    </message>
+    <message>
+        <source>Сохранённый профиль прежнего рецепта</source>
+        <translation>Saved profile from historical recipe</translation>
+    </message>
+    <message>
+        <source>Сохранённых точек поиска пока нет; фиксированное обучение не имеет поиска.</source>
+        <translation>No saved search points yet; fixed training has no search stage.</translation>
+    </message>
+    <message>
+        <source>Средняя парная разность {0} − {1}: по полному составу {2} · по доступным парам {3} · биологических n {4}</source>
+        <translation>Mean paired difference {0} − {1}: full roster {2} · available pairs {3} · biological n {4}</translation>
+    </message>
+    <message>
+        <source>Строки {0}–{1} из {2}</source>
+        <translation>Rows {0}–{1} of {2}</translation>
+    </message>
+    <message>
+        <source>Только fit TRAIN</source>
+        <translation>Fit TRAIN only</translation>
+    </message>
+    <message>
+        <source>Численно n / ожидается</source>
+        <translation>Numerical n / expected</translation>
+    </message>
+    <message>
+        <source>Эпоха / предел</source>
+        <translation>Epoch / limit</translation>
+    </message>
+    <message>
+        <source>Эпохи</source>
+        <translation>Epochs</translation>
+    </message>
+    <message>
+        <source>Эпохи / updates</source>
+        <translation>Epochs / updates</translation>
+    </message>
+    <message>
+        <source>Эпохи внутреннего поиска</source>
+        <translation>Internal search epochs</translation>
+    </message>
+    <message>
+        <source>не создано</source>
+        <translation>not created</translation>
+    </message>
+    <message>
+        <source>несколько редакций</source>
+        <translation>multiple revisions</translation>
+    </message>
+    <message>
+        <source>TRAIN и CHECK пересекаются</source>
+        <translation>TRAIN and CHECK overlap</translation>
+    </message>
+    <message>
+        <source>Все режимы</source>
+        <translation>All modes</translation>
+    </message>
+    <message>
+        <source>График доз и история…</source>
+        <translation>Dose plot and history…</translation>
+    </message>
+    <message>
+        <source>Использовать прежний маршрут с точной замороженной коллекцией TRAIN.</source>
+        <translation>Use the historical route with the exact frozen TRAIN collection.</translation>
+    </message>
+    <message>
+        <source>Конфликт редакций источника</source>
+        <translation>Conflicting source revisions</translation>
+    </message>
+    <message>
+        <source>Манифест сохранён. Большие массивы не копировались.</source>
+        <translation>Manifest saved. Large arrays were not copied.</translation>
+    </message>
+    <message>
+        <source>Нет подтверждённых чисел дозы для отображения.</source>
+        <translation>No verified dose values to plot.</translation>
+    </message>
+    <message>
+        <source>Новый маршрут обучения…</source>
+        <translation>New training route…</translation>
+    </message>
+    <message>
+        <source>Нужен объявленный состав TRAIN</source>
+        <translation>Declared TRAIN roster required</translation>
+    </message>
+    <message>
+        <source>Пересечение с TRAIN</source>
+        <translation>Overlap with TRAIN</translation>
+    </message>
+    <message>
+        <source>Повторная съёмка</source>
+        <translation>Repeated acquisition</translation>
+    </message>
+    <message>
+        <source>После получения модели: BASE / PARENT / CHILD и дополнительные совместимые модели. Точные веса, общий Z и опора CORE/CONTEXT закрепляются перед CHECK, независимо от обучения.</source>
+        <translation>After model receipt: BASE / PARENT / CHILD and additional compatible models. Exact weights, common Z and CORE/CONTEXT support are frozen before CHECK, independently of training.</translation>
+    </message>
+    <message>
+        <source>Прежний адаптивный 3D · два TRAIN</source>
+        <translation>Historical adaptive 3D · two TRAIN stacks</translation>
+    </message>
+    <message>
+        <source>Проверочный манифест модели</source>
+        <translation>Model audit manifest</translation>
+    </message>
+    <message>
+        <source>Синий — от BASE; бирюзовый — от предшественника; оранжевый — 3D; фиолетовый — F07.</source>
+        <translation>Blue: from BASE; teal: from a parent; orange: 3D; purple: F07.</translation>
+    </message>
+    <message>
+        <source>Фактическая доза · видимая страница · эпохи не унифицированы</source>
+        <translation>Actual dose · visible page · epochs are not standardized</translation>
+    </message>
+    <message>
+        <source>Экспорт проверочного манифеста…</source>
+        <translation>Export audit manifest…</translation>
+    </message>
+    <message>
+        <source>Эпохи / updates: {0} / {1}</source>
+        <translation>Epochs / updates: {0} / {1}</translation>
+    </message>
+    <message>
+        <source>CHECK пересекает TRAIN или повторную область.</source>
+        <translation>CHECK overlaps TRAIN or a repeated region.</translation>
+    </message>
+    <message>
+        <source>CHECK этого канала не выполнялся.</source>
+        <translation>CHECK has not been run for this channel.</translation>
+    </message>
+    <message>
+        <source>В коллекции отсутствует выбранный канал.</source>
+        <translation>The selected channel is missing from the collection.</translation>
+    </message>
+    <message>
+        <source>Выберите ранее замороженный комплект сборки. CHECK не подбирает метод.</source>
+        <translation>Select a previously frozen assembly set. CHECK does not select the method.</translation>
+    </message>
+    <message>
+        <source>Единица ещё не получена.</source>
+        <translation>Unit not received yet.</translation>
+    </message>
+    <message>
+        <source>Закреплённые маски открыты.</source>
+        <translation>Frozen masks opened.</translation>
+    </message>
+    <message>
+        <source>Закреплённый 3D-профиль</source>
+        <translation>Frozen 3D profile</translation>
+    </message>
+    <message>
+        <source>Закреплённый XY-профиль</source>
+        <translation>Frozen XY profile</translation>
+    </message>
+    <message>
+        <source>Исходное задание отменено на сервере.</source>
+        <translation>The original job was cancelled on the server.</translation>
+    </message>
+    <message>
+        <source>Метаданные состава готовы</source>
+        <translation>Roster metadata ready</translation>
+    </message>
+    <message>
+        <source>Не закреплён полный состав CHECK.</source>
+        <translation>Full CHECK roster not frozen.</translation>
+    </message>
+    <message>
+        <source>Нет допустимого победителя для каждого выбранного канала.</source>
+        <translation>Not every selected channel has an admissible winner.</translation>
+    </message>
+    <message>
+        <source>Нет закреплённой W/GT выбранного CHECK.</source>
+        <translation>No frozen W/GT for the selected CHECK.</translation>
+    </message>
+    <message>
+        <source>Нет зарегистрированной готовой CHECK GT.</source>
+        <translation>No registered, completed CHECK GT.</translation>
+    </message>
+    <message>
+        <source>Нет общего эталона P10.</source>
+        <translation>No common P10 reference.</translation>
+    </message>
+    <message>
+        <source>Нет объявленного состава CHECK.</source>
+        <translation>CHECK roster not declared.</translation>
+    </message>
+    <message>
+        <source>Нет объявленного состава CHECK: выберите/разметьте проверочные стеки.</source>
+        <translation>CHECK roster not declared: select and annotate the validation stacks.</translation>
+    </message>
+    <message>
+        <source>Нет подтверждённого состава TRAIN.</source>
+        <translation>No verified TRAIN roster.</translation>
+    </message>
+    <message>
+        <source>Нужна GT или проверка независимости</source>
+        <translation>GT or independence verification required</translation>
+    </message>
+    <message>
+        <source>Объявленная модель канала отсутствует в коллекции.</source>
+        <translation>The declared channel model is missing from the collection.</translation>
+    </message>
+    <message>
+        <source>Объёмная сборка не получена.</source>
+        <translation>Volume assembly not received.</translation>
+    </message>
+    <message>
+        <source>Опубликованные результаты относятся к прежним входам.</source>
+        <translation>Published results refer to earlier inputs.</translation>
+    </message>
+    <message>
+        <source>Открывается проект выбранной задачи…</source>
+        <translation>Opening the project for the selected task…</translation>
+    </message>
+    <message>
+        <source>Перенесено сохранённое состояние. Автоматического продолжения нет.</source>
+        <translation>Saved state transferred. No automatic continuation.</translation>
+    </message>
+    <message>
+        <source>Получение: {0}/{1} подтверждённых моделей · скорость не измерена.</source>
+        <translation>Receiving: {0}/{1} verified models · speed not measured.</translation>
+    </message>
+    <message>
+        <source>Ресурс занят другим обучением.</source>
+        <translation>Resource is occupied by another training run.</translation>
+    </message>
+    <message>
+        <source>Связь исходных GT ID между Z не подтверждена.</source>
+        <translation>Original GT ID linkage across Z is not confirmed.</translation>
+    </message>
+    <message>
+        <source>Сначала получите XY-предсказания CHECK.</source>
+        <translation>Receive CHECK XY predictions first.</translation>
+    </message>
+    <message>
+        <source>Состав изменился. Откройте мастер нужного эксперимента заново.</source>
+        <translation>The roster changed. Reopen the wizard in the intended experiment.</translation>
+    </message>
+    <message>
+        <source>Состояние сохранено. Продолжение выполняется явно.</source>
+        <translation>State saved. Continuation requires an explicit action.</translation>
+    </message>
+    <message>
+        <source>Финальная модель ещё не закреплена.</source>
+        <translation>Final model not frozen yet.</translation>
+    </message>
+    <message>
+        <source>Fold / веса</source>
+        <translation>Fold / weights</translation>
+    </message>
+    <message>
+        <source>Исход</source>
+        <translation>Outcome</translation>
+    </message>
+    <message>
+        <source>Исходная оценка TRAIN</source>
+        <translation>TRAIN baseline</translation>
+    </message>
+    <message>
+        <source>Обучение XY</source>
+        <translation>XY training</translation>
+    </message>
+    <message>
+        <source>Обучение: </source>
+        <translation>Training: </translation>
+    </message>
+    <message>
+        <source>Отчёт выбранного канала…</source>
+        <translation>Selected channel report…</translation>
+    </message>
+    <message>
+        <source>План S/F</source>
+        <translation>Planned S/F</translation>
+    </message>
+    <message>
+        <source>Сохр. / след.</source>
+        <translation>Saved / next</translation>
+    </message>
+    <message>
+        <source>Сохранение состояния</source>
+        <translation>Saving checkpoint</translation>
+    </message>
+    <message>
+        <source>Сохранён результат исторического исполнителя без зарегистрированной совместимой модели. Доступны отчёт и точная доза; CHECK другого исполнителя не запускается.</source>
+        <translation>Historical executor result saved without a registered compatible model. The report and exact dose are available; another executor's CHECK will not run.</translation>
+    </message>
+    <message>
+        <source>Факт S/F</source>
+        <translation>Actual S/F</translation>
+    </message>
+    <message>
+        <source>Эпоха / max</source>
+        <translation>Epoch / max</translation>
+    </message>
+    <message>
+        <source>Открыт проект выбранной задачи.</source>
+        <translation>The project for the selected task is open.</translation>
+    </message>
+    <message>
+        <source>Сравнение методов по TRAIN</source>
+        <translation>Comparison of methods on TRAIN</translation>
+    </message>
+    <message>
+        <source>Обновления этапа</source>
+        <translation>Stage updates</translation>
+    </message>
+    <message>
+        <source>Сохранённый результат · без модели в каталоге</source>
+        <translation>Saved result · no model in catalog</translation>
+    </message>
+    <message>
+        <source>Последняя подтверждённая квитанция; полная SHA-сверка в мониторе.</source>
+        <translation>Last verified receipt; full SHA recheck in the monitor.</translation>
+    </message>
+</context>
 </TS>
