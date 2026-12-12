@@ -23,11 +23,18 @@ from .learning_protocol import RECIPE, dose, folds, common_ancestry
 
 def create(experiment, directory, source_ids, targets, *, initializations=None, base=None, route='XY', mode='FIXED_100',
            model_engine='FULL_CPSAM', seed=42, maximum_seconds=86400, auto_check=True, check_ids=None,execution_location='LOCAL',
-           workflow_version=1,check_scope='CONTRIBUTING_AND_APPLICATION_PROJECTS',check_projects=(),application_projects=(),assembly=None,expected_commit=None,collection_revisions=None):
+           workflow_version=1,check_scope='CONTRIBUTING_AND_APPLICATION_PROJECTS',check_projects=(),application_projects=(),assembly=None,expected_commit=None,collection_revisions=None,route_intent=None):
     from .server.qualification import code_identity
     from . import learning_workflow as W,experiment_state as S
     v=E.read(experiment);targets=list(targets);require(workflow_version in (1,2),'LEARNING_VERSION','Неизвестная редакция маршрута.')
     prepared=None;recipe=RECIPE
+    if route_intent is not None:
+        from .learning_route import PREVIEW,MULTI
+        from .analysis_contracts import verify_sealed
+        route_intent=verify_sealed(route_intent,PREVIEW)
+        require(workflow_version==2 and route_intent['ready'] and route_intent['recipe_id']==MULTI
+                and route_intent['experiment_id']==v['experiment_id'] and expected_commit==route_intent['member_commit']
+                and auto_check is False,'LEARNING_ROUTE_BINDING','План исполнителя не совпал с подтверждённым маршрутом.')
     if collection_revisions:
         from .learning_catalog_history import training_selection
         require(workflow_version == 2 and 'TRAIN' in collection_revisions and set(collection_revisions) <= {'TRAIN', 'CHECK'},
@@ -48,6 +55,9 @@ def create(experiment, directory, source_ids, targets, *, initializations=None, 
         S.writable(S.read(experiment),experiment)
         prepared=W.preview(v,source_ids,targets,initializations=initializations,route=route,mode=mode,seed=seed,
             application_projects=application_projects,check_scope=check_scope,check_projects=check_projects,check_ids=check_ids)
+        if route_intent is not None:
+            prepared['check_scope']=route_intent['evaluation']['scope']
+            prepared['check_project_ids']=route_intent['evaluation']['project_ids']
         initializations=prepared['initializations'];recipe=__import__('czi_route.learning_protocol',fromlist=['MULTIPROJECT_RECIPE']).MULTIPROJECT_RECIPE
         require(not auto_check or prepared['check_project_ids'],'LEARNING_CHECK_SCOPE','Выберите проекты CHECK либо отключите автоматическую проверку.')
     targets=[t for t in TARGETS if t in targets]
@@ -86,7 +96,11 @@ def create(experiment, directory, source_ids, targets, *, initializations=None, 
             resource=dict(resource,required_bytes=sum(unique.values())+len(targets)*Path(base).stat().st_size+sum(s['data']['bytes'] for s in sources)+2*1024**3,
                           scope='CLIENT_INPUTS_FINAL_MODELS_AND_RX_ONLY',server_full_state_budget=resource['required_bytes'])
         preflight(destination,resource)
-    root=Path(directory).expanduser().resolve()/str(uuid.uuid4());root.mkdir(parents=True,exist_ok=False)
+    run_id=route_intent['operation_id'] if route_intent is not None else str(uuid.uuid4())
+    if route_intent is not None:
+        from .learning_route import operation_id
+        operation_id(run_id)
+    root=Path(directory).expanduser().resolve()/run_id;root.mkdir(parents=True,exist_ok=False)
     atomic_json(root/'status.json',dict(state='PREPARING',models=0,total=len(targets)))
     try:
         pool=root/'pool';pool.mkdir()
@@ -125,6 +139,9 @@ def create(experiment, directory, source_ids, targets, *, initializations=None, 
                         historical,gaps=W.freeze_history(experiment,pool,v,mid);closure[t].extend(historical)
                         closure[t].append(m['card']);row['evidence_gaps']=gaps
                         row['ancestry']['history_known']=row['ancestry']['history_known'] and not gaps
+                        if route_intent is not None:
+                            exact=route_intent['initializations'][t]['ancestry']
+                            row['ancestry']['history_known']=row['ancestry']['history_known'] and exact['history_known']
                 choices[t].append(row)
             needs=mode=='ADAPTIVE' or len(choices[t])>1
             ancestry=dict(source_identities=sorted({s for c in choices[t] for s in c['ancestry']['source_identities']}),
@@ -163,7 +180,7 @@ def create(experiment, directory, source_ids, targets, *, initializations=None, 
                 from .learning_assembly import synthetic
                 plan['check_assembly']=synthetic(v['experiment_id'],prepared['check_project_ids'] or sorted({s['project_id'] for s in sources}),targets,sources[0]['geometry']['spacing_zyx_um'])
             else:plan['check_assembly']=None
-        atomic_json(root/'plan.json',plan);atomic_json(root/'control.json',dict(intent='RUN',sequence=1))
+        atomic_json(root/'plan.json',plan);atomic_json(root/'control.json',dict(intent='PAUSE' if route_intent is not None else 'RUN',sequence=1))
         if workflow_version==2:atomic_json(root/'plan-commit.json',dict(schema='compass.learning-plan-commit/1',sha256=file_hash(root/'plan.json'),training_signature=plan['training_signature']))
         atomic_json(root/'experiment-snapshot.json',v)
         if model_engine=='FULL_CPSAM':atomic_json(root/'resource-estimate.json',resource)
@@ -172,18 +189,46 @@ def create(experiment, directory, source_ids, targets, *, initializations=None, 
         selected_projects|={pid for pid,member in v['projects'].items() if member['biological_unit_id'] in historical_n}
         check_rows=[copy.deepcopy(s) for s in E.latest_sources(v) if s['role']=='CHECK' and s['target'] in targets
                     and (s['id'] in check_ids if check_ids is not None else s['project_id'] in selected_projects)]
-        check_selection=W.check_plan(v,root.name,prepared,experiment) if workflow_version==2 else dict(schema='compass.experiment-check-plan/1',experiment_id=v['experiment_id'],run_id=root.name,
+        if route_intent is not None:
+            from .learning_route_freeze import engine_check_plan
+            check_selection=engine_check_plan(v,root.name,route_intent,experiment)
+        elif workflow_version==2:
+            check_selection=W.check_plan(v,root.name,prepared,experiment)
+        else:
+            check_selection=dict(schema='compass.experiment-check-plan/1',experiment_id=v['experiment_id'],run_id=root.name,
                     generation_id=str(uuid.uuid4()),sources=check_rows,expected_projects=sorted(selected_projects),reference_root=str(Path(experiment).resolve()))
         atomic_json(root/'check-plan.json',check_selection)
         atomic_json(root/'origin.json',dict(experiment=str(Path(experiment).resolve())))
-        atomic_json(root/'status.json',dict(state='PENDING',models=0,total=len(targets),phase='PREFLIGHT'))
-        E.update(experiment,lambda x:x['runs'].update({root.name:dict(run_id=root.name,path=str(root),plan_sha256=digest(plan),targets=targets,route=route,mode=mode)}),
-                 expected_revision=v['revision'] if workflow_version==2 else None)
-        if workflow_version==2:
+        atomic_json(root/'status.json',dict(state='FROZEN' if route_intent is not None else 'PENDING',models=0,total=len(targets),phase='PREFLIGHT'))
+        binding=None
+        if route_intent is not None:
+            # Initialize the report before the HEAD publication; a failure
+            # cannot leave an admitted intent with no engine plan.
+            from .learning_check import collect
+            from .learning_route_freeze import staged_binding
+            collect(root)
+            binding=staged_binding(experiment,root,plan,route_intent)
+        def register(x):
+            x['runs'][root.name]=dict(run_id=root.name,path=str(root),plan_sha256=digest(plan),targets=targets,route=route,mode=mode)
+            if binding:
+                from .learning_route_freeze import publish_binding,verify_commit_metadata
+                verify_commit_metadata(experiment,x,route_intent)
+                publish_binding(x,binding)
+        E.update(experiment,register,expected_revision=v['revision'] if workflow_version==2 else None)
+        if workflow_version==2 and route_intent is None:
             from .learning_check import collect
             collect(root)
         return root
     except BaseException as error:
+        # Do not mark an already published frozen intent as FAILED if the
+        # acknowledgement or final registry read was interrupted.
+        if route_intent is not None:
+            from .learning_route import index
+            try:published=index(E.read(experiment))['entries'].get(run_id)
+            except Exception:raise error
+            if published and published['preview_id']==route_intent['id']:
+                if isinstance(error,Exception):return root
+                raise
         atomic_json(root/'status.json',dict(state='FAILED',phase='PREPARING',error=str(error)));raise
 
 
@@ -213,6 +258,7 @@ def budget(root):
 def control(root, intent, *, extend_seconds=None):
     root=Path(root);require(intent in ('RUN','PAUSE','CANCEL'),'LEARNING_CONTROL','Неизвестное действие.')
     old=read_json(root/'control.json');state=read_json(root/'status.json')
+    require(intent!='RUN' or state['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     require(state['state']!='CANCELLED' or intent=='CANCEL','LEARNING_CANCELLED','Отменённый запуск не возобновляется.')
     if extend_seconds is not None:
         require(intent=='RUN' and type(extend_seconds) is int and 60<=extend_seconds<=604800,'LEARNING_BUDGET','Неверное явное продление.')
@@ -242,6 +288,7 @@ def execute(root, *, execution_profile=None, runtime=None, only_target=None, ext
     from .learning_backend import FullBackend,SyntheticBackend
     from .learning_engine import Engine
     root=Path(root).resolve();p=plan(root)
+    require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     require(p['source_hash']==code_identity(),'LEARNING_SOURCE_CHANGED','Продолжение требует исходную immutable-сборку.')
     with (root/'owner.lock').open('a+b') as owner,ExitStack() as locks:
         fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -345,6 +392,7 @@ def execute(root, *, execution_profile=None, runtime=None, only_target=None, ext
 def launch(root, python):
     from .server.qualification import code_identity
     root=Path(root).resolve();p=plan(root);require(p['source_hash']==code_identity(),'LEARNING_SOURCE_CHANGED','Нужна исходная сборка.')
+    require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     require(not alive(root),'LEARNING_ALREADY_RUNNING','Запуск уже выполняется.')
     b=budget(root);remaining=int(b['deadline']-time.time())
     require(remaining>0,'LEARNING_BUDGET_EXPIRED','Лимит исчерпан. Задайте явное продление.')

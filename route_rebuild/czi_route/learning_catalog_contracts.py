@@ -203,3 +203,7 @@ def validate_catalog(value):
     if 'training_history' in catalog:
         from .learning_route_history import validate
         validate(value, catalog['training_history'])
+
+    if 'training_routes' in catalog:
+        from .learning_route import validate
+        validate(value, catalog['training_routes'])

@@ -33,10 +33,14 @@ def reconcile(root):
     elif service=='UNKNOWN':return dict(state,view_state='OUTCOME_UNKNOWN',reason='Состояние исходного сервиса не подтверждено; повторный запуск заблокирован.')
     return state
 
-def create(project,input_path,base,profile_path,*,synthetic=False,seed=42,no_gain=False,wall_seconds=86400):
+def create(project,input_path,base,profile_path,*,synthetic=False,seed=42,no_gain=False,wall_seconds=86400,run_directory=None,run_id=None):
     from .server.qualification import code_identity
     require(type(wall_seconds) is int and 3600<=wall_seconds<=604800,'ADAPTIVE_WALL_BUDGET','Нужен лимит от1 до168 часов.')
-    root=Path(project)/'training/adaptive_runs'/str(uuid.uuid4());root.mkdir(parents=True)
+    if run_id is not None:
+        from .learning_route import operation_id
+        operation_id(run_id)
+    root=(Path(run_directory).resolve() if run_directory is not None else Path(project)/'training/adaptive_runs')/(run_id or str(uuid.uuid4()))
+    root.mkdir(parents=True,exist_ok=False)
     if synthetic:inputs=None;profile=None;weight_bytes=1024
     else:
         from .adaptive_data import preflight
@@ -56,10 +60,12 @@ def create(project,input_path,base,profile_path,*,synthetic=False,seed=42,no_gai
 def control(root,intent):
     root=Path(root);require(intent in ('RUN','PAUSE','CANCEL'))
     old=read_json(root/'control.json');require(old['intent']!='CANCEL','ADAPTIVE_CANCELLED','Отменённый запуск не продолжается.')
+    if intent=='RUN':require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     atomic_json(root/'control.json',dict(intent=intent,sequence=old['sequence']+1))
 
 def launch(root,python):
     root=Path(root).resolve();plan=read_json(root/'launch-plan.json')
+    require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     with (root/'launch.lock').open('a+b') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX);require(not alive(root),'ADAPTIVE_ALREADY_RUNNING','Этот запуск уже работает.')
         require(read_json(root/'control.json')['intent']=='RUN','ADAPTIVE_NOT_RUN','Нужно явное продолжение.')
@@ -85,6 +91,7 @@ def supervise(root):
     from .adaptive_engine import AdaptiveEngine
     from .adaptive_storage import StoragePressure
     root=Path(root).resolve();plan=read_json(root/'launch-plan.json');require(plan['source_hash']==code_identity(),'ADAPTIVE_SOURCE_CHANGED','Исходники изменились; старый запуск не продолжается автоматически.')
+    require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     with (root/'owner.lock').open('a+b') as owner:
         fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
         guard=Path.home()/'.cache/compass-czi63x/local-adaptive-resources.lock';guard.parent.mkdir(parents=True,exist_ok=True);admission=guard.open('a+b')

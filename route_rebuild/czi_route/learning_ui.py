@@ -22,7 +22,7 @@ STATES={'PENDING':ui('Готов к запуску'),'RUNNING':ui('Выполн�
         'PAUSED_LIMIT':ui('Лимит исчерпан · состояние сохранено'),'PAUSED_DISK':ui('Недостаточно диска · состояние сохранено'),
         'CANCELLED':ui('Отменён'),'FAILED':ui('Ошибка'),'WAIT_RESOURCE':ui('Ресурс занят'),'WAIT_CONNECTION':ui('Ожидается подключение'),
         'WAIT_RECEIVE':ui('Вычисление завершено · получение'),'PREPARING':ui('Подготовка')}
-STATES.update(INTERRUPTED=ui('Процесс остановлен · доступно продолжение'),WAIT_RESULT=ui('Ожидается результат'),BLOCKED=ui('Нужны входы'),WAIT_GT=ui('Нужна готовая GT'),WAIT_MODEL=ui('Нужна модель'))
+STATES.update(FROZEN=ui('План закреплён · не запущен'),INTERRUPTED=ui('Процесс остановлен · доступно продолжение'),WAIT_RESULT=ui('Ожидается результат'),BLOCKED=ui('Нужны входы'),WAIT_GT=ui('Нужна готовая GT'),WAIT_MODEL=ui('Нужна модель'))
 STATES.update(LEARNING_STALE_SOURCE=ui('Исходная W/GT изменилась или недоступна'),LEARNING_DRAFT_CHANGED=ui('Аннотация обновлена'),CHECK_FAILED=ui('Ошибка проверки'))
 STAGES={'FINAL':ui('Итоговое обучение'),'INNER':ui('Внутренняя проверка TRAIN'),'TRAIN_VALIDATION':ui('Оценка TRAIN'),'CHECK':ui('Оценка CHECK'),'XY_INFERENCE':ui('Послойная сегментация'),'CHECK_3D':ui('Объёмная оценка CHECK'),'PROJECT_MASK_READY':ui('Готова маска проекта'),'CHECKPOINT_SAVED':ui('Состояние сохранено'),'FINAL_MODEL_READY':ui('Модель готова')}
 STAGES.update(NO_INNER_GAIN=ui('Нет прироста по TRAIN'),APPLICATION=ui('Обработка сцен'))

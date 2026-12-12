@@ -198,6 +198,10 @@
             <source>Проверка переноса…</source>
             <translation>Transfer check…</translation>
         </message>
+        <message>
+            <source>Новый запуск обучения…</source>
+            <translation>New training run…</translation>
+        </message>
     </context>
     <context>
         <name>ProjectWorkspace</name>
@@ -13483,10 +13487,6 @@ This is a preliminary window for review; the final suitability of the crop is no
         <message>
             <source>Дообучение: откройте проект и зафиксируйте выборку.</source>
             <translation>fine-tuning: Open the project and record the sample.</translation>
-        </message>
-        <message>
-            <source>Дообучение: сначала frozen TRAIN, нормализация и полный 3D-профиль внутренней проверки.</source>
-            <translation>fine-tuning: First frozen TRAIN, normalization, and a full 3D profile of internal validation.</translation>
         </message>
         <message>
             <source>Дообученные модели ещё не получены.</source>
@@ -54869,6 +54869,534 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         <message>
             <source>стеков {0}, поканальных единиц {1}/{2}</source>
             <translation>stacks {0}, channel units {1}/{2}</translation>
+        </message>
+        <message>
+            <source>1 · Маршрут</source>
+            <translation>1 · Training route</translation>
+        </message>
+        <message>
+            <source>2 · Проекты и TRAIN</source>
+            <translation>2 · Projects and TRAIN</translation>
+        </message>
+        <message>
+            <source>3 · Исходные веса</source>
+            <translation>3 · Initial weights</translation>
+        </message>
+        <message>
+            <source>4 · Профили и оценка</source>
+            <translation>4 · Profiles and evaluation</translation>
+        </message>
+        <message>
+            <source>5 · План и доза</source>
+            <translation>5 · Plan and dose</translation>
+        </message>
+        <message>
+            <source>BASE · исходные cpsam_v2</source>
+            <translation>BASE · original cpsam_v2</translation>
+        </message>
+        <message>
+            <source>CHECK · состояние</source>
+            <translation>CHECK · status</translation>
+        </message>
+        <message>
+            <source>CHECK · только метаданные: {0}/{1}</source>
+            <translation>CHECK · metadata only: {0}/{1}</translation>
+        </message>
+        <message>
+            <source>CHECK доступен только как состав и метаданные. Его файлы и качество здесь не рассчитываются. Профили fit-side, ресурсы и отправка будут проверены на этапе выполнения.</source>
+            <translation>CHECK is a roster and metadata only. Neither its files nor quality metrics are evaluated here. Fit-side profiles, resources and dispatch will be checked at execution.</translation>
+        </message>
+        <message>
+            <source>CHECK не используется в плане обучения.</source>
+            <translation>CHECK is not used in the training plan.</translation>
+        </message>
+        <message>
+            <source>COMPASS · новый запуск обучения</source>
+            <translation>COMPASS · new training run</translation>
+        </message>
+        <message>
+            <source>Финал, максимум</source>
+            <translation>Final, maximum</translation>
+        </message>
+        <message>
+            <source>TRAIN и история</source>
+            <translation>TRAIN and ancestry</translation>
+        </message>
+        <message>
+            <source>TRAIN и история + проекты применения</source>
+            <translation>TRAIN and ancestry + application projects</translation>
+        </message>
+        <message>
+            <source>TRAIN, CHECK или исходные веса изменились. Повторите предпросмотр.</source>
+            <translation>TRAIN, CHECK or initial weights have changed. Preview again.</translation>
+        </message>
+        <message>
+            <source>Адаптивное XY одного проекта</source>
+            <translation>Local adaptive XY</translation>
+        </message>
+        <message>
+            <source>Адаптивное · до 100 эпох</source>
+            <translation>Adaptive · up to 100 epochs</translation>
+        </message>
+        <message>
+            <source>Блокировки</source>
+            <translation>Blockers</translation>
+        </message>
+        <message>
+            <source>Внутренняя проверка по стекам одного n, не по новому животному.</source>
+            <translation>Internal validation on stacks of one biological n, not on a new animal.</translation>
+        </message>
+        <message>
+            <source>Все активные животные</source>
+            <translation>All active animals</translation>
+        </message>
+        <message>
+            <source>Все активные животные · BASE · 100 эпох</source>
+            <translation>All active animals · BASE · 100 epochs</translation>
+        </message>
+        <message>
+            <source>Все активные животные · BASE · адаптивное</source>
+            <translation>All active animals · BASE · adaptive</translation>
+        </message>
+        <message>
+            <source>Все активные проекты должны войти в состав.</source>
+            <translation>All active projects must be included.</translation>
+        </message>
+        <message>
+            <source>Все объявленные TRAIN выбранных каналов входят в план по умолчанию. Неготовые единицы не скрываются.</source>
+            <translation>By default all declared TRAIN stacks for the selected channels are included. Unready units are not hidden.</translation>
+        </message>
+        <message>
+            <source>Выберите активные проекты одного типа REAL или SYN.</source>
+            <translation>Choose active projects of one type, REAL or SYN.</translation>
+        </message>
+        <message>
+            <source>Выберите маршрут и проверьте план.</source>
+            <translation>Select a route and preview the plan.</translation>
+        </message>
+        <message>
+            <source>Выберите маршрут, состав и исходные веса. Сейчас создаётся точный неизменяемый план; обучение и CHECK не запускаются.</source>
+            <translation>Select the route, roster and initial weights. This creates an exact immutable plan; training and CHECK are not started.</translation>
+        </message>
+        <message>
+            <source>Выберите новый TRAIN для накопительного обучения.</source>
+            <translation>Select new TRAIN for cumulative fine-tuning.</translation>
+        </message>
+        <message>
+            <source>Выберите один совместимый источник весов для каждого канала.</source>
+            <translation>Select one compatible source of weights for each channel.</translation>
+        </message>
+        <message>
+            <source>Выберите проверенную модель</source>
+            <translation>Select a verified model</translation>
+        </message>
+        <message>
+            <source>Выберите сохранённый профиль TRAIN старого 3D-рецепта.</source>
+            <translation>Select the saved TRAIN profile for the historical 3D recipe.</translation>
+        </message>
+        <message>
+            <source>Выберите хотя бы один активный проект.</source>
+            <translation>Select at least one active project.</translation>
+        </message>
+        <message>
+            <source>Выбран только явно указанный поднабор TRAIN.</source>
+            <translation>Only the explicitly selected TRAIN subset is included.</translation>
+        </message>
+        <message>
+            <source>Выбранные проекты</source>
+            <translation>Selected projects</translation>
+        </message>
+        <message>
+            <source>Выбранный TRAIN недоступен, не объявлен или устарел.</source>
+            <translation>The selected TRAIN is unavailable, undeclared or stale.</translation>
+        </message>
+        <message>
+            <source>Геометрия обучения</source>
+            <translation>Training geometry</translation>
+        </message>
+        <message>
+            <source>Для одного проекта выберите только его TRAIN.</source>
+            <translation>For a single project, select only its TRAIN.</translation>
+        </message>
+        <message>
+            <source>Для старого адаптивного рецепта нужны положительные GT двух TRAIN.</source>
+            <translation>The historical adaptive recipe requires positive GT for both TRAIN stacks.</translation>
+        </message>
+        <message>
+            <source>Дообучение: выберите маршрут и закрепите TRAIN. Профили зависят от выбранного рецепта.</source>
+            <translation>Fine-tuning: select a route and freeze TRAIN. Profiles depend on the selected recipe.</translation>
+        </message>
+        <message>
+            <source>Дополнительный replay должен относиться к подтверждённым прежним TRAIN.</source>
+            <translation>Additional replay must refer to verified previous TRAIN.</translation>
+        </message>
+        <message>
+            <source>Дополнительный replay доступен для накопительного обучения.</source>
+            <translation>Additional replay is available for cumulative fine-tuning.</translation>
+        </message>
+        <message>
+            <source>Закрепить план без запуска</source>
+            <translation>Freeze plan without starting</translation>
+        </message>
+        <message>
+            <source>Закреплённые планы</source>
+            <translation>Frozen plans</translation>
+        </message>
+        <message>
+            <source>Закреплённый план · выполнение не запускалось</source>
+            <translation>Frozen plan · execution not started</translation>
+        </message>
+        <message>
+            <source>Изменена связь плана, запуска или CHECK.</source>
+            <translation>The binding between the plan, run or CHECK has changed.</translation>
+        </message>
+        <message>
+            <source>Изменилась инициализация или доза принятого плана.</source>
+            <translation>The initialization or dose of the accepted plan has changed.</translation>
+        </message>
+        <message>
+            <source>Изменился замороженный TRAIN старого XY-запуска.</source>
+            <translation>The frozen TRAIN of the historical XY run has changed.</translation>
+        </message>
+        <message>
+            <source>Изменился исходный план исполнителя.</source>
+            <translation>The original engine plan has changed.</translation>
+        </message>
+        <message>
+            <source>Изменился сохранённый профиль.</source>
+            <translation>The saved profile has changed.</translation>
+        </message>
+        <message>
+            <source>Изменён исходный TRAIN старого рецепта.</source>
+            <translation>The original TRAIN of the historical recipe has changed.</translation>
+        </message>
+        <message>
+            <source>Исторический 3D · 50 эпох</source>
+            <translation>Historical 3D · 50 epochs</translation>
+        </message>
+        <message>
+            <source>Исторический P07/P08 0.4</source>
+            <translation>Historical P07/P08 0.4</translation>
+        </message>
+        <message>
+            <source>Исторический fixed50 доступен только с принятым исходным REAL TRAIN.</source>
+            <translation>Historical fixed50 requires accepted original REAL TRAIN.</translation>
+        </message>
+        <message>
+            <source>Историческое · 50 эпох</source>
+            <translation>Historical · 50 epochs</translation>
+        </message>
+        <message>
+            <source>История предшественника неполная; доступна только явная фиксированная доза.</source>
+            <translation>The parent's history is incomplete; only an explicit fixed dose is allowed.</translation>
+        </message>
+        <message>
+            <source>Исходный пакет старого рецепта</source>
+            <translation>Historical recipe input package</translation>
+        </message>
+        <message>
+            <source>Исходный состав: </source>
+            <translation>Initial roster: </translation>
+        </message>
+        <message>
+            <source>Ключ обучения: </source>
+            <translation>Training key: </translation>
+        </message>
+        <message>
+            <source>Корневые BASE, канал или маршрут предшественника не совпали.</source>
+            <translation>The parent root BASE, channel or route does not match.</translation>
+        </message>
+        <message>
+            <source>Локальная Ubuntu</source>
+            <translation>Local Ubuntu</translation>
+        </message>
+        <message>
+            <source>Локальный XY 0.2</source>
+            <translation>Local XY 0.2</translation>
+        </message>
+        <message>
+            <source>Локальный XY сохраняет 9 обновлений на внутреннюю эпоху и 18 на финальную. Межпроектный рецепт распределяет дозу поровну между биологическими n. Выбор всех активных животных не исключает неготовые проекты.</source>
+            <translation>Local XY keeps 9 updates per inner epoch and 18 per final epoch. The multi-project recipe allocates an equal dose per biological n. Selecting all active animals does not exclude unready projects.</translation>
+        </message>
+        <message>
+            <source>Маршрут обучения</source>
+            <translation>Training route</translation>
+        </message>
+        <message>
+            <source>Межпроектный рецепт 2.0 · равная доза n</source>
+            <translation>Multi-project recipe 2.0 · equal dose per n</translation>
+        </message>
+        <message>
+            <source>Место выполнения</source>
+            <translation>Execution location</translation>
+        </message>
+        <message>
+            <source>Накопительное дообучение от прежних весов</source>
+            <translation>Cumulative fine-tuning from previous weights</translation>
+        </message>
+        <message>
+            <source>Настройки не соответствуют выбранному пресету и рецепту.</source>
+            <translation>The settings do not match the selected preset and recipe.</translation>
+        </message>
+        <message>
+            <source>Начальная CHECK-редакция не совпала.</source>
+            <translation>The initial CHECK revision does not match.</translation>
+        </message>
+        <message>
+            <source>Не все объявленные TRAIN выбранного канала готовы.</source>
+            <translation>Not all declared TRAIN for the selected channel are ready.</translation>
+        </message>
+        <message>
+            <source>Не найден исходный пакет двух TRAIN старого рецепта.</source>
+            <translation>The original two-TRAIN package for the historical recipe was not found.</translation>
+        </message>
+        <message>
+            <source>Не совпал проект исходного TRAIN.</source>
+            <translation>The project of the original TRAIN does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпали W, GT, подготовка или Z старого рецепта.</source>
+            <translation>W, GT, preparation or Z of the historical recipe does not match.</translation>
+        </message>
+        <message>
+            <source>Недопустимый каталог плана.</source>
+            <translation>Invalid plan directory.</translation>
+        </message>
+        <message>
+            <source>Незавершённая подготовка сохранена отдельно; создайте новый предпросмотр.</source>
+            <translation>Incomplete preparation is retained separately; create a new preview.</translation>
+        </message>
+        <message>
+            <source>Неизвестный пресет обучения.</source>
+            <translation>Unknown training preset.</translation>
+        </message>
+        <message>
+            <source>Некорректный ID операции.</source>
+            <translation>Invalid operation ID.</translation>
+        </message>
+        <message>
+            <source>Нельзя снять отдельный TRAIN в режиме всех активных проектов.</source>
+            <translation>Individual TRAIN cannot be deselected in the all-active-projects mode.</translation>
+        </message>
+        <message>
+            <source>Неполные или лишние параметры маршрута.</source>
+            <translation>Incomplete or unexpected route parameters.</translation>
+        </message>
+        <message>
+            <source>Нет выбранного готового TRAIN для проекта и канала.</source>
+            <translation>No ready TRAIN selected for the project and channel.</translation>
+        </message>
+        <message>
+            <source>Новая редакция CHECK</source>
+            <translation>New CHECK revision</translation>
+        </message>
+        <message>
+            <source>Новый запуск обучения…</source>
+            <translation>New training run…</translation>
+        </message>
+        <message>
+            <source>Нужен объявленный состав TRAIN каждого выбранного проекта.</source>
+            <translation>A declared TRAIN roster is required for every selected project.</translation>
+        </message>
+        <message>
+            <source>Нужен управляемый реестр с правом записи.</source>
+            <translation>A managed registry with write authority is required.</translation>
+        </message>
+        <message>
+            <source>Обновить состав</source>
+            <translation>Refresh roster</translation>
+        </message>
+        <message>
+            <source>Обновлений / эпоху</source>
+            <translation>Updates / epoch</translation>
+        </message>
+        <message>
+            <source>Обучение 3D · ортогональные сечения</source>
+            <translation>3D training · orthogonal sections</translation>
+        </message>
+        <message>
+            <source>Объёмная сборка Z — отдельный этап после обучения XY.</source>
+            <translation>Volumetric Z assembly is a separate step after XY training.</translation>
+        </message>
+        <message>
+            <source>Один точный источник весов для каждого выбранного канала. В режиме от BASE прежние модели не используются. Replay добавляет только явно выбранные прежние TRAIN.</source>
+            <translation>One exact source of weights per selected channel. BASE routes do not use previous models. Replay includes only explicitly selected previous TRAIN.</translation>
+        </message>
+        <message>
+            <source>Открыть закреплённый план</source>
+            <translation>Open frozen plan</translation>
+        </message>
+        <message>
+            <source>Пакет старого рецепта не совпал с выбранным TRAIN.</source>
+            <translation>The historical recipe package does not match the selected TRAIN.</translation>
+        </message>
+        <message>
+            <source>План готов к закреплению.</source>
+            <translation>Plan ready to freeze.</translation>
+        </message>
+        <message>
+            <source>План ещё не закреплён.</source>
+            <translation>The plan is not frozen yet.</translation>
+        </message>
+        <message>
+            <source>План заблокирован. Проверьте причины.</source>
+            <translation>Plan blocked. Review the reasons.</translation>
+        </message>
+        <message>
+            <source>План закреплён · не запущен</source>
+            <translation>Plan frozen · not started</translation>
+        </message>
+        <message>
+            <source>План закреплён. Выполнение требует отдельного допуска.</source>
+            <translation>The plan is frozen. Execution requires separate admission.</translation>
+        </message>
+        <message>
+            <source>План исполнителя изменился.</source>
+            <translation>The engine plan has changed.</translation>
+        </message>
+        <message>
+            <source>План исполнителя не совпал с подтверждённым маршрутом.</source>
+            <translation>The engine plan does not match the confirmed route.</translation>
+        </message>
+        <message>
+            <source>План исполнителя относится к другой операции.</source>
+            <translation>The engine plan belongs to another operation.</translation>
+        </message>
+        <message>
+            <source>План сохранён. Обучение не запускалось.</source>
+            <translation>The plan has been saved. Training has not started.</translation>
+        </message>
+        <message>
+            <source>План этой операции уже сохранён.</source>
+            <translation>A plan has already been saved for this operation.</translation>
+        </message>
+        <message>
+            <source>По умолчанию закреплённый файл BASE</source>
+            <translation>Use the pinned BASE file by default</translation>
+        </message>
+        <message>
+            <source>По умолчанию из текущего проекта</source>
+            <translation>Use the current project by default</translation>
+        </message>
+        <message>
+            <source>Поиск, максимум</source>
+            <translation>Search, maximum</translation>
+        </message>
+        <message>
+            <source>Предупреждения</source>
+            <translation>Warnings</translation>
+        </message>
+        <message>
+            <source>Прежнее адаптивное 3D · два TRAIN</source>
+            <translation>Historical adaptive 3D · two TRAIN</translation>
+        </message>
+        <message>
+            <source>Прежний адаптивный P08 0.5</source>
+            <translation>Historical adaptive P08 0.5</translation>
+        </message>
+        <message>
+            <source>Проверить план</source>
+            <translation>Preview plan</translation>
+        </message>
+        <message>
+            <source>Проверить при допуске выполнения</source>
+            <translation>Verify at execution admission</translation>
+        </message>
+        <message>
+            <source>Профиль предшественника требует повторной проверки TRAIN.</source>
+            <translation>The parent profile requires TRAIN revalidation.</translation>
+        </message>
+        <message>
+            <source>Профиль: </source>
+            <translation>Profile: </translation>
+        </message>
+        <message>
+            <source>Серверное выполнение проверяется отдельно; задания сейчас не отправляются.</source>
+            <translation>Remote execution is checked separately; no jobs are submitted now.</translation>
+        </message>
+        <message>
+            <source>Совместное обучение от BASE</source>
+            <translation>Joint training from BASE</translation>
+        </message>
+        <message>
+            <source>Состав обновлён. Проверьте выбор TRAIN и исходных весов заново.</source>
+            <translation>Roster refreshed. Review the TRAIN and initial weights again.</translation>
+        </message>
+        <message>
+            <source>Состав обучения</source>
+            <translation>Training roster</translation>
+        </message>
+        <message>
+            <source>Сохранена редакция CHECK без нового обучения.</source>
+            <translation>CHECK revision saved without new training.</translation>
+        </message>
+        <message>
+            <source>Сохранённый TRAIN-профиль 3D</source>
+            <translation>Saved 3D TRAIN profile</translation>
+        </message>
+        <message>
+            <source>Старый SYN-исполнитель использует собственные фантомы, не загруженные массивы каталога.</source>
+            <translation>The historical SYN engine uses its own phantoms rather than the uploaded catalogue arrays.</translation>
+        </message>
+        <message>
+            <source>Старый рецепт сохраняет исходный тип исполнителя.</source>
+            <translation>The historical recipe retains its original engine type.</translation>
+        </message>
+        <message>
+            <source>Старый рецепт требует два TRAIN одного проекта.</source>
+            <translation>The historical recipe requires two TRAIN stacks from one project.</translation>
+        </message>
+        <message>
+            <source>Старый рецепт требует исходные BASE и полный штатный состав каналов/TRAIN.</source>
+            <translation>The historical recipe requires original BASE and the full standard channel/TRAIN roster.</translation>
+        </message>
+        <message>
+            <source>Текущий TRAIN</source>
+            <translation>Current TRAIN</translation>
+        </message>
+        <message>
+            <source>Текущий и дополнительный replay-проект не должны повторяться.</source>
+            <translation>Current and additional replay projects must not overlap.</translation>
+        </message>
+        <message>
+            <source>Текущий проект</source>
+            <translation>Current project</translation>
+        </message>
+        <message>
+            <source>Укажите повторно используемые TRAIN для каждого канала.</source>
+            <translation>Specify the replay TRAIN for each channel.</translation>
+        </message>
+        <message>
+            <source>Устраните причины блокировки перед закреплением.</source>
+            <translation>Resolve blockers before freezing.</translation>
+        </message>
+        <message>
+            <source>Фиксированное XY одного проекта · 100 эпох</source>
+            <translation>Local fixed XY · 100 epochs</translation>
+        </message>
+        <message>
+            <source>Фиксированное · 100 эпох</source>
+            <translation>Fixed · 100 epochs</translation>
+        </message>
+        <message>
+            <source>Явно выбранные CHECK-проекты</source>
+            <translation>Explicitly selected CHECK projects</translation>
+        </message>
+        <message>
+            <source>Явно выбрать поднабор отдельных TRAIN вместо полного состава</source>
+            <translation>Explicitly select a subset of TRAIN instead of the full roster</translation>
+        </message>
+        <message>
+            <source>Настройки изменены. Проверьте план заново.</source>
+            <translation>Settings have changed. Preview the plan again.</translation>
+        </message>
+        <message>
+            <source>Пустая GT · просмотрена</source>
+            <translation>Empty GT · reviewed</translation>
+        </message>
+        <message>
+            <source>Редакция CHECK уже актуальна.</source>
+            <translation>CHECK revision is already current.</translation>
         </message>
     </context>
 </TS>
