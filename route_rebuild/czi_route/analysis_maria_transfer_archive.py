@@ -32,8 +32,30 @@ MARKERS = {
 }
 MAX_MEMBERS = 100000
 MAX_JSON = 64 * 1024**2
+# A committed Analysis report embeds its complete plan/ledger and units.
+# The measured 170-scene report exceeds the ordinary metadata limit. Keep
+# this allowance path-specific; manifests and ancillary evidence stay bounded.
+MAX_ANALYSIS_REPORT_JSON = 128 * 1024**2
+ANALYSIS_REPORT_MEMBERS = frozenset(('analysis/report.json', 'baseline-analysis/report.json'))
+# Saved diagonal GMM / scaler / PCA coefficients are small numeric Analysis
+# evidence, not segmentation weights. Both envelope and nested closure check
+# this one addressed member, never arbitrary NPZs.
+MAX_CLUSTER_NPZ = 1024**2
+
+
+def cluster_npz_member(name):
+    parts = name.split('/')
+    return (len(parts) == 4 and parts[0] in ('analysis','baseline-analysis')
+            and parts[1] == 'models' and sha(parts[2]) and parts[3] == 'model-arrays.npz')
+
+
 CHUNK = 1024**2
 RESERVE = 64 * 1024**2
+
+
+def json_limit(name, cap=None):
+    limit = MAX_ANALYSIS_REPORT_JSON if name in ANALYSIS_REPORT_MEMBERS else MAX_JSON
+    return limit if cap is None else min(limit, cap)
 
 
 def limit_bytes(maximum_MiB):
@@ -164,9 +186,15 @@ class Entries:
         else:
             with check_binding(source).open('rb') as stream:yield stream
 
-    def json(self, name, *, cap=MAX_JSON):
-        require(name in self.entries and self.entries[name]['meta']['bytes'] <= cap, 'AQ03_JSON', 'Некорректный JSON комплекта.')
-        with self.open(name) as stream:return parse(stream.read(cap+1))
+    def json(self, name, *, cap=None):
+        limit = json_limit(name, cap)
+        require(name in self.entries and self.entries[name]['meta']['bytes'] <= limit,
+                'AQ03_JSON', 'Превышен лимит или отсутствует JSON комплекта.', file=name, limit_bytes=limit)
+        with self.open(name) as stream:
+            data = stream.read(limit + 1)
+        require(len(data) == self.entries[name]['meta']['bytes'] and len(data) <= limit,
+                'AQ03_JSON', 'Изменился размер JSON комплекта.', file=name)
+        return parse(data)
 
 
 class Archive:
@@ -219,12 +247,13 @@ class Archive:
         if self.z:self.z.close()
 
     def _read(self,name,cap):
-        require(name in self.index and self.index[name].file_size<=cap, 'AQ03_JSON', 'Некорректный JSON комплекта.')
+        require(name in self.index and self.index[name].file_size<=cap, 'AQ03_JSON',
+                'Превышен лимит или отсутствует JSON комплекта.', file=name, limit_bytes=cap)
         return self.z.read(name)
 
-    def json(self,name,*,cap=MAX_JSON):
+    def json(self,name,*,cap=None):
         require(name in self.files,'MARIA_PACKAGE_COMMIT','Нет обязательного файла комплекта.')
-        return parse(self._read(name,cap))
+        return parse(self._read(name,json_limit(name,cap)))
 
     @contextmanager
     def open(self,name):

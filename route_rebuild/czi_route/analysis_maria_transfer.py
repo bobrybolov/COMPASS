@@ -19,7 +19,8 @@ from .analysis_anatomical_qc_contracts import sha
 from .analysis_scene_review import require_review
 from .analysis_maria_package import collect_data_closure, verify_package
 from .analysis_maria_transfer_archive import (Archive, Entries, LEGACY, FULL, DELTA,
-    destination_budget, media_type, publish, required_bytes, limit_bytes, _signature)
+    destination_budget, media_type, publish, required_bytes, limit_bytes, _signature,
+    cluster_npz_member, MAX_CLUSTER_NPZ)
 from .analysis_maria_transfer_base import (BASE_PIN, base_context, crosswalk, accepted_pin, require_ref)
 from .analysis_maria_transfer_overlay import (BASELINE_REPORT, build_overlay, validate_overlay)
 
@@ -171,6 +172,10 @@ def _payload_policy(m):
                     and parts[1]=='qc_diagnostics' and sha(parts[2]) and parts[3]=='cellprob.npy'
                     and r['role'] in ('COMMITTED_ANALYSIS','BASELINE_COMMITTED_ANALYSIS'),
                     'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.')
+        elif media=='application/x-npz':
+            require(cluster_npz_member(n) and r['bytes']<=MAX_CLUSTER_NPZ
+                    and r['role'] in ('COMMITTED_ANALYSIS','BASELINE_COMMITTED_ANALYSIS'),
+                    'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=n)
         else:
             require(media in ('application/json','application/x-ndjson','text/csv','text/html','text/javascript'),
                     'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.')

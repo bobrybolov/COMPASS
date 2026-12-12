@@ -16966,6 +16966,10 @@ IoU {3:.3f} · перекрытие меньшей маски {4:.3f} · отн�
             <translation>Изменился путь/хэш принятой модели.</translation>
         </message>
         <message>
+            <source>Изменился размер JSON комплекта.</source>
+            <translation>Изменился размер JSON комплекта.</translation>
+        </message>
+        <message>
             <source>Изменился размер файла архива.</source>
             <translation>Изменился размер файла архива.</translation>
         </message>
@@ -30776,6 +30780,10 @@ CHECK не читается и не определяет эти настройк
         <message>
             <source>Открыта сохранённая сводка.</source>
             <translation>Открыта сохранённая сводка.</translation>
+        </message>
+        <message>
+            <source>Превышен лимит или отсутствует JSON комплекта.</source>
+            <translation>Превышен лимит или отсутствует JSON комплекта.</translation>
         </message>
         <message>
             <source>Проверка файлов отчёта…</source>

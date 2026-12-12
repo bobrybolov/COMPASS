@@ -16963,6 +16963,10 @@ The denominator {2}
             <translation>The path/hash of the accepted model has changed.</translation>
         </message>
         <message>
+            <source>Изменился размер JSON комплекта.</source>
+            <translation>The package JSON size changed.</translation>
+        </message>
+        <message>
             <source>Изменился размер файла архива.</source>
             <translation>The file size of the archive has changed.</translation>
         </message>
@@ -30773,6 +30777,10 @@ CHECK does not read or define these settings.</translation>
         <message>
             <source>Открыта сохранённая сводка.</source>
             <translation>Saved summary opened.</translation>
+        </message>
+        <message>
+            <source>Превышен лимит или отсутствует JSON комплекта.</source>
+            <translation>The package JSON is missing or exceeds the size limit.</translation>
         </message>
         <message>
             <source>Проверка файлов отчёта…</source>

@@ -8,13 +8,16 @@ from __future__ import annotations
 
 from collections import defaultdict
 import hashlib
+import io
+import stat
+import zipfile
 from pathlib import PurePosixPath
 import math
 
 from .analysis_contracts import SCHEMAS, canonical, identity, require, sealed, verify_sealed
 from .analysis_anatomical_qc_contracts import TARGETS, sha
 from .analysis_anatomical_qc_inputs import _source, _unit_release
-from .analysis_maria_transfer_archive import LEGACY, FULL, relative, media_type
+from .analysis_maria_transfer_archive import LEGACY, FULL, relative, media_type, cluster_npz_member, MAX_CLUSTER_NPZ
 
 CROSSWALK='compass.maria-scene-crosswalk/1'
 BASE_PIN='compass.maria-accepted-base-reference/1'
@@ -104,6 +107,88 @@ def _committed_qc_fields(store,prefix,report,plan,actual):
             'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.')
 
 
+def _check_cluster_npz(store, name, model, row):
+    """Verify bounded numerical GMM/scaler/PCA data, never load pickles."""
+    import numpy as np
+
+    k=model.get('K');selected=model.get('selected_features');pca=model.get('PCA_explained_variance')
+    recipe=model.get('binding',{}).get('recipe',{})
+    require(type(k) is int and 1<=k<=64 and isinstance(selected,list) and 1<=len(selected)<=64
+            and isinstance(pca,list) and 1<=len(pca)<=min(2,len(selected))
+            and type(recipe.get('K_max')) is int and k<=recipe['K_max']
+            and type(recipe.get('features_max')) is int and len(selected)<=recipe['features_max']
+            and row.get('K') in (None,k),
+            'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+    f=len(selected);p=len(pca)
+    shapes=dict(means=(k,f),covariances=(k,f),weights=(k,),scale_center=(f,),scale_MAD=(f,),
+                PCA_components=(p,f),PCA_center=(f,),PCA_variance=(p,))
+    meta=store.files[name]
+    require(meta['bytes']<=MAX_CLUSTER_NPZ and meta['role'] in ('COMMITTED_ANALYSIS','BASELINE_COMMITTED_ANALYSIS'),
+            'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+    with store.open(name) as stream:data=stream.read(MAX_CLUSTER_NPZ+1)
+    require(len(data)==meta['bytes'],'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            entries=archive.infolist()
+            require(len(entries)==len(shapes) and {v.filename for v in entries}=={n+'.npy' for n in shapes}
+                    and sum(v.file_size for v in entries)<=MAX_CLUSTER_NPZ,
+                    'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+            for v in entries:
+                require(not v.is_dir() and v.orig_filename==v.filename and not (v.flag_bits&1)
+                        and stat.S_IFMT(v.external_attr>>16) in (0,stat.S_IFREG)
+                        and v.compress_type in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED),
+                        'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+                with archive.open(v) as stream:
+                    version=np.lib.format.read_magic(stream)
+                    require(version in ((1,0),(2,0)),'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+                    reader=np.lib.format.read_array_header_1_0 if version==(1,0) else np.lib.format.read_array_header_2_0
+                    shape,_,dtype=reader(stream);expected=shapes[v.filename[:-4]];size=math.prod(expected)*8
+                    require(shape==expected and dtype.kind=='f' and dtype.itemsize==8
+                            and stream.tell()+size==v.file_size,
+                            'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+                    body=stream.read(size+1)
+                    require(len(body)==size and np.isfinite(np.frombuffer(body,dtype=dtype)).all(),
+                            'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+    except (OSError,ValueError,zipfile.BadZipFile,EOFError) as error:
+        require(False,'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name,reason=type(error).__name__)
+
+
+def committed_cluster_arrays(store,prefix,report,actual):
+    """Only an exact model declared by the report and its CLUSTER commit."""
+    files=store.files;all_npz={n for n in actual if n.endswith('.npz')};allowed=set()
+    for row in report.get('cluster_results',[]):
+        model_id=row.get('model_id')
+        if not row.get('model'):
+            require(row.get('state')!='FITTED','AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.')
+            continue
+        require(sha(model_id) and row['model']=='models/'+model_id+'/cluster-model.json',
+                'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.')
+        folder=prefix+'/models/'+model_id;name=folder+'/model-arrays.npz'
+        # A report may reference a failed/insufficient-support cluster with
+        # no arrays; preserve that status rather than manufacture a model.
+        model=verify_sealed(store.json(folder+'/cluster-model.json'),SCHEMAS['cluster'])
+        require(model['id']==model_id,'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.')
+        if model.get('state')!='FITTED':
+            require(row.get('state')!='FITTED' and name not in all_npz,
+                    'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+            continue
+        require(cluster_npz_member(name) and name in all_npz
+                and model.get('target')==row.get('target') and model.get('feature_mode')==row.get('mode')
+                and model.get('scientific_qualification') is False,
+                'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+        nested=verify_sealed(store.json(folder+'/commit.json'),'compass.analysis-commit/1')
+        arrays=model.get('arrays') or {}
+        require(nested['kind']=='CLUSTER' and nested['binding']==model['binding']
+                and set(arrays)=={'file','sha256'} and arrays['file']=='model-arrays.npz'
+                and nested['files'].get('model-arrays.npz')==arrays['sha256']
+                and 'cluster-model.json' in nested['files']
+                and {n for n in actual if n.startswith(folder+'/')}=={folder+'/'+relative(n) for n in nested['files']}|{folder+'/commit.json'},
+                'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.',file=name)
+        for n,h in nested['files'].items():require_ref(files,folder+'/'+relative(n),h)
+        _check_cluster_npz(store,name,model,row);allowed.add(name)
+    require(all_npz==allowed,'AQ03_MEDIA','В новый комплект не входят GT, W, веса или несогласованные бинарные файлы.')
+
+
 def report_closure(store,prefix,project,plan_id):
     files=store.files
     name=prefix+'/report.json';report=verify_sealed(store.json(name),SCHEMAS['report'])
@@ -121,6 +206,8 @@ def report_closure(store,prefix,project,plan_id):
     require(actual=={prefix+'/'+n for n in c['files']}|{prefix+'/commit.json'},
             'AQ03_BASE_CLOSURE','Изменён состав committed отчёта.')
     _committed_qc_fields(store,prefix,report,plan,actual)
+    if (getattr(store,'manifest',None) or {}).get('schema')!=LEGACY:
+        committed_cluster_arrays(store,prefix,report,actual)
     by={u['key']:u for u in plan['units']};ledger=report['source_ledger']['units'];measured=sum(v['state']=='DONE' for v in ledger.values())
     require(len(by)==len(plan['units']) and set(by)==set(ledger)
             and len(report['units'])==len(by) and {u['key'] for u in report['units']}==set(by)
