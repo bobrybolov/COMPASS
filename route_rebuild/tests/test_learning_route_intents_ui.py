@@ -2,7 +2,7 @@
 import time
 
 from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QEvent, QThread
 from czi_route import experiment_manager as E,learning_route as R
 from czi_route.learning_route_ui import TrainingRouteWizard
 from czi_route.core import TARGETS
@@ -78,23 +78,42 @@ def test_wizard_scope_missing_channel_freeze_and_restore(tmp_path):
         assert d.request()['check_projects']==[c]
         assert all(box.currentData() is None for box in d.parents.values())
         assert not d.freeze_button.isEnabled()
-    finally:d.close();app.processEvents()
+    finally:
+        wait(app,d);d.close();d.deleteLater();app.sendPostedEvents(None,QEvent.DeferredDelete);app.processEvents()
     reopened=TrainingRouteWizard(exp,project_id=a)
     try:
         reopened.show();wait(app,reopened)
         reopened.saved.setCurrentIndex(reopened.saved.findData(saved))
         reopened.open_saved_button.click();wait(app,reopened)
         assert reopened.saved_result['intent']['operation_id']==saved
-    finally:reopened.close();app.processEvents()
+    finally:
+        wait(app,reopened);reopened.close();reopened.deleteLater();app.sendPostedEvents(None,QEvent.DeferredDelete);app.processEvents()
+
+
+def _flush_deletions(app):
+    app.sendPostedEvents(None,QEvent.DeferredDelete)
+    app.processEvents()
+
+
+def _settle_manager(app,manager):
+    """A manager close is asynchronous while its metadata worker is alive."""
+    manager.timer.stop()
+    end=time.monotonic()+45
+    while any(x is not None for x in (manager.refresh_task,manager.task,manager.window_import)):
+        assert time.monotonic()<end,'manager metadata did not finish'
+        app.processEvents();time.sleep(.01)
+    app.processEvents()
+    assert not any(t.isRunning() for t in manager.findChildren(QThread))
 
 
 def test_manager_and_project_training_actions_share_wizard(tmp_path):
     from czi_route.experiment_manager_ui import Manager
     from czi_route.gui import RouteWindow
+    from czi_route.project_workspaces import Workspaces
     app=QApplication.instance() or QApplication([])
     exp=tmp_path/'experiment';E.create(exp,'SYN route entry',managed=True)
     a=member(exp,0);b=member(exp,1)
-    manager=Manager(experiment=exp)
+    manager=Manager(experiment=exp);manager.show();_settle_manager(app,manager)
     wizard=manager.open_training_route(project_id=b)
     try:
         wait(app,wizard)
@@ -102,7 +121,8 @@ def test_manager_and_project_training_actions_share_wizard(tmp_path):
         assert wizard.objectName()=='trainingRouteWizard'
         assert manager.findChild(type(wizard.preview_button),'experimentTrainingRoute') is not None
     finally:
-        wizard.close();manager.close();app.processEvents()
+        wait(app,wizard);wizard.close();_flush_deletions(app)
+        _settle_manager(app,manager);assert manager.close();manager.deleteLater();_flush_deletions(app)
     from czi_route.project import Project
     from czi_route.remote_contracts import digest
     folder=E.read(exp)['projects'][a]['directory'];p=Project(folder)
@@ -111,14 +131,28 @@ def test_manager_and_project_training_actions_share_wizard(tmp_path):
         item.update(core_source_z=list(range(9)),source_sha256=digest(dict(scene=item['scene_key'],SYN=a)))
     sample.update(state='SELECTION_PLAN_READY',freeze_id=digest(sample))
     p.put('sample','current',sample);p.set_setting('data_kind','SYNTHETIC_DEMONSTRATION');p.close()
-    window=RouteWindow(folder)
+    # Own a separate router. Overwriting the application-wide router's manager
+    # can orphan its earlier metadata QThread in a full-suite process.
+    previous_quit=app.quitOnLastWindowClosed()
+    router=Workspaces(app);router.timer.stop()
+    window=RouteWindow(folder,workspace_router=router);window.show()
+    active=Manager(experiment=exp);router.manager=active
+    dlg=None
     try:
-        # Same GUI action as the project page; bind a disposable manager
-        # rather than use the user's saved experiment preference.
-        active=Manager(experiment=exp)
-        window.workspace_router.manager=active
         dlg=window.open_training_route()
-        wait(app,dlg)
+        wait(app,dlg);_settle_manager(app,active)
         assert dlg.current.currentData()==a and isinstance(dlg,TrainingRouteWizard)
-        dlg.close();active.close()
-    finally:window.close();app.processEvents()
+    finally:
+        if dlg is not None:
+            wait(app,dlg);dlg.close();_flush_deletions(app)
+        _settle_manager(app,active)
+        # RouteWindow also defers closure while a preview/worker is active.
+        window.close();end=time.monotonic()+45
+        while window.project is not None:
+            assert time.monotonic()<end,'project window did not close'
+            app.processEvents();time.sleep(.01)
+        assert not any(t.isRunning() for t in window.findChildren(QThread))
+        window.deleteLater();_flush_deletions(app)
+        assert active.close();active.deleteLater();router.manager=None
+        router.timer.stop();router.deleteLater();_flush_deletions(app)
+        app.setQuitOnLastWindowClosed(previous_quit)
