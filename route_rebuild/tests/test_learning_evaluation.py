@@ -13,8 +13,7 @@ from czi_route.core import TARGETS,file_hash,atomic_json
 from czi_route.remote_contracts import RemoteError,read_json,digest
 from czi_route.learning_workflow import read_check
 from czi_route.learning_backend import SyntheticBackend
-from learning_z_fixture import create,member
-from test_learning_af488 import _training
+from learning_z_fixture import create,member,synthetic_p10_training
 
 T=TARGETS[0]
 
@@ -52,7 +51,7 @@ def test_multi_arm_generation_and_p10(tmp_path,monkeypatch):
     parent,old=train(root,tmp_path/'runs',[a])
     child,current=train(root,tmp_path/'runs',[b],parent=old)
     snapshot=E.read(root);assembly=A.synthetic(snapshot['experiment_id'],[a,b],[T],[1.,.5,.5])
-    with patch.object(H,'project_training',side_effect=_training):
+    with patch.object(H,'project_training',side_effect=synthetic_p10_training):
         P10.freeze(root,[a,b],'SYNTHETIC')
     before=file_hash(child/'plan.json')
     calls=[]
@@ -121,7 +120,7 @@ def test_common_release_admission_and_application(tmp_path,sidecar):
     run,models=train(root,tmp_path/'runs',[a,b])
     _,z=selected(root,sidecar)
     authority=A.from_selected_set(root,z['selected_path'],[a,b])
-    with patch.object(H,'project_training',side_effect=_training):P10.freeze(root,[a,b],'SYNTHETIC')
+    with patch.object(H,'project_training',side_effect=synthetic_p10_training):P10.freeze(root,[a,b],'SYNTHETIC')
     release=Catalog.publish(root,models[T],title='SYN common',assembly=authority,expected_revision=E.read(root)['revision'])
     assert release['assembly']['schema']==A.COMMON_SCHEMA
     # Thresholds are derived only from BASE/TRAIN *before* looking at CHECK.

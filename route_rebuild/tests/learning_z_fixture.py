@@ -52,3 +52,18 @@ def member(root,n,*,targets=TARGETS,train=2,check=4,context=True,volume=True,siz
 def create(root,n=4,*,targets=TARGETS,**kw):
     root=Path(root);E.create(root,'SYN common Z',expected_n=8,managed=True)
     return [member(root,i,targets=targets,**kw) for i in range(n)]
+
+
+def synthetic_p10_training(path,pid,environment,*,boundary):
+    """Independent TRAIN-only metadata for the prospective P10 test reference."""
+    rows=[]
+    refs=[]
+    for target in TARGETS:
+        for scene in ('TRAIN_1','TRAIN_2'):
+            boundary()
+            refs.append(dict(scene_id=scene,target=target,role='TRAIN',complete_objects=1,
+                             reference_id=f'{pid}-{target}-{scene}'))
+            rows.append(dict(target=target,scene_id=scene,role='TRAIN',observed_complete=True,
+                             context={'dimensions_xyz_um':[.8,.8,2.]}))
+    return dict(training_sources=refs),dict(state='READY',train_scenes=['TRAIN_1','TRAIN_2'],
+        sample_id='synthetic:'+pid,project_id=pid,channels={},reason=None),rows
