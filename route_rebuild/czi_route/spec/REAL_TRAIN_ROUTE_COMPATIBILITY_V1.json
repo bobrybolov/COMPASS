@@ -1,0 +1,8 @@
+{
+  "schema": "compass.fixed50-supervisor-adapter/1",
+  "prior_contract_sha256": "17953ee9d2afef5beab666e5b453caa74078d14349540580fbc5b1d8a229d53f",
+  "supervisor_sha256": "e3a5b5392e11589728ae2d343dcd6f60135be607278658ab7309f435be669607",
+  "resource_helper_sha256": "392568f3b4021d1645d5929d6b23cceb6f8248a3527faef135b34b386842f402",
+  "scope": "ROUTE_ADMISSION_CONTROL_ABSOLUTE_WALL_LIMIT_ONLY",
+  "numerical_method_changed": false
+}
