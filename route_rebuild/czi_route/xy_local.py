@@ -39,11 +39,14 @@ def reconcile(root):
         elif service=='UNKNOWN':return dict(state,view_state='OUTCOME_UNKNOWN')
     return state
 
-def create(directory,project_id,mode,selected,*,input_path=None,check_path=None,base=None,synthetic=False,seed=42,auto_check=True,no_gain=False,delay=0.,wall_seconds=86400,project_snapshot=None):
+def create(directory,project_id,mode,selected,*,input_path=None,check_path=None,base=None,synthetic=False,seed=42,auto_check=True,no_gain=False,delay=0.,wall_seconds=86400,project_snapshot=None,run_id=None):
     from .server.qualification import code_identity
     selected=targets(selected);require(mode in (FIXED,ADAPTIVE) and type(seed) is int and 0<=seed<2**31-4096,'XY_OPTIONS','Неверные настройки XY.')
     require(type(wall_seconds) is int and 60<=wall_seconds<=604800,'XY_BUDGET','Нужен конечный лимит задания.')
-    root=Path(directory).resolve()/str(uuid.uuid4());root.mkdir(parents=True,exist_ok=False)
+    if run_id is not None:
+        from .learning_route import operation_id
+        operation_id(run_id)
+    root=Path(directory).resolve()/(run_id or str(uuid.uuid4()));root.mkdir(parents=True,exist_ok=False)
     plan=dict(schema='compass.xy-run/1',run_id=root.name,project_id=project_id,mode=mode,targets=selected,seed=seed,
         environment_kind='SYNTHETIC' if synthetic else 'REAL',source_hash=code_identity(),recipe_sha256=digest(RECIPE),profile_sha256=digest(PROFILE),
         maximum_wall_seconds=wall_seconds,auto_check=bool(auto_check),no_gain=bool(no_gain),fixture_delay=float(delay),
@@ -73,11 +76,13 @@ def control(root,intent,*,auto_check=None):
     root=Path(root);require(intent in ('RUN','PAUSE','CANCEL'),'XY_INTENT','Неизвестная команда.')
     with (root/'control.lock').open('a+b') as f:
         fcntl.flock(f,fcntl.LOCK_EX);old=read_json(root/'control.json');require(old['intent']!='CANCEL','XY_CANCELLED','Отменённое задание не продолжается.')
+        if intent=='RUN':require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
         atomic_json(root/'control.json',dict(intent=intent,sequence=old['sequence']+1,auto_check=old['auto_check'] if auto_check is None else bool(auto_check)))
 
 def launch(root,python,*,check_only=False):
     from .server.qualification import code_identity
     root=Path(root).resolve();plan=read_json(root/'launch-plan.json');require(plan['source_hash']==code_identity(),'XY_SOURCE_CHANGED','Продолжайте в исходном release.')
+    require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     with (root/'launch.lock').open('a+b') as f:
         fcntl.flock(f,fcntl.LOCK_EX);require(not alive(root),'XY_ALREADY_RUNNING','Исходное задание ещё работает.')
         if (root/'launch.json').exists():require(service_state(root) in ('inactive','failed'),'XY_OUTCOME_UNKNOWN','Исходный сервис ещё активен или неизвестен.')
@@ -116,6 +121,7 @@ def execute(root,*,backend_factory=None,external_intent=None,external_progress=N
     from .xy_models import collection
     from .xy_check import run as check,report_all
     root=Path(root).resolve();plan=read_json(root/'launch-plan.json');require(plan['source_hash']==code_identity() and plan['recipe_sha256']==digest(RECIPE),'XY_SOURCE_CHANGED','Изменился XY source/recipe.')
+    require(read_json(root/'status.json')['state']!='FROZEN','LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     with (root/'owner.lock').open('a+b') as owner,ExitStack() as resource_locks:
         fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
         if plan['environment_kind']=='REAL' and execution_profile is None:

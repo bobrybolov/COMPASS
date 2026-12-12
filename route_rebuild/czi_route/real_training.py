@@ -39,14 +39,17 @@ def learning_rate(update):
     return cfg['warmup_start_lr']+(cfg['peak_lr']-cfg['warmup_start_lr'])*min(1.,update/499.)
 
 
-def create_run(project_directory, input_path, checkpoint, *, seed=42, threads=2):
+def create_run(project_directory, input_path, checkpoint, *, seed=42, threads=2, run_directory=None, run_id=None):
     input_path, checkpoint = Path(input_path).resolve(), Path(checkpoint).expanduser().resolve()
     inputs = input_manifest(input_path)
     if type(seed) is not int or not 0<=seed<2**31-4096 or threads not in (1,2,3,4):
         raise RouteError('REAL_TRAIN_OPTIONS','Нужны явные seed и 1–4 потока CPU.')
     if file_hash(checkpoint)!=MODEL_SHA256:
         raise RouteError('MODEL_LOAD_MISMATCH','Нужны закреплённые исходные cpsam_v2 веса.')
-    directory = Path(project_directory).resolve()/'training'/'real_fixed_runs'/str(uuid.uuid4())
+    if run_id is not None:
+        from .learning_route import operation_id
+        operation_id(run_id)
+    directory = (Path(run_directory).resolve() if run_directory is not None else Path(project_directory).resolve()/'training'/'real_fixed_runs')/(run_id or str(uuid.uuid4()))
     directory.mkdir(parents=True,exist_ok=False)
     cfg = protocols()['P08']
     # 2 checkpoints/target + one writing + one mapped resume generation,
@@ -88,6 +91,8 @@ def validate_plan(directory):
 def control_run(directory,intent):
     if intent not in ('RUN','PAUSE','CANCEL'):raise ValueError(intent)
     directory=Path(directory);old=read(directory/'control.json')
+    if intent=='RUN' and read(directory/'run.json')['state']=='FROZEN':
+        raise RouteError('LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     with (directory/'control.lock').open('a+b') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         old=read(directory/'control.json')
@@ -128,6 +133,8 @@ def service_state(directory):
 
 def launch_service(directory, python):
     directory=Path(directory).resolve()
+    if read(directory/'run.json')['state']=='FROZEN':
+        raise RouteError('LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
     with (directory/'launch.lock').open('a+b') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         plan=validate_plan(directory)
@@ -216,7 +223,10 @@ def report(directory,plan,state):
 
 
 def supervise(directory):
-    directory=Path(directory).resolve();owner=(directory/'owner.lock').open('a+b')
+    directory=Path(directory).resolve()
+    if read(directory/'run.json')['state']=='FROZEN':
+        raise RouteError('LEARNING_ROUTE_WAIT_EXECUTION','План закреплён. Выполнение требует отдельного допуска.')
+    owner=(directory/'owner.lock').open('a+b')
     global_root=Path('/home/ivan/.local/share/compass-czi63x');global_root.mkdir(parents=True,exist_ok=True)
     resource_lock=(global_root/'real-training-resource.lock').open('a+b')
     acquired=False

@@ -147,6 +147,11 @@ class Manager(QDialog):
         header=self.projects.horizontalHeader();header.setSectionResizeMode(QHeaderView.ResizeToContents)
         header.setSectionResizeMode(1,QHeaderView.Stretch)
         self.projects.setSelectionBehavior(QTableWidget.SelectRows);self.projects.cellDoubleClicked.connect(lambda *_:self.open_project());pv.addWidget(self.projects)
+        route_row = QHBoxLayout()
+        pv.addLayout(route_row)
+        new_route=self._ui_button(lambda: self.tr("Новый запуск обучения…"), self.open_training_route, route_row)
+        style_action(new_route,primary=True);new_route.setObjectName('experimentTrainingRoute')
+        route_row.addStretch(1)
         import_row = QHBoxLayout()
         pv.addLayout(import_row)
         self._ui_button(lambda: self.tr("Добавить готовые TRAIN/CHECK выбранного проекта"), self.ingest, import_row, writable=True)
@@ -395,6 +400,23 @@ class Manager(QDialog):
             dialog.show()
             dialog.raise_()
             dialog.activateWindow()
+            return dialog
+        except Exception as error:
+            self.error(error)
+
+    def open_training_route(self,checked=False,*,project_id=None):
+        from .learning_route_ui import TrainingRouteWizard
+        try:
+            root=self.need()
+            if project_id is None:
+                current=self.projects.item(self.projects.currentRow(),0)
+                project_id=current.data(Qt.UserRole) if current else None
+            if project_id and self.value is not None and project_id not in self.value['projects']:
+                self.status.setText(ui('Текущий проект ещё не подключён к эксперименту.'))
+                return None
+            dialog=keep_dialog(self.dialogs,TrainingRouteWizard(root,self,project_id=project_id))
+            dialog.frozen.connect(lambda _:self.refresh(force=True))
+            dialog.show();dialog.raise_()
             return dialog
         except Exception as error:
             self.error(error)

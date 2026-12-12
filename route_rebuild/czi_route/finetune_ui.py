@@ -35,6 +35,7 @@ class LossPlot(QWidget):
 class FinetunePage(QWidget):
     experimentRequested=Signal()
     catalogRequested=Signal()
+    routeRequested=Signal()
     savePlanRequested=Signal(object)
     pilotRequested=Signal()
     contextRequested=Signal()
@@ -50,11 +51,16 @@ class FinetunePage(QWidget):
         super().__init__();self.project=None;self.plan=None;self.busy=False;self.target_names=target_names
         self.active_run=None;self.display_rows={}
         layout=QVBoxLayout(self)
-        self.scope=QLabel(ui('Дообучение: сначала frozen TRAIN, нормализация и полный 3D-профиль внутренней проверки.'))
+        self.scope=QLabel(ui('Дообучение: выберите маршрут и закрепите TRAIN. Профили зависят от выбранного рецепта.'))
         self.scope.setWordWrap(True);layout.addWidget(self.scope)
         geometry_row=QHBoxLayout();geometry_row.addWidget(QLabel(ui('Применение модели')))
         self.geometry=QComboBox();self.geometry.addItem(ui('3D · существующий маршрут'),0);self.geometry.addItem(ui('2D · только приобретённые XY'),8)
         geometry_row.addWidget(self.geometry);geometry_row.addStretch();layout.addLayout(geometry_row)
+        from .branding import style_action
+        self.new_training_route=QPushButton(ui('Новый запуск обучения…'))
+        self.new_training_route.setObjectName('projectTrainingRoute')
+        style_action(self.new_training_route,primary=True)
+        self.new_training_route.clicked.connect(self.routeRequested.emit);layout.addWidget(self.new_training_route)
         self.experiment_learning=QPushButton(ui('Эксперимент · добавить TRAIN и продолжить прежние модели…'))
         self.experiment_learning.clicked.connect(self.experimentRequested.emit);layout.addWidget(self.experiment_learning)
         self.training_catalog=QPushButton(ui('Каталог TRAIN/CHECK и история весов…'))
@@ -219,6 +225,7 @@ class FinetunePage(QWidget):
 
     def set_busy(self,busy):
         self.busy=busy;active=self.project is not None and not busy
+        self.new_training_route.setEnabled(active)
         self.synthetic.set_busy(busy)
         self.real.set_busy(busy)
         self.adaptive.set_busy(busy)

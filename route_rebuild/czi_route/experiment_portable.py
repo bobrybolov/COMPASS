@@ -85,6 +85,9 @@ def preview(root,scope='analysis-portable',*,maximum_bytes=LIMIT,boundary=lambda
             # L01 history records retain small original plan/report/card evidence.
             for observation in catalog.get('training_history', {}).get('entries', {}).values():
                 object_refs(observation['files'])
+            routes=catalog.get('training_routes',{})
+            for route in routes.get('entries', {}).values():object_refs(route)
+            object_refs(routes.get('evaluations',{}))
             versioned = catalog.get('collections', {})
             channels = catalog.get('channels', {})
             sources = {sid for row in versioned.get('revisions', {}).values() for sid in row['source_ids']}
