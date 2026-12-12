@@ -118,39 +118,66 @@ def validate_route_dose(plan,target,report):
     """A claimed terminal has an observed contiguous optimizer history,
     not a count inferred from an epoch limit or a checkpoint filename."""
     from .learning_epoch_history import audit
-    from .learning_protocol import dose
+    from .learning_protocol import dose, learning_rate
+    from .remote_contracts import relative, sha256
     source={s['id']:s for s in plan['sources'] if s['target']==target}
+    recipe=plan['recipe']
     expected={}
     for candidate,evidence in report['candidate_evidence'].items():
-        events=evidence.get('controller',{}).get('events',[])
+        controller=evidence.get('controller',{})
+        events=controller.get('events',[])
+        if plan['mode']=='FIXED_100' and len(plan['initializations'][target])==1:
+            require(not controller,'LEARNING_MODEL_SELECTION','Неверная фиксированная доза.')
         if events:
-            last=events[-1]['epoch']
             for fold in plan['folds'][target]:
-                expected['C'+candidate+'-'+fold['id']]=last*dose([source[s] for s in fold['fit']],plan['route'],recipe=plan['recipe'])['updates_per_epoch']
-    if report['model']:expected['FINAL']=report['model']['updates']
+                size=dose([source[s] for s in fold['fit']],plan['route'],recipe=recipe)['updates_per_epoch']
+                expected['C'+candidate+'-'+fold['id']]=(size,events[-1]['epoch'],controller['changes'])
+    if report['model']:
+        card=report['model']
+        require(card['target']==target and card['epochs']==report['selection']['selected_epochs'],
+                'LEARNING_MODEL_BINDING','Отчёт другого плана.')
+        size=dose(list(source.values()),plan['route'],recipe=recipe)['updates_per_epoch']
+        expected['FINAL']=(size,card['epochs'],report['selection']['LR_changes'])
     rows=audit(report['epoch_history']);counts={}
     for r in rows:
-        require(r['first_measured']==r['start_update'] and r['last_measured']==r['end_update']
-                and r['start_update']==counts.get(r['fold'],0)+1,
+        stage=r['fold']
+        require(stage in expected,'LEARNING_EPOCH_HISTORY','Не воспроизводится финальная доза.')
+        size,limit,changes=expected[stage]
+        # Reductions start on an epoch boundary. Inside an epoch warm-up
+        # is monotone, so its endpoints determine all three recorded LR values.
+        first=(r['epoch']-1)*size
+        last=first+size
+        low=learning_rate(first,size,changes,recipe=recipe)
+        high=learning_rate(last-1,size,changes,recipe=recipe)
+        require(r['epoch']<=limit and first==counts.get(stage,0)
+                and r['first_measured']==r['start_update']==first+1
+                and r['last_measured']==r['end_update']==last
+                and r['lr_min']==low and r['lr_max']==r['lr_last']==high,
                 'LEARNING_EPOCH_HISTORY','Не воспроизводится финальная доза.')
-        counts[r['fold']]=r['end_update']
+        counts[stage]=last
     actual=dict(by_stage=counts,search=sum(v for k,v in counts.items() if k!='FINAL'),final=counts.get('FINAL',0),total=sum(counts.values()))
-    require(expected==counts and report['actual_dose']==actual
-            and isinstance(report.get('calibration_sha256'),str) and len(report['calibration_sha256'])==64,
+    require({k:size*limit for k,(size,limit,_) in expected.items()}==counts and report['actual_dose']==actual
+            and report.get('CHECK_used',False) is False,
             'LEARNING_MODEL_DOSE','Не воспроизводится финальная доза.')
-    events=set()
+    sha256(report['calibration_sha256'])
+    events=set();paths=set()
     for e in report['checkpoint_history']:
-        require(e['stage'] in counts and e['plan_sha256']==digest(plan) and 0<=e['update']<=counts[e['stage']],
+        stage=e['stage'];update=e['update'];path=Path(relative(e['file']))
+        sha256(e['sha256'])
+        require(stage in counts and e['plan_sha256']==digest(plan) and type(update) is int
+                and 0<update<=counts[stage] and type(e['retained']) is bool
+                and path.parts[:2]==('states',stage) and len(path.parts)>2
+                and (stage,update) not in events and path not in paths,
                 'LEARNING_RESUME_IDENTITY','Full-state относится к другим весам/плану/runtime.')
-        require((e['stage'],e['update']) not in events,'LEARNING_RESUME_IDENTITY','Full-state относится к другим весам/плану/runtime.')
-        events.add((e['stage'],e['update']))
-    sizes={r['fold']:r['end_update']-r['start_update']+1 for r in rows}
-    require(all((stage,u) in events for stage,n in counts.items() for u in range(10*sizes[stage],n+1,10*sizes[stage])),
+        events.add((stage,update));paths.add(path)
+    require(all((stage,epoch*size) in events for stage,(size,limit,_) in expected.items()
+                for epoch in range(recipe['checkpoint_epochs'],limit+1,recipe['checkpoint_epochs'])),
             'LEARNING_RESUME_IDENTITY','Full-state относится к другим весам/плану/runtime.')
 
 
 def register(experiment, run_root, target):
     root=Path(run_root);plan=read_json(root/'plan.json');folder=root/'targets'/target;card=accept(folder,plan)
+    require(card['target']==target,'LEARNING_MODEL_BINDING','Отчёт другого плана.')
     weights=E.capture(experiment,folder/card['file'],expected_sha256=card['sha256'],immutable=True);descriptor=E.capture(experiment,folder/'model-card.json')
     row=dict(experiment_id=plan['experiment_id'],target=target,route=plan['route'],parent_model_id=card['parent_model_id'],
              selection_model_ids=card['selection_model_ids'],weights=weights,card=descriptor,model_engine=plan['model_engine'],data_environment=plan['data_environment'],

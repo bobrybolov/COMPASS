@@ -107,6 +107,10 @@ def collect(root,*,model_cards=None,unit_cache=None):
     else:atomic_json(generation/'selection.json',selection)
     failures=read_json(generation/'source-failures.json') if (generation/'source-failures.json').exists() else {}
     arm_failures=read_json(generation/'arm-failures.json') if (generation/'arm-failures.json').is_file() else {}
+    # A snapshot binds a single runtime per channel. Checking the runtime
+    # hashes the complete frozen selection, which can contain hundreds of
+    # arms. Refresh it on every collect, never once per logical arm.
+    runtimes={}
     ready=[];missing=[]
     for slot in expected:
         source=sources.get(slot['source_id']);card=model_cards.get(slot['target']);base=dict(slot)
@@ -121,7 +125,9 @@ def collect(root,*,model_cards=None,unit_cache=None):
         problem=arm_failures.get(digest(dict(source_id=source['id'],variant=slot['variant']))) or failures.get(source['id'])
         if problem and not evaluation:missing.append(dict(base,**problem));continue
         if card is None:missing.append(dict(base,state='WAIT_MODEL',reason='Финальная модель ещё не закреплена.'));continue
-        runtime=check_runtime(root,selection,slot['target'])
+        target=slot['target']
+        if target not in runtimes:runtimes[target]=check_runtime(root,selection,target)
+        runtime=runtimes[target]
         if runtime is None:missing.append(dict(base,**(problem or dict(state='WAIT_RESULT',reason='CHECK этого канала не выполнялся.'))));continue
         initial=p['initializations'][slot['target']][card['selected_candidate']]
         sha=base['weights_sha256'] if evaluation else {'BASE':p['base_weights']['sha256'],'PARENT':initial['weights']['sha256'],'CHILD':card['sha256']}[slot['variant']]

@@ -422,6 +422,9 @@ def run(root,*,progress=lambda **kw:None):
             data=root/'dataset';data.mkdir(exist_ok=True)
             if not (data/'dataset.json').is_file():atomic_json(data/'dataset.json',dict(targets={}))
             reports={}
+            if p['environment']=='SYNTHETIC':
+                from .xy_volume_useg import synthetic_generation
+                resources.enter_context(synthetic_generation())
             for t,r in p['rosters'].items():
                 boundary();pairs={};backend=None;fields=r['fields'];sha=MODEL_SHA256 if p['environment']=='REAL' else ANALYTICAL_BASE
                 try:

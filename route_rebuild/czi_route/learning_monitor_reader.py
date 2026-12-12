@@ -11,6 +11,15 @@ JSON_FILES=('status.json','model-collection.json','remote-receive.json','registe
 FLAGS=('origin.json','active-operation.json','remote-launch.json','report.json','report.html','EVALUATION_HEAD.json')
 
 
+def _check_index(selection):
+    # The monitor only resolves labels and counts. Keep heavy per-arm Z,
+    # input and inference manifests in the immutable selection on disk.
+    keys=('id','target','biological_unit_id','project_id','scene_id')
+    return dict(schema=selection['schema'],sources=[
+        {key:src[key] for key in keys if key in src}
+        for src in selection.get('sources',[])])
+
+
 def collect(root,index,previous,source,progress=lambda _:None):
     from . import learning_run as R
     root=Path(root).resolve();require(isinstance(previous,dict) and set(previous)<=set(HEADS),
@@ -24,6 +33,8 @@ def collect(root,index,previous,source,progress=lambda _:None):
     selection=root/'check-plan.json'
     selection_stamp=selection.stat().st_mtime_ns if selection.is_file() else None
     files={name:read_json(root/name) for name in JSON_FILES if (root/name).is_file()}
+    if 'check-plan.json' in files:
+        files['check-plan.json']=_check_index(files['check-plan.json'])
     require('status.json' in files,'LEARNING_MONITOR_STATUS','Нет сохранённого состояния запуска.')
     flags={name:(root/name).is_file() for name in (*JSON_FILES,*FLAGS)}
     stamps={name:(root/name).stat().st_mtime_ns if (root/name).is_file() else None for name in HEADS}

@@ -2,7 +2,7 @@
 from pathlib import Path
 import numpy as np
 from .core import atomic_json,file_hash,RouteError
-from .remote_contracts import read_json,digest,require,RemoteError
+from .remote_contracts import read_json,digest,require,relative,RemoteError
 from .learning_check_metrics import evaluate,summarize,POLICY,number
 from .learning_reports import publish
 
@@ -15,8 +15,25 @@ def location(root,xy,authority):
 
 
 def token(row,source,authority):
-    return dict(xy_unit_sha256=row['unit_sha256'],assembly_sha256=digest(authority),source_id=source['id'],
+    return _binding(row,source,digest(authority))
+
+
+def _binding(row,source,assembly_sha):
+    return dict(xy_unit_sha256=row['unit_sha256'],assembly_sha256=assembly_sha,source_id=source['id'],
         data_sha256=source['data']['sha256'],weights_sha256=row['weights_sha256'],route='XY_ASSEMBLED_3D',metric_policy=POLICY)
+
+
+def _cached_read(path,loader,files,cache):
+    # This cache exists for the intermediate snapshots of one execute()
+    # only. The final publication independently reopens all inputs.
+    stamp=tuple((str(f),s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+                for f in files for s in [f.stat()])
+    previous=cache.get(path) if cache is not None else None
+    if previous and previous[0]==stamp:return previous
+    item=loader(path)
+    entry=(stamp,item,file_hash(path))
+    if cache is not None:cache[path]=entry
+    return entry
 
 
 def collect(root,xy,authority,*,unit_cache=None):
@@ -30,6 +47,7 @@ def collect(root,xy,authority,*,unit_cache=None):
             availability='NOT_APPLICABLE_XY_ONLY',evaluation_plan_sha256=xy['evaluation_plan_sha256'],
             CHECK_selection=False,scientific_qualification=False)
         return publish(root,folder,'CHECK3D_HEAD.json',value)
+    assembly_sha=digest(authority)
     key=lambda r:tuple(r.get(k) for k in ('project_id','scene_id','target','variant','source_id'))
     by_key={key(r):r for r in xy['rows']};missing=[];rows=[]
     absent={key(r):r for r in xy['missing']}
@@ -40,19 +58,18 @@ def collect(root,xy,authority,*,unit_cache=None):
             missing.append(dict(slot,**{k:v for k,v in reason.items() if k not in slot}))
             missing[-1].update(state=reason.get('state','WAIT_XY_CHECK'),reason=reason.get('reason','Нет XY CHECK этой единицы.'))
             continue
-        original_path=root/row['unit_file']
         try:
             from .learning_check3d_remote import names
-            def cached_read(path,loader,files):
-                stamp=tuple((s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns) for s in (f.stat() for f in files))
-                entry=(unit_cache or {}).get(str(path))
-                if entry and entry[0]==stamp:return entry[1]
-                item=loader(path)
-                if unit_cache is not None:unit_cache[str(path)]=(stamp,item)
-                return item
+            original_path=root/relative(row['unit_file'])
+            require(original_path.resolve().is_relative_to(root.resolve()),
+                    'LEARNING_CHECK3D_CHANGED','Чужая XY observation для CHECK 3D.')
             xmeta=read_json(original_path)
-            original=cached_read(original_path,read_xy,[original_path.parent/n for n in names(xmeta)])
+            xstamp,original,xhash=_cached_read(original_path,read_xy,
+                [original_path.parent/n for n in names(xmeta)],unit_cache)
             source=original['source']
+            require(xhash==row['unit_sha256'] and source['id']==slot['source_id']
+                    and original['binding']['weights_sha256']==row['weights_sha256'],
+                    'LEARNING_CHECK3D_CHANGED','Чужая XY observation для CHECK 3D.')
         except (OSError,ValueError,RouteError,RemoteError,KeyError) as error:
             if not xy.get('evaluation_plan_sha256'):raise
             missing.append(dict(slot,state='CHECK_CLOSURE_INVALID',reason=str(error)));continue
@@ -60,15 +77,20 @@ def collect(root,xy,authority,*,unit_cache=None):
             missing.append(dict(slot,state='GT_3D_ID_SCOPE_UNCONFIRMED',reason='Связь исходных GT ID между Z не подтверждена.'));continue
         if authority is None:
             missing.append(dict(slot,state='WAIT_ASSEMBLY',reason='Выберите ранее замороженный комплект сборки. CHECK не подбирает метод.'));continue
-        path=folder/'units'/digest(token(row,source,authority))/'result.json'
+        binding=_binding(row,source,assembly_sha)
+        path=folder/'units'/digest(binding)/'result.json'
         if not (path.parent/'commit.json').exists():
             failure=path.parent/'failure.json';reason=read_json(failure) if failure.exists() else dict(state='WAIT_ASSEMBLY_RESULT',reason='Объёмная сборка не получена.')
             missing.append(dict(slot,**reason));continue
         try:
-            meta=read_json(path);value=cached_read(path,read_unit,[path.parent/n for n in ['result.json','commit.json',*meta['files']]])
-            require(value['binding']==token(row,source,authority),'LEARNING_CHECK3D_CHANGED','Чужая единица CHECK 3D.')
+            meta=read_json(path)
+            stamp,value,volume_hash=_cached_read(path,read_unit,
+                [path.parent/relative(n) for n in ('result.json','commit.json',*meta['files'])],unit_cache)
+            require(value['binding']==binding and value['source']==source,
+                    'LEARNING_CHECK3D_CHANGED','Чужая единица CHECK 3D.')
             from .learning_assembly import common_extent
-            if common_extent(authority,source['target']):
+            verified=unit_cache.get(('observed',path)) if unit_cache is not None else None
+            if common_extent(authority,source['target']) and verified!=(xstamp,stamp):
                 from .learning_observed import read_payload
                 import hashlib
                 ob=original['xy_observed']
@@ -82,11 +104,12 @@ def collect(root,xy,authority,*,unit_cache=None):
                         and ab['grid']==g and ab['W_sha256']==ob['binding']['image_sha256']
                         and ab['support_sha256']==ob['binding']['support_sha256'],
                         'LEARNING_CHECK3D_CHANGED','Чужая XY observation для CHECK 3D.')
+                if unit_cache is not None:unit_cache['observed',path]=(xstamp,stamp)
         except (OSError,ValueError,RouteError,RemoteError,KeyError) as error:
             if not xy.get('evaluation_plan_sha256'):raise
             missing.append(dict(slot,state='CHECK_CLOSURE_INVALID',reason=str(error)));continue
         rows.append(dict(row,state='COMPLETE' if all(number(value['metrics'],k) is not None for k in ('AP50','AP75')) else 'COMPLETE_UNDEFINED_METRIC',
-            unit_file=str(path.relative_to(root)),unit_sha256=file_hash(path),metrics=value['metrics'],method=value['method'],label_space='GLOBAL_3D'))
+            unit_file=str(path.relative_to(root)),unit_sha256=volume_hash,metrics=value['metrics'],method=value['method'],label_space='GLOBAL_3D'))
     missing.extend(xy.get('unknown_rosters',[]));summary=summarize(rows,xy['roster'],unknown=xy.get('unknown_rosters',[]))
     value=dict(schema=REPORT,selection_sha256=xy['selection_sha256'],assembly_sha256=digest(authority),roster=xy['roster'],
         rows=rows,missing=missing,unknown_rosters=xy.get('unknown_rosters',[]),summary=summary,metric_policy=POLICY,
@@ -115,8 +138,14 @@ def execute(root,authority,*,python=None,boundary=lambda:None,progress=lambda **
         python=(read_check(root).get('executor') or {}).get('useg_python',SIDECAR)
     folder=location(root,xy,authority);folder.mkdir(parents=True,exist_ok=True);atomic_json(folder/'assembly.json',authority)
     unit_cache={}
-    for row in xy['rows']:
-        boundary();original=read_xy(root/row['unit_file']);source=original['source']
+    for index,row in enumerate(xy['rows']):
+        boundary()
+        src=root/relative(row['unit_file'])
+        require(src.resolve().is_relative_to(root.resolve()) and file_hash(src)==row['unit_sha256'],
+                'LEARNING_CHECK3D_CHANGED','Чужая XY observation для CHECK 3D.')
+        original=read_xy(src);source=original['source']
+        require(source['id']==row['source_id'] and original['binding']['weights_sha256']==row['weights_sha256'],
+                'LEARNING_CHECK3D_CHANGED','Чужая XY observation для CHECK 3D.')
         unit=folder/'units'/digest(token(row,source,authority));path=unit/'result.json'
         if (unit/'commit.json').exists():
             try:read_unit(path)
@@ -151,6 +180,12 @@ def execute(root,authority,*,python=None,boundary=lambda:None,progress=lambda **
                 (unit/'failure.json').unlink(missing_ok=True)
             except (OSError,ValueError,RouteError,RemoteError) as error:
                 atomic_json(unit/'failure.json',dict(state=getattr(error,'code','WAIT_GT'),reason=str(error)))
+        # Match XY publication granularity for a multi-arm evaluation.
+        # Each volume is already durable. Publish the first result and each
+        # complete field, keeping older single-arm checkpoints unchanged.
+        if (index and xy.get('evaluation_plan_sha256') and index+1<len(xy['rows'])
+                and xy['rows'][index+1]['source_id']==row['source_id']):
+            continue
         value=collect(root,xy,authority,unit_cache=unit_cache)
         progress(stage='CHECK_3D',target=source['target'],completed=value['completed_rows'],total=value['expected_rows'] or value['known_expected_rows'])
     return collect(root,xy,authority)

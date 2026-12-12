@@ -66,12 +66,34 @@ def test_execution_handlers_preflight_fixed_start_and_offline_reopen(tmp_path):
         assert not monitor.start_button.isEnabled()
         assert monitor.reconcile_button.isEnabled()
         monitor.reconcile_button.click();wait(app,monitor)
+        settle(app,monitor,lambda:monitor.verified_stamp is not None)
+        assert not monitor.verification_failed
+        stamp=monitor.verified_stamp
+        # The next automatic refresh must keep success visible. An equal-size
+        # overwrite must invalidate it immediately, even before a SHA recheck.
+        monitor.refresh();wait(app,monitor)
+        assert monitor.verified_stamp==stamp and monitor.results_button.isEnabled()
+        path=monitor.root/monitor.view['terminal']['targets'][t]['weights']['file']
+        old=path.read_bytes()
+        saved=path.with_suffix('.original')
+        path.rename(saved)
+        path.write_bytes(bytes([old[0]^1])+old[1:])
+        monitor.refresh();wait(app,monitor)
+        assert monitor.verification_failed and not monitor.results_button.isEnabled()
+        assert not monitor.catalog_button.isEnabled() and monitor.reconcile_button.isEnabled()
+        monitor.reconcile_button.click();wait(app,monitor)
+        assert monitor.verified_stamp is None and monitor.verification_failed
+        saved.replace(path)
+        monitor.reconcile_button.click();wait(app,monitor)
+        settle(app,monitor,lambda:monitor.verified_stamp is not None)
+        assert monitor.results_button.isEnabled() and monitor.catalog_button.isEnabled()
         from czi_route.ui_language import application_language
         language=application_language();prev=language.language
         try:
             language.request('en',persist=False);app.processEvents()
             assert monitor.progress.horizontalHeaderItem(0).text()=='Channel'
             assert monitor.view['terminal']['operation_id']==op
+            assert 'Verified models: 1/1' in monitor.receive.text()
         finally:language.request(prev,persist=False);app.processEvents()
     finally:
         if monitor:

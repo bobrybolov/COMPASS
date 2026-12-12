@@ -674,11 +674,7 @@ def _route_history(root, value):
                 continue
             bound = R.read_intent(root, op, value=value)
             intent, plan = bound['intent'], bound['plan']
-            terminal = verify_sealed(read_json(folder/'route-terminal.json'), X.TERMINAL)
-            require(terminal['operation_id']==op and terminal['intent_id']==intent['id']
-                    and terminal['plan_sha256']==digest(plan) and set(terminal['targets'])==set(intent['targets'])
-                    and terminal['CHECK_arrays_read']==0,
-                    'LEARNING_ROUTE_BINDING', 'Изменена связь плана, запуска или CHECK.')
+            terminal = X.terminal_header(read_json(folder/'route-terminal.json'),intent,plan)
             for t, row in terminal['targets'].items():
                 if row['state'] not in ('FINAL_MODEL_READY','NO_INNER_GAIN'):
                     continue
