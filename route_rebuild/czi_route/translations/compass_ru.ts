@@ -54461,5 +54461,417 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
             <source>Этот базовый комплект уже принят в MARIA (заявление пользователя)</source>
             <translation>Этот базовый комплект уже принят в MARIA (заявление пользователя)</translation>
         </message>
+        <message>
+            <source>CHECK для алгоритмического подбора: </source>
+            <translation>CHECK для алгоритмического подбора: </translation>
+        </message>
+        <message>
+            <source>CHECK не допускается к подбору.</source>
+            <translation>CHECK не допускается к подбору.</translation>
+        </message>
+        <message>
+            <source>COMPASS · проверка архива обучения</source>
+            <translation>COMPASS · проверка архива обучения</translation>
+        </message>
+        <message>
+            <source>Native-привязка не подтверждена</source>
+            <translation>Native-привязка не подтверждена</translation>
+        </message>
+        <message>
+            <source>Архив другого эксперимента. Только просмотр.</source>
+            <translation>Архив другого эксперимента. Только просмотр.</translation>
+        </message>
+        <message>
+            <source>Архив исследовательской истории</source>
+            <translation>Архив исследовательской истории</translation>
+        </message>
+        <message>
+            <source>В каталоге · без повторной сверки</source>
+            <translation>В каталоге · без повторной сверки</translation>
+        </message>
+        <message>
+            <source>Вес: </source>
+            <translation>Вес: </translation>
+        </message>
+        <message>
+            <source>Веса недоступны</source>
+            <translation>Веса недоступны</translation>
+        </message>
+        <message>
+            <source>Выберите TRAIN или CHECK.</source>
+            <translation>Выберите TRAIN или CHECK.</translation>
+        </message>
+        <message>
+            <source>Выберите отчёт и его исходный план обучения.</source>
+            <translation>Выберите отчёт и его исходный план обучения.</translation>
+        </message>
+        <message>
+            <source>Выберите роль и уникальные каналы.</source>
+            <translation>Выберите роль и уникальные каналы.</translation>
+        </message>
+        <message>
+            <source>Выберите совместимую карту эксперимента.</source>
+            <translation>Выберите совместимую карту эксперимента.</translation>
+        </message>
+        <message>
+            <source>Выберите терминальный отчёт и исходный план. Для F07 доступны cursor.json + job.json либо архив inputs.json. Проект и обучение не изменяются.</source>
+            <translation>Выберите терминальный отчёт и исходный план. Для F07 доступны cursor.json + job.json либо архив inputs.json. Проект и обучение не изменяются.</translation>
+        </message>
+        <message>
+            <source>Выбрать исходные веса</source>
+            <translation>Выбрать исходные веса</translation>
+        </message>
+        <message>
+            <source>Граф происхождения</source>
+            <translation>Граф происхождения</translation>
+        </message>
+        <message>
+            <source>Добавить проверенные исходные веса</source>
+            <translation>Добавить проверенные исходные веса</translation>
+        </message>
+        <message>
+            <source>Доза: {0} эпох · {1} обновлений</source>
+            <translation>Доза: {0} эпох · {1} обновлений</translation>
+        </message>
+        <message>
+            <source>Животные в истории весов: </source>
+            <translation>Животные в истории весов: </translation>
+        </message>
+        <message>
+            <source>Животные текущего обучения: </source>
+            <translation>Животные текущего обучения: </translation>
+        </message>
+        <message>
+            <source>Замороженная выборка другого источника.</source>
+            <translation>Замороженная выборка другого источника.</translation>
+        </message>
+        <message>
+            <source>Записей: {0}. Сохранённый поиск без прироста не создаёт исходные веса.</source>
+            <translation>Записей: {0}. Сохранённый поиск без прироста не создаёт исходные веса.</translation>
+        </message>
+        <message>
+            <source>Изменены закреплённые TRAIN folds.</source>
+            <translation>Изменены закреплённые TRAIN folds.</translation>
+        </message>
+        <message>
+            <source>Изменились входы или эксперимент.</source>
+            <translation>Изменились входы или эксперимент.</translation>
+        </message>
+        <message>
+            <source>Исследовательская история</source>
+            <translation>Исследовательская история</translation>
+        </message>
+        <message>
+            <source>Исследовательские веса проверены</source>
+            <translation>Исследовательские веса проверены</translation>
+        </message>
+        <message>
+            <source>Историческая запись · не исходные веса</source>
+            <translation>Историческая запись · не исходные веса</translation>
+        </message>
+        <message>
+            <source>Исторический стек вне текущей выборки</source>
+            <translation>Исторический стек вне текущей выборки</translation>
+        </message>
+        <message>
+            <source>История TRAIN предшественника не совпала.</source>
+            <translation>История TRAIN предшественника не совпала.</translation>
+        </message>
+        <message>
+            <source>История n</source>
+            <translation>История n</translation>
+        </message>
+        <message>
+            <source>История обучения</source>
+            <translation>История обучения</translation>
+        </message>
+        <message>
+            <source>История относится к другим весам.</source>
+            <translation>История относится к другим весам.</translation>
+        </message>
+        <message>
+            <source>История предшественников: </source>
+            <translation>История предшественников: </translation>
+        </message>
+        <message>
+            <source>История сохранена. Обучение не запускалось.</source>
+            <translation>История сохранена. Обучение не запускалось.</translation>
+        </message>
+        <message>
+            <source>История уже сохранена.</source>
+            <translation>История уже сохранена.</translation>
+        </message>
+        <message>
+            <source>Исходные веса выбраны. Обучение не запускалось.</source>
+            <translation>Исходные веса выбраны. Обучение не запускалось.</translation>
+        </message>
+        <message>
+            <source>Исходные веса не допущены для этого маршрута.</source>
+            <translation>Исходные веса не допущены для этого маршрута.</translation>
+        </message>
+        <message>
+            <source>Исходный TRAIN pool (необязательно)</source>
+            <translation>Исходный TRAIN pool (необязательно)</translation>
+        </message>
+        <message>
+            <source>Канал / маршрут</source>
+            <translation>Канал / маршрут</translation>
+        </message>
+        <message>
+            <source>Карта модели не совпала с отчётом.</source>
+            <translation>Карта модели не совпала с отчётом.</translation>
+        </message>
+        <message>
+            <source>Каталог TRAIN pool</source>
+            <translation>Каталог TRAIN pool</translation>
+        </message>
+        <message>
+            <source>Каталог TRAIN/CHECK и история весов…</source>
+            <translation>Каталог TRAIN/CHECK и история весов…</translation>
+        </message>
+        <message>
+            <source>Контрольная точка относится к другому запуску.</source>
+            <translation>Контрольная точка относится к другому запуску.</translation>
+        </message>
+        <message>
+            <source>Конфликт снимка состава.</source>
+            <translation>Конфликт снимка состава.</translation>
+        </message>
+        <message>
+            <source>Манифест обучения</source>
+            <translation>Манифест обучения</translation>
+        </message>
+        <message>
+            <source>Наблюдаемые обновления поиска: </source>
+            <translation>Наблюдаемые обновления поиска: </translation>
+        </message>
+        <message>
+            <source>Нарушена привязка истории обучения.</source>
+            <translation>Нарушена привязка истории обучения.</translation>
+        </message>
+        <message>
+            <source>Не воспроизводится финальная доза.</source>
+            <translation>Не воспроизводится финальная доза.</translation>
+        </message>
+        <message>
+            <source>Не совпадает полный checkpoint.</source>
+            <translation>Не совпадает полный checkpoint.</translation>
+        </message>
+        <message>
+            <source>Не совпало происхождение исходных весов.</source>
+            <translation>Не совпало происхождение исходных весов.</translation>
+        </message>
+        <message>
+            <source>Неверная объявленная выборка.</source>
+            <translation>Неверная объявленная выборка.</translation>
+        </message>
+        <message>
+            <source>Недоступна корректная база проекта</source>
+            <translation>Недоступна корректная база проекта</translation>
+        </message>
+        <message>
+            <source>Неизвестная версия истории обучения.</source>
+            <translation>Неизвестная версия истории обучения.</translation>
+        </message>
+        <message>
+            <source>Некорректная накопительная точка.</source>
+            <translation>Некорректная накопительная точка.</translation>
+        </message>
+        <message>
+            <source>Некорректный журнал накопительной дозы.</source>
+            <translation>Некорректный журнал накопительной дозы.</translation>
+        </message>
+        <message>
+            <source>Неоднозначный состав или редакция</source>
+            <translation>Неоднозначный состав или редакция</translation>
+        </message>
+        <message>
+            <source>Неполная доза не является завершённой моделью.</source>
+            <translation>Неполная доза не является завершённой моделью.</translation>
+        </message>
+        <message>
+            <source>Нужен исходный 3D-комплект</source>
+            <translation>Нужен исходный 3D-комплект</translation>
+        </message>
+        <message>
+            <source>Ожидается проверка GT</source>
+            <translation>Ожидается проверка GT</translation>
+        </message>
+        <message>
+            <source>Основания недоступны</source>
+            <translation>Основания недоступны</translation>
+        </message>
+        <message>
+            <source>Открыта база другого проекта.</source>
+            <translation>Открыта база другого проекта.</translation>
+        </message>
+        <message>
+            <source>Отчёт / cursor</source>
+            <translation>Отчёт / cursor</translation>
+        </message>
+        <message>
+            <source>Отчёт не содержит завершённое обучение или поиск.</source>
+            <translation>Отчёт не содержит завершённое обучение или поиск.</translation>
+        </message>
+        <message>
+            <source>План / job</source>
+            <translation>План / job</translation>
+        </message>
+        <message>
+            <source>План содержит не только объявленные TRAIN.</source>
+            <translation>План содержит не только объявленные TRAIN.</translation>
+        </message>
+        <message>
+            <source>Повторная физическая область</source>
+            <translation>Повторная физическая область</translation>
+        </message>
+        <message>
+            <source>Повторно использованные TRAIN: </source>
+            <translation>Повторно использованные TRAIN: </translation>
+        </message>
+        <message>
+            <source>Повторный биологический образец.</source>
+            <translation>Повторный биологический образец.</translation>
+        </message>
+        <message>
+            <source>Поиск без прироста не является моделью.</source>
+            <translation>Поиск без прироста не является моделью.</translation>
+        </message>
+        <message>
+            <source>Поиск завершён · нет прироста</source>
+            <translation>Поиск завершён · нет прироста</translation>
+        </message>
+        <message>
+            <source>Полный optimizer: </source>
+            <translation>Полный optimizer: </translation>
+        </message>
+        <message>
+            <source>Причины / ограничения: </source>
+            <translation>Причины / ограничения: </translation>
+        </message>
+        <message>
+            <source>Проверенная пустая GT</source>
+            <translation>Проверенная пустая GT</translation>
+        </message>
+        <message>
+            <source>Проверенные веса</source>
+            <translation>Проверенные веса</translation>
+        </message>
+        <message>
+            <source>Проверено по SHA: {0}</source>
+            <translation>Проверено по SHA: {0}</translation>
+        </message>
+        <message>
+            <source>Проверить архив</source>
+            <translation>Проверить архив</translation>
+        </message>
+        <message>
+            <source>Проверить архив обучения…</source>
+            <translation>Проверить архив обучения…</translation>
+        </message>
+        <message>
+            <source>Проверить веса и происхождение</source>
+            <translation>Проверить веса и происхождение</translation>
+        </message>
+        <message>
+            <source>Проверить файлы CHECK</source>
+            <translation>Проверить файлы CHECK</translation>
+        </message>
+        <message>
+            <source>Проверить файлы TRAIN</source>
+            <translation>Проверить файлы TRAIN</translation>
+        </message>
+        <message>
+            <source>Проверка завершена. Обучение не запускалось.</source>
+            <translation>Проверка завершена. Обучение не запускалось.</translation>
+        </message>
+        <message>
+            <source>Проверка файлов завершена. Обучение не запускалось.</source>
+            <translation>Проверка файлов завершена. Обучение не запускалось.</translation>
+        </message>
+        <message>
+            <source>Проверяются контрольные суммы и исходный журнал…</source>
+            <translation>Проверяются контрольные суммы и исходный журнал…</translation>
+        </message>
+        <message>
+            <source>Рецепт: </source>
+            <translation>Рецепт: </translation>
+        </message>
+        <message>
+            <source>Снимок состава сохранён: </source>
+            <translation>Снимок состава сохранён: </translation>
+        </message>
+        <message>
+            <source>Состояние не означает научный допуск или разрешение продолжить optimizer.</source>
+            <translation>Состояние не означает научный допуск или разрешение продолжить optimizer.</translation>
+        </message>
+        <message>
+            <source>Сохранить снимок состава</source>
+            <translation>Сохранить снимок состава</translation>
+        </message>
+        <message>
+            <source>Сохранённая выборка без исходного проекта</source>
+            <translation>Сохранённая выборка без исходного проекта</translation>
+        </message>
+        <message>
+            <source>Сохранённые веса</source>
+            <translation>Сохранённые веса</translation>
+        </message>
+        <message>
+            <source>Сохранённые проверки CHECK: </source>
+            <translation>Сохранённые проверки CHECK: </translation>
+        </message>
+        <message>
+            <source>Сохранённый снимок: </source>
+            <translation>Сохранённый снимок: </translation>
+        </message>
+        <message>
+            <source>Текущие n</source>
+            <translation>Текущие n</translation>
+        </message>
+        <message>
+            <source>Текущий проект ещё не подключён к эксперименту.</source>
+            <translation>Текущий проект ещё не подключён к эксперименту.</translation>
+        </message>
+        <message>
+            <source>У фиксированной дозы нет TRAIN подбора.</source>
+            <translation>У фиксированной дозы нет TRAIN подбора.</translation>
+        </message>
+        <message>
+            <source>Укажите каталог проверки файлов.</source>
+            <translation>Укажите каталог проверки файлов.</translation>
+        </message>
+        <message>
+            <source>Укажите отчёт и исходный план.</source>
+            <translation>Укажите отчёт и исходный план.</translation>
+        </message>
+        <message>
+            <source>Файл весов (если отдельно)</source>
+            <translation>Файл весов (если отдельно)</translation>
+        </message>
+        <message>
+            <source>Файлы источника недоступны</source>
+            <translation>Файлы источника недоступны</translation>
+        </message>
+        <message>
+            <source>Файлы проверены</source>
+            <translation>Файлы проверены</translation>
+        </message>
+        <message>
+            <source>Физическое пересечение TRAIN и CHECK</source>
+            <translation>Физическое пересечение TRAIN и CHECK</translation>
+        </message>
+        <message>
+            <source>Чужой или только читаемый эксперимент.</source>
+            <translation>Чужой или только читаемый эксперимент.</translation>
+        </message>
+        <message>
+            <source>Эпохи / обновления</source>
+            <translation>Эпохи / обновления</translation>
+        </message>
+        <message>
+            <source>стеков {0}, поканальных единиц {1}/{2}</source>
+            <translation>стеков {0}, поканальных единиц {1}/{2}</translation>
+        </message>
     </context>
 </TS>

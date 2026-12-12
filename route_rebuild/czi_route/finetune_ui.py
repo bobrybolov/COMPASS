@@ -34,6 +34,7 @@ class LossPlot(QWidget):
 
 class FinetunePage(QWidget):
     experimentRequested=Signal()
+    catalogRequested=Signal()
     savePlanRequested=Signal(object)
     pilotRequested=Signal()
     contextRequested=Signal()
@@ -56,6 +57,9 @@ class FinetunePage(QWidget):
         geometry_row.addWidget(self.geometry);geometry_row.addStretch();layout.addLayout(geometry_row)
         self.experiment_learning=QPushButton(ui('Эксперимент · добавить TRAIN и продолжить прежние модели…'))
         self.experiment_learning.clicked.connect(self.experimentRequested.emit);layout.addWidget(self.experiment_learning)
+        self.training_catalog=QPushButton(ui('Каталог TRAIN/CHECK и история весов…'))
+        self.training_catalog.setObjectName('projectTrainingCatalog')
+        self.training_catalog.clicked.connect(self.catalogRequested.emit);layout.addWidget(self.training_catalog)
         self.form_widget=QWidget();form=QHBoxLayout(self.form_widget);form.setContentsMargins(0,0,0,0)
         self.target=QComboBox()
         for key,title in target_names.items():self.target.addItem(title,key)

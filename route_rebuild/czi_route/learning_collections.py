@@ -126,7 +126,7 @@ def _review_state(source):
     return 'WAIT_GT'
 
 
-def _metadata_problems(v, source, records, *, current_sample=None):
+def _metadata_problems(v, source, records, *, current_sample=None, record_scope=None, record_owner=None):
     from .reference_windows import current_core
 
     problems = []
@@ -136,10 +136,12 @@ def _metadata_problems(v, source, records, *, current_sample=None):
         problems.append('WAIT_GT')
     if not records or source['environment'] == 'SYNTHETIC':
         return problems
-    same_observation = E.scene_scope(v, source['project_id']) == E.canonical(v, source['project_id'])
-    if not same_observation:
+    scope, sid = E.scene_key(v, source['project_id'], source['scene_id'])
+    if scope != (record_scope or E.canonical(v, source['project_id'])):
         return problems  # The canonical project's newer observation has a different acquisition.
-    sid = E.scene_key(v, source['project_id'], source['scene_id'])[1]
+    if record_owner and record_owner != scope:
+        sid = next((key for kind, key in records if kind=='scene' and
+                    E.scene_key(v,record_owner,key)==(scope,sid)),sid)
     scene, window = records.get(('scene', sid)), records.get(('window', sid))
     if scene and window:
         try:
@@ -319,45 +321,27 @@ def current_sources(root, v, revision_id, *, role=None, target=None):
 
 
 def proposals(root, v, *, comparison=None):
-    """Shared selected scenes with independent channel readiness for each stack."""
+    """Member view of the same role resolver used by the new route catalogue."""
+    from .learning_roster import resolve, capture_project_metadata
     comparison = C.read_registry(root, v) if comparison is None else comparison
-    latest = defaultdict(dict)
-    for source in E.latest_sources(v):
-        pid, sid = E.scene_key(v, source['project_id'], source['scene_id'])
-        if source['role'] in ROLES:
-            latest[pid][sid, source['role'], source['target']] = source
+    members = C.members(v, comparison)
+    snapshots = capture_project_metadata(v, list(members))
+    rosters = {role: resolve(root, v, role, project_ids=list(members), project_snapshots=snapshots)
+               for role in ROLES}
     result = []
-    for pid, member in C.members(v, comparison).items():
-        project = v['projects'][pid]
-        records = _records(project)
-        sample = records.get(('sample', 'current'))
-        if sample and sample.get('frozen') and not sample.get('stale'):
-            roles = sorted({(s['role'].split('_')[0], s['scene_key']) for s in sample.get('selected', [])
-                            if s['role'].split('_')[0] in ROLES}, key=lambda r: (ROLES.index(r[0]), r[1]))
-            basis = 'CURRENT_SAMPLE'
-        else:
-            roles = sorted({(role, scene) for scene, role, _ in latest[pid]}, key=lambda r: (ROLES.index(r[0]), r[1]))
-            basis = 'SYNTHETIC' if project['environment'] == 'SYNTHETIC' else 'REGISTERED_HISTORY'
-            if sample and sample.get('stale'):
-                basis = 'STALE_SAMPLE'
-        rows = []
-        for role, scene in roles:
-            for target in TARGETS:
-                source = latest[pid].get((scene, role, target))
-                blockers = _metadata_problems(v, source, records, current_sample=sample) if source else []
-                if basis == 'STALE_SAMPLE':
-                    blockers.append('WAIT_SAMPLE')
-                if not source:
-                    tasks = [r for (kind, _), r in records.items() if kind == 'annotation_task'
-                             and r.get('scene_key') == scene and r.get('target') == target]
-                    blockers.append('WAIT_SOURCE_REGISTRATION' if any(r.get('owner_snapshot') for r in tasks) else 'WAIT_GT')
-                source_label = records.get(('scene', scene), {}).get('name') or scene
-                rows.append(dict(role=role, scene_id=scene, label=source_label, target=target,
-                                 source_id=source['id'] if source else None, reasons=blockers))
-        result.append(dict(project=project, member=member, basis=basis, sample_sha256=digest(sample) if sample else None,
-                           required=dict(TRAIN=2, CHECK=4), rows=rows))
+    for pid, member in members.items():
+        declarations = {role: [d for d in r['declarations'] if d['project_id'] == pid]
+                        for role, r in rosters.items()}
+        main = next((d for d in declarations['TRAIN'] if d['observation_id'] == pid), None)
+        rows = [row for role in ROLES for row in rosters[role]['rows'] if row['project_id'] == pid]
+        result.append(dict(project=v['projects'][pid], member=member, basis=main['basis'] if main else 'REGISTERED_HISTORY',
+                           sample_sha256=main['sample_sha256'] if main else None,
+                           required=dict(TRAIN=2, CHECK=4), rows=rows,
+                           declared={role: sum(d['expected_stacks'] for d in items)
+                                     if items and all(d['declaration_complete'] for d in items) else None
+                                     for role, items in declarations.items()}))
     return dict(participants=result, coverage=C.cell_coverage(v, comparison),
-                design=comparison['design'], expected_n=v['expected_n'])
+                design=comparison['design'], expected_n=v['expected_n'], rosters=rosters)
 
 
 def validate(v, data):

@@ -41,11 +41,21 @@ def validate_card(card, plan, path):
 
 
 def accept(folder, plan):
+    return _accept(folder,plan)
+
+
+def accept_archived_weights(folder,plan,weight):
+    """Explicit relocated immutable weights; metadata checks are unchanged."""
+    return _accept(folder,plan,relocated=Path(weight))
+
+
+def _accept(folder, plan, *, relocated=None):
     folder=Path(folder);card=read_json(folder/'model-card.json');commit=read_json(folder/'model-commit.json')
     require(commit==dict(card_sha256=file_hash(folder/'model-card.json'),plan_sha256=digest(plan),weights_sha256=card['sha256']),
             'LEARNING_MODEL_COMMIT','Не подтверждена атомарная публикация модели.')
-    require(card['file']=='last_model.pt' and not (folder/card['file']).is_symlink(),'LEARNING_MODEL_PATH','Чужой путь модели.')
-    validate_card(card,plan,folder/card['file'])
+    weight=relocated if relocated is not None else folder/card['file']
+    require(card['file']=='last_model.pt' and weight.is_file() and not weight.is_symlink(),'LEARNING_MODEL_PATH','Чужой путь модели.')
+    validate_card(card,plan,weight)
     inference=read_json(folder/'inference-profile.json')
     require(digest(inference)==card['inference_profile_sha256'],'LEARNING_MODEL_PROFILE','Изменён закреплённый профиль применения.')
     if plan['route']=='XY':

@@ -2366,7 +2366,7 @@ Applicants: up to </translation>
         </message>
         <message>
             <source> · редакция </source>
-            <translation> · • editorial </translation>
+            <translation> · revision </translation>
         </message>
         <message>
             <source> · результат: </source>
@@ -6402,7 +6402,7 @@ Server: </translation>
         </message>
         <message>
             <source>TRAIN текущего шага: </source>
-            <translation>TRAIN The current step: </translation>
+            <translation>Current-step TRAIN: </translation>
         </message>
         <message>
             <source>TRAIN-аннотация изменена после импорта. Сначала обновите неизменяемый набор TRAIN.</source>
@@ -14586,7 +14586,7 @@ The program itself collects the exact conditions of preparation and use from cur
         </message>
         <message>
             <source>Закреплённая выборка проекта</source>
-            <translation>A fixed sample of the project</translation>
+            <translation>Frozen project sample</translation>
         </message>
         <message>
             <source>Закреплённая история · </source>
@@ -21072,7 +21072,7 @@ The model normalization of O06 is not specified.
         </message>
         <message>
             <source>Модели и выпуски</source>
-            <translation>Models and issues</translation>
+            <translation>Models and releases</translation>
         </message>
         <message>
             <source>Модели и очередь</source>
@@ -21542,7 +21542,7 @@ Coordinates, object sizes and spatial radii don't scale. No RAW bridge is held R
         </message>
         <message>
             <source>Назначение проекту</source>
-            <translation>Designation of the project</translation>
+            <translation>Project assignment</translation>
         </message>
         <message>
             <source>Назначение содержит неизвестный фактор.</source>
@@ -37176,7 +37176,7 @@ Morphometry and spatial coordinates don't stretch. The absence of RAW/reference 
         </message>
         <message>
             <source>Предшественник: </source>
-            <translation>Precursor: </translation>
+            <translation>Parent model: </translation>
         </message>
         <message>
             <source>Предшественники выбора: </source>
@@ -40310,7 +40310,7 @@ The scientific qualification of processing by this operation is not established.
         </message>
         <message>
             <source>Редакции TRAIN/CHECK</source>
-            <translation>Editors TRAIN/CHECK</translation>
+            <translation>TRAIN/CHECK revisions</translation>
         </message>
         <message>
             <source>Редакции паспортов</source>
@@ -40458,7 +40458,7 @@ The scientific qualification of processing by this operation is not established.
         </message>
         <message>
             <source>Режим</source>
-            <translation>Regime.</translation>
+            <translation>Mode</translation>
         </message>
         <message>
             <source>Режим A</source>
@@ -40518,7 +40518,7 @@ The scientific qualification of processing by this operation is not established.
         </message>
         <message>
             <source>Результат</source>
-            <translation>The result</translation>
+            <translation>Result</translation>
         </message>
         <message>
             <source>Результат (*.json)</source>
@@ -42696,7 +42696,7 @@ Readiness for training cannot yet be calculated.</translation>
         </message>
         <message>
             <source>Создать штатный черновик…</source>
-            <translation>Create a full-time draft…</translation>
+            <translation>Create standard draft…</translation>
         </message>
         <message>
             <source>Создать эталон размеров из зарегистрированных TRAIN GT…</source>
@@ -46328,7 +46328,7 @@ Full 3D validation: not performed. Scientific Model C: not created.</translation
         </message>
         <message>
             <source>Файлы весов и карточек проверены по SHA256.</source>
-            <translation>Files of scales and cards are checked by SHA256.</translation>
+            <translation>Weight and card files verified using SHA-256.</translation>
         </message>
         <message>
             <source>Файлы исторической сводки отличаются от закреплённой поставки.</source>
@@ -54457,6 +54457,418 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         <message>
             <source>Этот базовый комплект уже принят в MARIA (заявление пользователя)</source>
             <translation>This base package has already been accepted by MARIA (user declaration)</translation>
+        </message>
+        <message>
+            <source>CHECK для алгоритмического подбора: </source>
+            <translation>CHECK used for algorithmic selection: </translation>
+        </message>
+        <message>
+            <source>CHECK не допускается к подбору.</source>
+            <translation>CHECK must not be used for selection.</translation>
+        </message>
+        <message>
+            <source>COMPASS · проверка архива обучения</source>
+            <translation>COMPASS · training archive verification</translation>
+        </message>
+        <message>
+            <source>Native-привязка не подтверждена</source>
+            <translation>Native acquisition binding is not confirmed</translation>
+        </message>
+        <message>
+            <source>Архив другого эксперимента. Только просмотр.</source>
+            <translation>Archive belongs to another experiment. View only.</translation>
+        </message>
+        <message>
+            <source>Архив исследовательской истории</source>
+            <translation>Research history archive</translation>
+        </message>
+        <message>
+            <source>В каталоге · без повторной сверки</source>
+            <translation>Registered · not reverified</translation>
+        </message>
+        <message>
+            <source>Вес: </source>
+            <translation>Weights: </translation>
+        </message>
+        <message>
+            <source>Веса недоступны</source>
+            <translation>Weights unavailable</translation>
+        </message>
+        <message>
+            <source>Выберите TRAIN или CHECK.</source>
+            <translation>Select TRAIN or CHECK.</translation>
+        </message>
+        <message>
+            <source>Выберите отчёт и его исходный план обучения.</source>
+            <translation>Select the report and its original training plan.</translation>
+        </message>
+        <message>
+            <source>Выберите роль и уникальные каналы.</source>
+            <translation>Select a role and unique channels.</translation>
+        </message>
+        <message>
+            <source>Выберите совместимую карту эксперимента.</source>
+            <translation>Select a compatible experiment model card.</translation>
+        </message>
+        <message>
+            <source>Выберите терминальный отчёт и исходный план. Для F07 доступны cursor.json + job.json либо архив inputs.json. Проект и обучение не изменяются.</source>
+            <translation>Select a terminal report and its original plan. For F07 use cursor.json + job.json or the archived inputs.json. The project and training are unchanged.</translation>
+        </message>
+        <message>
+            <source>Выбрать исходные веса</source>
+            <translation>Select initial weights</translation>
+        </message>
+        <message>
+            <source>Граф происхождения</source>
+            <translation>Lineage graph</translation>
+        </message>
+        <message>
+            <source>Добавить проверенные исходные веса</source>
+            <translation>Add verified initial weights</translation>
+        </message>
+        <message>
+            <source>Доза: {0} эпох · {1} обновлений</source>
+            <translation>Dose: {0} epochs · {1} updates</translation>
+        </message>
+        <message>
+            <source>Животные в истории весов: </source>
+            <translation>Animals in the weight history: </translation>
+        </message>
+        <message>
+            <source>Животные текущего обучения: </source>
+            <translation>Animals in current training: </translation>
+        </message>
+        <message>
+            <source>Замороженная выборка другого источника.</source>
+            <translation>Frozen sample belongs to another source.</translation>
+        </message>
+        <message>
+            <source>Записей: {0}. Сохранённый поиск без прироста не создаёт исходные веса.</source>
+            <translation>Records: {0}. A completed search without gain does not produce initial weights.</translation>
+        </message>
+        <message>
+            <source>Изменены закреплённые TRAIN folds.</source>
+            <translation>Frozen TRAIN folds have changed.</translation>
+        </message>
+        <message>
+            <source>Изменились входы или эксперимент.</source>
+            <translation>The inputs or experiment have changed.</translation>
+        </message>
+        <message>
+            <source>Исследовательская история</source>
+            <translation>Research history</translation>
+        </message>
+        <message>
+            <source>Исследовательские веса проверены</source>
+            <translation>Research weight bytes verified</translation>
+        </message>
+        <message>
+            <source>Историческая запись · не исходные веса</source>
+            <translation>Historical record · not initial weights</translation>
+        </message>
+        <message>
+            <source>Исторический стек вне текущей выборки</source>
+            <translation>Historical stack outside the current sample</translation>
+        </message>
+        <message>
+            <source>История TRAIN предшественника не совпала.</source>
+            <translation>The predecessor TRAIN history does not match.</translation>
+        </message>
+        <message>
+            <source>История n</source>
+            <translation>Ancestral n</translation>
+        </message>
+        <message>
+            <source>История обучения</source>
+            <translation>Training history</translation>
+        </message>
+        <message>
+            <source>История относится к другим весам.</source>
+            <translation>The history belongs to different weights.</translation>
+        </message>
+        <message>
+            <source>История предшественников: </source>
+            <translation>Predecessor history: </translation>
+        </message>
+        <message>
+            <source>История сохранена. Обучение не запускалось.</source>
+            <translation>History saved. No training was started.</translation>
+        </message>
+        <message>
+            <source>История уже сохранена.</source>
+            <translation>History is already saved.</translation>
+        </message>
+        <message>
+            <source>Исходные веса выбраны. Обучение не запускалось.</source>
+            <translation>Initial weights selected. No training was started.</translation>
+        </message>
+        <message>
+            <source>Исходные веса не допущены для этого маршрута.</source>
+            <translation>Initial weights are not admitted for this route.</translation>
+        </message>
+        <message>
+            <source>Исходный TRAIN pool (необязательно)</source>
+            <translation>Original TRAIN pool (optional)</translation>
+        </message>
+        <message>
+            <source>Канал / маршрут</source>
+            <translation>Channel / route</translation>
+        </message>
+        <message>
+            <source>Карта модели не совпала с отчётом.</source>
+            <translation>The model card does not match the report.</translation>
+        </message>
+        <message>
+            <source>Каталог TRAIN pool</source>
+            <translation>TRAIN pool directory</translation>
+        </message>
+        <message>
+            <source>Каталог TRAIN/CHECK и история весов…</source>
+            <translation>TRAIN/CHECK catalogue and weight history…</translation>
+        </message>
+        <message>
+            <source>Контрольная точка относится к другому запуску.</source>
+            <translation>The checkpoint belongs to another run.</translation>
+        </message>
+        <message>
+            <source>Конфликт снимка состава.</source>
+            <translation>Roster snapshot conflict.</translation>
+        </message>
+        <message>
+            <source>Манифест обучения</source>
+            <translation>Training manifest</translation>
+        </message>
+        <message>
+            <source>Наблюдаемые обновления поиска: </source>
+            <translation>Observed search updates: </translation>
+        </message>
+        <message>
+            <source>Нарушена привязка истории обучения.</source>
+            <translation>Training history binding is invalid.</translation>
+        </message>
+        <message>
+            <source>Не воспроизводится финальная доза.</source>
+            <translation>Final dose cannot be reproduced.</translation>
+        </message>
+        <message>
+            <source>Не совпадает полный checkpoint.</source>
+            <translation>Full checkpoint does not match.</translation>
+        </message>
+        <message>
+            <source>Не совпало происхождение исходных весов.</source>
+            <translation>Initial weight provenance does not match.</translation>
+        </message>
+        <message>
+            <source>Неверная объявленная выборка.</source>
+            <translation>Invalid declared sample.</translation>
+        </message>
+        <message>
+            <source>Недоступна корректная база проекта</source>
+            <translation>A valid project database is unavailable</translation>
+        </message>
+        <message>
+            <source>Неизвестная версия истории обучения.</source>
+            <translation>Unknown training history version.</translation>
+        </message>
+        <message>
+            <source>Некорректная накопительная точка.</source>
+            <translation>Invalid cumulative milestone.</translation>
+        </message>
+        <message>
+            <source>Некорректный журнал накопительной дозы.</source>
+            <translation>Invalid cumulative dose history.</translation>
+        </message>
+        <message>
+            <source>Неоднозначный состав или редакция</source>
+            <translation>Ambiguous roster or revision</translation>
+        </message>
+        <message>
+            <source>Неполная доза не является завершённой моделью.</source>
+            <translation>An incomplete dose is not a finished model.</translation>
+        </message>
+        <message>
+            <source>Нужен исходный 3D-комплект</source>
+            <translation>Original 3D model set required</translation>
+        </message>
+        <message>
+            <source>Ожидается проверка GT</source>
+            <translation>Waiting for GT review</translation>
+        </message>
+        <message>
+            <source>Основания недоступны</source>
+            <translation>Evidence unavailable</translation>
+        </message>
+        <message>
+            <source>Открыта база другого проекта.</source>
+            <translation>The open database belongs to another project.</translation>
+        </message>
+        <message>
+            <source>Отчёт / cursor</source>
+            <translation>Report / cursor</translation>
+        </message>
+        <message>
+            <source>Отчёт не содержит завершённое обучение или поиск.</source>
+            <translation>The report contains neither a finished model nor a terminal search.</translation>
+        </message>
+        <message>
+            <source>План / job</source>
+            <translation>Plan / job</translation>
+        </message>
+        <message>
+            <source>План содержит не только объявленные TRAIN.</source>
+            <translation>The plan contains inputs other than declared TRAIN.</translation>
+        </message>
+        <message>
+            <source>Повторная физическая область</source>
+            <translation>Duplicate physical region</translation>
+        </message>
+        <message>
+            <source>Повторно использованные TRAIN: </source>
+            <translation>Replayed TRAIN: </translation>
+        </message>
+        <message>
+            <source>Повторный биологический образец.</source>
+            <translation>Duplicate biological specimen.</translation>
+        </message>
+        <message>
+            <source>Поиск без прироста не является моделью.</source>
+            <translation>A search without gain is not a model.</translation>
+        </message>
+        <message>
+            <source>Поиск завершён · нет прироста</source>
+            <translation>Search completed · no gain</translation>
+        </message>
+        <message>
+            <source>Полный optimizer: </source>
+            <translation>Full optimizer state: </translation>
+        </message>
+        <message>
+            <source>Причины / ограничения: </source>
+            <translation>Reasons / limitations: </translation>
+        </message>
+        <message>
+            <source>Проверенная пустая GT</source>
+            <translation>Verified empty GT</translation>
+        </message>
+        <message>
+            <source>Проверенные веса</source>
+            <translation>Verified weights</translation>
+        </message>
+        <message>
+            <source>Проверено по SHA: {0}</source>
+            <translation>SHA verified: {0}</translation>
+        </message>
+        <message>
+            <source>Проверить архив</source>
+            <translation>Verify archive</translation>
+        </message>
+        <message>
+            <source>Проверить архив обучения…</source>
+            <translation>Verify training archive…</translation>
+        </message>
+        <message>
+            <source>Проверить веса и происхождение</source>
+            <translation>Verify weights and lineage</translation>
+        </message>
+        <message>
+            <source>Проверить файлы CHECK</source>
+            <translation>Verify CHECK files</translation>
+        </message>
+        <message>
+            <source>Проверить файлы TRAIN</source>
+            <translation>Verify TRAIN files</translation>
+        </message>
+        <message>
+            <source>Проверка завершена. Обучение не запускалось.</source>
+            <translation>Verification finished. No training was started.</translation>
+        </message>
+        <message>
+            <source>Проверка файлов завершена. Обучение не запускалось.</source>
+            <translation>File verification finished. No training was started.</translation>
+        </message>
+        <message>
+            <source>Проверяются контрольные суммы и исходный журнал…</source>
+            <translation>Verifying checksums and original history…</translation>
+        </message>
+        <message>
+            <source>Рецепт: </source>
+            <translation>Recipe: </translation>
+        </message>
+        <message>
+            <source>Снимок состава сохранён: </source>
+            <translation>Roster snapshot saved: </translation>
+        </message>
+        <message>
+            <source>Состояние не означает научный допуск или разрешение продолжить optimizer.</source>
+            <translation>This status does not imply scientific admission or permission to resume the optimizer.</translation>
+        </message>
+        <message>
+            <source>Сохранить снимок состава</source>
+            <translation>Save roster snapshot</translation>
+        </message>
+        <message>
+            <source>Сохранённая выборка без исходного проекта</source>
+            <translation>Saved roster without the original project</translation>
+        </message>
+        <message>
+            <source>Сохранённые веса</source>
+            <translation>Saved weights</translation>
+        </message>
+        <message>
+            <source>Сохранённые проверки CHECK: </source>
+            <translation>Saved CHECK evaluations: </translation>
+        </message>
+        <message>
+            <source>Сохранённый снимок: </source>
+            <translation>Saved snapshot: </translation>
+        </message>
+        <message>
+            <source>Текущие n</source>
+            <translation>Current n</translation>
+        </message>
+        <message>
+            <source>Текущий проект ещё не подключён к эксперименту.</source>
+            <translation>The current project is not connected to the experiment yet.</translation>
+        </message>
+        <message>
+            <source>У фиксированной дозы нет TRAIN подбора.</source>
+            <translation>A fixed dose does not search TRAIN.</translation>
+        </message>
+        <message>
+            <source>Укажите каталог проверки файлов.</source>
+            <translation>Specify a directory for file verification.</translation>
+        </message>
+        <message>
+            <source>Укажите отчёт и исходный план.</source>
+            <translation>Specify the report and original plan.</translation>
+        </message>
+        <message>
+            <source>Файл весов (если отдельно)</source>
+            <translation>Weight file (if stored separately)</translation>
+        </message>
+        <message>
+            <source>Файлы источника недоступны</source>
+            <translation>Source files unavailable</translation>
+        </message>
+        <message>
+            <source>Файлы проверены</source>
+            <translation>Files verified</translation>
+        </message>
+        <message>
+            <source>Физическое пересечение TRAIN и CHECK</source>
+            <translation>Physical overlap between TRAIN and CHECK</translation>
+        </message>
+        <message>
+            <source>Чужой или только читаемый эксперимент.</source>
+            <translation>Foreign or read-only experiment.</translation>
+        </message>
+        <message>
+            <source>Эпохи / обновления</source>
+            <translation>Epochs / updates</translation>
+        </message>
+        <message>
+            <source>стеков {0}, поканальных единиц {1}/{2}</source>
+            <translation>stacks {0}, channel units {1}/{2}</translation>
         </message>
     </context>
 </TS>

@@ -33,6 +33,16 @@ STATUS = {
     'CURRENT_SAMPLE': ui('Закреплённая выборка проекта'),
     'REGISTERED_HISTORY': ui('Исторические записи каталога'),
     'STALE_SAMPLE': ui('Выборка проекта устарела'),
+    'FROZEN_SAMPLE': ui('Сохранённая выборка без исходного проекта'),
+    'OUTSIDE_DECLARED_ROSTER': ui('Исторический стек вне текущей выборки'),
+    'SOURCE_DATA_UNAVAILABLE': ui('Файлы источника недоступны'),
+    'TRAIN_CHECK_OVERLAP': ui('Физическое пересечение TRAIN и CHECK'),
+    'DUPLICATE_ACQUISITION': ui('Повторная физическая область'),
+    'CATALOG_ROSTER_CONFLICT': ui('Неоднозначный состав или редакция'),
+    'PROJECT_METADATA_CONFLICT': ui('Недоступна корректная база проекта'),
+    'ACQUISITION_UNKNOWN': ui('Native-привязка не подтверждена'),
+    'VALID_EMPTY': ui('Проверенная пустая GT'),
+    'WAIT_GT_REVIEW': ui('Ожидается проверка GT'),
     'SYNTHETIC': ui('Синтетика'),
     'WAIT_CHANNEL_RELEASE': ui('Ожидается выпуск канала'),
     'WAIT_ACQUISITION_DOMAIN': ui('Требуется подтвердить совместимость съёмки'),
@@ -98,6 +108,9 @@ class Catalog(QDialog):
         self.visible_sources = []
         self.saved_message = None
         self.pending_refresh = False
+        self.verified_roster = None
+        self.verified_rosters = {}
+        self.preferred_project=None
         self.setWindowTitle(ui('COMPASS · участники и модели'))
         self.resize(1160, 780)
         outer = QVBoxLayout(self)
@@ -117,6 +130,10 @@ class Catalog(QDialog):
         self._sources_page(pane(self.tabs, ui('Редакции TRAIN/CHECK')))
         self._models_page(pane(self.tabs, ui('Модели и выпуски')))
         self._assignment_page(pane(self.tabs, ui('Назначение проекту')))
+        from .learning_route_history_ui import HistoryPanel
+        self.history_panel=HistoryPanel(self)
+        self.tabs.addTab(self.history_panel,ui('История обучения'))
+        self.history_panel.choose.connect(self.choose_history_model)
         self.refresh()
 
     def _members_page(self, layout):
@@ -129,6 +146,17 @@ class Catalog(QDialog):
         self.design = QLabel()
         self.design.setWordWrap(True)
         layout.addWidget(self.design)
+        self.roster_summary=QLabel()
+        self.roster_summary.setWordWrap(True)
+        layout.addWidget(self.roster_summary)
+        tools=QHBoxLayout();layout.addLayout(tools)
+        self.verify_train=button(ui('Проверить файлы TRAIN'),lambda:self.verify_roster('TRAIN'),tools)
+        self.verify_check=button(ui('Проверить файлы CHECK'),lambda:self.verify_roster('CHECK'),tools)
+        self.verify_train.setObjectName('catalogVerifyTRAIN')
+        self.verify_check.setObjectName('catalogVerifyCHECK')
+        self.save_roster_button=button(ui('Сохранить снимок состава'),self.save_roster,tools)
+        self.save_roster_button.setEnabled(False)
+        tools.addStretch(1)
         self.samples = table([ui('Роль'), ui('Стек'), *[NAMES[t] for t in TARGETS]], 1)
         layout.addWidget(self.samples, 1)
         self.projects.currentIndexChanged.connect(self.draw_member)
@@ -288,15 +316,24 @@ class Catalog(QDialog):
 
         def read():
             v = E.read(self.root)
-            return v, L.proposals(self.root, v)
+            from .learning_route_history import registered_rows,published_research
+            return v, L.proposals(self.root, v), registered_rows(self.root,v)+published_research(self.root)
 
         self.work(read, self.loaded)
 
     def loaded(self, result):
-        self.value, self.members = result
+        self.value, self.members, history = result
+        self.verified_roster=None
+        self.verified_rosters.clear()
+        self.history_panel.loaded(history)
         items = [(r['project']['biological_unit_id']+' · '+r['project']['title'], r['project']['project_id'])
                  for r in self.members['participants']]
+        items.sort(key=lambda item:(item[0].casefold(),item[1]))
         combo_values(self.projects, items)
+        if self.preferred_project:
+            p=E.canonical(self.value,self.preferred_project)
+            if self.projects.findData(p)>=0:self.projects.setCurrentIndex(self.projects.findData(p))
+            self.preferred_project=None
         combo_values(self.recipient, [(title, pid) for title, pid in items if not self.value['projects'][pid]['archived']])
         self.caption.setText(self.value['title']+ui(' · редакция ')+str(self.value['revision']))
         self.status.setText(self.saved_message or '')
@@ -319,6 +356,16 @@ class Catalog(QDialog):
             self.refresh()
         self.status.setText(message)
 
+    def focus_project(self,pid):
+        if self.value is None:
+            self.preferred_project=pid
+        else:
+            p=E.canonical(self.value,pid)
+            index=self.projects.findData(p)
+            if index>=0:self.projects.setCurrentIndex(index)
+            else:self.status.setText(ui('Текущий проект ещё не подключён к эксперименту.'))
+        self.tabs.setCurrentIndex(0)
+
     def current_member(self):
         return next((m for m in self.members['participants'] if m['project']['project_id']==self.projects.currentData()), None)
 
@@ -339,18 +386,85 @@ class Catalog(QDialog):
         if member:
             factors = member['member']['values']
             lines.append(label(member['basis']) + ' · ' + (join_text(', ', (f'{k}={v}' for k,v in factors.items())) or ui('Факторы ещё не заданы')))
-            for r in member['rows']:
-                row = rows.setdefault((r['role'], r['label'], r['scene_id']), {})
-                row[r['target']] = join_text(' · ', (label(reason) for reason in r['reasons'])) or ui('GT в каталоге')
+            pid=member['project']['project_id']
+            checked={role:self.verified_rosters[(pid,role)] for role in L.ROLES
+                     if (pid,role) in self.verified_rosters}
+            role_rows=[r for r in member['rows'] if r['role'] not in checked]
+            for roster in checked.values():
+                role_rows.extend(roster['rows'])
+            # Save the most recently verified role of this selected project.
+            self.verified_roster=next((r for (p,_),r in reversed(self.verified_rosters.items()) if p==pid),None)
+            for r in role_rows:
+                label_text=r['label']
+                if r.get('observation_id')!=member['project']['project_id']:
+                    label_text+=' · '+r['observation_id'][:8]
+                row=rows.setdefault((r['role'],label_text,r['scene_id'],r.get('observation_id')), {})
+                row[r['target']]=join_text(' · ',(label(reason) for reason in r['reasons'])) or (
+                    label('VALID_EMPTY') if r.get('reference_state')=='VALID_EMPTY' else
+                    ui('Файлы проверены') if r.get('closure')=='VERIFIED' else ui('GT в каталоге'))
         self.design.setText(join_text('\n', (lines)))
         populate(self.samples, [(role, scene, *(by_channel.get(t, '—') for t in TARGETS))
-                                for (role, scene, _), by_channel in rows.items()])
+                                for (role, scene, _, _), by_channel in sorted(
+                                    rows.items(),key=lambda item:(L.ROLES.index(item[0][0]),*item[0][1:]))])
+        totals=[]
+        if member:
+            for role in L.ROLES:
+                expected=member['declared'][role]
+                declared=[r for r in role_rows if r['role']==role and r.get('declared')]
+                part=role+' · '+ui('стеков {0}, поканальных единиц {1}/{2}',
+                    '—' if expected is None else expected,
+                    sum(not r['reasons'] and bool(r['source_id']) for r in declared),
+                    '—' if expected is None else expected*len(TARGETS))
+                if role in checked:
+                    part+=' · '+ui('Проверено по SHA: {0}',len(checked[role]['verified_source_ids']))
+                totals.append(part)
+        else:
+            self.verified_roster=None
+        self.roster_summary.setText(join_text('  ·  ',totals))
+        self.verify_train.setEnabled(bool(member))
+        self.verify_check.setEnabled(bool(member))
+        self.save_roster_button.setText(ui('Сохранить снимок состава')+(
+            ' · '+self.verified_roster['role'] if self.verified_roster else ''))
+        self.save_roster_button.setEnabled(bool(member and self.verified_roster and
+            self.verified_roster['project_ids']==[member['project']['project_id']] and
+            not self.value.get('_portable')))
+
+    def verify_roster(self,role):
+        member=self.current_member()
+        if not member:return
+        from .learning_roster import resolve
+        v=self.value;pid=member['project']['project_id']
+        def done(roster):
+            self.verified_rosters.pop((pid,role),None)
+            self.verified_rosters[(pid,role)]=roster
+            self.draw_member()
+            self.status.setText(ui('Проверка файлов завершена. Обучение не запускалось.'))
+        self.work(lambda:resolve(self.root,v,role,project_ids=[pid],verify=True),done)
+
+    def save_roster(self):
+        if not self.verified_roster:return
+        from .learning_roster import save_snapshot
+        roster=self.verified_roster
+        self.work(lambda:save_snapshot(self.root,roster),lambda path:self.status.setText(ui('Снимок состава сохранён: ')+str(path)))
+
+    def choose_history_model(self,mid):
+        if not self.value or mid not in self.value['models']:return
+        model=self.value['models'][mid]
+        self.operator_env.setCurrentIndex(self.operator_env.findData(model['data_environment']))
+        self.target.setCurrentIndex(self.target.findData(model['target']))
+        self.legacy.setCurrentIndex(0)
+        self.model.setCurrentIndex(self.model.findData(mid))
+        self.tabs.setCurrentIndex(2)
+        self.status.setText(ui('Исходные веса выбраны. Обучение не запускалось.')+
+            (' · '+label('ANCESTRY_UNKNOWN') if not (self.history_panel.current() or {}).get('ancestry_known') else ''))
 
     def project_draft(self):
         if not self.value or not self.current_member():
             return
         item = self.current_member()
-        choices = [role for role in L.ROLES if sum(r==role for r, _ in {(s['role'],s['scene_id']) for s in item['rows']}) == item['required'][role]]
+        choices = [role for role in L.ROLES if item['declared'][role] is not None and
+                    item['declared'][role]>0 and
+                    len({(r.get('observation_id'),r['scene_id']) for r in item['rows'] if r['role']==role and r.get('declared')})==item['declared'][role]]
         if not choices or item['basis'] == 'STALE_SAMPLE':
             self.status.setText(ui('Сначала закрепите в проекте выборку двух TRAIN и четырёх CHECK.'))
             return
@@ -361,7 +475,7 @@ class Catalog(QDialog):
         self.role.setCurrentIndex(self.role.findData(role))
         self.env.setCurrentIndex(self.env.findData(item['project']['environment']))
         self.name.setText(item['project']['title']+' · '+role)
-        self.selected_sources = {r['source_id'] for r in item['rows'] if r['role']==role and not r['reasons'] and r['source_id']}
+        self.selected_sources = {r['source_id'] for r in item['rows'] if r['role']==role and r.get('declared') and not r['reasons'] and r['source_id']}
         self.tabs.setCurrentIndex(1)
         self.draw_sources()
 

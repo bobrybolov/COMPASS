@@ -57,6 +57,15 @@ def models_from_path(path):
         file=child(path.parent,'models/model-collection.json')
         require(file_hash(file)==entry['sha256'],'CATALOG_INPUT_CHANGED','Изменена коллекция возвращённых моделей.')
         collection_path=file;value,descriptor=read_bound(file);inputs.append(descriptor)
+    elif value.get('schema')=='compass.model-return/1':
+        require(value.get('model_set_file') and value.get('model_set_sha256'),
+                'LEARNING_MODEL_SET','Возврат ещё не содержит полного принятого комплекта.')
+        collection_path=child(path.parent,value['model_set_file'])
+        declared_sha=value['model_set_sha256']
+        value,descriptor=read_bound(collection_path)
+        require(descriptor['sha256']==declared_sha,
+                'LEARNING_MODEL_CHANGED','Изменился принятый комплект.')
+        inputs.append(descriptor)
     else:collection_path=path
     def resolve(logical):
         if index is None:return child(collection_path.parent,logical)
@@ -101,11 +110,99 @@ def _partial_xy(card,collection,target,entry,weight):
     return card
 
 
+def inspect_legacy_3d(root,value,file,collection,resolve,inputs,targets,boundary,progress):
+    """The final-model-set /1 reader remains strict for both 3D recipes.
+
+    This additive catalogue path keeps each prior card in its own bytes and
+    uses the existing generation validator. No historical dose is rewritten.
+    """
+    from .model_return import validate_real_card,validate_generation
+    from .learning_models import legacy_history
+    pid=E.canonical(value,collection['project_id'])
+    require(pid in value['projects'] and value['projects'][pid]['environment']=='REAL',
+            'CATALOG_MODEL_PROJECT','Комплект другого проекта или REAL/SYN типа.')
+    provenance=collection['provenance'];cards={};metadata={};missing=[];models=[]
+    collection_ref=next(r for r in inputs if r['path']==str(file.resolve()))
+    require(set(collection['models'])==set(TARGETS),'MODEL_SET_INCOMPLETE','Получены не все три целевые модели.')
+    # First establish one exact declared generation. Missing card evidence
+    # cannot be silently taken as a different valid generation.
+    for target in TARGETS:
+        boundary();entry=collection['models'][target]
+        manifest=resolve(entry['manifest_file']);card,ref=read_bound(manifest)
+        require(ref['sha256']==entry['manifest_sha256'] and card['sha256']==entry['checkpoint_sha256'],
+                'CATALOG_MODEL_CARD_CHANGED','Карта отличается от коллекции.')
+        validate_real_card(card,target,provenance)
+        cards[target]=card;metadata[target]=(manifest,ref,entry)
+    validate_generation(cards)
+    for target in (t for t in TARGETS if t in targets):
+        boundary();card=cards[target];manifest,cardref,entry=metadata[target]
+        try:
+            weight=resolve(entry['checkpoint_file']);wref=pointer(weight)
+            require(wref['sha256']==card['sha256'],'MODEL_WEIGHTS_EVIDENCE','Не совпали фактические веса, профиль или состав TRAIN.')
+            bindings=[cardref,wref,*[metadata[t][1] for t in TARGETS]]
+            files=[E.capture(root,file,expected_sha256=collection_ref['sha256']),
+                   *[E.capture(root,metadata[t][0],expected_sha256=metadata[t][1]['sha256']) for t in TARGETS]]
+            if card['schema']=='compass.adaptive-model/1':
+                from .adaptive_model import validate_evidence
+                plan,pr=read_bound(manifest.parent/'plan.json')
+                report,rr=read_bound(manifest.parent/'adaptive-report.json')
+                validate_evidence(card,plan,report)
+                bindings.extend([pr,rr])
+                files.extend(E.capture(root,r['path'],expected_sha256=r['sha256']) for r in (pr,rr))
+            scene_ids=provenance['training_input']['source_TRAIN']
+            rows,known,reason=legacy_history(value,collection['project_id'],target,scene_ids,file.parent,
+                                            provenance['training_input']['input_manifest_sha256'])
+            bio=value['projects'][pid]['biological_unit_id']
+            if known:
+                try:
+                    for source in rows:
+                        files.append(E.capture(root,E.checked(root,source['data'])))
+                        from .learning_catalog_contracts import read_evidence
+                        proof=read_evidence(root,source)
+                        if proof:files.extend([source['catalog_evidence'],*proof['files']])
+                        else:
+                            from .learning_route_history import training_evidence_readonly
+                            legacy,gaps=training_evidence_readonly(source)
+                            require(not gaps,'MODEL_TRAIN_EVIDENCE_MISSING','Нет исходных W/GT/подготовки TRAIN.')
+                            files.extend(E.capture(root,r['path'],expected_sha256=r['sha256']) for r in legacy)
+                except (OSError,ValueError,KeyError,RemoteError,RouteError):
+                    known=False;reason='ORIGINAL_TRAIN_EVIDENCE_MISSING'
+            weights=E.capture(root,weight,expected_sha256=card['sha256'])
+            descriptor=E.capture(root,manifest,expected_sha256=cardref['sha256'])
+            gaps=[] if known else [reason]
+            evidence=supplement(root,kind='MODEL',original=dict(weights_sha256=weights['sha256'],
+                card_sha256=descriptor['sha256'],collection_sha256=collection_ref['sha256']),
+                files=files,facts=dict(target=target,route='ORTHOGONAL',epochs=card['epochs'],updates=card['updates'],
+                    source_TRAIN=scene_ids,current_TRAIN=[dict(scene_id=s['scene_id'],project_id=s['project_id'],
+                    biological_unit_id=s['biological_unit_id'],data_sha256=s['data']['sha256']) for s in rows],
+                    current_TRAIN_evidence='VERIFIED' if known else 'UNVERIFIED_ORIGINAL_BINDINGS',
+                    ancestry='KNOWN' if known else 'ANCESTRY_UNKNOWN',strict_legacy_acceptance=True,
+                    BASE_sha256=MODEL_SHA256,CHECK_algorithm_selection=False,CHECK_human_use='UNKNOWN'),missing=gaps)
+            row=dict(experiment_id=value['experiment_id'],target=target,route='ORTHOGONAL',
+                parent_model_id=None,selection_model_ids=[],weights=weights,card=descriptor,
+                model_engine='FULL_CPSAM',data_environment='REAL',
+                exposure=dict(source_identities=sorted({s['native_identity'] for s in rows}),
+                              biological_units=[bio],history_known=known),
+                trained_biological_units=[bio],run_id=provenance['binding'].get('job_id',provenance['binding'].get('batch_id',digest(collection))),
+                model_kind=card['model_kind'],status='FINAL_MODEL_READY',runtime=card['runtime'],
+                profile_sha256=card.get('profile_sha256',card['protocol_sha256']),
+                origin='CATALOG_VERIFIED_EVIDENCE_V1',history_reason=reason,
+                catalog_evidence=evidence,scientific_qualification=False)
+            E.check_model_conflict(value,row);row['id']=digest(row);models.append(row);inputs.extend(bindings)
+        except (OSError,ValueError,KeyError,RemoteError,RouteError) as error:
+            missing.append(dict(target=target,state=getattr(error,'code','MODEL_INPUT_MISSING'),reason=str(error),
+                expected_weights_sha256=entry['checkpoint_sha256'],declared_epochs=card['epochs']))
+        progress(stage='MODEL',target=target,completed=len(models)+len(missing),total=len(targets))
+    return models,missing,inputs,pid
+
+
 def inspect(root,path,*,weights=None,targets=TARGETS,boundary=lambda:None,progress=lambda **kw:None):
     from . import learning_models as M
     root=Path(root);value=E.read(root);file,collection,resolve,inputs=models_from_path(path)
     schema=collection.get('schema');models=[];missing=[]
     collection_ref=next(r for r in inputs if r['path']==str(file.resolve()))
+    if schema=='compass.final-model-set/1':
+        return inspect_legacy_3d(root,value,file,collection,resolve,inputs,targets,boundary,progress)
     require(schema in ('compass.xy-model-collection/1','compass.experiment-model-collection/1'),
             'CATALOG_MODEL_FORMAT','Выберите коллекцию моделей либо индекс проверенного возврата.')
     declared_targets=collection.get('targets',list(collection['models']))
@@ -181,7 +278,9 @@ def inspect(root,path,*,weights=None,targets=TARGETS,boundary=lambda:None,progre
                 exposure=dict(source_identities=sorted({s['native_identity'] for s in source_rows}),biological_units=[bio],history_known=known)
                 parent=None;selection=[];engine='FULL_CPSAM' if collection['environment_kind']=='REAL' else 'ANALYTICAL';environment=collection['environment_kind']
                 facts.update(epochs=card['epochs'],updates=card['updates'],source_TRAIN=card['source_TRAIN'],
-                             current_TRAIN=[dict(scene_id=s,project_id=collection['project_id']) for s in card['source_TRAIN']],
+                             current_TRAIN=[dict(scene_id=s['scene_id'],project_id=s['project_id'],
+                                 registered_source_id=s['id'],data_sha256=s['data']['sha256']) for s in source_rows] if known else
+                                 [dict(scene_id=s,project_id=collection['project_id']) for s in card['source_TRAIN']],
                              current_TRAIN_evidence='VERIFIED' if known else 'UNVERIFIED_ORIGINAL_BINDINGS',
                              BASE_sha256=card['base_sha256'],architecture=card['model_kind'],strict_legacy_acceptance=complete,
                              declared_plan_sha256=card['plan_sha256'],CHECK_algorithm_selection=card['CHECK_used'],CHECK_human_use='UNKNOWN')

@@ -1,7 +1,6 @@
 """D04 metadata planning. No CHECK arrays, Analysis values or training engine."""
 from copy import deepcopy
 from pathlib import Path
-import sqlite3,json
 from . import experiment_manager as E,learning_protocol as P
 from .core import TARGETS,atomic_json,RouteError
 from .remote_contracts import digest,read_json,require,RemoteError
@@ -72,16 +71,10 @@ def preview(value,source_ids,targets,*,initializations=None,route='XY',mode='FIX
         training_signature=digest(dict(sources=rows,initializations=initials,route=route,mode=mode,seed=seed,recipe=P.MULTIPROJECT_RECIPE)))
 
 
-def declared_stacks(value,pid):
-    """Only registered sample metadata; never infer four unnamed CHECK stacks."""
-    path=Path(value['projects'][pid]['directory'])/'project.sqlite3'
-    if not path.exists():return []
-    with sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True) as db:
-        row=db.execute("SELECT value FROM records WHERE kind='sample' AND id='current'").fetchone()
-    sample=json.loads(row[0]) if row else {}
-    if not sample.get('frozen') or sample.get('stale'):return []
-    return sorted({E.scene_key(value,pid,s['scene_key'])[1] for s in sample.get('selected',[])
-                   if s['role'] in ('CHECK','CHECK_DEVELOPMENT')})
+def declared_stacks(value,pid,role='CHECK'):
+    """Historical CHECK API; new callers must select a role explicitly."""
+    from .learning_roster import declared_stacks as resolve
+    return resolve(value,pid,role)
 
 
 def check_plan(value,run_id,selection,reference_root,*,declared_scopes=None):

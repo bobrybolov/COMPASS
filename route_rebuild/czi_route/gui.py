@@ -204,6 +204,7 @@ class RouteWindow(QMainWindow):
         self.finetune_page = FinetunePage(TARGET_NAMES)
         self.finetune_page.content.currentChanged.connect(lambda i:self.navigation.set('training_tab',i) if self.navigation and self.project else None)
         self.finetune_page.experimentRequested.connect(self.open_experiment_manager)
+        self.finetune_page.catalogRequested.connect(self.open_training_catalog)
         self.finetune_page.xy.request_server.connect(lambda:self.open_remote_jobs(xy=True))
         self.finetune_page.real.startRequested.connect(lambda options:self.guard(lambda:self.start_real_training(options)))
         self.finetune_page.real.resumeRequested.connect(lambda relative:self.guard(lambda:self.resume_real_training(relative)))
@@ -1306,6 +1307,13 @@ class RouteWindow(QMainWindow):
     def open_experiment_manager(self,checked=False,*,experiment=None):
         self.experiment_manager_dialog=self.workspace_router.manager_for(self,experiment)
         return self.experiment_manager_dialog
+
+    def open_training_catalog(self):
+        manager=self.open_experiment_manager()
+        dialog=manager.open_channel_catalog()
+        if dialog is not None and self.project is not None:
+            dialog.focus_project(self.project.meta('id'))
+        return dialog
 
     def open_project(self):
         directory = QFileDialog.getExistingDirectory(self, self.tr("Открыть проект"))
