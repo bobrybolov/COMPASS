@@ -22,6 +22,38 @@ ACTOR='AUTOMATED_AQ03_TEST'
 RESOURCES=dict(RAM_MiB=1024,disk_MiB=2048,wall_seconds=180,cache_MiB=8,export_total_MiB=256)
 
 
+def test_aq06_committed_report_has_separate_bounded_json_limit(tmp_path,monkeypatch):
+    from czi_route import analysis_maria_transfer_archive as Z
+    assert Z.json_limit('analysis/report.json')==Z.json_limit('baseline-analysis/report.json')==128*1024**2
+    assert Z.json_limit('maria-package.json')==64*1024**2
+    # Exercise both I/O readers at scaled limits; no large fixture in Git.
+    monkeypatch.setattr(Z,'MAX_JSON',64)
+    monkeypatch.setattr(Z,'MAX_ANALYSIS_REPORT_JSON',128)
+    data={'text':'x'*80};path=tmp_path/'payload.json'
+    path.write_bytes(canonical(data))
+    too_big=tmp_path/'oversize.json';too_big.write_bytes(canonical({'text':'x'*140}))
+    names=('analysis/report.json','baseline-analysis/report.json',
+           'masks/another/project/report.json','anatomical/report.json','maria-package.json')
+    e=Z.Entries()
+    for n in names:e.add(n,path,'TEST')
+    for n in names[:2]:assert e.json(n)==data
+    for n in names[2:]:
+        with pytest.raises(RouteError,match='лимит'):e.json(n)
+    with pytest.raises(RouteError):e.json(names[0],cap=64)
+    e2=Z.Entries();e2.add(names[0],too_big,'TEST')
+    with pytest.raises(RouteError):e2.json(names[0])
+    zfile=tmp_path/'small.zip'
+    with zipfile.ZipFile(zfile,'w') as z:
+        for n in names:z.writestr(n,path.read_bytes())
+    with zipfile.ZipFile(zfile) as z:
+        a=Z.Archive.__new__(Z.Archive);a.z=z;a.index={i.filename:i for i in z.infolist()};a.files=e.files
+        for n in names[:2]:assert a.json(n)==data
+        for n in names[2:]:
+            with pytest.raises(RouteError,match='лимит'):a.json(n)
+        with pytest.raises(RouteError):a.json(names[0],cap=64)
+    assert Z.json_limit('analysis/report.json',256)==128
+
+
 def descriptor_with_raw(received,folder):
     descriptor=resolve_segmentation(received);folder.mkdir(exist_ok=True)
     for i,u in enumerate(descriptor['units']):
@@ -302,3 +334,41 @@ def test_exact_committed_xy_diagnostics_and_profile_without_extra_arrays(case,tm
         assert not any(n.startswith(('raw/','qc-evidence/')) for n in z.namelist())
     assert T.export_transfer(run,v['id'],delta,mode='DELTA',base_path=legacy,base_accepted=True,maximum_MiB=256)['state']==T.DELTA_OK
     assert T.verify_transfer(delta,base_path=legacy,maximum_MiB=256)['state']==T.DELTA_OK
+
+
+@pytest.mark.parametrize("prefix",["analysis","baseline-analysis"])
+@pytest.mark.parametrize("defect",[None,"shape","dtype","unknown_inner","unexpected_npz","unbound_model","foreign_commit"])
+def test_aq06_only_report_bound_cluster_arrays_are_portable(tmp_path,prefix,defect):
+    from czi_route.analysis_maria_transfer_archive import Entries,cluster_npz_member
+    from czi_route.analysis_maria_transfer_base import committed_cluster_arrays
+    arrays=dict(means=np.ones((2,3),float),covariances=np.ones((2,3),float),
+                weights=np.full(2,.5),scale_center=np.ones(3),scale_MAD=np.ones(3),
+                PCA_components=np.ones((2,3)),PCA_center=np.ones(3),PCA_variance=np.full(2,.5))
+    if defect=="shape":arrays["means"]=np.ones((2,4),float)
+    if defect=="dtype":arrays["weights"]=np.ones(2,np.int64)
+    if defect=="unknown_inner":arrays["unrelated"]=np.ones(1)
+    p=tmp_path/"model.npz";np.savez(p,**arrays)
+    binding=dict(recipe=dict(K_max=6,features_max=12))
+    model=sealed(dict(schema="compass.analysis-cluster/1",state="FITTED",target="488_soma",
+                      feature_mode="MORPHOLOGY",K=2,selected_features=[{"name":f"f{i}"} for i in range(3)],
+                      PCA_explained_variance=[.5,.5],binding=binding,scientific_qualification=False,
+                      arrays=dict(file="model-arrays.npz",sha256=file_hash(p))))
+    mid=model["id"];folder=f"{prefix}/models/{mid}";name=folder+"/model-arrays.npz"
+    assert cluster_npz_member(name)
+    e=Entries();role="COMMITTED_ANALYSIS" if prefix=="analysis" else "BASELINE_COMMITTED_ANALYSIS"
+    e.add(name,p,role);e.add_json(folder+"/cluster-model.json",model,role)
+    b=binding if defect!="foreign_commit" else {"recipe":{"K_max":5,"features_max":12}}
+    nested=sealed(dict(schema="compass.analysis-commit/1",kind="CLUSTER",binding=b,
+                       files={"model-arrays.npz":file_hash(p),"cluster-model.json":e.files[folder+"/cluster-model.json"]["sha256"]}))
+    e.add_json(folder+"/commit.json",nested,role)
+    row=dict(model=f"models/{mid}/cluster-model.json",model_id=mid,state="FITTED",target="488_soma",mode="MORPHOLOGY",K=2)
+    if defect=="unexpected_npz":e.add(prefix+"/model-arrays.npz",p,role)
+    report=dict(cluster_results=[] if defect=="unbound_model" else [row])
+    manifest=dict(schema=FULL,files=e.files,raw_sources=[],raw_included=False,raw_requested=False)
+    if defect is None:
+        T._payload_policy(manifest)
+        committed_cluster_arrays(e,prefix,report,set(e.files))
+    else:
+        with pytest.raises(RouteError):
+            T._payload_policy(manifest)
+            committed_cluster_arrays(e,prefix,report,set(e.files))
