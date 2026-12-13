@@ -39,7 +39,7 @@ def reconcile(root):
         elif service=='UNKNOWN':return dict(state,view_state='OUTCOME_UNKNOWN')
     return state
 
-def create(directory,project_id,mode,selected,*,input_path=None,check_path=None,base=None,synthetic=False,seed=42,auto_check=True,no_gain=False,delay=0.,wall_seconds=86400,project_snapshot=None,run_id=None,route_bound=False):
+def create(directory,project_id,mode,selected,*,input_path=None,check_path=None,base=None,synthetic=False,seed=42,auto_check=True,no_gain=False,delay=0.,wall_seconds=86400,project_snapshot=None,run_id=None,route_bound=False,catalog_train=None):
     from .server.qualification import code_identity
     selected=targets(selected);require(mode in (FIXED,ADAPTIVE) and type(seed) is int and 0<=seed<2**31-4096,'XY_OPTIONS','Неверные настройки XY.')
     require(type(wall_seconds) is int and 60<=wall_seconds<=604800,'XY_BUDGET','Нужен конечный лимит задания.')
@@ -60,7 +60,15 @@ def create(directory,project_id,mode,selected,*,input_path=None,check_path=None,
             require(not auto_check or check_path,'XY_CHECK_REQUIRED','Для auto-CHECK нужен замороженный CHECK. Иначе выключите auto-CHECK до запуска.')
             require(base and file_hash(Path(base))==MODEL_SHA256,'XY_BASE','Нужны точные исходные cpsam_v2.')
             require(not no_gain and not delay,'XY_FIXTURE_FLAGS','SYN flags запрещены для реального обучения.')
-            frozen=freeze(input_path,root/'inputs/train',project_id,selected,'TRAIN',scope=scope_from_project(project_snapshot,selected,'TRAIN'))
+            if catalog_train is not None:
+                from .learning_route_freeze import freeze_catalog_train
+                experiment,preview=catalog_train
+                require(route_bound and not auto_check and not check_path and preview['operation_id']==root.name
+                        and preview['targets']==selected and preview['project_ids']==[project_id],
+                        'XY_PROJECT_BINDING','TRAIN/CHECK относятся к другому проекту или выборке.')
+                frozen=freeze_catalog_train(experiment,preview,project_snapshot,root/'inputs/train')
+            else:
+                frozen=freeze(input_path,root/'inputs/train',project_id,selected,'TRAIN',scope=scope_from_project(project_snapshot,selected,'TRAIN'))
             require(len({s['W']['sha256'] for s in validate(frozen,'TRAIN')['sources']})==2,'XY_DUPLICATE_TRAIN','Две копии одного W не являются двумя TRAIN.')
             plan.update(input_manifest=str(frozen),input_sha256=file_hash(frozen),base_checkpoint=str(Path(base).resolve()))
             if check_path:

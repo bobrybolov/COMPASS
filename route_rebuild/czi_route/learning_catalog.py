@@ -4,7 +4,7 @@ from pathlib import Path
 import shutil,getpass,platform
 from datetime import datetime,timezone
 from .core import atomic_json,file_hash,TARGETS
-from .remote_contracts import read_json,digest,require
+from .remote_contracts import read_json,digest,require,sha256
 from .analysis_contracts import sealed,verify_sealed
 from . import experiment_manager as E,experiment_state as S
 from .operation_context import OperationContext,local_source,process_identity
@@ -53,16 +53,17 @@ def _prospective(value,root,sources,models):
     return future,ids
 
 
-def prepare(root,kind,path,*,project_id=None,targets=TARGETS,weights=None,boundary=lambda:None,progress=lambda **kw:None):
+def prepare(root,kind,path,*,project_id=None,targets=TARGETS,weights=None,volume_authority=None,boundary=lambda:None,progress=lambda **kw:None):
     root=Path(root).resolve();path=Path(path).expanduser().resolve();value=E.read(root);authority=_authority(root,value)
     require(kind in ('SOURCES','MODELS'),'CATALOG_KIND','Выберите TRAIN/CHECK либо модели.')
     require(targets and set(targets)<=set(TARGETS),'CATALOG_TARGET','Выберите каналы.')
     require(path.is_file(),'CATALOG_INPUT_MISSING','Выбранный файл недоступен.')
     # No temporary copies of all CZI/RAW or model memory allocation.
     require(shutil.disk_usage(root).free>=path.stat().st_size+64*1024**2,'CATALOG_DISK','Недостаточно места для подготовки каталога.')
+    require(not volume_authority or kind=='SOURCES','CATALOG_KIND','Подтверждение ID относится к источникам GT.')
     if kind=='SOURCES':
         from .learning_source_evidence import inspect
-        sources,missing,inputs=inspect(root,path,project_id,targets,boundary=boundary,progress=progress);models=[]
+        sources,missing,inputs=inspect(root,path,project_id,targets,volume_authority=volume_authority,boundary=boundary,progress=progress);models=[]
         projects=sorted({E.canonical(value,r['project_id']) for r in sources})
     else:
         from .learning_model_evidence import inspect
@@ -104,17 +105,57 @@ def prepare(root,kind,path,*,project_id=None,targets=TARGETS,weights=None,bounda
         expected_commit=S.source_token(root),context=context.to_dict(),kind=kind,origin=str(path),project_ids=projects,
         sources=sources,models=models,model_ids=model_ids,source_ids=source_ids,missing=missing,inputs=bindings,summary=summary,details=details,
         selected_targets=[t for t in TARGETS if t in targets],
+        volume_authority=str(Path(volume_authority).expanduser().resolve()) if volume_authority else None,
         weight_locations=weights or {},weight_relocation_allowed=kind=='MODELS' and read_json(path).get('schema') in ('compass.operator-selective-return/1','compass.xy-model-collection/1'),import_key=key))
     pointer=root/'catalog/previews'/(result['id']+'.json');atomic_json(pointer,result)
-    atomic_json(root/'catalog'/('LAST_'+kind+'.json'),dict(file=str(pointer.relative_to(root)),sha256=file_hash(pointer)))
+    ref=dict(file=str(pointer.relative_to(root)),sha256=file_hash(pointer))
+    if kind=='SOURCES' and len(projects)==1:
+        atomic_json(_source_pointer(root,projects[0]),ref)
+    atomic_json(root/'catalog'/('LAST_'+kind+'.json'),ref)
     return result
 
 
-def saved_preview(root,kind):
-    root=Path(root).resolve();ref=read_json(root/'catalog'/('LAST_'+kind+'.json'))
-    value=verify_sealed(read_json(E.checked(root,ref)),PREVIEW)
-    require(value['root']==str(root) and value['kind']==kind and value['experiment_id']==E.read(root)['experiment_id'],
-            'CATALOG_DESTINATION','Сохранённая проверка другого каталога.')
+def _source_pointer(root,pid):
+    return root/'catalog'/('LAST_SOURCES-'+digest(pid)+'.json')
+
+
+def saved_preview(root,kind,*,project_id=None):
+    """Never put the last experiment-wide source import under another animal."""
+    require(kind in ('SOURCES','MODELS'),'CATALOG_KIND','Выберите TRAIN/CHECK либо модели.')
+    root=Path(root).resolve()
+    registry=E.read(root)
+    pid=E.canonical(registry,project_id) if kind=='SOURCES' and project_id else None
+    scoped=_source_pointer(root,pid) if pid else None
+
+    def load(path):
+        value=verify_sealed(read_json(path),PREVIEW)
+        require(value['root']==str(root) and value['kind']==kind and value['experiment_id']==registry['experiment_id']
+                and path.resolve()==(root/'catalog/previews'/(sha256(value['id'])+'.json')).resolve()
+                and not path.is_symlink() and path.resolve().is_relative_to(root),
+                'CATALOG_DESTINATION','Сохранённая проверка другого каталога.')
+        return value
+
+    def matches(v):
+        return {E.canonical(registry,i) for i in v['project_ids']}=={pid} and all(
+            E.canonical(registry,r['project_id'])==pid for r in v['sources'])
+
+    pointer=root/'catalog'/('LAST_'+kind+'.json')
+    if scoped and scoped.exists():
+        value=load(E.checked(root,read_json(scoped)))
+    else:
+        value=load(E.checked(root,read_json(pointer))) if not pid or pointer.exists() else None
+        if pid and (not value or not matches(value)):
+            # Old versions only recorded a global pointer. The committed
+            # catalogue names the exact accepted preview for each import.
+            records=registry.get('catalog',{}).get('imports',{}).values()
+            records=[r for r in records if r['kind']=='SOURCES'
+                     and {E.canonical(registry,i) for i in r['project_ids']}=={pid}]
+            value=None
+            if records:
+                record=max(records,key=lambda r:(r['imported_at'],r['preview_id']))
+                value=load(root/'catalog/previews'/(sha256(record['preview_id'])+'.json'))
+                require(value['import_key']==record['key'],'CATALOG_DESTINATION','Сохранённая проверка другого каталога.')
+    require(value and (not pid or matches(value)),'CATALOG_PROJECT','Нет сохранённой проверки для выбранного проекта.')
     return value
 
 

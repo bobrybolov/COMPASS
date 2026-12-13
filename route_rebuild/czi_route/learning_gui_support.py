@@ -84,6 +84,10 @@ LABELS = {
     'PROJECT_MASK_READY': ui('Готова маска проекта'),
 }
 
+# Display the original XY protocol modes without rewriting archived model cards.
+LABELS['FINETUNE_XY_ADAPTIVE'] = LABELS['ADAPTIVE']
+LABELS['FINETUNE_XY_FIXED_100'] = LABELS['FIXED_100']
+
 
 def label(value):
     if value is None or value == '':

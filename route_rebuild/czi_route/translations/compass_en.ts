@@ -55207,10 +55207,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
             <translation>Use the pinned BASE file by default</translation>
         </message>
         <message>
-            <source>По умолчанию из текущего проекта</source>
-            <translation>Use the current project by default</translation>
-        </message>
-        <message>
             <source>Поиск, максимум</source>
             <translation>Search, maximum</translation>
         </message>
@@ -57051,10 +57047,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
             <translation>Foreign evaluation plan.</translation>
         </message>
         <message>
-            <source>Чужой результат CHECK.</source>
-            <translation>Foreign CHECK result.</translation>
-        </message>
-        <message>
             <source>Явный перенос совместимого Z на новые n</source>
             <translation>Explicit transfer of compatible Z to new n</translation>
         </message>
@@ -57639,10 +57631,6 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         <translation>No saved search points yet; fixed training has no search stage.</translation>
     </message>
     <message>
-        <source>Средняя парная разность {0} − {1}: по полному составу {2} · по доступным парам {3} · биологических n {4}</source>
-        <translation>Mean paired difference {0} − {1}: full roster {2} · available pairs {3} · biological n {4}</translation>
-    </message>
-    <message>
         <source>Строки {0}–{1} из {2}</source>
         <translation>Rows {0}–{1} of {2}</translation>
     </message>
@@ -57985,6 +57973,86 @@ Incompatible models, routes or Z spacing: select a different release.</translati
     <message>
         <source>Проверьте редакцию выборки и границы Z для TRAIN.</source>
         <translation>Check the sample revision and the TRAIN Z range.</translation>
+    </message>
+    <message>
+        <source>{0} − {1} · полный состав {2} · доступные пары {3} · биологических n с оценкой {4}/{5}</source>
+        <translation>{0} − {1} · full roster {2} · available pairs {3} · animals with values {4}/{5}</translation>
+    </message>
+    <message>
+        <source>Веса · SHA-256</source>
+        <translation>Weights · SHA-256</translation>
+    </message>
+    <message>
+        <source>Нет сопоставимых пар для этой метрики. Выбрано биологических n {0}.</source>
+        <translation>No matched pairs for this metric. Selected animals · {0}.</translation>
+    </message>
+    <message>
+        <source>Профиль · SHA-256</source>
+        <translation>Profile · SHA-256</translation>
+    </message>
+    <message>
+        <source>Метод выбран</source>
+        <translation>Method selected</translation>
+    </message>
+    <message>
+        <source>Общий комплект Z закреплён</source>
+        <translation>Common Z set frozen</translation>
+    </message>
+    <message>
+        <source>наибольшее среднее AP50 по животным</source>
+        <translation>highest mean AP50 across animals</translation>
+    </message>
+    <message>
+        <source>Для архивов XY · квитанция объёмных ID или исходный bundle.json Mac (необязательно)</source>
+        <translation>For XY archives · optional 3D ID receipt or original Mac bundle.json</translation>
+    </message>
+    <message>
+        <source>Изменён исходный набор GT.</source>
+        <translation>The original GT bundle has changed.</translation>
+    </message>
+    <message>
+        <source>Подтверждение ID можно приложить только к исходному набору XY.</source>
+        <translation>Attach ID evidence only to the original XY input.</translation>
+    </message>
+    <message>
+        <source>Подтверждение ID не соответствует снимку GT.</source>
+        <translation>The ID evidence does not match the GT snapshot.</translation>
+    </message>
+    <message>
+        <source>Подтверждение ID относится к другому составу или редакции GT.</source>
+        <translation>The ID evidence belongs to another roster or GT revision.</translation>
+    </message>
+    <message>
+        <source>Подтверждение ID относится к источникам GT.</source>
+        <translation>Select GT inputs to attach ID evidence.</translation>
+    </message>
+    <message>
+        <source>Подтверждение ID по Z · SHA-256 </source>
+        <translation>ID evidence across Z · SHA-256 </translation>
+    </message>
+    <message>
+        <source>Подтверждение ID по Z…</source>
+        <translation>Verify IDs across Z…</translation>
+    </message>
+    <message>
+        <source>Проверьте выбранный состав перед добавлением.</source>
+        <translation>Verify the selection before adding it.</translation>
+    </message>
+    <message>
+        <source>Текущая GT отличается от проверенного набора Mac.</source>
+        <translation>Current GT differs from the verified Mac bundle.</translation>
+    </message>
+    <message>
+        <source>Нет сохранённой проверки для выбранного проекта.</source>
+        <translation>No saved verification for the selected project.</translation>
+    </message>
+    <message>
+        <source>TRAIN из каталога · исходный UUID {0} · SHA-256 {1}</source>
+        <translation>TRAIN from catalog · original UUID {0} · SHA-256 {1}</translation>
+    </message>
+    <message>
+        <source>Из текущего проекта или проверенного каталога TRAIN</source>
+        <translation>Current project or verified TRAIN catalog</translation>
     </message>
 </context>
 </TS>

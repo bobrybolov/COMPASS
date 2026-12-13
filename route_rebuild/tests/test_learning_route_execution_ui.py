@@ -50,6 +50,33 @@ def test_execution_handlers_preflight_fixed_start_and_offline_reopen(tmp_path):
             settle(app,monitor,lambda:monitor.view['preflight'] is not None)
         assert monitor.profiles.rowCount()==1 and monitor.start_button.isEnabled()
         assert 'flow=0.4' in monitor.profiles.item(0,3).text()
+        # A failed second preflight must survive a fresh monitor poll. The
+        # first success no longer authorizes starting or fills the profile.
+        from czi_route.remote_contracts import RemoteError
+        failure=RemoteError('LEARNING_DISK','Нет запаса диска для полного состояния, моделей и временной записи.',
+                            required_bytes=51*1024**3,available_bytes=45*1024**3)
+        with patch.object(X,'_resource',side_effect=failure), patch.object(monitor,'show_view',wraps=monitor.show_view) as drawn:
+            monitor.prepare_button.click()
+            # Clearing the table is immediate. The queued asynchronous read
+            # after the failure must finish before the next explicit refresh.
+            settle(app,monitor,lambda:monitor.last_error is not None and drawn.call_count>=2)
+        monitor.refresh();wait(app,monitor)
+        assert not monitor.start_button.isEnabled() and monitor.profiles.rowCount()==0
+        assert '45.00 GiB' in monitor.info.text() and '51.00 GiB' in monitor.info.text()
+        monitor.prepare_button.click()
+        settle(app,monitor,lambda:monitor.view['preflight'] is not None)
+        assert monitor.start_button.isEnabled() and monitor.profiles.rowCount()==1
+        monitor.python='/other/bin/python'
+        monitor.refresh();wait(app,monitor)
+        assert not monitor.start_button.isEnabled() and monitor.profiles.rowCount()==0
+        monitor.python=None;monitor.refresh();wait(app,monitor)
+        assert monitor.start_button.isEnabled()
+        from czi_route.learning_route_execution_ui import label
+        from czi_route.qt_text import display
+        for state in ('PAUSED','PAUSED_DISK','PAUSED_LIMIT'):
+            monitor.draw_stages(dict(monitor.view,state=state,active=False))
+            assert monitor.stages.item(4,1).text()==display(label(state))
+        monitor.draw_stages(monitor.view)
         # Exercise the real work path without requiring a systemd user bus
         # in CI. The production launcher is accepted via isolated VNC.
         def local(exp,op,**kw):

@@ -72,6 +72,7 @@ def _page(tabs,title):
 class TrainingRouteWizard(QDialog):
     frozen=Signal(object)
     annotationRequested=Signal(object)
+    reading=Signal(str)
     def __init__(self,experiment,parent=None,*,project_id=None,preset=None,prefill=None):
         super().__init__(parent)
         self.root=Path(experiment).resolve();self.focus=project_id
@@ -80,6 +81,7 @@ class TrainingRouteWizard(QDialog):
         self.prefill=prefill;self.train_index={};self.check_index={}
         self.setWindowTitle(ui('COMPASS · новый запуск обучения'));self.resize(1200,820)
         self.setObjectName('trainingRouteWizard')
+        self.reading.connect(self.show_read_progress)
         outer=QVBoxLayout(self)
         self.language_selector=language_bar(self,outer)
         note=QLabel(ui('Выберите маршрут, состав и исходные веса. Сейчас создаётся точный неизменяемый план; обучение и CHECK не запускаются.'))
@@ -177,7 +179,7 @@ class TrainingRouteWizard(QDialog):
         form=QFormLayout();layout.addLayout(form)
         self.seed=QSpinBox();self.seed.setRange(0,2**31-4097);self.seed.setValue(42);form.addRow('Seed',self.seed)
         self.base=self._path_row(form,ui('Исходные cpsam_v2 веса'),'routeBase',ui('По умолчанию закреплённый файл BASE'))
-        self.legacy_input=self._path_row(form,ui('Исходный пакет старого рецепта'),'routeLegacyInput',ui('По умолчанию из текущего проекта'))
+        self.legacy_input=self._path_row(form,ui('Исходный пакет старого рецепта'),'routeLegacyInput',ui('Из текущего проекта или проверенного каталога TRAIN'))
         self.legacy_profile=self._path_row(form,ui('Сохранённый TRAIN-профиль 3D'),'routeLegacyProfile')
         self.calibration_note=QLabel(ui('Сначала проверка плана по TRAIN. Нормирование W и профиль вычисляются в закреплённом запуске до первого обновления весов. CHECK не читается.'))
         self.calibration_note.setWordWrap(True);layout.addWidget(self.calibration_note)
@@ -288,6 +290,10 @@ class TrainingRouteWizard(QDialog):
         d=keep_dialog(self.run_dialogs,CatalogDialog(self.root,'MODELS',self))
         d.imported.connect(lambda *_:self.reload());d.show()
 
+    def show_read_progress(self,stage):
+        if self.busy():
+            self.status.setText(ui('Проверка и чтение данных…')+' · '+stage)
+
     def busy(self):return self.task is not None
 
     def work(self,fn,done):
@@ -316,8 +322,15 @@ class TrainingRouteWizard(QDialog):
         source_ids=set(self.chosen_source_ids);server=self.server.currentData()
         self.invalidate()
         def load():
-            value=E.read(self.root);roster=learning_roster.resolve(self.root,value,'TRAIN',verify=False)
-            check=learning_roster.resolve(self.root,value,'CHECK',verify=False)
+            from .experiment_metadata import read_wizard,model_metadata
+            value=E.read(self.root)
+            if any(p['environment']=='REAL' for p in value['projects'].values()):
+                result=read_wizard(self.root,value,progress=self.reading.emit)
+                roster,check,models=result['TRAIN'],result['CHECK'],result['models']
+            else:
+                roster=learning_roster.resolve(self.root,value,'TRAIN',verify=False)
+                check=learning_roster.resolve(self.root,value,'CHECK',verify=False)
+                models=model_metadata(self.root,value)
             from collections import defaultdict
             grouped={}
             for key,data in [('TRAIN',roster),('CHECK',check)]:
@@ -327,8 +340,7 @@ class TrainingRouteWizard(QDialog):
                 grouped[key]=dict(index)
             from .server_setup import saved_profiles
             profiles=[(cfg.get('name',path.parent.name),str(path)) for path,cfg in saved_profiles()]
-            from .experiment_metadata import model_metadata
-            return value,roster,check,grouped,profiles,model_metadata(self.root,value)
+            return value,roster,check,grouped,profiles,models
         def loaded(result):
             value,roster,self.check_roster,groups,profiles,self.model_metadata=result
             self.train_index,self.check_index=groups['TRAIN'],groups['CHECK']
@@ -618,7 +630,12 @@ class TrainingRouteWizard(QDialog):
             self.current_preview=p;self.show_plan(p,p['evaluation'],saved=False)
             self.freeze_button.setEnabled(p['ready']);self.freeze_start_button.setEnabled(p['ready'])
             self.status.setText(ui('План готов к закреплению.') if p['ready'] else ui('План заблокирован. Проверьте причины.'))
-        self.work(lambda:R.preview(self.root,r),done)
+        def verify():
+            if r['environment']=='REAL':
+                from .experiment_metadata import read_wizard
+                return read_wizard(self.root,self.value,r,progress=self.reading.emit)
+            return R.preview(self.root,r)
+        self.work(verify,done)
 
     def show_plan(self,p,ev,*,saved):
         self.tabs.setCurrentIndex(6)
@@ -627,6 +644,10 @@ class TrainingRouteWizard(QDialog):
         self.dose.setRowCount(len(p['targets']))
         names_by_project={pid:x['biological_unit_id']+' · '+x['title'] for pid,x in self.value['projects'].items()}
         lines=[]
+        catalog=(p.get('legacy') or {}).get('catalog_train')
+        if catalog:
+            lines.append(ui('TRAIN из каталога · исходный UUID {0} · SHA-256 {1}',
+                            catalog['origin_project_id'],catalog['manifest_sha256']))
         for k,title in (('blockers',ui('Блокировки')),('warnings',ui('Предупреждения'))):
             if p.get(k):
                 lines.append(title+':')
@@ -674,6 +695,9 @@ class TrainingRouteWizard(QDialog):
         p=self.current_preview
         if not p or not p['ready']:return
         def run():
+            if p['request']['environment']=='REAL':
+                from .learning_route_freeze import freeze_wizard
+                return freeze_wizard(self.root,p,self.reading.emit)
             result=R.freeze(self.root,p)
             return result,E.read(self.root)
         def done(out):

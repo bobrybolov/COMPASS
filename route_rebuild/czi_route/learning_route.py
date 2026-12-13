@@ -1,5 +1,6 @@
 """L02 intent and TRAIN-only preflight. The original engines own numerical plans."""
 from copy import deepcopy
+from dataclasses import dataclass
 import hashlib
 from pathlib import Path
 import uuid
@@ -226,6 +227,83 @@ def source_binding(s):
         'environment','provenance')}
 
 
+@dataclass(frozen=True)
+class _CatalogTrain:
+    path: Path
+    binding: dict
+    objects: dict
+    manifest: dict
+    sources: list
+
+
+def _catalog_xy_input(root,value,snapshot,pid,rows,targets,requested):
+    """Recover a single, already admitted XY TRAIN package from the catalog.
+
+    A source preview is insufficient. Every selected registry entry must pin
+    the same original TRAIN manifest, its own files and the current sample.
+    A historical acquisition may have a new UUID, never a new observation.
+    """
+    from .learning_catalog_contracts import read_evidence_header
+    from .xy_data import match_scope,source_manifest,scope_from_project
+    from .xy_protocol import RECIPE,PROFILE
+    from .real_training_data import checked_file
+    proof=[read_evidence_header(root,row) for row in rows]
+    pins={(item or {}).get('original',{}).get('manifest_sha256') for item in proof}
+    if not rows or len(pins)!=1 or None in pins:return None
+    pin=pins.pop()
+    if requested and pointer(requested)['sha256']!=pin:return None
+    objects={ref['sha256']:ref for item in proof for ref in item['files']}
+    if pin not in objects:return None
+    path=E.checked(root,objects[pin])
+    if read_json(path).get('schema')!='compass.xy-training-input/1':return None
+    path,manifest,sources=source_manifest(path,'TRAIN')
+    require(file_hash(path)==pin,'CATALOG_INPUT_CHANGED','Изменён исходный набор GT.')
+    owner=manifest['project_id']
+    require(snapshot['project_id']==pid and E.scene_scope(value,owner)==pid and manifest['role']=='TRAIN'
+            and len(manifest['sources'])==2 and manifest['recipe_sha256']==digest(RECIPE)
+            and manifest['profile']==PROFILE and manifest['profile_sha256']==digest(PROFILE)
+            and set(targets)<=set(manifest['targets']),
+            'LEARNING_ROUTE_LEGACY_INPUT','Не совпал проект исходного TRAIN.')
+    original=manifest.get('project_binding') or {}
+    match_scope(manifest,original)
+    sample=next((r['value'] for r in snapshot['records'] if r['kind']=='sample' and r['id']=='current'),{})
+    scenes={s['scene_key'] for s in sample.get('selected',[]) if R._role(s.get('role'))=='TRAIN'}
+    mapped={s['scene_key']:E.scene_key(value,owner,s['scene_key'])[1] for s in sources}
+    require(sample.get('frozen') and not sample.get('stale') and len(scenes)==2 and set(mapped.values())==scenes
+            and (owner!=pid or (original['sample_id']==sample['freeze_id'] and original['sample_sha256']==digest(sample))),
+            'XY_PROJECT_BINDING','TRAIN/CHECK относятся к другому проекту или выборке.')
+    # An existing live owner binding must still pass the original check.
+    if any(r['kind']=='annotation_task' and r['value'].get('owner_snapshot')
+           and r['value'].get('scene_key') in scenes and r['value'].get('target') in targets
+           for r in snapshot['records']):
+        match_scope(dict(project_id=pid,role='TRAIN',targets=targets,sources=sources),
+                    scope_from_project(snapshot,targets,'TRAIN'))
+    require(len(rows)==2*len(targets) and
+            {(E.scene_key(value,row['project_id'],row['scene_id']),row['target']) for row in rows}
+            =={((pid,scene),t) for scene in scenes for t in targets},
+            'LEARNING_ROUTE_LEGACY_INPUT','Пакет старого рецепта не совпал с выбранным TRAIN.')
+    for row,item in zip(rows,proof):
+        prov=row['provenance']
+        stack=next((s for s in sources if (pid,mapped[s['scene_key']])==
+                    E.scene_key(value,row['project_id'],row['scene_id'])),None)
+        require(stack and row['role']=='TRAIN' and prov.get('project_sample_project_id')==owner
+                and prov.get('project_sample_sha256')==digest(sample),
+                'LEARNING_ROUTE_LEGACY_INPUT','Пакет старого рецепта не совпал с выбранным TRAIN.')
+        target=stack['targets'][row['target']]
+        descriptors=[stack[k] for k in ('W','context_W','preparation_manifest')]+[target['current'],target['snapshot']]
+        have={f['sha256'] for f in item['files']}
+        require(prov['annotation_task_id']==target['task']['id'] and pin in have
+                and all(d['sha256'] in have and d['bytes']==objects[d['sha256']]['bytes'] for d in descriptors),
+                'LEARNING_ROUTE_LEGACY_INPUT','Не совпали W, GT, подготовка или Z старого рецепта.')
+        if requested:
+            for d in descriptors:checked_file(Path(requested).parent,d)
+    scope=dict(original,project_id=pid,sample_id=sample['freeze_id'],sample_sha256=digest(sample),
+               targets=targets,references=[ref for ref in original['references'] if ref['target'] in targets])
+    match_scope(dict(project_id=pid,role='TRAIN',targets=targets,sources=sources),scope)
+    binding=dict(origin_project_id=owner,manifest_sha256=pin,scene_map=mapped,scope=scope)
+    return _CatalogTrain(path,binding,objects,manifest,sources)
+
+
 def _legacy_input(root,value,r,selected,rows):
     recipe_id=r['recipe_id'];pid=selected[0]
     if r['environment']=='SYNTHETIC':
@@ -240,24 +318,34 @@ def _legacy_input(root,value,r,selected,rows):
     from .xy_data import source_manifest,scope_from_project,match_scope
     from .real_training_data import input_manifest,checked_file
     path=Path(r['legacy_input'] or context['training_manifest'] or '')
-    require(path.is_file(),'LEARNING_ROUTE_LEGACY_INPUT','Не найден исходный пакет двух TRAIN старого рецепта.')
+    catalog=None
     if recipe_id==XY:
+        requested=r['legacy_input'] or (str(path) if path.is_file() else None)
+        catalog=_catalog_xy_input(root,value,context['snapshot'],pid,rows,r['targets'],requested)
+        if catalog:path=catalog.path
+    require(path.is_file(),'LEARNING_ROUTE_LEGACY_INPUT','Не найден исходный пакет двух TRAIN старого рецепта.')
+    if catalog:
+        manifest,sources=catalog.manifest,catalog.sources
+    elif recipe_id==XY:
         path,manifest,sources=source_manifest(path,'TRAIN')
     else:
         from .adaptive_data import train_closure
         manifest=input_manifest(path,verify_files=False);train_closure(manifest);sources=manifest['sources']
-    scope=scope_from_project(context['snapshot'],r['targets'],'TRAIN')
-    require(manifest.get('project_id') in (None,pid),'LEARNING_ROUTE_LEGACY_INPUT','Не совпал проект исходного TRAIN.')
-    match_scope(dict(project_id=pid,role='TRAIN',targets=r['targets'],sources=sources),scope)
+    if not catalog:
+        scope=scope_from_project(context['snapshot'],r['targets'],'TRAIN')
+        require(manifest.get('project_id') in (None,pid),'LEARNING_ROUTE_LEGACY_INPUT','Не совпал проект исходного TRAIN.')
+        match_scope(dict(project_id=pid,role='TRAIN',targets=r['targets'],sources=sources),scope)
+    def verify_file(ref):
+        return E.checked(root,catalog.objects[ref['sha256']]) if catalog else checked_file(path.parent,ref)
     require(len({s['W']['sha256'] for s in sources})==2,'XY_DUPLICATE_TRAIN','Две копии одного W не являются двумя TRAIN.')
     # Only files addressed by the two TRAIN, never the full roster file list.
     mapping={t:{} for t in r['targets']};train_contract=[]
     for s in sources:
         descriptors=('W','preparation_manifest')+(('context_W',) if recipe_id==XY else ())
         contract=dict(scene=s['scene_key'],role=s['role'],files={k:s[k]['sha256'] for k in descriptors},targets={})
-        for key in descriptors:checked_file(path.parent,s[key])
+        for key in descriptors:verify_file(s[key])
         for target in r['targets']:
-            address=E.scene_key(value,pid,s['scene_key'])
+            address=E.scene_key(value,catalog.binding['origin_project_id'] if catalog else pid,s['scene_key'])
             matches=[row for row in rows if row['target']==target and E.scene_key(value,row['project_id'],row['scene_id'])==address]
             require(len(matches)==1,'LEARNING_ROUTE_LEGACY_INPUT','Пакет старого рецепта не совпал с выбранным TRAIN.')
             row=matches[0];mapping[target][s['scene_key']]=row['id'];prov=row['provenance'];task=s['targets'][target]['task']
@@ -267,7 +355,7 @@ def _legacy_input(root,value,r,selected,rows):
                     'LEARNING_ROUTE_LEGACY_INPUT','Не совпали W, GT, подготовка или Z старого рецепта.')
             require(len(task['source_Z'])==9 and row['geometry'].get('shape_zyx',[9,512,512])==[9,512,512],
                     'XY_GEOMETRY','Нужны9 регулярных acquired XY с точным target binding.')
-            for key in ('current','snapshot'):checked_file(path.parent,s['targets'][target][key])
+            for key in ('current','snapshot'):verify_file(s['targets'][target][key])
             contract['targets'][target]=dict(task=task,current=s['targets'][target]['current']['sha256'],
                 snapshot=s['targets'][target]['snapshot']['sha256'],
                 complete_reference=(manifest.get('complete_references') or {}).get(task['id']))
@@ -280,6 +368,7 @@ def _legacy_input(root,value,r,selected,rows):
         from .adaptive_data import preflight
         profile_ref=pointer(r['legacy_profile']);preflight(path,read_json(profile_ref['path']))
     return dict(kind='BOUND_ORIGINAL_TRAIN',input_ref=pointer(path),profile_ref=profile_ref,
+                **({'catalog_train':catalog.binding} if catalog else {}),
                 effective_scenes=[s['scene_key'] for s in sources],registered_arrays_used=True,source_map=mapping,
                 train_contract_sha256=digest(dict(sources=train_contract,owner_completion=manifest.get('owner_completion'))))
 
@@ -324,14 +413,15 @@ def _profiles(r,legacy):
     return dict(kind='FIT_SIDE_TRAIN_ONLY',recipe_sha256=digest(profile_recipe()),state='WAIT_FIT_PROFILE',CHECK_used=False)
 
 
-def evaluation_roster(root,value,r,initials,selected,signature):
+def evaluation_roster(root,value,r,initials,selected,signature,*,snapshots=None):
     historical={n for i in initials.values() for n in i['ancestry']['biological_units']}
     contributing=set(selected)|{p for p,x in value['projects'].items() if x['biological_unit_id'] in historical
                                 and x['environment']==r['environment']}
     contributing.update(p for ids in r['replay_projects'].values() for p in ids)
     scope=r['check_scope'];application=set(r['application_projects'])
     ps=(contributing|application if scope==W.SCOPES[0] else contributing if scope==W.SCOPES[1] else application if scope==W.SCOPES[2] else set(r['check_projects']))
-    rosters=R.resolve(root,value,'CHECK',project_ids=sorted(ps),targets=r['targets'],verify=False)
+    metadata=R.capture_project_metadata(value,ps,captured=snapshots)
+    rosters=R.resolve(root,value,'CHECK',project_ids=sorted(ps),targets=r['targets'],verify=False,project_snapshots=metadata)
     from .learning_collections import _same_region,_linked_sources
     exposed_by_target={t:[s for s in value['sources'].values() if s['target']==t and s['role']=='TRAIN'
         and s['native_identity'] in set(initials.get(t,{}).get('ancestry',{}).get('source_identities',[]))]
@@ -353,7 +443,7 @@ def evaluation_roster(root,value,r,initials,selected,signature):
         CHECK_selection=False,CHECK_arrays_read=0,scientific_qualification=False))
 
 
-def preview(root, request, *, op=None, value=None):
+def preview(root, request, *, op=None, value=None, progress=lambda message:None):
     """Explicit verified preflight; CHECK remains a separate metadata roster."""
     from .server.qualification import code_identity
     root=Path(root).resolve();value=E.read(root) if value is None else value
@@ -368,10 +458,12 @@ def preview(root, request, *, op=None, value=None):
     except ERRORS as e:base=dict(kind='MISSING',weights_sha256=None,root_base_sha256=MODEL_SHA256,ref=None);blockers.append(error_issue(e))
     rec,recipe_hash=recipe(r['recipe_id'])
     all_scopes=sorted(set(selected)|{p for ids in r['replay_projects'].values() for p in ids})
+    progress('TRAIN · W / GT')
     snapshots=R.capture_project_metadata(value,all_scopes)
     explicit=set(r['source_ids']) if r['source_ids'] is not None else None
     used=set()
-    for t in r['targets']:
+    for index,t in enumerate(r['targets'],1):
+        progress(f"TRAIN · {t} · {index}/{len(r['targets'])}")
         ps=sorted(set(selected)|set(r['replay_projects'][t]))
         roster=R.resolve(root,value,'TRAIN',project_ids=ps,targets=[t],verify=True,project_snapshots=snapshots)
         train_rosters[t]=roster
@@ -395,6 +487,7 @@ def preview(root, request, *, op=None, value=None):
                     and gt is not None and bool(gt.any())==source['positive_reference'],
                     'LEARNING_SOURCE_GRID','Нужны конечная W ZYX и явная поддержка.')
                 verified_shapes[source['id']]=list(image.shape)
+                del image,gt,support
             except ERRORS as e:blockers.append(error_issue(e,target=t,project_id=E.canonical(value,source['project_id'])))
         for pid in ps:
             if not any(E.canonical(value,s['project_id'])==pid for s in chosen_rows):
@@ -460,7 +553,8 @@ def preview(root, request, *, op=None, value=None):
             engine=r['model_engine'],source_hash=source_hash,targets=r['targets'],
             sources=bindings,verified_shapes=verified_shapes,initializations={t:{k:v for k,v in i.items() if k!='history'} for t,i in initials.items()},
             folds=fold_map,profiles=profiles,legacy=({k:v for k,v in legacy.items() if k not in ('input_ref','profile_ref')} if legacy else None)))
-    evaluation=evaluation_roster(root,value,r,initials,selected,signature)
+    progress('CHECK · ID')
+    evaluation=evaluation_roster(root,value,r,initials,selected,signature,snapshots=snapshots)
     return sealed(dict(schema=PREVIEW,operation_id=op,experiment_id=value['experiment_id'],
         member_revision=value['revision'],member_commit=value.get('_composite_commit'),request=r,
         scope=r['scope'],project_ids=selected,gradient_project_ids=all_scopes,route=r['route'],mode=r['mode'],

@@ -55210,10 +55210,6 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
             <translation>По умолчанию закреплённый файл BASE</translation>
         </message>
         <message>
-            <source>По умолчанию из текущего проекта</source>
-            <translation>По умолчанию из текущего проекта</translation>
-        </message>
-        <message>
             <source>Поиск, максимум</source>
             <translation>Поиск, максимум</translation>
         </message>
@@ -57054,10 +57050,6 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
             <translation>Чужой план оценки.</translation>
         </message>
         <message>
-            <source>Чужой результат CHECK.</source>
-            <translation>Чужой результат CHECK.</translation>
-        </message>
-        <message>
             <source>Явный перенос совместимого Z на новые n</source>
             <translation>Явный перенос совместимого Z на новые n</translation>
         </message>
@@ -57642,10 +57634,6 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
         <translation>Сохранённых точек поиска пока нет; фиксированное обучение не имеет поиска.</translation>
     </message>
     <message>
-        <source>Средняя парная разность {0} − {1}: по полному составу {2} · по доступным парам {3} · биологических n {4}</source>
-        <translation>Средняя парная разность {0} − {1}: по полному составу {2} · по доступным парам {3} · биологических n {4}</translation>
-    </message>
-    <message>
         <source>Строки {0}–{1} из {2}</source>
         <translation>Строки {0}–{1} из {2}</translation>
     </message>
@@ -57988,6 +57976,86 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
     <message>
         <source>Проверьте редакцию выборки и границы Z для TRAIN.</source>
         <translation>Проверьте редакцию выборки и границы Z для TRAIN.</translation>
+    </message>
+    <message>
+        <source>{0} − {1} · полный состав {2} · доступные пары {3} · биологических n с оценкой {4}/{5}</source>
+        <translation>{0} − {1} · полный состав {2} · доступные пары {3} · биологических n с оценкой {4}/{5}</translation>
+    </message>
+    <message>
+        <source>Веса · SHA-256</source>
+        <translation>Веса · SHA-256</translation>
+    </message>
+    <message>
+        <source>Нет сопоставимых пар для этой метрики. Выбрано биологических n {0}.</source>
+        <translation>Нет сопоставимых пар для этой метрики. Выбрано биологических n {0}.</translation>
+    </message>
+    <message>
+        <source>Профиль · SHA-256</source>
+        <translation>Профиль · SHA-256</translation>
+    </message>
+    <message>
+        <source>Метод выбран</source>
+        <translation>Метод выбран</translation>
+    </message>
+    <message>
+        <source>Общий комплект Z закреплён</source>
+        <translation>Общий комплект Z закреплён</translation>
+    </message>
+    <message>
+        <source>наибольшее среднее AP50 по животным</source>
+        <translation>наибольшее среднее AP50 по животным</translation>
+    </message>
+    <message>
+        <source>Для архивов XY · квитанция объёмных ID или исходный bundle.json Mac (необязательно)</source>
+        <translation>Для архивов XY · квитанция объёмных ID или исходный bundle.json Mac (необязательно)</translation>
+    </message>
+    <message>
+        <source>Изменён исходный набор GT.</source>
+        <translation>Изменён исходный набор GT.</translation>
+    </message>
+    <message>
+        <source>Подтверждение ID можно приложить только к исходному набору XY.</source>
+        <translation>Подтверждение ID можно приложить только к исходному набору XY.</translation>
+    </message>
+    <message>
+        <source>Подтверждение ID не соответствует снимку GT.</source>
+        <translation>Подтверждение ID не соответствует снимку GT.</translation>
+    </message>
+    <message>
+        <source>Подтверждение ID относится к другому составу или редакции GT.</source>
+        <translation>Подтверждение ID относится к другому составу или редакции GT.</translation>
+    </message>
+    <message>
+        <source>Подтверждение ID относится к источникам GT.</source>
+        <translation>Подтверждение ID относится к источникам GT.</translation>
+    </message>
+    <message>
+        <source>Подтверждение ID по Z · SHA-256 </source>
+        <translation>Подтверждение ID по Z · SHA-256 </translation>
+    </message>
+    <message>
+        <source>Подтверждение ID по Z…</source>
+        <translation>Подтверждение ID по Z…</translation>
+    </message>
+    <message>
+        <source>Проверьте выбранный состав перед добавлением.</source>
+        <translation>Проверьте выбранный состав перед добавлением.</translation>
+    </message>
+    <message>
+        <source>Текущая GT отличается от проверенного набора Mac.</source>
+        <translation>Текущая GT отличается от проверенного набора Mac.</translation>
+    </message>
+    <message>
+        <source>Нет сохранённой проверки для выбранного проекта.</source>
+        <translation>Нет сохранённой проверки для выбранного проекта.</translation>
+    </message>
+    <message>
+        <source>TRAIN из каталога · исходный UUID {0} · SHA-256 {1}</source>
+        <translation>TRAIN из каталога · исходный UUID {0} · SHA-256 {1}</translation>
+    </message>
+    <message>
+        <source>Из текущего проекта или проверенного каталога TRAIN</source>
+        <translation>Из текущего проекта или проверенного каталога TRAIN</translation>
     </message>
 </context>
 </TS>

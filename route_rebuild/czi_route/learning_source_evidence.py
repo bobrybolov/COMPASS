@@ -56,8 +56,75 @@ def _portable(root,path,value,manifest,origin,*,project_id,selected,boundary,pro
     return rows,missing,[origin]
 
 
-def inspect(root,path,project_id,selected=TARGETS,*,boundary=lambda:None,progress=lambda **kw:None):
+def _volume_evidence(manifest, authority_path):
+    """Read only the requested approval and the pinned Mac roster metadata.
+
+    TRAIN never opens CHECK masks. The two schemas prove different things.
+    The native receipt binds immutable references, the Mac intake binds
+    original tasks, current versions and snapshots.
+    """
+    if not authority_path:return None,[]
+    from . import real_data
+    receipt,origin=read_bound(authority_path)
+    refs=[origin]
+    if receipt.get('schema')==real_data.SCHEMA:
+        owner=real_data.bundle(authority_path,verify=False)
+        require(owner==receipt,'CATALOG_INPUT_CHANGED','Изменён исходный набор GT.')
+        for name in ('source/tasks.json','source/selection.json'):
+            ref=pointer(child(Path(origin['path']).parent,name))
+            require(ref['sha256']==owner['files'][name]['sha256'],'CATALOG_INPUT_CHANGED','Изменён исходный набор GT.')
+            refs.append(ref)
+    else:
+        scope=manifest.get('project_binding') or {}
+        require(receipt.get('schema')=='compass.operator-native-volume-reference-authority/1'
+                and receipt.get('authority')=='OWNER_IN_THIS_CHAT'
+                and receipt.get('id_scope')=='PERSISTENT_3D_INSTANCE_IDS'
+                and receipt.get('all_18_references_confirmed') is True
+                and receipt.get('project_id')==manifest['project_id']==scope['project_id']
+                and receipt.get('sample_id') and receipt['sample_id']==scope['sample_id']
+                and receipt.get('native_audit_sha256')==manifest['original_manifest_sha256']
+                and isinstance(receipt.get('reference_sha256'),dict) and len(receipt['reference_sha256'])==18,
+                'GT_3D_ID_SCOPE_UNCONFIRMED','Подтверждение ID относится к другому составу или редакции GT.')
+    return receipt,refs
+
+
+def _volume_proof(manifest, row, current, receipt, refs):
+    """Cross-check a single target. Never infer identity from labels or counts."""
+    from . import real_data
+    from .remote_contracts import sha256
+    task=row['task'];key=task['id'];snapshot=row['snapshot']['sha256']
+    declared=(manifest.get('volume_references') or {}).get(key)
+    if declared is not None and declared!=dict(snapshot_sha256=snapshot,volume_IDs_confirmed=True):
+        require(receipt is None,'GT_3D_ID_SCOPE_UNCONFIRMED','Подтверждение ID не соответствует снимку GT.')
+        return None  # An unconfirmed declaration does not disqualify XY.
+    if receipt is None:
+        if declared:return 'EXACT_RELEASE_DECLARATION'
+        if manifest.get('schema')==real_data.SCHEMA:return 'PINNED_MAC5_OWNER_GT_INTAKE_V1'
+        return None
+    if receipt['schema']==real_data.SCHEMA:
+        old=[s['targets'][task['target']] for s in receipt['sources']
+             if s['scene_key']==task['scene_key'] and s['role']==task['role']]
+        require(len(old)==1 and old[0]['task']==task and all(old[0][name]['sha256']==row[name]['sha256']
+                for name in ('snapshot','current')) and (all(current['reviewed']) or
+                manifest.get('complete_references',{}).get(key,{}).get('complete_acquired_core') is True),
+                'GT_3D_ID_SCOPE_UNCONFIRMED','Текущая GT отличается от проверенного набора Mac.')
+        return 'PINNED_MAC5_OWNER_GT_INTAKE_V1'
+    proof=manifest.get('volume_id_authorities',{}).get(key) or {}
+    require(proof.get('authority')=='OWNER_CONFIRMED_EXACT_NATIVE_REFERENCE'
+            and proof.get('authority_receipt_sha256')==refs[0]['sha256']
+            and proof.get('id_scope')=='PERSISTENT_3D_INSTANCE_IDS'
+            and proof.get('complete_acquired_core') is True and all(current['reviewed'])
+            and proof.get('source_sha256')==snapshot==current['snapshot']['sha256']
+            and all(proof[k]==task[k]==current[k] for k in ('original_reference_id','original_reference_sha256'))
+            and receipt['reference_sha256'].get(sha256(proof['original_reference_id']))==sha256(proof['original_reference_sha256']),
+            'GT_3D_ID_SCOPE_UNCONFIRMED','Подтверждение ID не соответствует снимку GT.')
+    return proof['authority']
+
+
+def inspect(root,path,project_id,selected=TARGETS,*,volume_authority=None,boundary=lambda:None,progress=lambda **kw:None):
     value=E.read(root);path=Path(path).resolve();manifest,origin=read_bound(path)
+    require(not volume_authority or manifest.get('schema') in ('compass.xy-training-input/1','compass.xy-check-input/1'),
+            'GT_3D_ID_SCOPE_UNCONFIRMED','Подтверждение ID можно приложить только к исходному набору XY.')
     if manifest.get('schema')==SOURCE_SET:return _portable(root,path,value,manifest,origin,project_id=project_id,selected=selected,boundary=boundary,progress=progress)
     require(project_id is not None and E.canonical(value,project_id) in value['projects'],'CATALOG_PROJECT','Выберите проект источников.')
     pid=E.canonical(value,project_id);project=value['projects'][pid]
@@ -78,7 +145,9 @@ def inspect(root,path,project_id,selected=TARGETS,*,boundary=lambda:None,progres
     from .real_training_data import snapshot_arrays,checked_file
     from .training_plan import explicit_normalization
     import tifffile
-    rows=[];missing=[];inputs=[origin]
+    receipt,proof_inputs=_volume_evidence(manifest,volume_authority)
+    authority_files=[E.capture(root,Path(i['path']),expected_sha256=i['sha256']) for i in proof_inputs]
+    rows=[];missing=[];inputs=[origin,*proof_inputs]
     selected=[t for t in TARGETS if t in selected];require(selected,'CATALOG_TARGET','Выберите каналы.')
     sources=manifest.get('sources',[])
     require(sources and len({s['scene_key'] for s in sources})==len(sources),'CATALOG_ROSTER','Пустой или повторный состав источников.')
@@ -129,11 +198,11 @@ def inspect(root,path,project_id,selected=TARGETS,*,boundary=lambda:None,progres
                 refs=[source[n] for n in ('W','context_W','preparation_manifest')]+[old[n] for n in ('snapshot','current')]
                 for release in old.get('releases',[]):refs+=[release['manifest'],*release['files'].values()]
                 captured=[E.capture(root,checked_file(path.parent,ref),expected_sha256=ref['sha256']) for ref in refs]
-                declaration=(manifest.get('volume_references') or {}).get(task['id'])
-                volume_confirmed=bool(declaration and declaration==dict(snapshot_sha256=old['snapshot']['sha256'],volume_IDs_confirmed=True))
+                authority=_volume_proof(manifest,old,current,receipt,proof_inputs)
+                volume_confirmed=bool(authority)
                 provenance=dict(W_sha256=source['W']['sha256'],GT_sha256=old['snapshot']['sha256'],preparation_sha256=source['preparation_manifest']['sha256'],
                     normalization={k:geometry[k] for k in ('P1','P99_8')},annotation_task_id=task['id'],model_input='PROCESSED_W',GT_grid='ACQUIRED_ZYX',
-                    volume_IDs_confirmed=volume_confirmed,volume_ID_authority='EXACT_RELEASE_DECLARATION' if volume_confirmed else None)
+                    volume_IDs_confirmed=volume_confirmed,volume_ID_authority=authority)
                 if sample:provenance.update(project_sample_sha256=digest(sample),project_sample_project_id=package_pid)
                 observed_project=value['projects'][package_pid or pid]
                 row=D.write_source(root,observed_project,canonical_scene,target,role,image,labels,support,geometry=geometry,native_identity=identity,
@@ -143,6 +212,9 @@ def inspect(root,path,project_id,selected=TARGETS,*,boundary=lambda:None,progres
                     expected_source_z=task['source_Z'],provided_source_z=z,scope=role+'_PINNED_ACQUIRED_CORE',
                     volume_IDs_confirmed=volume_confirmed,reference_completion=geometry['reference_completion'],
                     original_reviewed=review.tolist(),release_sha256=[r['manifest']['sha256'] for r in old.get('releases',[])])
+                if proof_inputs:
+                    facts['volume_authority_sha256']=proof_inputs[0]['sha256']
+                    captured.extend(authority_files)
                 if sample_ref:facts['sample_binding']=sample_ref
                 row['catalog_evidence']=supplement(root,kind='SOURCE',original=dict(data_sha256=row['data']['sha256'],manifest_sha256=origin['sha256']),
                     files=captured+[E.capture(root,path,expected_sha256=origin['sha256'])]+([sample_ref] if sample_ref else []),facts=facts,missing=[] if volume_confirmed else ['GT_3D_ID_SCOPE_UNCONFIRMED'])

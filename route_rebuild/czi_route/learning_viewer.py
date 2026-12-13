@@ -15,6 +15,13 @@ from .learning_results import read_unit,metric_value
 from .learning_data import arrays
 
 
+def _gt_edges(plane):
+    """Four-neighbour inner outlines, including boundaries between distinct IDs."""
+    padded=np.pad(plane,1,mode='constant')
+    return (plane!=0) & ((plane!=padded[:-2,1:-1]) | (plane!=padded[2:,1:-1]) |
+                         (plane!=padded[1:-1,:-2]) | (plane!=padded[1:-1,2:]))
+
+
 def load_rows(root,rows):
     from .remote_contracts import read_json
     root=Path(root);loaded=[]
@@ -138,10 +145,9 @@ class Viewer(QDialog):
                 if self.masks.isChecked():
                     colors=np.stack(((labels*67+29)%220+35,(labels*101+59)%220+35,(labels*137+97)%220+35),axis=2).astype(np.uint8)
                     positive=labels>0;rgb[positive]=(.45*rgb[positive]+.55*colors[positive]).astype(np.uint8)
-                if self.gt.isChecked() and truth is not None:
-                    from scipy import ndimage
-                    edge=(truth>0)&~ndimage.binary_erosion(truth>0);rgb[edge]=[255,230,40]
                 if self.masks.isChecked():rgb[highlight]=[255,80,80]
+                if self.gt.isChecked() and truth is not None:
+                    rgb[_gt_edges(truth)]=[255,230,40]
                 rgb=np.ascontiguousarray(rgb);q=QImage(rgb.data,rgb.shape[1],rgb.shape[0],rgb.strides[0],QImage.Format_RGB888).copy()
                 canvas.set_image(q,labels.shape,spacing,point)
 

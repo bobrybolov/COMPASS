@@ -43,6 +43,12 @@ def test_pairwise_oracles_and_missing_denominators():
     pair=M.paired_summary(rows,ev)['pairs'][0]
     assert pair['macro']['ALL']['metrics']['AP50']['full_mean'] is None
     assert pair['macro']['ALL']['metrics']['AP50']['available_mean']==0
+    absolute=next(a for a in M.paired_summary(rows,ev)['absolute'] if a['variant']=='CHILD')
+    # A stale READY endpoint in a held row cannot enter a density denominator.
+    assert absolute['animals'][-1]['P10']['available'] is None
+    rows[-1]['state']='MEASURED'
+    rows[-2]['conditions']=rows[-1]['conditions']=None
+    assert M.paired_summary(rows,ev)['pairs'][0]['fields'][-1]['metrics']['AP50']['delta'] is None
     rows[-1]['state']='MEASURED';rows[-1]['conditions']={'support':'different'}
     assert M.paired_summary(rows,ev)['pairs'][0]['fields'][-1]['reason']=='DIFFERENT_CHECK_OPERATOR_OR_SUPPORT'
 
@@ -105,6 +111,44 @@ def test_multi_arm_generation_and_p10(tmp_path,monkeypatch):
     ready=[r for r in report['rows'] if r['level']=='3D']
     assert all(r['endpoints']['P10']['state']=='READY' for r in ready),[r['endpoints']['P10'] for r in ready]
     assert all(r['endpoints']['RAW_MASK_J']['state']=='NOT_APPLICABLE' for r in ready)
+    # A correctly re-sealed report must still agree with its generation,
+    # exposure history, actual prediction, Z assembly and endpoint receipts.
+    from czi_route.analysis_contracts import sealed
+    original=read_json(child/'EVALUATION_HEAD.json')
+    report_file=child/original['file']
+    inputs=set(Report.dependencies(child,report_file))
+    assert any(p.parent.name=='measurements' for p in inputs)
+    assert any(p.parent.parent.name=='check-runtime' for p in inputs)
+    for change in ('look','volume','conditions','qualification','relation','state','unit','profile','swap_seat'):
+        forged=deepcopy(report)
+        row=next(r for r in forged['rows'] if r['level']=='3D')
+        if change=='look':
+            row['check_look']='MODEL_ASSISTED' if row['check_look']!='MODEL_ASSISTED' else 'NO_RECORDED_LOOK'
+        if change=='volume':row['endpoints']['P10']['V_um3']+=1
+        if change=='conditions':row['conditions']['runtime_sha256']='a'*64
+        if change=='qualification':forged['scientific_qualification']=True
+        if change=='relation':row['relation']='OTHER'
+        if change=='state':forged['state']='PARTIAL'
+        if change=='profile':row['inference_profile_sha256']='f'*64
+        if change=='swap_seat':
+            second=next(r for r in forged['rows'] if r['level']=='3D' and r['variant']==row['variant'] and r['seat']!=row['seat'])
+            row['seat'],second['seat']=second['seat'],row['seat']
+        if change=='unit':
+            original_xy=next(x for x in forged['rows'] if x['level']=='XY' and x['seat']==row['seat'] and x['variant']==row['variant'])
+            for k in ('unit_file','unit_sha256','metrics'):row[k]=original_xy[k]
+        if change=='swap_seat':
+            with pytest.raises(RemoteError):
+                M.paired_summary(forged['rows'],forged['evaluation'])
+        else:
+            forged['statistics']=M.paired_summary(forged['rows'],forged['evaluation'])
+        forged=sealed(forged)
+        path=report_file.parent/(digest(forged)+'.json')
+        assert path!=report_file
+        atomic_json(path,forged)
+        with pytest.raises(RemoteError):
+            Report.read(child,path=path,metadata_only=True)
+    assert read_json(child/'EVALUATION_HEAD.json')==original
+    assert Report.read(child,metadata_only=True)==report
     assert len({r['unit_file'] for r in xy['rows']})<len(xy['rows'])
     assert all(r['CHECK_selection'] is False for r in xy['rows'])
     again=V.preview(child,root,scope='NEW',assembly=assembly,assembly_mode='OWN_Z')
@@ -211,6 +255,10 @@ def test_common_release_admission_and_application(tmp_path,sidecar):
     assert len(observed)==16 and any(r['level']=='3D' and r['evidence']['density'] is not None for r in observed)
     admitted=Ad.selected(run,root,report,{T:'CHILD'},[a,b])
     assert admitted['state']=='ADMITTED',admitted
+    with pytest.raises(RemoteError,match='CHECK'):
+        Ad.selected(run,root,dict(report,completed=0),{T:'CHILD'},[a,b])
+    with pytest.raises(RemoteError,match='CHECK'):
+        Ad.publish(run,root,{T:'CHILD'},[a,b],title='stale',expected_report_id='0'*64)
     common=Ad.publish(run,root,{T:'CHILD'},[a,b],title='SYN admitted')
     preview=App.preview(root,[a,b],models,branch='COMMON_FROZEN',common_set_id=common)
     assert preview['common_semantics']=='CHECK_ADMITTED_TECHNICAL'
@@ -244,6 +292,7 @@ def test_partial_declared_check_new_generation_and_orthogonal(tmp_path):
     s=V.freeze(run,root,shown);r=Q.check(run)
     assert r['completed_rows']==4 and len(r['missing'])==2
     report=Report.publish(run)
+    assert Report.read(run)==report
     assert report['state']=='PARTIAL' and report['expected']==6
     assert {r['level'] for r in report['rows']}=={'3D'}
     assert all(Q.read_unit(run/r['unit_file'])['inference_fields']['origin']=='ANALYTICAL_NOT_CPSAM' for r in r['rows'])

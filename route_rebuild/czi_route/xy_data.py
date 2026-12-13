@@ -46,7 +46,12 @@ def scope_from_project(snapshot,selected,role):
                 and r['value'].get('scene_key')==scene and r['value'].get('target')==target and r['value'].get('role') in allowed
                 and r['value'].get('sample_id',sample.get('freeze_id'))==sample.get('freeze_id') and r['value'].get('owner_snapshot')]
             require(len(found)==1,'XY_PROJECT_REFERENCE','Нет одной текущей привязки W/GT выбранной сцены/канала.',scene=scene,target=target)
-            row=found[0];task=row['task']
+            row=found[0]
+            require(isinstance(row,dict) and isinstance(row.get('task'),dict)
+                    and all(k in row['task'] for k in ('id','working_sha256','source_Z','spacing_zyx_um'))
+                    and all(isinstance(row.get(k),dict) and row[k].get('sha256') for k in ('current','snapshot')),
+                    'XY_PROJECT_REFERENCE','Нет одной текущей привязки W/GT выбранной сцены/канала.',scene=scene,target=target)
+            task=row['task']
             references.append(dict(scene=scene,target=target,task_id=task['id'],W_sha256=task['working_sha256'],snapshot_sha256=row['snapshot']['sha256'],
                 current_sha256=row['current']['sha256'],source_Z=task['source_Z'],spacing_zyx_um=task['spacing_zyx_um']))
     return dict(schema='compass.xy-project-binding/1',project_id=snapshot['project_id'],sample_id=sample.get('freeze_id'),sample_sha256=digest(sample),role=role,targets=selected,source_ids=ids,references=references)
@@ -75,12 +80,18 @@ def project_inputs(context,selected,auto_check):
 def freeze(path,destination,project_id,selected,role,*,scope=None):
     selected=targets(selected);path,value,sources=source_manifest(path,role)
     require(value.get('project_id') in (None,project_id),'XY_PROJECT_BINDING','Frozen пакет другого проекта нельзя переименовать при импорте.')
+    return _freeze_selected(value,sources,file_hash(path),destination,project_id,selected,role,scope,
+                            lambda ref:checked_file(path.parent,ref))
+
+
+def _freeze_selected(value,sources,original_sha,destination,project_id,selected,role,scope,resolve):
+    # Both direct and catalog TRAIN use the same file projection and checks.
     root=Path(destination).resolve();root.mkdir(parents=True,exist_ok=True)
     result=dict(schema='compass.xy-training-input/1' if role=='TRAIN' else 'compass.xy-check-input/1',
-        project_id=project_id,biological_n=1,role=role,targets=selected,original_manifest_sha256=file_hash(path),
+        project_id=project_id,biological_n=1,role=role,targets=selected,original_manifest_sha256=original_sha,
         recipe_sha256=digest(RECIPE),profile=PROFILE,profile_sha256=digest(PROFILE),sources=[],files={},complete_references={})
     def capture(descriptor):
-        source=checked_file(path.parent,descriptor);h=descriptor['sha256'];dest=root/'objects'/h
+        source=resolve(descriptor);h=descriptor['sha256'];dest=root/'objects'/h
         dest.parent.mkdir(exist_ok=True)
         if not dest.exists():
             temporary=dest.with_name('.'+h+'.copy');shutil.copy2(source,temporary)
@@ -105,7 +116,7 @@ def freeze(path,destination,project_id,selected,role,*,scope=None):
             if role=='CHECK':
                 matches=[]
                 for release in old.get('releases',[]):
-                    manifest=read_json(checked_file(path.parent,release['manifest']))
+                    manifest=read_json(resolve(release['manifest']))
                     if manifest['snapshot']['sha256']==old['snapshot']['sha256']:
                         matches.append(dict(manifest=capture(release['manifest']),files={k:capture(d) for k,d in release['files'].items()}))
                 require(matches,'XY_CHECK_GT','Нет frozen GT release текущего CHECK snapshot.');r['releases']=matches

@@ -31,11 +31,11 @@ def _freeze_lock(root):
         yield
 
 
-def require_fresh(root,old):
+def require_fresh(root,old,progress=lambda message:None):
     current=E.read(root)
     require(current.get('_composite_commit')==old['member_commit'] and current['revision']==old['member_revision'],
             'LEARNING_PREVIEW_STALE','Реестр изменился после просмотра. Повторно откройте мастер.')
-    new=R.preview(root,old['request'],value=current,op=old['operation_id'])
+    new=R.preview(root,old['request'],value=current,op=old['operation_id'],progress=progress)
     require(new==old and new['ready'],'LEARNING_PREVIEW_STALE','TRAIN, CHECK или исходные веса изменились. Повторите предпросмотр.')
     return current
 
@@ -112,6 +112,11 @@ def verify_projection(p,plan,run,*,live=True):
         # matching the original input, not the mutable original pathname.
         if p['legacy']['input_ref'] and live:
             frozen=read_json(plan['input_manifest'])
+            catalog=p['legacy'].get('catalog_train')
+            if catalog:
+                require(frozen.get('project_binding')==catalog['scope'] and frozen['project_id']==plan['project_id']
+                        and frozen['original_manifest_sha256']==catalog['manifest_sha256'],
+                        'LEARNING_ROUTE_BINDING','Изменился замороженный TRAIN старого XY-запуска.')
             require(frozen['original_manifest_sha256']==p['legacy']['input_ref']['sha256']
                 and [s['scene_key'] for s in frozen['sources']]==p['legacy']['effective_scenes']
                 and file_hash(Path(plan['input_manifest']))==plan['input_sha256'],
@@ -266,6 +271,22 @@ def _copy_legacy_train(folder,legacy):
     return final
 
 
+def freeze_catalog_train(root,p,snapshot,destination):
+    """Use only the TRAIN blobs already bound to this exact verified intent."""
+    from .xy_data import _freeze_selected
+    p=verify_sealed(p,R.PREVIEW)
+    value=E.read(root)
+    pid=p['project_ids'][0]
+    rows=[value['sources'][sid] for sid in p['source_ids']]
+    catalog=R._catalog_xy_input(root,value,snapshot,pid,rows,p['targets'],p['request']['legacy_input'])
+    require(catalog and catalog.binding==p['legacy']['catalog_train'] and p['member_commit']==value['_composite_commit']
+            and p['legacy']['input_ref']['sha256']==catalog.binding['manifest_sha256'],
+            'LEARNING_PREVIEW_STALE','TRAIN, CHECK или исходные веса изменились. Повторите предпросмотр.')
+    return _freeze_selected(catalog.manifest,catalog.sources,catalog.binding['manifest_sha256'],
+                            destination,pid,p['targets'],'TRAIN',catalog.binding['scope'],
+                            lambda ref:E.checked(root,catalog.objects[ref['sha256']]))
+
+
 def _create_legacy(root,folder,p,value):
     r=p['request'];legacy=p['legacy'];syn=r['environment']=='SYNTHETIC';op=p['operation_id']
     target_dir=folder/'engine';project=value['projects'][p['project_ids'][0]]['directory']
@@ -277,7 +298,8 @@ def _create_legacy(root,folder,p,value):
         run=create(target_dir,p['project_ids'][0],FIXED if r['mode']=='FIXED_100' else ADAPTIVE,r['targets'],
             input_path=legacy['input_ref']['path'] if not syn else None,base=base,synthetic=syn,seed=r['seed'],
             auto_check=False,wall_seconds=r['execution']['maximum_seconds'],
-            project_snapshot=context['snapshot'] if context else None,run_id=op,route_bound=True)
+            project_snapshot=context['snapshot'] if context else None,run_id=op,route_bound=True,
+            catalog_train=(root,p) if legacy.get('catalog_train') else None)
         plan=read_json(run/'launch-plan.json')
     elif r['recipe_id']==R.ADAPTIVE3D:
         from .adaptive_local import create
@@ -305,7 +327,7 @@ def _create_legacy(root,folder,p,value):
     return run
 
 
-def freeze(root,preview_):
+def freeze(root,preview_,*,progress=lambda message:None):
     """Idempotent reservation and freeze, with no model launch."""
     p=verify_sealed(deepcopy(preview_),R.PREVIEW);root=Path(root).resolve();op=R.operation_id(p['operation_id'])
     require(p['ready'] and not p['blockers'] and p['training_signature'],'LEARNING_ROUTE_NOT_READY','Устраните причины блокировки перед закреплением.')
@@ -318,7 +340,8 @@ def freeze(root,preview_):
             require(previous['preview_id']==p['id'],'LEARNING_ROUTE_DUPLICATE','План этой операции уже сохранён.')
             return read_intent(root,op,value=value)
         S.writable(S.read(root),root)
-        value=require_fresh(root,p)
+        value=require_fresh(root,p,progress)
+        progress('TRAIN · SHA-256')
         folder=_folder(root,op)
         require(not folder.exists(),'LEARNING_ROUTE_PREPARATION_INTERRUPTED','Незавершённая подготовка сохранена отдельно; создайте новый предпросмотр.')
         folder.mkdir(parents=True)
@@ -372,3 +395,57 @@ def revise_evaluation(root,operation_id,*,expected_revision=None):
             rows.append(revision)
         E.update(root,publish,expected_revision=value['revision'])
         return read_intent(root,operation_id)
+
+
+def freeze_wizard(root,preview,progress=lambda message:None):
+    """Run the same transaction outside Qt. Only the durable entry is success.
+
+    Do not give a writer the read-only client's timeout or terminate it while
+    it is committing. A lost acknowledgement is reconciled without a retry.
+    """
+    import json,os,subprocess,sys
+    from .remote_contracts import canonical
+    root=Path(root).resolve()
+    preview=verify_sealed(preview,R.PREVIEW)
+    op=R.operation_id(preview['operation_id'])
+    payload=canonical(dict(root=str(root),preview=preview))
+    env=dict(os.environ,PYTHONPATH=str(Path(__file__).resolve().parent.parent),
+             PYTHONDONTWRITEBYTECODE='1',PYTHONNOUSERSITE='1')
+    failure={}
+    with subprocess.Popen([sys.executable,'-B','-m','czi_route.learning_route_freeze'],
+                          env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE) as writer:
+        try:
+            writer.stdin.write(payload)
+            writer.stdin.close()
+            for line in writer.stdout:
+                event=json.loads(line)
+                if 'progress' in event:progress(event['progress'])
+                elif 'error' in event:failure=event
+        except (BrokenPipeError,ValueError):
+            # The worker may already have published. Always read HEAD below.
+            pass
+    value=E.read(root)
+    entry=R.index(value)['entries'].get(op)
+    if entry is None:
+        require(False,failure.get('code','LEARNING_ROUTE_NOT_SAVED'),
+                failure.get('error','План ещё не закреплён.'))
+    require(entry['preview_id']==preview['id'] and value['experiment_id']==preview['experiment_id'],
+            'LEARNING_ROUTE_DUPLICATE','План этой операции уже сохранён.')
+    return read_intent(root,op,value=value),value
+
+
+def _writer():
+    import json,sys
+    def emit(**message):
+        print(json.dumps(message),flush=True)
+    try:
+        job=json.load(sys.stdin.buffer)
+        freeze(job['root'],job['preview'],progress=lambda message:emit(progress=message))
+    except Exception as error:
+        emit(code=getattr(error,'code','LEARNING_ROUTE_NOT_SAVED'),error=str(error))
+        return 1
+    return 0
+
+
+if __name__=='__main__':
+    raise SystemExit(_writer())

@@ -13,7 +13,7 @@ import numpy as np
 
 from .analysis_contracts import sealed, verify_sealed
 from .core import atomic_bytes, atomic_json, file_hash, RouteError
-from .remote_contracts import read_json, relative, require, digest, RemoteError
+from .remote_contracts import read_json, relative, require, digest, sha256, RemoteError
 from . import learning_evaluation as V, experiment_manager as E
 from .learning_check_metrics import evaluate, paired_summary
 from .learning_reports import publish as publish_head
@@ -116,6 +116,59 @@ def _conditions(selection,row,unit,level,xy_unit):
                 metric_policy='COMPASS_OBJECT_MATCHING_V2')
 
 
+def _binding(row, code):
+    return dict(unit_sha256=row['unit_sha256'], conditions=row['conditions'], level=row['level'],
+                p10_overlap=row.get('p10_TRAIN_overlap', False), code=code)
+
+
+def _measurement(base, proof):
+    return base/'measurements'/(digest(proof)+'.json')
+
+
+def _inside(root, path):
+    require(not path.is_symlink() and path.resolve().is_relative_to(root.resolve()),
+            'LEARNING_EVALUATION_CHANGED','Чужая единица CHECK.')
+    return path
+
+
+def _check_endpoints(base, row, code):
+    """The report seal is not evidence that the measurements were made."""
+    proof=_binding(row, code)
+    path=_inside(base, _measurement(base, proof))
+    receipt=verify_sealed(read_json(path), MEASUREMENT)
+    expected=receipt['endpoints']
+    actual=row['endpoints']
+    # A retry may add native RAW to the measurement cache. Old, immutable
+    # reports still document the original gap. Never inherit its replacement.
+    raw=actual.get('RAW_MASK_J', {})
+    if raw.get('state')=='WAIT_INPUT' and set(raw)=={'state','reason'} and expected['RAW_MASK_J']['state']=='READY':
+        expected=dict(expected, RAW_MASK_J=raw)
+    require(receipt['binding']==proof and actual==expected,
+            'LEARNING_EVALUATION_CHANGED','Изменены парные метрики или покрытие.')
+
+
+def _relation(ev, slot):
+    n=slot['biological_unit_id']
+    t=slot['target']
+    return 'PREVIOUS' if n in ev['previous_n'][t] else 'NEW' if n in ev['current_n'][t] else 'OTHER'
+
+
+def _verify_prediction(p, selection, row, prediction, unit, runtime, original_sha):
+    """Tie both the direct prediction and any 3D assembly to the same field."""
+    from .learning_check import binding
+    from .learning_check3d_v2 import _binding as assembled_binding
+    ev=selection['evaluation']
+    expected=binding(p, selection, prediction['source'], row, row['weights_sha256'], runtime)
+    if row['level']=='3D' and p['route']=='XY':
+        assembled=assembled_binding(dict(unit_sha256=original_sha, weights_sha256=row['weights_sha256']),
+                                    prediction['source'], ev['assembly_sha256'])
+        require(unit['binding']==assembled and unit['source']==prediction['source'],
+                'LEARNING_EVALUATION_CHANGED','Чужая единица CHECK 3D.')
+    require(runtime is not None and prediction['binding']==expected and unit['metrics']==row['metrics']
+            and prediction['source']['id']==row['source_id'] and prediction['source']['target']==row['target'],
+            'LEARNING_EVALUATION_CHANGED','Чужая оценка/веса.')
+
+
 def _rows(root,p,selection,xy,vol,boundary,progress,*,retry_missing_raw=False):
     from .learning_results import read_unit
     from .learning_check3d import read_unit as volume_unit
@@ -125,7 +178,10 @@ def _rows(root,p,selection,xy,vol,boundary,progress,*,retry_missing_raw=False):
     expected,_=roster(root,p,selection)
     key=lambda r:tuple(r.get(k) for k in ('project_id','scene_id','target','variant','source_id'))
     xy_rows={key(r):r for r in (xy or {}).get('rows',[])}
+    from .learning_results import check_runtime
+    runtimes={}
     rows=[];total=len(expected)*len(levels)
+    direct_ok=set()
     here=root/'evaluations'/digest(selection)
     for level,result in levels:
         ready={key(r):r for r in (result or {}).get('rows',[])}
@@ -136,28 +192,31 @@ def _rows(root,p,selection,xy,vol,boundary,progress,*,retry_missing_raw=False):
             row=dict(slot,seat=seat,level=level,model_id=arm['model_id'],model_kind=arm['kind'],
                      weights_sha256=(arm['weights'] or {}).get('sha256'),inference_profile_sha256=arm['profile_sha256'],
                      **V.claim(selection,slot))
-            n=slot['biological_unit_id'];t=slot['target']
-            row.setdefault('relation','PREVIOUS' if n in ev['previous_n'][t] else 'NEW' if n in ev['current_n'][t] else 'OTHER')
+            row.setdefault('relation',_relation(ev,slot))
             row.update(state='HELD',reason='WAIT_CHECK_RESULT',metrics={},endpoints={},conditions=None,
                        unit_file=None,unit_sha256=None)
             issue=V.issue(selection,slot) or missing.get(key(slot))
             if issue:row['reason']=issue.get('state') or issue.get('reason')
-            if prior:=ready.get(key(slot)):
+            # A previous volume may still be on disk after loss of its direct XY
+            # prediction. Keep the requested cell but never publish an orphan.
+            available=level!='3D' or p['route']!='XY' or key(slot) in direct_ok
+            if available and not issue and (prior:=ready.get(key(slot))):
                 try:
-                    path=root/relative(prior['unit_file'])
-                    require(path.resolve().is_relative_to(root.resolve()) and file_hash(path)==prior['unit_sha256'],
+                    path=_inside(root,root/relative(prior['unit_file']))
+                    require(file_hash(path)==prior['unit_sha256'],
                             'LEARNING_CHECK_CHANGED','Изменён committed CHECK.')
                     u=(volume_unit(path) if level=='3D' and p['route']=='XY' else read_unit(path))
-                    x=read_unit(root/relative(xy_rows[key(slot)]['unit_file']))
-                    require(u['source']['id']==slot['source_id'] and u['source']==x['source']
-                            and u['binding']['weights_sha256']==row['weights_sha256'] and u['metrics']==prior['metrics']
-                            and x['binding']['evaluation_id']==selection['generation_id']
-                            and x['binding']['evaluation_plan_sha256']==ev['id'],
-                            'LEARNING_CHECK_CHANGED','Чужой результат CHECK.')
+                    xy_row=xy_rows[key(slot)]
+                    original=_inside(root,root/relative(xy_row['unit_file']))
+                    x=u if original==path else read_unit(original)
+                    t=slot['target']
+                    if t not in runtimes:runtimes[t]=check_runtime(root,selection,t)
+                    _verify_prediction(p, selection, dict(row,metrics=prior['metrics']), x, u,
+                                       runtimes[t], xy_row['unit_sha256'])
                     conditions=_conditions(selection,row,u,level,x)
-                    proof=dict(unit_sha256=prior['unit_sha256'],conditions=conditions,level=level,
-                               p10_overlap=row.get('p10_TRAIN_overlap',False),code=selection['executor']['source_hash'])
-                    cache=here/'measurements'/(digest(proof)+'.json')
+                    proof=_binding(dict(row,unit_sha256=prior['unit_sha256'],conditions=conditions),
+                                   selection['executor']['source_hash'])
+                    cache=_inside(here, _measurement(here, proof))
                     if cache.is_file():
                         receipt=verify_sealed(read_json(cache),MEASUREMENT)
                         require(receipt['binding']==proof,'LEARNING_CHECK_CHANGED','Чужие измерения CHECK.')
@@ -167,13 +226,14 @@ def _rows(root,p,selection,xy,vol,boundary,progress,*,retry_missing_raw=False):
                             # preserve already accepted numerical results.
                             updated=_measure(root,selection,row,u,path,level,boundary)
                             if updated['RAW_MASK_J']['state']=='READY':
-                                endpoints=updated
+                                endpoints=dict(endpoints, RAW_MASK_J=updated['RAW_MASK_J'])
                                 atomic_json(cache,sealed(dict(schema=MEASUREMENT,binding=proof,endpoints=endpoints)))
                     else:
                         endpoints=_measure(root,selection,row,u,path,level,boundary)
                         atomic_json(cache,sealed(dict(schema=MEASUREMENT,binding=proof,endpoints=endpoints)))
                     row.update(state='MEASURED',reason=None,metrics=prior['metrics'],endpoints=endpoints,
                                conditions=conditions,unit_file=prior['unit_file'],unit_sha256=prior['unit_sha256'])
+                    if level=='XY':direct_ok.add(key(slot))
                 except V.ERRORS as exc:
                     row.update(reason=getattr(exc,'code','CHECK_MEASUREMENT_ERROR'),reason_detail=str(exc))
             rows.append(row)
@@ -268,70 +328,102 @@ def read(root, *, path=None, metadata_only=False):
         head=root/'EVALUATION_HEAD.json'
         if not head.is_file():return None
         ref=read_json(head);path=root/relative(ref['file'])
-        require(path.resolve().is_relative_to(root.resolve()) and file_hash(path)==ref['sha256'],
+        require(file_hash(_inside(root,path))==ref['sha256'],
                 'LEARNING_EVALUATION_CHANGED','Изменён отчёт сравнения.')
     path=Path(path)
     require(path.is_file() and not path.is_symlink() and path.resolve().is_relative_to((root/'evaluations').resolve()),
             'LEARNING_EVALUATION_CHANGED','Отчёт за пределами сохранённой оценки.')
-    value=verify_sealed(read_json(path),SCHEMA)
+    value=verify_sealed(read_json(_inside(root,path)),SCHEMA)
     ev=verify_sealed(value['evaluation'],V.SCHEMA)
     from .learning_run import plan
     p=plan(root)
-    selection=read_json(root/'checks'/value['selection_sha256']/'selection.json')
+    selection_sha=sha256(value['selection_sha256'])
+    base=root/'evaluations'/selection_sha
+    require(_inside(root,path)==base/'reports'/(digest(value)+'.json') and value['run_id']==p['run_id']
+            and value['experiment_id']==p['experiment_id'] and value['CHECK_selection'] is False
+            and value['scientific_qualification'] is False and value['admission']=='SEPARATE_CHANNEL_PROTOCOL_REQUIRED',
+            'LEARNING_EVALUATION_CHANGED','Чужая редакция CHECK.')
+    selection=read_json(_inside(root,root/'checks'/selection_sha/'selection.json'))
     require(digest(selection)==value['selection_sha256'] and V.validate(p,selection,full=True)==ev
             and value['training_plan_sha256']==digest(p),'LEARNING_EVALUATION_CHANGED','Чужая редакция CHECK.')
     levels=['3D'] if p['route']=='ORTHOGONAL' else ['XY'] if ev['assembly_mode']=='XY_ONLY' else ['XY','3D']
+    slots={digest(slot):slot for slot in ev['slots']}
     expected={(digest(slot),a['variant'],level) for slot in ev['slots'] for a in ev['arms'][slot['target']] for level in levels}
     got={(r['seat'],r['variant'],r['level']) for r in value['rows']}
     require(expected==got and len(got)==len(value['rows']) and value['known_expected']==len(expected)
             and value['expected']==(None if ev['unknown_rosters'] else len(expected)),
             'LEARNING_EVALUATION_CHANGED','Потеряны объявленные позиции CHECK.')
+    require(all(all(row.get(k)==v for k,v in slots[row['seat']].items()) for row in value['rows']),
+            'LEARNING_EVALUATION_CHANGED','Чужая адресация результата CHECK.')
     rows=value['rows'];full=bool(rows) and all(r['state']=='MEASURED' for r in rows) and not ev['unknown_rosters']
-    require(value['numeric_complete']==(full and all(r['metrics'].get(k) is not None for r in rows for k in ('AP50','AP75')))
+    state='COMPLETE' if full else 'PARTIAL' if any(r['state']=='MEASURED' for r in rows) else 'WAIT_RESULT'
+    require(value['state']==state and value['numeric_complete']==(full and all(r['metrics'].get(k) is not None for r in rows for k in ('AP50','AP75')))
             and value['endpoint_coverage']=={k:{'ready':sum(r['endpoints'].get(k,{}).get('state')=='READY' for r in rows if r['level']=='3D'),
                                          'expected':sum(r['level']=='3D' for r in rows)} for k in ('P10','mask_volume','RAW_MASK_J')},
             'LEARNING_EVALUATION_CHANGED','Изменены парные метрики или покрытие.')
     require(value['statistics']==paired_summary(value['rows'],ev)
             and value['completed']==sum(r['state']=='MEASURED' for r in value['rows']),
             'LEARNING_EVALUATION_CHANGED','Изменены парные метрики или покрытие.')
-    verified_units={};verified_sources=set();source_rows={r['id']:r for r in selection['sources']}
-    for row in value['rows']:
-        slot={k:row[k] for k in ('project_id','biological_unit_id','scene_id','target','source_id')}
-        arm=V.arm(selection,row['target'],row['variant'])
-        require(row['seat']==digest(slot) and row['model_id']==arm['model_id']
+    from .learning_results import read_unit,check_runtime
+    from .learning_check3d import read_unit as volume_unit
+    verified_units={};verified_sources=set();runtimes={}
+    source_rows={r['id']:r for r in selection['sources']}
+    xy={(r['seat'],r['variant']):r for r in rows if r['level']=='XY'}
+    def load(row):
+        unit=_inside(root,root/relative(row['unit_file']))
+        if unit not in verified_units:
+            loader=volume_unit if row['level']=='3D' and p['route']=='XY' else read_unit
+            item=(read_json if metadata_only else loader)(unit)
+            if not metadata_only and item['source']['id'] not in verified_sources:
+                E.checked(root/'pool',item['source']['data'])
+                verified_sources.add(item['source']['id'])
+            verified_units[unit]=(file_hash(unit),item)
+        sha,item=verified_units[unit]
+        require(sha==row['unit_sha256'],'LEARNING_EVALUATION_CHANGED','Изменилась единица CHECK.')
+        return item
+    for row in rows:
+        t=row['target']
+        arm=V.arm(selection,t,row['variant'])
+        claim=V.claim(selection,row)
+        require(row['model_id']==arm['model_id'] and row['model_kind']==arm['kind']
                 and row['weights_sha256']==(arm['weights'] or {}).get('sha256')
-                and (row['state']=='MEASURED')==bool(row['unit_file']),
+                and row['inference_profile_sha256']==arm['profile_sha256']
+                and row['relation']==_relation(ev,row) and all(row.get(k)==v for k,v in claim.items())
+                and row['state'] in ('MEASURED','HELD') and (row['state']=='MEASURED')==bool(row['unit_file']),
                 'LEARNING_EVALUATION_CHANGED','Чужая адресация результата CHECK.')
-        if row['unit_file']:
-            unit=root/relative(row['unit_file'])
-            require(unit.resolve().is_relative_to(root.resolve()) and file_hash(unit)==row['unit_sha256'],
-                    'LEARNING_EVALUATION_CHANGED','Изменилась единица CHECK.')
-            if not metadata_only:
-                from .learning_results import read_unit
-                from .learning_check3d import read_unit as volume_unit
-                if unit not in verified_units:
-                    item=read_json(unit)
-                    item=volume_unit(unit) if item['schema'].startswith('compass.experiment-check3d-unit/') else read_unit(unit)
-                    if item['source']['id'] not in verified_sources:
-                        E.checked(root/'pool',item['source']['data'])
-                        verified_sources.add(item['source']['id'])
-                    verified_units[unit]=item
-                item=verified_units[unit]
-                require(item['metrics']==row['metrics'] and item['binding']['weights_sha256']==row['weights_sha256']
-                        and item['source']==source_rows.get(row['source_id']) and item['source']['target']==row['target'],
-                        'LEARNING_EVALUATION_CHANGED','Чужая оценка/веса.')
+        if row['state']=='HELD':
+            require(row['reason'] and not row['metrics'] and not row['endpoints']
+                    and row['conditions'] is None and row['unit_sha256'] is None,
+                    'LEARNING_EVALUATION_CHANGED','Изменены парные метрики или покрытие.')
+            continue
+        direct=xy.get((row['seat'],row['variant']),row)
+        require(direct['state']=='MEASURED' and row['reason'] is None and not V.issue(selection,row),
+                'LEARNING_EVALUATION_CHANGED','Чужая адресация результата CHECK.')
+        item=load(row)
+        original=item if direct is row else load(direct)
+        if t not in runtimes:runtimes[t]=check_runtime(root,selection,t)
+        _verify_prediction(p,selection,row,original,item,runtimes[t],direct['unit_sha256'])
+        require(item['source']==source_rows.get(row['source_id'])
+                and row['conditions']==_conditions(selection,row,item,row['level'],original),
+                'LEARNING_EVALUATION_CHANGED','Чужая оценка/веса.')
+        _check_endpoints(base,row,selection['executor']['source_hash'])
     return value
 
 
 def dependencies(root,path):
     """File stamps that invalidate a cached, fully checked report on any missing/changed closure."""
     from .learning_check3d_remote import names
-    root=Path(root);path=Path(path);value=verify_sealed(read_json(path),SCHEMA)
-    result={path,root/'plan.json',root/'plan-commit.json',root/'checks'/value['selection_sha256']/'selection.json'}
+    root=Path(root);path=_inside(root,Path(path));value=verify_sealed(read_json(path),SCHEMA)
+    selection_sha=sha256(value['selection_sha256'])
+    selection_file=_inside(root,root/'checks'/selection_sha/'selection.json')
+    code=read_json(selection_file)['executor']['source_hash']
+    result={path,root/'plan.json',root/'plan-commit.json',selection_file}
     for row in value['rows']:
         if not row['unit_file']:continue
-        unit=root/relative(row['unit_file']);item=read_json(unit)
-        require(unit.resolve().is_relative_to(root.resolve()),'LEARNING_EVALUATION_CHANGED','Чужая единица CHECK.')
+        unit=_inside(root,root/relative(row['unit_file']))
+        item=read_json(unit)
+        result.add(_measurement(root/'evaluations'/selection_sha,_binding(row,code)))
+        result.add(root/'check-runtime'/selection_sha/relative(row['target']+'.json'))
         result.add(root/'pool'/relative(item['source']['data']['file']))
         if item['schema'].startswith('compass.experiment-check3d-unit/'):
             files=['result.json','commit.json',*item['files']]

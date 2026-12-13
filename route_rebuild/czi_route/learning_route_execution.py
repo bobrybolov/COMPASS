@@ -14,7 +14,7 @@ import time
 
 from . import experiment_manager as E, experiment_state as S, learning_route as R
 from .analysis_contracts import sealed, verify_sealed
-from .core import MODEL_SHA256, TARGETS, atomic_json, atomic_bytes, file_hash
+from .core import MODEL_SHA256, TARGETS, RouteError, atomic_json, atomic_bytes, file_hash
 from .remote_contracts import RemoteError, digest, read_json, require, sha256
 from . import learning_route_calibration as C
 
@@ -156,7 +156,7 @@ def _server_preview(root,p,cfg_ref):
         resources=client.request('GET','/v1/application-capacity')
         need=read_json(root/'resource-estimate.json')['server_full_state_budget'] if p['model_engine']=='FULL_CPSAM' else 64*1024**2
         if not resumed:
-            require(resources['storage']['free_bytes']>=need,'LEARNING_DISK','Нет запаса диска для полного состояния, моделей и временной записи.',required_bytes=need,available_bytes=resources['storage']['free_bytes'])
+            require(resources['storage']['free_bytes']>=need,'LEARNING_DISK','Нет запаса диска для полного состояния, моделей и временной записи.',required_bytes=need,available_bytes=resources['storage']['free_bytes'],location='REMOTE')
         if p['model_engine']=='FULL_CPSAM':
             require(not resources['storage']['memory_backed'],'LEARNING_DISK','Нет запаса диска для полного состояния, моделей и временной записи.')
             if not resumed:
@@ -192,6 +192,12 @@ def verify_admission(root,p,intent=None):
 
 
 def _preflight(root,intent,p,*,python=None,configuration=None):
+    # This file is the last live preview, never the admission. A failed or
+    # interrupted new check must not resurrect READY on the next poll/reopen.
+    # Preserve the last preview separately and leave admitted jobs intact.
+    previous=root/'route-preflight.json'
+    if previous.is_file() and not (root/'route-admission.json').exists():
+        os.replace(previous,root/'route-preflight.previous.json')
     location=intent['execution_intent']['location'];recipe=intent['recipe_id']
     require(location=='LOCAL' or recipe==R.MULTI,'LEARNING_ROUTE_LEGACY_LOCAL','Этот исторический рецепт выполняется в локальном штатном исполнителе. Для сервера выберите межпроектный рецепт.')
     config=_config(intent,configuration) if location=='REMOTE' else None
@@ -825,6 +831,21 @@ def verify_for_monitor(experiment,op):
     return before
 
 
+def _monitor_preflight(root,intent,p):
+    path=root/'route-preflight.json'
+    if not path.is_file():return None,False
+    try:
+        report=verify_sealed(read_json(path),REPORT)
+        if (not path.is_symlink() and report.get('state')=='READY'
+            and report.get('intent_id')==intent['id'] and report.get('plan_sha256')==digest(p)
+            and report.get('CHECK_arrays_read')==0 and set(report['profiles'])==set(intent['targets'])):
+            return report,False
+    except (OSError,ValueError,TypeError,KeyError,RouteError):
+        pass
+    # A bad preview can be checked again without losing access to the plan.
+    return None,True
+
+
 def snapshot(root,intent,p):
     """Lightweight live monitor; never opens TRAIN/CHECK arrays or weights."""
     root=Path(root)
@@ -856,8 +877,9 @@ def snapshot(root,intent,p):
         actual=_committed_dose(root,intent,t)
         rows[t]=dict(progress=progress,terminal=term,committed_dose=actual,evidence=_monitor_evidence(root,intent,t,progress))
     if done and any((r['terminal'] or {}).get('state')=='WEIGHTS_MISSING_OR_CHANGED' for r in rows.values()):view='WEIGHTS_MISSING_OR_CHANGED'
+    preflight,conflict=_monitor_preflight(root,intent,p)
     return dict(state=view,engine_state=state,active=active,unknown=unknown,admitted=a is not None,
-        preflight=_read(root/'route-preflight.json'),rows=rows,terminal=done,receipt_stamp=receipt_stamp(root,intent,done),control=_read(root/'control.json',{}),
+        preflight=preflight,preflight_conflict=conflict,rows=rows,terminal=done,receipt_stamp=receipt_stamp(root,intent,done),control=_read(root/'control.json',{}),
         budget=b,remaining_seconds=max(0,b['deadline']-(done['finished_at'] if done else time.time())) if b else None,
         receive=_read(root/'remote-receive.json'),remote=_read(root/'remote-state.json',{}).get('jobs',{}),
         check_head=_read(root/'CHECK_HEAD.json'),check3d_head=_read(root/'CHECK3D_HEAD.json'),
