@@ -114,7 +114,7 @@ def paired_summary(rows, evaluation):
         return number(row['metrics'],key)
     def p10(row):
         d=(row or {}).get('endpoints',{}).get('P10') or {}
-        return d if d.get('state')=='READY' and count_ready(d) else None
+        return d if row and row['state']=='MEASURED' and d.get('state')=='READY' and count_ready(d) else None
     def count(values):
         if not values:return None
         out=density_error(values);n=sum(x['N_pred'] for x in values);gt=sum(x['N_GT'] for x in values)
@@ -187,7 +187,7 @@ def paired_summary(rows, evaluation):
                 a,b=[x[seat] for x in indexes]
                 why=None
                 if a['state']!='MEASURED' or b['state']!='MEASURED':why='CHECK_CELL_UNAVAILABLE'
-                elif a['conditions']!=b['conditions']:why='DIFFERENT_CHECK_OPERATOR_OR_SUPPORT'
+                elif not a.get('conditions') or a['conditions']!=b.get('conditions'):why='DIFFERENT_CHECK_OPERATOR_OR_SUPPORT'
                 values={}
                 for key in metric_names:
                     x,y=value(a,key),value(b,key)

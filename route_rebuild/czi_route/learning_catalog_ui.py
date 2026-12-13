@@ -51,6 +51,8 @@ def facts_text(row,facts,gaps):
                'W/GT: '+row['data']['sha256'],
                'GT release: '+(join_text(', ', (facts.get('release_sha256',[]))) or ui('Закреплённый snapshot / SYN')),
                'Native acquisition: '+row['native_identity']]
+    if facts.get('volume_authority_sha256'):
+        lines.append(ui('Подтверждение ID по Z · SHA-256 ')+facts['volume_authority_sha256'])
     return join_text('\n', (lines+[ui('Пробелы: ')+(join_text(', ', (gaps)) or ui('Не обнаружены в проверенном scope')),
                             ui('Научная и биологическая квалификация учитываются отдельно.')]))
 
@@ -68,10 +70,11 @@ def source_view(root,row,*,prepared=None):
 class CatalogDialog(QDialog):
     imported=Signal(object)
     progress=Signal(str)
-    def __init__(self,root,kind,parent=None,*,project_id=None,path=None):
+    def __init__(self,root,kind,parent=None,*,project_id=None,path=None,snapshot=None):
         super().__init__(parent);self.root=Path(root).resolve();self.kind=kind;self.project_id=project_id
         self.task=None;self.preview=None;self.views=[];self.result=None;self.weight_locations={}
-        self.value=E.read(root);self.setWindowTitle(ui('COMPASS · каталог · ')+('TRAIN / CHECK' if kind=='SOURCES' else ui('модели и происхождение')));self.resize(1170,800)
+        self.value=snapshot if snapshot is not None else E.read(root)
+        self.setWindowTitle(ui('COMPASS · каталог · ')+('TRAIN / CHECK' if kind=='SOURCES' else ui('модели и происхождение')));self.resize(1170,800)
         layout=QVBoxLayout(self);self.language_selector=language_bar(self,layout)
         pid=E.canonical(self.value,project_id) if project_id else None
         label=self.value['projects'][pid]['title'] if pid else ui('проект указан в коллекции')
@@ -79,6 +82,14 @@ class CatalogDialog(QDialog):
         line=QHBoxLayout();layout.addLayout(line);self.path=QLineEdit(str(path or ''));self.path.setObjectName('catalogPath');line.addWidget(self.path,1)
         self.pick_button=button(ui('Выбрать принятый набор…'),self.pick,line)
         self.inspect_button=button(ui('Проверить и показать состав'),self.inspect,line);self.inspect_button.setObjectName('catalogInspect')
+        self.proof_row=QWidget();proof_line=QHBoxLayout(self.proof_row)
+        proof_line.setContentsMargins(0,0,0,0)
+        self.volume_authority=QLineEdit();self.volume_authority.setObjectName('catalogVolumeAuthority')
+        self.volume_authority.setClearButtonEnabled(True)
+        self.volume_authority.setPlaceholderText(ui('Для архивов XY · квитанция объёмных ID или исходный bundle.json Mac (необязательно)'))
+        proof_line.addWidget(self.volume_authority,1)
+        button(ui('Подтверждение ID по Z…'),self.pick_authority,proof_line)
+        self.proof_row.setVisible(kind=='SOURCES');layout.addWidget(self.proof_row)
         self.channel_filter=QWidget()
         selection=QHBoxLayout(self.channel_filter);selection.setContentsMargins(0,0,0,0)
         layout.addWidget(self.channel_filter);selection.addWidget(QLabel(ui('Каналы приёма')))
@@ -104,9 +115,17 @@ class CatalogDialog(QDialog):
         self.apply_button=button(ui('Добавить готовые единицы в каталог'),self.apply,actions);self.apply_button.setObjectName('catalogApply');self.apply_button.setEnabled(False)
         self.close_button=button(ui('Закрыть'),self.close,actions);self.progress.connect(self.status.setText)
         self.path.textChanged.connect(self.invalidate)
+        self.path.textChanged.connect(lambda *_:self.volume_authority.clear())
+        self.volume_authority.textChanged.connect(self.invalidate)
+
+    def pick_authority(self):
+        path=QFileDialog.getOpenFileName(self,ui('Подтверждение ID по Z…'),filter='JSON (*.json)')[0]
+        if path:self.volume_authority.setText(path)
 
     def invalidate(self,*_):
         self.preview=None;self.apply_button.setEnabled(False);self.view_button.setEnabled(False)
+        self.table.setRowCount(0);self.tree.clear();self.detail.clear()
+        self.status.setText(ui('Проверьте выбранный состав перед добавлением.'))
         self.inspect_button.setEnabled(any(check.isChecked() for check in self.channel_checks.values()))
 
     def pick(self):
@@ -115,13 +134,13 @@ class CatalogDialog(QDialog):
 
     def work(self,fn,accept):
         if self.task:return
-        for w in (self.path,self.pick_button,self.inspect_button,self.apply_button,self.view_button,self.close_button,self.saved_button,self.link_button,self.project_button,*self.channel_checks.values()):w.setEnabled(False)
+        for w in (self.path,self.proof_row,self.pick_button,self.inspect_button,self.apply_button,self.view_button,self.close_button,self.saved_button,self.link_button,self.project_button,*self.channel_checks.values()):w.setEnabled(False)
         task=Task(fn,self);self.task=task
         task.done.connect(accept);task.failed.connect(lambda e:self.status.setText(ui('Не принято: ')+diagnostic(e)))
         def finished():
             if self.task is task:self.task=None
             task.deleteLater()
-            for w in (self.path,self.pick_button,self.close_button,self.saved_button,self.link_button,self.project_button,*self.channel_checks.values()):w.setEnabled(True)
+            for w in (self.path,self.proof_row,self.pick_button,self.close_button,self.saved_button,self.link_button,self.project_button,*self.channel_checks.values()):w.setEnabled(True)
             self.inspect_button.setEnabled(any(check.isChecked() for check in self.channel_checks.values()))
             self.apply_button.setEnabled(bool(self.preview and (self.preview['sources'] or self.preview['models'])))
             self.selected()
@@ -131,7 +150,8 @@ class CatalogDialog(QDialog):
         self.invalidate();self.status.setText(ui('Проверяются SHA, роли, полнота GT и основания моделей…'))
         root=self.root;path=self.path.text();pid=self.project_id;kind=self.kind;weights=dict(self.weight_locations)
         targets=tuple(t for t,check in self.channel_checks.items() if check.isChecked())
-        self.work(lambda:C.prepare(root,kind,path,project_id=pid,weights=weights,targets=targets,
+        authority=self.volume_authority.text().strip() or None
+        self.work(lambda:C.prepare(root,kind,path,project_id=pid,weights=weights,targets=targets,volume_authority=authority,
             progress=lambda **v:self.progress.emit(ui('Проверено: ')+str(v.get('completed',0))+' / '+str(v.get('total','—'))+' · '+str(v.get('scene',v.get('target',''))))),self.prepared)
 
     def prepared(self,preview):
@@ -167,13 +187,16 @@ class CatalogDialog(QDialog):
         self.selected()
 
     def restore(self):
+        self.invalidate()
         def restored(value):
-            self.path.setText(value['origin']);self.weight_locations=dict(value.get('weight_locations',{}))
+            self.path.setText(value['origin'])
+            self.volume_authority.setText(value.get('volume_authority') or '')
+            self.weight_locations=dict(value.get('weight_locations',{}))
             for target,check in self.channel_checks.items():
                 check.setChecked(target in value.get('selected_targets',TARGETS))
             self.prepared(value)
             self.status.setText(ui('Сохранённая проверка · ')+value['id'][:12]+ui('. Перед первым добавлением проверяются актуальность и исходные SHA.'))
-        self.work(lambda:C.saved_preview(self.root,self.kind),restored)
+        self.work(lambda:C.saved_preview(self.root,self.kind,project_id=self.project_id),restored)
 
     def project_sources(self):
         project=self.value['projects'][self.project_id]
@@ -242,7 +265,7 @@ class RecordDialog(CatalogDialog):
     def __init__(self,root,row,parent=None):
         model='weights' in row
         super().__init__(root,'MODELS' if model else 'SOURCES',parent,project_id=row.get('project_id'))
-        for w in (self.path,self.pick_button,self.inspect_button,self.apply_button,self.saved_button,self.link_button,self.project_button):w.hide()
+        for w in (self.path,self.proof_row,self.pick_button,self.inspect_button,self.apply_button,self.saved_button,self.link_button,self.project_button):w.hide()
         self.channel_filter.hide()
         self.setWindowTitle(ui('COMPASS · сохранённые основания ')+(ui('модели') if model else 'TRAIN / CHECK'))
         def read():

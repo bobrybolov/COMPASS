@@ -350,6 +350,10 @@ def test_check_revision_updates_existing_intent_without_training(experiment):
 
 @pytest.fixture
 def real_format_training(experiment,tmp_path):
+    return _format_training(experiment,tmp_path)
+
+
+def _format_training(experiment,tmp_path,*,catalog=False):
     """A small synthetic fixture stored in the accepted historical REAL schema.
 
     The test redirects only the BASE pin to a fixture file; it performs no
@@ -401,6 +405,16 @@ def real_format_training(experiment,tmp_path):
     manifest=root/'input.json';atomic_json(manifest,dict(schema='czi-route.corrected-mac-train-input/1',
         project_id=pid,biological_n=1,input_class='OWNER_SUPPLIED_CORRECTED_TRAIN',CHECK_arrays_read=0,
         sources=rows,files=files))
+    if catalog:
+        from czi_route import xy_data
+        snap=E.project_context(tmp_path/'legacy-project')['snapshot']
+        scope=xy_data.scope_from_project(snap,list(TARGETS),'TRAIN')
+        manifest=xy_data.freeze(manifest,tmp_path/'train-package',pid,list(TARGETS),'TRAIN',scope=scope)
+        project=Project(tmp_path/'legacy-project')
+        for task in project.list('annotation_task'):
+            task.pop('owner_snapshot')
+            project.put('annotation_task',task['id'],task)
+        project.close()
     E.add_project(experiment,tmp_path/'legacy-project','SYN-REAL-FORMAT',environment='REAL')
     value=E.read(experiment);registered=[]
     for (scene,t),(raw_sha,image,w,prep,row) in arrays.items():
@@ -411,12 +425,60 @@ def real_format_training(experiment,tmp_path):
                 project_sample_project_id=pid),environment='REAL',origin=dict(kind=ORIGIN))
         source['acquisition']=dict(source_sha256=raw_sha,selectors={'S':0})
         refs=[E.capture(experiment,root/x['file']) for x in (w,prep,row['snapshot'],row['current'])]
-        source['catalog_evidence']=supplement(experiment,kind='SOURCE',original=dict(data_sha256=source['data']['sha256']),
+        evidence=dict(data_sha256=source['data']['sha256'])
+        if catalog:
+            evidence['manifest_sha256']=file_hash(manifest)
+            refs.append(E.capture(experiment,manifest))
+        source['catalog_evidence']=supplement(experiment,kind='SOURCE',original=evidence,
             files=refs,facts=dict(complete_core=True),missing=[])
         registered.append(source)
     E.add_sources(experiment,registered)
     base=tmp_path/'fixture-base.pt';base.write_bytes(b'NOT CPSAM: isolated format fixture')
     return pid,manifest,base
+
+
+
+def test_catalog_restores_local_xy_without_owner_snapshot(experiment,tmp_path,monkeypatch):
+    from czi_route import learning_route_freeze as F,xy_data,xy_local
+    pid,manifest,base=_format_training(experiment,tmp_path,catalog=True)
+    for module in (R,F,xy_local):monkeypatch.setattr(module,'MODEL_SHA256',file_hash(base))
+    v=E.read(experiment)
+    current=Path(v['projects'][pid]['directory'])
+    snap=E.project_context(current)['snapshot']
+    selected=[s for s in v['sources'].values() if s['target']==T]
+    request=R.defaults('LOCAL_XY_ADAPTIVE',project_id=pid)
+    request.update(targets=[T],parents={T:None},replay_projects={T:[]},base_path=str(base))
+    original=file_hash(manifest)
+    manual=R.preview(experiment,dict(request,legacy_input=str(manifest)))
+    assert manual['ready'] and manual['legacy']['catalog_train']['manifest_sha256']==original
+    # A user-specified file is authoritative. Never fall back to the catalog.
+    assert not R.preview(experiment,dict(request,legacy_input=str(tmp_path/'missing')))['ready']
+    changed=read_json(manifest);changed['project_id']='other'
+    foreign=tmp_path/'other.json';atomic_json(foreign,changed)
+    assert not R.preview(experiment,dict(request,legacy_input=str(foreign)))['ready']
+    manifest.rename(tmp_path/'original-unavailable.json')
+    p=R.preview(experiment,request)
+    assert p['ready'] and p['training_signature']==manual['training_signature']
+    assert p['CHECK_arrays_read']==0 and p['dose'][T]['updates_per_epoch']==18
+    assert {d['updates_per_epoch'] for d in p['dose'][T]['fold_doses'].values()}=={9}
+    out=frozen(experiment,p)
+    x=xy_data.validate(out['plan']['input_manifest'],'TRAIN',require_scope=True)
+    assert x['targets']==[T] and x['original_manifest_sha256']==original
+    assert x['project_binding']['project_id']==pid and x['project_binding']['sample_id']=='FIXTURE'
+    assert all(list(row['targets'])==[T] for row in x['sources'])
+    # An active conflict cannot be masked by a previously accepted roster.
+    foreign=deepcopy(snap)
+    next(r for r in foreign['records'] if r['kind']=='sample')['value']['freeze_id']='changed'
+    with pytest.raises(RemoteError):
+        R._catalog_xy_input(experiment,v,foreign,pid,selected,[T],None)
+    wrong=deepcopy(selected)
+    wrong[0]['provenance']['annotation_task_id']='another'
+    with pytest.raises(RemoteError):
+        R._catalog_xy_input(experiment,v,snap,pid,wrong,[T],None)
+    missing=deepcopy(snap)
+    next(r for r in missing['records'] if r['kind']=='annotation_task' and r['value']['target']==T)['value']['owner_snapshot']={'wrong':True}
+    with pytest.raises(RemoteError):
+        R._catalog_xy_input(experiment,v,missing,pid,selected,[T],None)
 
 
 def test_real_format_legacy_xy_and_fixed50_exact_adapter(experiment,real_format_training,tmp_path,monkeypatch):

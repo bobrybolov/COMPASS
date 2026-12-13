@@ -7,6 +7,7 @@ from .analysis_contracts import require,sealed,verify_sealed
 
 SCHEMA='compass.experiment-metadata/1'
 ROUTE_SCHEMA='compass.training-route-monitor-snapshot/1'
+WIZARD_SCHEMA='compass.training-route-wizard-snapshot/1'
 MAXIMUM=16*1024**2
 
 
@@ -137,10 +138,49 @@ def route_snapshot(experiment,index,op,expected,truth):
     return sealed(dict(schema=ROUTE_SCHEMA,root=str(experiment),source=truth,operation_id=op,binding=expected,view=view))
 
 
+def wizard_snapshot(root, query, truth, progress):
+    """Read both rosters from one project snapshot or preflight an exact request.
+
+    Heavy decoding of annotation/sample records belongs in this child. Never
+    send the records, image arrays or SQLite handles back to the Qt process.
+    """
+    from . import experiment_manager as E, learning_roster, learning_route
+    from .remote_contracts import digest
+    value=E.read(root)
+    require(query['registry']==registry_identity(value),'LEARNING_PREVIEW_STALE',
+            'Реестр изменился после просмотра. Повторно откройте мастер.')
+    if query['plan'] is None:
+        projects=[pid for pid,p in value['projects'].items() if not p['archived']]
+        progress('TRAIN / CHECK · ID')
+        snapshots=learning_roster.capture_project_metadata(value,projects)
+        result={role:learning_roster.resolve(root,value,role,project_snapshots=snapshots)
+                for role in ('TRAIN','CHECK')}
+        result['models']=model_metadata(root,value)
+    else:
+        result=learning_route.preview(root,query['plan'],value=value,progress=progress)
+    require(query['registry']==registry_identity(E.read(root)),'LEARNING_PREVIEW_STALE',
+            'Реестр изменился после просмотра. Повторно откройте мастер.')
+    return sealed(dict(schema=WIZARD_SCHEMA,root=root,source=truth,request_id=digest(query),result=result))
+
+
+def registry_identity(value):
+    return [value['experiment_id'], value['revision'], value.get('_composite_commit')]
+
+
+def read_wizard(root,value,plan=None,*,progress=lambda message:None):
+    """One bounded reader per action. No child survives a closed wizard."""
+    client=Client()
+    try:
+        query=dict(registry=registry_identity(value),plan=plan)
+        return client.request(root,progress,wizard=query)['result']
+    finally:
+        client.close()
+
+
 class Client:
     """One reader process per Manager; callers serialize requests in its QThread."""
     def __init__(self):self.process=None
-    def request(self,root,progress=lambda message:None,*,run_stamps=None,route_operation=None,route_binding=None):
+    def request(self,root,progress=lambda message:None,*,run_stamps=None,route_operation=None,route_binding=None,wizard=None):
         if self.process is None or self.process.poll() is not None:
             self.close();env=dict(os.environ,PYTHONPATH=str(Path(__file__).resolve().parent.parent),PYTHONDONTWRITEBYTECODE='1',PYTHONNOUSERSITE='1')
             self.process=subprocess.Popen([sys.executable,'-B','-m','czi_route.experiment_metadata'],stdin=subprocess.PIPE,
@@ -148,6 +188,7 @@ class Client:
         proc=self.process;request=dict(root=str(Path(root).resolve()),source=source())
         if run_stamps is not None:request.update(operation='LEARNING_MONITOR',stamps=run_stamps)
         elif route_operation is not None:request.update(operation='ROUTE_MONITOR',operation_id=route_operation,binding=route_binding)
+        elif wizard is not None:request.update(operation='ROUTE_WIZARD',wizard=wizard)
         proc.stdin.write(json.dumps(request).encode()+b'\n');proc.stdin.flush()
         end=time.monotonic()+180;buffer=bytearray()
         # Unbuffered pipe readiness: the child emits one bounded line at a time.
@@ -165,7 +206,11 @@ class Client:
                 if reply.get('event')=='PROGRESS':progress(reply['message']);continue
                 require(not reply.get('error'),reply.get('code','EXPERIMENT_METADATA_WORKER'),reply.get('error','Ошибка проверки метаданных.'))
                 from .learning_monitor_reader import SCHEMA as RUN_SCHEMA
-                value=verify_sealed(reply['value'],RUN_SCHEMA if run_stamps is not None else ROUTE_SCHEMA if route_operation is not None else SCHEMA)
+                schema=RUN_SCHEMA if run_stamps is not None else ROUTE_SCHEMA if route_operation is not None else SCHEMA
+                value=verify_sealed(reply['value'],WIZARD_SCHEMA if wizard is not None else schema)
+                if wizard is not None:
+                    from .remote_contracts import digest
+                    require(value['request_id']==digest(wizard),'EXPERIMENT_METADATA_FOREIGN','Ответ другого процесса или эксперимента.')
                 require(value['source']==request['source'] and value['root']==request['root'],'EXPERIMENT_METADATA_FOREIGN','Ответ другого процесса или эксперимента.')
                 if route_operation is not None:
                     require(value['operation_id']==route_operation and value['binding']==route_binding,
@@ -203,6 +248,8 @@ def main():
             if request.get('operation')=='LEARNING_MONITOR':
                 from .learning_monitor_reader import collect as run_snapshot
                 value=run_snapshot(request['root'],index,request['stamps'],truth,progress)
+            elif request.get('operation')=='ROUTE_WIZARD':
+                value=wizard_snapshot(request['root'],request['wizard'],truth,progress)
             elif request.get('operation')=='ROUTE_MONITOR':
                 value=route_snapshot(request['root'],index,request['operation_id'],request['binding'],truth)
             else:

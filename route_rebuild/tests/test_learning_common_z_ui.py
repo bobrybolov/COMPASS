@@ -44,6 +44,8 @@ def test_common_z_handlers_prepare_freeze_reopen_localization(tmp_path,sidecar,m
             lang.request('en',persist=False);app.processEvents()
             assert d.preview_button.text()=='Verify TRAIN and all three methods'
             assert d.candidates.horizontalHeaderItem(3).text()=='Mean AP50 across n'
+            assert 'Common Z set frozen' in d.stage.text() and 'Common Z set frozen' in d.saved.currentText()
+            assert 'Z_SELECTED' not in d.stage.text() and 'FIXED_METHOD_PRIORITY' not in d.winners.text()
             assert '0/0' not in d.progress.format() and 'Remaining:' not in d.stage.text()
             assert d.candidates.item(0,0).text().startswith('AF488')
             assert d.current['selected']['id']==ident

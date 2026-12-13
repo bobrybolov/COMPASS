@@ -489,7 +489,7 @@ class Catalog(QDialog):
         if kind == 'SOURCES' and not pid:
             self.status.setText(ui('Выберите участника.'))
             return
-        child = keep_dialog(self.dialogs, CatalogDialog(self.root, kind, self, project_id=pid))
+        child = keep_dialog(self.dialogs, CatalogDialog(self.root, kind, self, project_id=pid, snapshot=self.value))
         child.imported.connect(lambda _: self.saved(ui('Готовые записи добавлены.')))
         child.show()
 

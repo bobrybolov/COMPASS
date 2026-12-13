@@ -1,9 +1,9 @@
 """The existing training run's multi-project evaluation and admission window."""
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, Signal, QSignalBlocker
+from PySide6.QtCore import Qt, QTimer, Signal, QSignalBlocker, QPoint
 from PySide6.QtGui import QPainter, QColor, QPen
-from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QHeaderView
+from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QHeaderView, QScrollArea
 from .qt_text import (QDialog, QWidget, QLabel, QPushButton, QComboBox, QCheckBox, QLineEdit,
                       QListWidget, QListWidgetItem, QTableWidget, QTableWidgetItem, QTabWidget,
                       QFormLayout, QFileDialog, QMessageBox, QSpinBox)
@@ -27,7 +27,24 @@ METRICS={'AP50':'ΔAP50','AP75':'ΔAP75','count_error':ui('Δ ошибки чи�
          'dice':'Δ Dice','P10_BIAS':ui('Δ смещения P10, объектов/мм³'),'P10_MAE':ui('Δ MAE счёта P10')}
 
 
+def _verified_masks(run,rows):
+    """Recheck the displayed unit, not just the current file at its old path."""
+    from .core import file_hash
+    from .learning_viewer import load_rows
+    from .remote_contracts import relative
+    def verify():
+        for row in rows:
+            path=R._inside(run,run/relative(row['unit_file']))
+            require(file_hash(path)==row['unit_sha256'],
+                    'LEARNING_EVALUATION_CHANGED','Изменилась единица CHECK.')
+    verify()
+    result=load_rows(run,rows)
+    verify()
+    return result
+
+
 def _num(x):
+    if isinstance(x,float) and x==0:return '0'
     return '—' if x is None else format(x,'.6g') if isinstance(x,float) else x if isinstance(x,str) else str(x)
 
 
@@ -99,16 +116,23 @@ class Effects(QWidget):
         self.rows=rows;self.setMinimumHeight(max(148,16*len(rows)+8));self.update()
     def paintEvent(self,_):
         p=QPainter(self);p.fillRect(self.rect(),QColor('#f5f8fa'))
-        left=105;width=max(20,self.width()-left-90);axis=left+width/2
+        fm=p.fontMetrics()
+        left=min(max(105,max((fm.horizontalAdvance(n)+20 for n,_,_ in self.rows),default=0)),max(105,self.width()//3))
+        width=max(20,self.width()-left-110);axis=left+width/2
         limit=max((abs(v) for _,v,_ in self.rows if v is not None),default=1.) or 1.
         p.setPen(QPen(QColor('#81949c'),1));p.drawLine(int(axis),5,int(axis),self.height()-5)
         height=max(16,min(30,(self.height()-8)//max(1,len(self.rows))))
         for i,(n,value,full) in enumerate(self.rows[:max(1,(self.height()-3)//height)]):
-            y=4+i*height;p.setPen(QColor('#263843'));p.drawText(8,y+height-5,n[:18])
+            y=4+i*height;p.setPen(QColor('#263843'));p.drawText(8,y+height-5,fm.elidedText(n,Qt.ElideMiddle,left-18))
             if value is None:p.drawText(left+3,y+height-5,'—');continue
             span=value/limit*width/2
-            p.fillRect(int(min(axis,axis+span)),y+4,max(1,int(abs(span))),max(5,height-9),
-                       QColor('#14827c' if full else '#bba566'))
+            color=QColor('#14827c' if full else '#ac7d23')
+            if value==0:
+                # A measured tie must be visible, especially on perfect SYN controls.
+                p.save();p.setPen(Qt.NoPen);p.setBrush(color)
+                p.drawEllipse(QPoint(int(axis),y+height//2),5,5);p.restore()
+            else:
+                p.fillRect(int(min(axis,axis+span)),y+4,max(1,int(abs(span))),max(5,height-9),color)
             p.drawText(int(left+width+3),y+height-5,_num(value))
 
 
@@ -203,24 +227,28 @@ class Dialog(QDialog):
         self.tabs.addTab(setup,ui('Состав и модели'))
         result=QWidget();rl=QVBoxLayout(result);filters=QHBoxLayout();rl.addLayout(filters)
         self.target_filter=QComboBox();self.level_filter=QComboBox();self.before=QComboBox();self.after=QComboBox()
-        self.relation=QComboBox();self.metric=QComboBox()
+        self.relation=QComboBox();self.metric_filter=QComboBox()
         for k,title in RELATIONS.items():self.relation.addItem(title,k)
-        for k,title in METRICS.items():self.metric.addItem(title,k)
-        for box in (self.target_filter,self.level_filter,self.before,self.after,self.relation,self.metric):
+        for k,title in METRICS.items():self.metric_filter.addItem(title,k)
+        for box in (self.target_filter,self.level_filter,self.before,self.after,self.relation,self.metric_filter):
             box.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
             box.setMinimumContentsLength(9);filters.addWidget(box,1)
         self.macro=QLabel();self.macro.setWordWrap(True);rl.addWidget(self.macro)
-        self.chart=Effects();rl.addWidget(self.chart)
+        self.chart=Effects()
+        self.chart_scroll=QScrollArea();self.chart_scroll.setWidgetResizable(True)
+        self.chart_scroll.setWidget(self.chart);self.chart_scroll.setFixedHeight(154)
+        rl.addWidget(self.chart_scroll)
         rl.addWidget(QLabel(ui('Бирюзовый — полный состав; охра — только доступные пары.')))
         self.fields=_table((ui('n'),ui('Поле'),ui('Вариант'),ui('Состояние'),'AP50','AP75',ui('Δ числа ID'),
-                            ui('Разделения / слияния'),ui('P10 GT / прогноз / V'),ui('Оценка истории')))
+                            ui('Разделения / слияния'),ui('P10 GT / прогноз / V'),ui('Оценка истории'),
+                            ui('Веса · SHA-256'),ui('Профиль · SHA-256')))
         self.fields.setObjectName('evalFieldTable');rl.addWidget(self.fields,1)
-        for index,width in enumerate((65,120,160,175,70,70,100,140,215)):self.fields.setColumnWidth(index,width)
+        for index,width in enumerate((65,120,160,175,70,70,100,140,215,195,180)):self.fields.setColumnWidth(index,width)
         pr=QHBoxLayout();rl.addLayout(pr)
-        _button(ui('Предыдущие 80'),lambda:self.page_move(-1),pr,'evalPrev')
+        self.prev_page=_button(ui('Предыдущие 80'),lambda:self.page_move(-1),pr,'evalPrev')
         self.page_label=QLabel();pr.addWidget(self.page_label)
-        _button(ui('Следующие 80'),lambda:self.page_move(1),pr,'evalNext')
-        _button(ui('Открыть XY / XZ / YZ'),self.open_masks,pr,'evalMasks')
+        self.next_page=_button(ui('Следующие 80'),lambda:self.page_move(1),pr,'evalNext')
+        self.open_button=_button(ui('Открыть XY / XZ / YZ'),self.open_masks,pr,'evalMasks')
         self.refresh_report=_button(ui('Обновить отчёт'),self.load_report,pr,'evalReport')
         self.reconcile_button=_button(ui('Сверить принятые результаты'),self.reconcile,pr,'evalReconcile')
         self.tabs.addTab(result,ui('CHECK · парные измерения'))
@@ -243,28 +271,42 @@ class Dialog(QDialog):
         bottom=QHBoxLayout();layout.addLayout(bottom);self.status=QLabel();self.status.setWordWrap(True);bottom.addWidget(self.status,1)
         _button(ui('Закрыть'),self.reject,bottom,'evalClose')
         self.common_id=None
+        self.filtered=[];self.visible_rows=[];self._pair=None
+        self.fields.currentCellChanged.connect(self.update_navigation)
         for box in self.targets.values():box.toggled.connect(self.changed)
         for box in (self.scope,self.assembly_mode,self.where):box.currentIndexChanged.connect(self.changed)
         self.projects.itemChanged.connect(self.changed);self.extras.itemChanged.connect(self.changed)
         self.transfer.toggled.connect(self.changed);self.zpath.textChanged.connect(self.changed);self.remote.textChanged.connect(self.changed)
         self.target_filter.currentIndexChanged.connect(self.filters_changed);self.level_filter.currentIndexChanged.connect(self.draw)
-        for box in (self.before,self.after,self.relation,self.metric):box.currentIndexChanged.connect(self.draw)
+        for box in (self.before,self.after,self.relation,self.metric_filter):
+            box.currentIndexChanged.connect(self._pair_changed)
         for box in self.choices.values():box.currentIndexChanged.connect(self.clear_admission)
         self.admit_projects.itemChanged.connect(self.clear_admission)
         self.qual_model.currentIndexChanged.connect(self.controls)
         self.changed()
-        self.timer=QTimer(self);self.timer.timeout.connect(self.poll);self.timer.start(1000)
+        self.timer=QTimer(self);self.timer.timeout.connect(self.poll);self.timer.start(450)
         self.load_report()
 
-    def work(self,fn,done,status):
+    def update_navigation(self,*_):
+        self.prev_page.setEnabled(self.page>0)
+        self.next_page.setEnabled((self.page+1)*self.PAGE<len(self.filtered))
+        i=self.fields.currentRow()
+        self.open_button.setEnabled(self.task is None and 0<=i<len(self.visible_rows)
+                                    and bool(self.visible_rows[i]['unit_file']))
+
+    def work(self,fn,done,status,*,on_error=None):
         if self.task:return
         self.status.setText(status);task=Task(fn,self);self.task=task;self.controls()
-        task.done.connect(done);task.failed.connect(lambda e:self.status.setText(diagnostic(e)))
+        def failed(error):
+            if on_error:on_error()
+            self.status.setText(diagnostic(error))
+        task.done.connect(done);task.failed.connect(failed)
         def finish():
             self.task=None;task.deleteLater();self.controls()
         task.finished.connect(finish);task.start()
 
     def controls(self):
+        self.update_navigation()
         busy=bool(self.task);live=self.snapshot is not None
         for w in (self.scope,self.assembly_mode,self.where,self.budget,self.extras,self.transfer,self.qual_model,
                   self.admit_projects,*self.targets.values(),*self.choices.values()):
@@ -385,7 +427,7 @@ class Dialog(QDialog):
 
     def poll(self):
         if self.task:return
-        status=self.run/'status.json';head=self.run/'EVALUATION_HEAD.json'
+        status=self.run/'status.json'
         if status.is_file():
             try:
                 v=read_json(status)
@@ -394,14 +436,43 @@ class Dialog(QDialog):
                     self.status.setText(ui('{0} · {1} · {2}/{3}',_status(v['state']),_status(prog.get('stage','CHECK')),
                                            str(prog.get('completed','—')),str(prog.get('total','—'))))
             except (OSError,ValueError):pass
-        stamp=head.stat().st_mtime_ns if head.is_file() else None
-        if stamp!=self.head_stamp:self.load_report()
+        if self._head_stamp()!=self.head_stamp:self.load_report()
+
+    def _head_stamp(self):
+        try:
+            s=(self.run/'EVALUATION_HEAD.json').stat()
+            return s.st_ino,s.st_size,s.st_ctime_ns,s.st_mtime_ns
+        except OSError:
+            return None
+
+    def _withdraw_report(self):
+        # A failed or replaced revision cannot leave an older green admission
+        # or selectable masks under the new revision's status.
+        self.report=None;self.page=0;self.visible_rows=[];self.filtered=[]
+        self.fields.setRowCount(0);self.chart.set_values([]);self.macro.clear()
+        self.page_label.clear();self.admit_projects.clear()
+        for box in (self.target_filter,self.level_filter,self.before,self.after,*self.choices.values()):
+            with QSignalBlocker(box):box.clear()
+        self.clear_admission()
 
     def load_report(self):
-        head=self.run/'EVALUATION_HEAD.json'
-        self.head_stamp=head.stat().st_mtime_ns if head.is_file() else None
-        if not head.is_file():self.controls();return
-        self.work(lambda:R.read(self.run),self.report_done,ui('Читаю проверенную редакцию отчёта…'))
+        if self.task:return
+        stamp=self._head_stamp()
+        self.head_stamp=stamp
+        if stamp is None:
+            if self.report:
+                self._withdraw_report()
+                self.status.setText(_status('WAIT_CHECK_RESULT'))
+            self.controls()
+            return
+        def accept(report):
+            if report is None or self._head_stamp()!=stamp:
+                self._withdraw_report()
+                self.status.setText(_status('WAIT_CHECK_RESULT'))
+                return
+            self.report_done(report)
+        self.work(lambda:R.read(self.run),accept,ui('Читаю проверенную редакцию отчёта…'),
+                  on_error=self._withdraw_report)
 
     def reconcile(self):
         if self.snapshot is None:return
@@ -472,17 +543,37 @@ class Dialog(QDialog):
                 for box in (self.before,self.after):box.addItem(_arm_label(a),a['variant'])
             for box,v in zip((self.before,self.after,self.level_filter),old):
                 box.setCurrentIndex(max(0,box.findData(v)))
-            if self.after.currentData()==self.before.currentData():self.after.setCurrentIndex(max(1,self.after.findData('CHILD')))
+            if self.after.currentData()==self.before.currentData():
+                self.after.setCurrentIndex(0 if self.before.currentIndex() else max(1,self.after.findData('CHILD')))
         self.draw(keep_page=keep_page)
 
-    def draw(self,*_,keep_page=False):
+    def _pair_changed(self,*_):
+        self.draw(keep_page=True,changed_box=self.sender())
+
+    def draw(self,*_,keep_page=False,changed_box=None):
         if not self.report:return
         if not keep_page:self.page=0
         prior=getattr(self,'visible_rows',[]);idx=self.fields.currentRow()
         identity=lambda r:(r['seat'],r['variant'],r['level'])
         selected_key=identity(prior[idx]) if keep_page and 0<=idx<len(prior) else None
         t=self.target_filter.currentData();level=self.level_filter.currentData();a,b=self.before.currentData(),self.after.currentData()
-        group=self.relation.currentData();metric=self.metric.currentData()
+        # Choosing the opposite arm reverses the comparison, never A vs A.
+        if a==b and self.after.count()>1:
+            previous=self._pair or (None,None)
+            other=self.before if changed_box is self.after else self.after
+            saved=previous[1 if other is self.before else 0]
+            idx=other.findData(saved)
+            with QSignalBlocker(other):
+                other.setCurrentIndex(idx if idx>=0 and saved!=a else int(not other.currentIndex()))
+            a,b=self.before.currentData(),self.after.currentData()
+        self._pair=(a,b)
+        with QSignalBlocker(self.metric_filter):
+            for i in range(self.metric_filter.count()):
+                applicable=level=='3D' or self.metric_filter.itemData(i) not in ('P10_BIAS','P10_MAE','mask_volume_error_um3','dice')
+                self.metric_filter.model().item(i).setEnabled(applicable)
+            if not self.metric_filter.model().item(self.metric_filter.currentIndex()).isEnabled():
+                self.metric_filter.setCurrentIndex(self.metric_filter.findData('AP50'))
+        group=self.relation.currentData();metric=self.metric_filter.currentData()
         selected=next((x for x in self.report['statistics']['pairs'] if (x['target'],x['level'],x['before'],x['after']) in
                        [(t,level,a,b),(t,level,b,a)]),None)
         sign=1 if selected and selected['before']==a else -1
@@ -502,12 +593,14 @@ class Dialog(QDialog):
                     chart.append((x['n'],sign*v if v is not None else None,z['full_mean'] is not None))
             expected=len(animals)
         self.chart.set_values(chart)
-        self.macro.setText(ui('Средняя парная разность {0} − {1}: по полному составу {2} · по доступным парам {3} · биологических n {4}',
+        counted=sum(v is not None for _,v,_ in chart)
+        self.macro.setText(ui('{0} − {1} · полный состав {2} · доступные пары {3} · биологических n с оценкой {4}/{5}',
             _caption({'variant':b or ''}),_caption({'variant':a or ''}),_num(sign*full if full is not None else None),
-            _num(sign*available if available is not None else None),expected))
+            _num(sign*available if available is not None else None),counted,expected) if counted else
+            ui('Нет сопоставимых пар для этой метрики. Выбрано биологических n {0}.',expected))
         rows=[r for r in self.report['rows'] if r['target']==t and r['level']==level and r['variant'] in (a,b)
-              and (group=='ALL' or r.get('relation')==group or not r.get('relation'))]
-        rows.sort(key=lambda r:(r['biological_unit_id'],r['scene_id'] or '',r['variant']))
+              and (group=='ALL' or r['relation']==group)]
+        rows.sort(key=lambda r:(r['biological_unit_id'],r['scene_id'] or '',r['variant']!=a))
         if selected_key is not None:
             i=next((i for i,r in enumerate(rows) if identity(r)==selected_key),None)
             if i is not None:self.page=i//self.PAGE
@@ -517,7 +610,8 @@ class Dialog(QDialog):
             m=r['metrics'];p=r['endpoints'].get('P10',{})
             d=(_num(p.get('N_GT'))+' / '+_num(p.get('N_pred'))+' / '+_num(p.get('V_um3'))) if p.get('state')=='READY' else _status(p.get('reason'))
             return (r['biological_unit_id'],r['scene_id'],_caption(r),_status(r['reason'] or r['state']),m.get('AP50'),m.get('AP75'),m.get('count_error'),
-                    _num(m.get('split_candidates'))+' / '+_num(m.get('merge_candidates')),d,_status(r.get('check_look')))
+                    _num(m.get('split_candidates'))+' / '+_num(m.get('merge_candidates')),d,_status(r.get('check_look')),
+                    r.get('weights_sha256'),r.get('inference_profile_sha256'))
         with QSignalBlocker(self.fields):
             self.fields.clearSelection();self.fields.setCurrentCell(-1,-1)
             _fill(self.fields,[line(r) for r in self.visible_rows])
@@ -527,6 +621,7 @@ class Dialog(QDialog):
         for index,r in enumerate(self.visible_rows):
             if r.get('reason'):
                 self.fields.item(index,3).setToolTip(str(r['reason'])+' · '+str(r.get('reason_detail','')))
+        self.update_navigation()
         self.page_label.setText(str(min(len(rows),start+1))+'–'+str(min(start+self.PAGE,len(rows)))+' / '+str(len(rows)))
 
     def page_move(self,step):self.fields.clearSelection();self.fields.setCurrentCell(-1,-1);self.page+=step;self.draw(keep_page=True)
@@ -534,13 +629,20 @@ class Dialog(QDialog):
     def open_masks(self):
         if not hasattr(self,'visible_rows') or not 0<=self.fields.currentRow()<len(self.visible_rows):return
         picked=self.visible_rows[self.fields.currentRow()]
+        if not picked['unit_file']:return
         rows=[r for r in self.filtered if r['seat']==picked['seat'] and r['unit_file']]
         if not rows:return
-        from .learning_viewer import load_rows,Viewer
+        from .learning_viewer import Viewer
         from .learning_ui import keep_dialog
+        stamp=self.head_stamp
         def show(value):
+            if stamp is None or self._head_stamp()!=stamp:
+                self._withdraw_report()
+                self.status.setText(_status('WAIT_CHECK_RESULT'))
+                return
             d=keep_dialog(self.views,Viewer(self.run,rows,self,prepared=value));d.show();self.status.setText(ui('Закреплённые маски открыты.'))
-        self.work(lambda:load_rows(self.run,rows),show,ui('Читаю закреплённые маски и W…'))
+        self.work(lambda:_verified_masks(self.run,rows),show,ui('Читаю закреплённые маски и W…'),
+                  on_error=self._withdraw_report)
 
     def clear_admission(self,*_):
         self.admission=None;self.common_id=None
@@ -565,7 +667,9 @@ class Dialog(QDialog):
     def publish_admission(self):
         if not self.admission:return
         arms=self.chosen();projects=self.admission['project_ids']
-        self.work(lambda:Admission.publish(self.run,self.experiment,arms,projects,title='Common CHECK-qualified set'),
+        expected=self.report['id']
+        self.work(lambda:Admission.publish(self.run,self.experiment,arms,projects,title='Common CHECK-qualified set',
+                                          expected_report_id=expected),
                   lambda key:(setattr(self,'common_id',key),self.status.setText(ui('Допущенный комплект закреплён.'))),
                   ui('Закрепляю выбранные модели, не выбирая победителя по CHECK…'))
 

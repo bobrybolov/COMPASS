@@ -342,3 +342,67 @@ def test_optimizer_partial_bytes_are_not_resume_qualification(tmp_path):
     assert result['state']=='PARTIAL_STATE_BYTES_VERIFIED'
     assert len(result['available'])==len(result['missing'])==1
     assert result['exact_resume_qualified'] is False
+
+
+def test_original_assignments_require_exact_volume_evidence(tmp_path):
+    """Native owner receipt and pinned Mac roster are not interchangeable."""
+    from czi_route import learning_source_evidence as S,real_data
+    snap={'sha256':'a'*64}
+    native=dict(original_reference_id='1'*64,original_reference_sha256='2'*64)
+    task=dict(id='T',role='TRAIN',scene_key='field',target=T,**native)
+    current=dict(snapshot=snap,reviewed=[True,True],**native)
+    row=dict(task=task,current={'sha256':'3'*64},snapshot=snap)
+    owner=dict(schema='compass.operator-native-volume-reference-authority/1',
+               project_id='A',sample_id='selection',native_audit_sha256='4'*64,
+               authority='OWNER_IN_THIS_CHAT',id_scope='PERSISTENT_3D_INSTANCE_IDS',
+               all_18_references_confirmed=True,reference_sha256={'1'*64:'2'*64,**{digest(i):digest(i+1) for i in range(17)}})
+    path=tmp_path/'receipt.json';atomic_json(path,owner)
+    declaration=dict(authority='OWNER_CONFIRMED_EXACT_NATIVE_REFERENCE',authority_receipt_sha256=file_hash(path),
+                     complete_acquired_core=True,id_scope=owner['id_scope'],source_sha256=snap['sha256'],**native)
+    m=dict(project_id='A',project_binding=dict(project_id='A',sample_id='selection'),
+           original_manifest_sha256='4'*64,volume_id_authorities={'T':declaration})
+    assert S._volume_proof(m,row,current,None,[]) is None
+    r,refs=S._volume_evidence(m,path)
+    assert S._volume_proof(m,row,current,r,refs)==declaration['authority']
+    for changed in [dict(owner,project_id='B'),dict(owner,sample_id='other'),
+                    dict(owner,all_18_references_confirmed=False),dict(owner,id_scope='XY')]:
+        atomic_json(path,changed)
+        with pytest.raises(RemoteError):S._volume_evidence(m,path)
+    for x in [dict(current,reviewed=[True,False]),dict(current,original_reference_id='b'*64),
+              dict(current,snapshot={'sha256':'c'*64})]:
+        with pytest.raises(RemoteError):S._volume_proof(m,row,x,r,refs)
+    with pytest.raises(RemoteError):
+        S._volume_proof(m,row,current,r,[dict(refs[0],sha256='0'*64)])
+    mac=dict(schema=real_data.SCHEMA,sources=[dict(scene_key='field',role='TRAIN',targets={T:row})])
+    assert S._volume_proof({},row,current,mac,[])=='PINNED_MAC5_OWNER_GT_INTAKE_V1'
+    for newer in [dict(row,current={'sha256':'d'*64}),dict(row,snapshot={'sha256':'e'*64}),
+                  dict(row,task=dict(task,role='CHECK'))]:
+        with pytest.raises(RemoteError):S._volume_proof({},newer,current,mac,[])
+    with pytest.raises(RemoteError):S._volume_proof({},row,dict(current,reviewed=[True,False]),mac,[])
+    approval={'complete_references':{'T':{'complete_acquired_core':True}}}
+    assert S._volume_proof(approval,row,dict(current,reviewed=[True,False]),mac,[])=='PINNED_MAC5_OWNER_GT_INTAKE_V1'
+    assert S._volume_proof(dict(volume_references={'T':dict(snapshot_sha256='e'*64,volume_IDs_confirmed=True)}),
+                           row,current,None,[]) is None
+
+
+def test_last_sources_is_scoped_including_old_registry(catalog,tmp_path):
+    from czi_route.learning_source_evidence import export_sources
+    a,b=[member(catalog,n,[T],train=1,check=1) for n in (1,2)]
+    def preview(pid):
+        ids=[s['id'] for s in E.latest_sources(E.read(catalog)) if s['project_id']==pid and s['role'] in ('TRAIN','CHECK')]
+        path=export_sources(catalog,ids,tmp_path/pid)
+        return C.prepare(catalog,'SOURCES',path,project_id=pid)
+    first=preview(a)
+    with pytest.raises(RemoteError):
+        C.saved_preview(catalog,'SOURCES',project_id=b)
+    C.apply(catalog,first)
+    second=preview(b)
+    assert C.saved_preview(catalog,'SOURCES',project_id=a)==first
+    assert C.saved_preview(catalog,'SOURCES',project_id=b)==second
+    assert C.saved_preview(catalog,'SOURCES')==second
+    scoped=C._source_pointer(catalog,a)
+    scoped.unlink()
+    assert C.saved_preview(catalog,'SOURCES',project_id=a)==first
+    atomic_json(scoped,read_json(C._source_pointer(catalog,b)))
+    with pytest.raises(RemoteError):
+        C.saved_preview(catalog,'SOURCES',project_id=a)

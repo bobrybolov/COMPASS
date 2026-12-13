@@ -384,3 +384,22 @@ def test_remote_lost_reply_and_hold_no_new_submission(exp,tmp_path):
         jobs=client.request('GET','/v1/projects/'+a+'/jobs')
         assert [j['id'] for j in jobs]==[j['id'] for j in old]
         assert X.worker(exp,op,provider=provider)==done
+
+
+def test_foreign_or_interrupted_preflight_is_not_ready_after_reopen(exp):
+    root,op,intent,plan=freeze(exp,'ALL_BASE_FIXED100',[member(exp,0,[T])])
+    report=X.preflight(exp,op,python=sys.executable)
+    assert X.snapshot(root,intent,plan)['preflight']==report
+    path=root/'route-preflight.json'
+    for invalid in (dict(report,state='BROKEN'),sealed(dict(report,intent_id='f'*64)),
+                    sealed(dict(report,plan_sha256='0'*64)),sealed(dict(report,CHECK_arrays_read=1))):
+        atomic_json(path,invalid)
+        state=X.snapshot(root,intent,plan)
+        assert state['preflight_conflict'] and state['preflight'] is None
+    atomic_json(path,report)
+    with pytest.raises(RemoteError):
+        X.preflight(exp,op,python=root/'missing-python')
+    assert not X.snapshot(root,intent,plan)['preflight']
+    assert read_json(root/'route-preflight.previous.json')==report
+    X.preflight(exp,op,python=sys.executable)
+    assert X.snapshot(root,intent,plan)['preflight']['state']=='READY'

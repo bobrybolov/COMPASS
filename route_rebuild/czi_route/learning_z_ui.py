@@ -18,6 +18,22 @@ from . import experiment_manager as E,learning_observed as O,learning_z_jobs as 
 from . import learning_z as Z
 
 
+def _z_label(state):
+    # FROZEN is the terminal selected set here, but an unstarted plan in L03.
+    if state=='FROZEN':return ui('Общий комплект Z закреплён')
+    if state=='Z_SELECTED':return ui('Метод выбран')
+    return route_label(state)
+
+
+def _winner(report):
+    method=report['winner']
+    if not method:return route_label('NO_ADMISSIBLE_METHOD')
+    why=report['decision']['reason']
+    explanation={'FIXED_METHOD_PRIORITY':ui('равные значения, порядок G0 → G1 → uSegment3D'),
+                 'MAX_EQUAL_TRAIN_MEAN_AP50':ui('наибольшее среднее AP50 по животным')}.get(why,why)
+    return ('uSegment3D' if method=='U0' else method)+' ('+explanation+')'
+
+
 def table(headers):
     q=QTableWidget(0,len(headers));q.setHorizontalHeaderLabels(headers)
     q.setEditTriggers(QTableWidget.NoEditTriggers);q.setSelectionBehavior(QTableWidget.SelectRows)
@@ -94,7 +110,7 @@ class CommonZDialog(QDialog):
         self.export_button=button(ui('Сохранить комплект для применения…'),self.export_authority,handoff)
         footer=QHBoxLayout();layout.addLayout(footer);self.status=QLabel();self.status.setWordWrap(True);footer.addWidget(self.status,1)
         self.close_button=button(ui('Закрыть'),self.reject,footer)
-        self.timer=QTimer(self);self.timer.setInterval(1200);self.timer.timeout.connect(self.poll)
+        self.timer=QTimer(self);self.timer.setInterval(400);self.timer.timeout.connect(self.poll)
         self.environment.currentIndexChanged.connect(self.change_members)
         self.scope.currentIndexChanged.connect(self.invalidate)
         self.extent.currentIndexChanged.connect(self.invalidate)
@@ -137,7 +153,7 @@ class CommonZDialog(QDialog):
             self.value,gens=result;prior=self.saved.currentData()
             with QSignalBlocker(self.saved):
                 self.saved.clear()
-                for g in gens:self.saved.addItem(route_label(g['state'])+' · '+join_text(', ',(NAMES.get(t,t) for t in g['targets']))+' · '+g['id'][:12],g['id'])
+                for g in gens:self.saved.addItem(_z_label(g['state'])+' · '+join_text(', ',(NAMES.get(t,t) for t in g['targets']))+' · '+g['id'][:12],g['id'])
                 i=self.saved.findData(prior)
                 if i>=0:self.saved.setCurrentIndex(i)
             with QSignalBlocker(self.runs):
@@ -259,7 +275,7 @@ class CommonZDialog(QDialog):
         self.progress.setRange(0,max(1,total_channels*100))
         self.progress.setValue(100*finished+(min(99,round(100*done/total)) if total and work.get('stage')=='Z_COMPARE_TRAIN' else 0))
         self.progress.setFormat(ui('Готовые каналы: {0}/{1} · текущий этап: {2}/{3}',finished,total_channels,done,total))
-        stage_parts=[route_label(s['state']),*(NAMES.get(t,t)+': '+route_label(x.get('stage'))+' '+str(x.get('method',''))+
+        stage_parts=[_z_label(s['state']),*(NAMES.get(t,t)+': '+_z_label(x.get('stage'))+' '+str(x.get('winner') or x.get('method') or '')+
             f" {x.get('completed',0)}/{x.get('total',0)}" for t,x in channels.items()),
             ui('Осталось: {0} мин',round(v['remaining']/60,1)) if v['remaining'] is not None and s['state'] not in J.TERMINAL else '',reason(s.get('reason'))]
         self.stage.setText(join_text(' · ',[x for x in stage_parts if x]))
@@ -272,13 +288,15 @@ class CommonZDialog(QDialog):
                         rows.append([NAMES.get(t,t),'uSegment3D' if method=='U0' else method,x['candidate']+1,number(x['mean_AP50']),
                             '★' if report['winner']==method and p['chosen']==x['candidate'] else ui('Допущен') if x['admitted'] else ui('Не допущен'),join_text(' · ',(reason(x) for x in reasons))])
                         ids.append((t,method,x['candidate']))
-            fill(self.candidates,rows,key=ids);self.detail()
+            with QSignalBlocker(self.candidates):
+                fill(self.candidates,rows,key=ids)
+            self.detail()
         self.winners.setText(ui('Лучший допустимый на TRAIN (не независимая проверка): {0}',
-            join_text(' · ',(NAMES.get(t,t)+f": {('uSegment3D' if r['winner']=='U0' else r['winner']) or '—'} ({r['decision']['reason']})" for t,r in v['reports'].items())))
+            join_text(' · ',(NAMES.get(t,t)+' · '+_winner(r) for t,r in v['reports'].items())))
             + (' · '+ui('Комплект атомарно заморожен') if sel else ''))
         # Preserve this generation in the reopen menu.
         if v.get('archive'):return
-        i=self.saved.findData(v['plan']['id']);label=route_label(s['state'])+" · "+join_text(", ",(NAMES.get(t,t) for t in v['plan']['targets']))+" · "+v['plan']['id'][:12]
+        i=self.saved.findData(v['plan']['id']);label=_z_label(s['state'])+" · "+join_text(", ",(NAMES.get(t,t) for t in v['plan']['targets']))+" · "+v['plan']['id'][:12]
         if i<0:self.saved.addItem(label,v['plan']['id']);self.saved.setCurrentIndex(self.saved.count()-1)
         else:self.saved.setItemText(i,label)
     def detail(self,*_):

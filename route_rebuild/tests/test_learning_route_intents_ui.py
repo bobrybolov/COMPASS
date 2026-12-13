@@ -9,6 +9,16 @@ from czi_route.core import TARGETS
 from test_learning_route_catalog import member
 
 
+def test_archived_xy_model_labels_follow_their_actual_protocol():
+    from czi_route import xy_protocol
+    from czi_route.learning_gui_support import label
+
+    assert label(xy_protocol.ADAPTIVE) == label('ADAPTIVE')
+    assert label(xy_protocol.FIXED) == label('FIXED_100')
+    assert label(xy_protocol.ADAPTIVE) != label(xy_protocol.FIXED)
+    assert label(None) == '—'
+
+
 def wait(app,dialog):
     until=time.monotonic()+45
     while dialog.busy() and time.monotonic()<until:
@@ -156,3 +166,57 @@ def test_manager_and_project_training_actions_share_wizard(tmp_path):
         assert active.close();active.deleteLater();router.manager=None
         router.timer.stop();router.deleteLater();_flush_deletions(app)
         app.setQuitOnLastWindowClosed(previous_quit)
+
+
+def test_isolated_wizard_reads_same_roster_and_rejects_stale_request(tmp_path):
+    import pytest
+    from czi_route import experiment_metadata as reader
+    from czi_route.core import RouteError
+    exp=tmp_path/'experiment'
+    E.create(exp,'SYN reader',managed=True)
+    member(exp,1)
+    member(exp,2)
+    value=E.read(exp)
+    head=(exp/'HEAD.json').read_bytes()
+    result=reader.read_wizard(exp,value)
+    assert result['TRAIN']['expected_units']==12 and result['CHECK']['expected_units']==24
+    assert result['CHECK']['verification']=='METADATA_ONLY'
+    request=R.defaults('ALL_BASE_FIXED100',environment='SYNTHETIC')
+    progress=[]
+    plan=reader.read_wizard(exp,value,request,progress=progress.append)
+    assert progress[-1]=='CHECK · ID'
+    assert [stage.split(' · ')[1] for stage in progress[1:-1]]==list(TARGETS)
+    assert plan['ready'] and not plan['training_started'] and plan['CHECK_arrays_read']==0
+    assert plan==R.preview(exp,request,op=plan['operation_id'])
+    assert (exp/'HEAD.json').read_bytes()==head
+    member(exp,3,targets=[])
+    with pytest.raises(RouteError) as err:
+        reader.read_wizard(exp,value,request)
+    assert err.value.code=='LEARNING_PREVIEW_STALE'
+
+
+def test_wizard_writer_verifies_head_and_never_redispatches(tmp_path):
+    import pytest
+    from czi_route import learning_route_freeze as writer
+    from czi_route.remote_contracts import RemoteError
+
+    exp=tmp_path/'experiment'
+    E.create(exp,'SYN writer',managed=True)
+    pid=member(exp,1)
+    request=R.defaults('LOCAL_XY_FIXED100',project_id=pid,environment='SYNTHETIC')
+    stale=R.preview(exp,request)
+    member(exp,2)
+    with pytest.raises(RemoteError) as err:
+        writer.freeze_wizard(exp,stale)
+    assert err.value.code=='LEARNING_PREVIEW_STALE'
+    assert not R.index(E.read(exp))['entries']
+    plan=R.preview(exp,request)
+    stages=[]
+    saved,value=writer.freeze_wizard(exp,plan,progress=stages.append)
+    assert stages[-1]=='TRAIN · SHA-256'
+    assert saved['intent']['preview_id']==plan['id']
+    assert saved['intent']['dispatch_state']=='NOT_DISPATCHED'
+    head=(exp/'HEAD.json').read_bytes()
+    again,new=writer.freeze_wizard(exp,plan)
+    assert again==saved and value['revision']==new['revision']
+    assert (exp/'HEAD.json').read_bytes()==head

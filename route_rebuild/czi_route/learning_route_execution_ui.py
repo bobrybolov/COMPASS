@@ -32,6 +32,18 @@ def _size(value):
     return '—' if value is None else '{:.2f} GiB'.format(value/1024**3)
 
 
+def _reason(error):
+    details=getattr(error,'details',{})
+    code=getattr(error,'code',None)
+    if code not in ('LEARNING_DISK','LEARNING_MEMORY_WAIT') or 'required_bytes' not in details:
+        return diagnostic(error)
+    available=_size(details.get('available_bytes'))
+    required=_size(details['required_bytes'])
+    usage=(ui('Диск · доступно / требуется: {0} / {1}',available,required) if code=='LEARNING_DISK'
+           else ui('RAM · доступно / минимум: {0} / {1}',available,required))
+    return join_text(' · ',(label(details.get('location','LOCAL')),diagnostic(error),usage))
+
+
 def _duration(seconds):
     return '—' if seconds is None else '{:02d}:{:02d}:{:02d}'.format(int(seconds)//3600,int(seconds)//60%60,int(seconds)%60)
 
@@ -141,7 +153,7 @@ class RouteRunDialog(QDialog):
         def finish():
             self.task=None;self.task_kind=None;task.deleteLater()
             if errors:
-                self.last_error=diagnostic(errors[0]);self._refresh_error=refresh;self.info.setText(self.last_error)
+                self.last_error=_reason(errors[0]);self._refresh_error=refresh;self.info.setText(self.last_error)
                 if failed:failed()
                 elif refresh and self.view and self.view.get('terminal'):self._unverified()
             elif values:
@@ -182,7 +194,7 @@ class RouteRunDialog(QDialog):
         self.runtime_button.setEnabled(usable and not active and not v.get('admitted') and self.intent['request']['model_engine']=='FULL_CPSAM' and self.intent['execution_intent']['location']=='LOCAL')
         self.prepare_button.setEnabled(usable and not active and not cancelled and state not in ('WAIT_TERMINAL_RECONCILIATION','ARCHIVED_PLAN_ONLY'))
         self.start_button.setEnabled(usable and not active and ready and not cancelled and state not in ('WAIT_TERMINAL_RECONCILIATION','ARCHIVED_PLAN_ONLY') and (v.get('remaining_seconds') is None or v['remaining_seconds']>0))
-        self.start_button.setText(ui('Запуск завершён') if terminal else
+        self.start_button.setText(ui('Запуск завершён') if terminal else label('RUNNING') if active else
                                   ui('Продолжить этот запуск') if v.get('admitted') else ui('Начать дообучение'))
         self.pause_button.setEnabled(usable and active and not cancelled)
         self.cancel_button.setEnabled(usable and state!='ARCHIVED_PLAN_ONLY')
@@ -202,10 +214,15 @@ class RouteRunDialog(QDialog):
     def choose_python(self):
         name,_=QFileDialog.getOpenFileName(self,ui('Выберите Python полной совместимой среды для продолжения.'))
         if name:
-            self.python=name;self.view['preflight']=None;self.enable()
+            self.python=name
+            if self.view:self.show_view(dict(self.view,preflight=None))
 
     def prepare(self):
-        self.work(lambda:X.preflight(self.experiment,self.op,python=self.python),lambda _:QTimer.singleShot(0,self.refresh))
+        # Do not keep a stale success on screen while the user is rechecking.
+        if self.view and not self.view.get('admitted'):
+            self.show_view(dict(self.view,preflight=None))
+        self.work(lambda:X.preflight(self.experiment,self.op,python=self.python),lambda _:QTimer.singleShot(0,self.refresh),
+                  lambda:QTimer.singleShot(0,self.refresh))
 
     def start(self,checked=False,*,extend=False):
         seconds=self.extend.value()*3600 if extend else None
@@ -245,6 +262,8 @@ class RouteRunDialog(QDialog):
         self.work(lambda:X.fixed_after_no_gain(self.experiment,self.op),opened)
 
     def show_view(self,v):
+        if self.python and not v.get('admitted') and (v.get('preflight') or {}).get('python')!=self.python:
+            v=dict(v,preflight=None)
         self.view=v;state=v['state'];intent=self.intent
         if self.verified_stamp and self.verified_stamp!=v.get('receipt_stamp'):
             self._unverified()
@@ -255,6 +274,8 @@ class RouteRunDialog(QDialog):
             self.info.setText(ui('Для продолжения нужна исходная immutable-сборка. План и результаты остаются доступны.'))
         elif self.verified_stamp:
             self.info.setText(ui('Контрольные суммы полученного результата подтверждены.'))
+        elif v.get('preflight_conflict') and not self.last_error:
+            self.info.setText(ui('Отчёт другого плана.'))
         elif not self.last_error:
             self.info.setText(diagnostic(v['engine_state'].get('reason') or v['engine_state'].get('error') or ui('CHECK не используется при обучении.')))
         self.clock.setText(ui('Остаток лимита обучения: {0}',_duration(v['remaining_seconds'])))
@@ -317,6 +338,9 @@ class RouteRunDialog(QDialog):
                 (label(term.get('state'))+' · '+((term.get('weights') or {}).get('sha256') or '')[:16]) if term else reason(p.get('stop_reason'))))
             if evidence.get('checkpoint_sha256'):self.progress.item(i,6).setToolTip(evidence['checkpoint_sha256'])
         pre=v.get('preflight')
+        if not pre and getattr(self,'_preflight_id',None):
+            self._preflight_id=None
+            self.profile_pager.set([])
         if pre and getattr(self,'_preflight_id',None)!=pre['id']:
             self._preflight_id=pre['id'];rows=[];tooltips=[]
             for t,c in pre['profiles'].items():
@@ -395,6 +419,11 @@ class RouteRunDialog(QDialog):
             'NO_INNER_GAIN' if no_gain else 'COMPLETE' if all_ready else 'PARTIAL' if ready else terminal_state if terminal else 'PENDING')
         final='COMPLETE' if all_ready else 'NOT_APPLICABLE' if no_gain else (
             'PARTIAL' if terminal and ready else terminal_state if terminal else 'RUNNING' if active and any(r['progress'].get('stage')=='FINAL' for r in v['rows'].values()) else 'PENDING')
+        if not terminal and not active and v.get('state') in ('PAUSED','PAUSED_DISK','PAUSED_LIMIT'):
+            in_final=any((r['progress'].get('fold')=='FINAL' or r['progress'].get('stage')=='FINAL'
+                          or (r.get('committed_dose') or {}).get('final',0)>0) for r in v['rows'].values())
+            if mode!='ADAPTIVE' or in_final:final=v['state']
+            else:search=v['state']
         states=[
             (ui('Закреплённый план'),label('READY'),self.op[:12]),
             (ui('Калибровка TRAIN'),label('READY' if v.get('preflight') else 'WAIT_FIT_PROFILE'),''),

@@ -72,3 +72,24 @@ def test_new_catalog_handlers_roster_archive_and_choose(tmp_path):
         assert set(E.read(exp)['runs'])==set(before['runs'])
     finally:
         catalog.close();app.processEvents()
+
+
+def test_volume_proof_change_withdraws_stale_preview(tmp_path):
+    from czi_route.learning_catalog_ui import CatalogDialog
+    app=QApplication.instance() or QApplication([])
+    root=tmp_path/'experiment'
+    E.create(root,'SYN receipt',managed=True)
+    pid=member(root,0,TARGETS)
+    snapshot=E.read(root)
+    with patch.object(E,'read',side_effect=AssertionError('unexpected synchronous registry read')):
+        d=CatalogDialog(root,'SOURCES',project_id=pid,snapshot=snapshot)
+    try:
+        d.show();app.processEvents()
+        assert d.proof_row.isVisible()
+        d.preview={'old':True};d.apply_button.setEnabled(True);d.table.setRowCount(2)
+        d.volume_authority.setText('receipt.json')
+        assert not d.apply_button.isEnabled() and d.preview is None and d.table.rowCount()==0
+        d.path.setText('another/input.json')
+        assert not d.volume_authority.text()
+    finally:
+        d.close();app.processEvents()

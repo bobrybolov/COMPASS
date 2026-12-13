@@ -88,6 +88,13 @@ def status(experiment,models,projects,assembly,*,guard_id=None,required_sources=
 
 
 def selected(run,experiment,report,arms,projects):
+    # A previous success in an open dialog is not a current input.
+    current=R.read(run)
+    require(current and current==report,'LEARNING_EVALUATION_CHANGED','Чужая редакция CHECK.')
+    return _selected(run,experiment,current,arms,projects)
+
+
+def _selected(run,experiment,report,arms,projects):
     from .learning_run import plan
     from .learning_workflow import read_check
     p=plan(run);sel=read_check(run);ev=V.validate(p,sel,full=True)
@@ -131,11 +138,13 @@ def choices_valid(ev,arms,projects):
                     variant in {r['variant'] for r in ev['arms'][t]} for t,variant in arms.items()))
 
 
-def publish(run,experiment,arms,projects,*,title):
+def publish(run,experiment,arms,projects,*,title,expected_report_id=None):
     from .learning_workflow import read_check
     from .learning_common import conditions, capture_json
     report=R.read(run);require(report,'WAIT_ADMISSION','Сначала получите отчёт CHECK.')
-    ready=selected(run,experiment,report,arms,projects)
+    require(expected_report_id is None or expected_report_id==report['id'],
+            'LEARNING_EVALUATION_CHANGED','Чужая редакция CHECK.')
+    ready=_selected(run,experiment,report,arms,projects)
     require(ready['state']=='ADMITTED','WAIT_ADMISSION','Нет полного действующего поканального допуска.',
             states=ready['states'])
     sel=read_check(run);authority=sel.get('assembly')

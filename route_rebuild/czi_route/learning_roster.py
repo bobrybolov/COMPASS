@@ -104,9 +104,12 @@ def _project_records(value, scope):
                                  else 'PROJECT_METADATA_UNAVAILABLE')
 
 
-def capture_project_metadata(value, project_ids):
-    return {scope: _project_records(value, scope) for scope in _observations(
-        value, {E.canonical(value, p) for p in project_ids})}
+def capture_project_metadata(value, project_ids, *, captured=None):
+    # Reuse only snapshots captured during this same operation. An ancestor
+    # or an application-only project may be absent from the TRAIN roster.
+    known=captured if captured is not None else {}
+    return {scope: known[scope] if scope in known else _project_records(value, scope)
+            for scope in _observations(value, {E.canonical(value, p) for p in project_ids})}
 
 
 def _declaration(value, owner, sample, role):
