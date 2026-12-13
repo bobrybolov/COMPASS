@@ -242,12 +242,27 @@ class SectionDesktopContract(unittest.TestCase):
         self.window.close();self.app.processEvents();self.temp.cleanup()
 
     def finish(self):
-        import time
-        from PySide6.QtTest import QTest
-        limit=time.monotonic()+10
-        while self.window.worker and time.monotonic()<limit:
-            self.app.processEvents();QTest.qWait(5)
-        self.assertIsNone(self.window.worker)
+        from PySide6.QtCore import QEventLoop, QTimer, Qt
+        worker = self.window.worker
+        if worker is None:
+            return
+        # Run the real Qt dispatcher. Repeated QTest.qWait calls can starve
+        # the Python export thread on a busy runner. The window registered its
+        # own completion slot before starting the worker.
+        loop = QEventLoop()
+        deadline = QTimer(loop)
+        deadline.setTimerType(Qt.PreciseTimer)
+        deadline.setSingleShot(True)
+        deadline.timeout.connect(loop.quit)
+        worker.finished.connect(loop.quit, Qt.QueuedConnection)
+        deadline.start(10_000)
+        # Deliver an already queued completion if the worker finished before
+        # we connected. A later completion is handled by the nested loop.
+        self.app.processEvents()
+        if self.window.worker is not None and deadline.isActive():
+            loop.exec()
+        deadline.stop()
+        self.assertIsNone(self.window.worker, self.window.status.text())
 
     def test_orientation_and_tile_controls_show_actual_mappings_without_editing(self):
         from PySide6.QtCore import Qt, QPointF
@@ -268,12 +283,27 @@ class SectionDesktopContract(unittest.TestCase):
     def test_export_button_commits_real_dataset_and_repeat_preserves_identity(self):
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
-        QTest.mouseClick(self.page.dataset_button,Qt.LeftButton);self.finish()
-        records=self.window.project.list('section_dataset');self.assertEqual(len(records),1)
-        self.assertTrue(records[0]['engineering_only']);self.assertIn('1026',self.page.saved.text())
-        QTest.mouseClick(self.page.dataset_button,Qt.LeftButton);self.finish()
-        self.assertEqual(len(self.window.project.list('section_dataset')),1)
-        self.assertEqual(self.errors,[])
+        def export():
+            self.assertTrue(self.page.dataset_button.isEnabled())
+            QTest.mouseClick(self.page.dataset_button, Qt.LeftButton)
+            self.finish()
+            self.assertEqual(self.errors, [])
+            records = self.window.project.list('section_dataset')
+            self.assertEqual(len(records), 1)
+            record = records[0]
+            self.assertTrue(record['engineering_only'])
+            self.assertEqual(record['section_count'], 1026)
+            self.assertIn('1026', self.page.saved.text())
+            saved = Dataset(self.path / record['path'])
+            self.assertEqual(saved.manifest['id'], record['id'])
+            self.assertEqual(saved.manifest['files'], record['files'])
+            return record
+
+        first = export()
+        self.assertEqual(export(), first)
+        jobs = [job for job in self.window.project.list('job')
+                if job['operation'] == 'EXPORT_TRAIN_SECTIONS']
+        self.assertEqual([job['state'] for job in jobs], ['COMPLETE', 'COMPLETE'])
 
     def test_empty_project_and_reopen_cannot_retain_an_old_training_image(self):
         other=Path(self.temp.name)/'empty'
