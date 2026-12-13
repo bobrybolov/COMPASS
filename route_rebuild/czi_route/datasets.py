@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import uuid
@@ -64,6 +65,21 @@ class ReferenceContext:
         return tile_section(result, tile) if tile is not None else result
 
 
+def sample_source_digest(member):
+    # A missing binding must not be reconstructed from a task or another field.
+    value = member.get("source_sha256")
+    return value if isinstance(value, str) and re.fullmatch(r"[a-fA-F0-9]{64}", value) else None
+
+
+def sample_core(member):
+    """Return only explicit acquired coordinates, never infer a missing Z interval."""
+    z = member.get("core_source_z")
+    if (isinstance(z, list) and z and all(type(i) is int and i >= 0 for i in z)
+            and all(a < b for a, b in zip(z, z[1:]))):
+        return z
+    return None
+
+
 def annotation_task_metadata(project, task, *, training=False):
     """Current frozen membership and W binding; no image or GT file access."""
     if task is None:
@@ -80,6 +96,8 @@ def annotation_task_metadata(project, task, *, training=False):
         raise RouteError("CHECK_TRAINING_FORBIDDEN", "Сцена отсутствует в текущем зафиксированном TRAIN.")
     member = members[0]
     _same(member['role'].removeprefix('DEMO_'), task['role'].removeprefix('DEMO_'))
+    if training and (sample_source_digest(member) is None or sample_source_digest(task) is None):
+        raise RouteError("TRAIN_SOURCE_SHA_INVALID", "Проверьте SHA-256 исходного CZI для TRAIN и привязку выборки.")
     _same(member["source_sha256"], task["source_sha256"])
     _same(member["core_source_z"], task["source_z"])
     window = project.get('window', task['scene_key'])
@@ -392,8 +410,16 @@ def training_coverage(project):
     tasks = {t["id"]: t for t in project.list("annotation_task")}
     rows = []
     selected = [m for m in sample.get("selected", []) if train_role(m["role"])]
+    blockers = ["BLOCKED_NORMALIZATION_PROFILE", "FULL_3D_VALIDATOR_NOT_QUALIFIED"]
     for member in selected:
+        source_sha = sample_source_digest(member)
+        if source_sha is None and "TRAIN_SOURCE_SHA_INVALID" not in blockers:
+            blockers.append("TRAIN_SOURCE_SHA_INVALID")
         for target in TARGETS:
+            if source_sha is None:
+                rows.append(dict(scene_key=member["scene_key"], target=target, role=member["role"],
+                                 source_sha256=None, reference_id=None, state="TRAIN_SOURCE_SHA_INVALID"))
+                continue
             candidates = [r for r in references if r.get("lineage", {}).get("scene_key") == member["scene_key"]
                           and r.get("lineage", {}).get("target") == target
                           and train_role(r.get("lineage", {}).get("role"))
@@ -407,8 +433,8 @@ def training_coverage(project):
             state = "MISSING_FROZEN_REFERENCE" if ref is None else (
                 "ENGINEERING_REFERENCE_ONLY" if engineering else "FROZEN_REFERENCE_AVAILABLE")
             rows.append({"scene_key": member["scene_key"], "target": target, "role": member["role"],
-                         "source_sha256": member["source_sha256"], "reference_id": ref["id"] if ref else None, "state": state})
+                         "source_sha256": source_sha, "reference_id": ref["id"] if ref else None, "state": state})
     return {"rows": rows, "expected_train_sources": len(selected), "expected_units": len(rows) if sample.get("frozen") else None,
             "frozen_sample": bool(sample.get("frozen") and not sample.get("stale")),
-            "training_blockers": ["BLOCKED_NORMALIZATION_PROFILE", "FULL_3D_VALIDATOR_NOT_QUALIFIED"],
+            "training_blockers": blockers,
             "CHECK_array_access": "FORBIDDEN", "biological_n": 1}

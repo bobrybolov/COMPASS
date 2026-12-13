@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from .core import RouteError, TARGETS, MODEL_SHA256, atomic_json, file_hash, identity, read_specification, check_cancel
-from .datasets import inside, train_role, training_coverage, load_reference, HUMAN_CLASS
+from .datasets import inside, train_role, training_coverage, load_reference, HUMAN_CLASS, sample_source_digest, sample_core
 from .project import now
 from .training_math import parameters, protocol
 
@@ -20,13 +20,21 @@ def train_sources(project):
     sample = project.get('sample', 'current') or {}
     if not sample.get('frozen') or sample.get('stale'):
         raise RouteError('FROZEN_SAMPLE_REQUIRED', 'Сначала зафиксируйте два TRAIN и четыре CHECK.')
-    members = copy.deepcopy(sample['selected'])
+    members = copy.deepcopy(sample.get('selected', []))
     selected = [m for m in members if train_role(m['role'])]
-    if len(selected) != 2 or len({m['source_sha256'] for m in selected}) != 2:
+    if any(sample_source_digest(m) is None for m in selected):
+        raise RouteError("TRAIN_SOURCE_SHA_INVALID", "Проверьте SHA-256 исходного CZI для TRAIN и привязку выборки.")
+    train_hashes = {m['source_sha256'].lower() for m in selected}
+    if len(selected) != 2 or len(train_hashes) != 2:
         raise RouteError('TWO_TRAIN_SOURCES_REQUIRED', 'Нужны ровно два разных frozen TRAIN источника.')
-    forbidden = {m['source_sha256'] for m in members if not train_role(m['role'])}
-    if any(m['source_sha256'] in forbidden for m in selected):
+    # A missing CHECK digest is not evidence that the two sets are disjoint.
+    others = [m for m in members if not train_role(m['role'])]
+    if any(sample_source_digest(m) is None for m in others):
+        raise RouteError('CHECK_SOURCE_SHA_INVALID', 'Проверьте SHA-256 исходного CZI для CHECK, чтобы подтвердить разделение TRAIN и CHECK.')
+    if train_hashes.intersection(m['source_sha256'].lower() for m in others):
         raise RouteError('CHECK_TRAINING_FORBIDDEN', 'Один источник не может одновременно входить в TRAIN и CHECK.')
+    if not sample.get('freeze_id') or any(sample_core(m) is None for m in selected):
+        raise RouteError('SAMPLE_METADATA_INCOMPLETE', 'Проверьте редакцию выборки и границы Z для TRAIN.')
     # Metadata firewall precedes all artifact paths, reads and worker requests.
     result = []
     for member in selected:
