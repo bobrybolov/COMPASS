@@ -57970,5 +57970,21 @@ Incompatible models, routes or Z spacing: select a different release.</translati
         <source>Подтверждённые модели: {0}/{1}</source>
         <translation>Verified models: {0}/{1}</translation>
     </message>
+    <message>
+        <source>Проверьте SHA-256 исходного CZI для TRAIN и привязку выборки.</source>
+        <translation>Check the original TRAIN CZI checksum (SHA-256) and its link to the sample.</translation>
+    </message>
+    <message>
+        <source>Неполные метаданные выборки. Проверьте SHA-256 исходных CZI, границы Z и редакцию выборки.</source>
+        <translation>Incomplete sample metadata. Check the original CZI checksums (SHA-256), Z ranges and sample revision.</translation>
+    </message>
+    <message>
+        <source>Проверьте SHA-256 исходного CZI для CHECK, чтобы подтвердить разделение TRAIN и CHECK.</source>
+        <translation>Check the original CHECK CZI checksum (SHA-256) to confirm that TRAIN and CHECK do not overlap.</translation>
+    </message>
+    <message>
+        <source>Проверьте редакцию выборки и границы Z для TRAIN.</source>
+        <translation>Check the sample revision and the TRAIN Z range.</translation>
+    </message>
 </context>
 </TS>

@@ -111,3 +111,72 @@ def test_execution_handlers_preflight_fixed_start_and_offline_reopen(tmp_path):
     finally:
         reopened.timer.stop();wait(app,reopened);reopened.close();reopened.deleteLater()
         app.sendPostedEvents(None,QEvent.DeferredDelete);app.processEvents()
+
+
+def test_training_page_reopens_catalog_only_project_without_rebinding_train(tmp_path):
+    """The catalog fixture declares fields but deliberately has no per-field CZI hashes."""
+    import pytest
+    from czi_route.core import RouteError
+    from czi_route.datasets import annotation_task_metadata, training_coverage
+    from czi_route.gui import RouteWindow
+    from czi_route.training_plan import train_sources
+
+    app = QApplication.instance() or QApplication([])
+    exp = tmp_path / 'experiment'
+    E.create(exp, 'SYN archive', managed=True)
+    member(exp, 1)
+    window = RouteWindow(tmp_path / 'project-1')
+    page = window.training_page
+    try:
+        assert window.sample_table.rowCount() == 6 and window.sample_table.item(0, 3).text() == '—'
+        assert 'SHA-256' in window.sample_info.toPlainText()
+        assert window.finetune_page.plan is None
+        assert 'TRAIN_SOURCE_SHA_INVALID' in window.finetune_page.detail.toPlainText()
+        project = window.project
+        with patch('numpy.load', side_effect=AssertionError('metadata only')):
+            sample = project.get('sample', 'current')
+            page.set_project(project)
+            page.show_readiness()
+            coverage = training_coverage(project)
+            assert coverage['expected_units'] == page.coverage.rowCount() == 6
+            assert coverage['training_blockers'].count('TRAIN_SOURCE_SHA_INVALID') == 1
+            assert all(row['source_sha256'] is None and row['reference_id'] is None
+                       and row['state'] == 'TRAIN_SOURCE_SHA_INVALID' for row in coverage['rows'])
+            assert 'SHA-256' in page.coverage.item(0, 2).text()
+            details = page.detail.toPlainText()
+            assert 'SHA-256' in details and all(details.count(f'TRAIN_{i}') == 1 for i in (1, 2))
+            assert 'CHECK_' not in details and project.get('sample', 'current') == sample
+            task = dict(scene_key='TRAIN_1', role='TRAIN', source_sha256='a'*64)
+            with pytest.raises(RouteError) as exc:
+                annotation_task_metadata(project, task, training=True)
+            assert exc.value.code == 'TRAIN_SOURCE_SHA_INVALID'
+            # A repaired row must not repair or hide its neighbour. CHECK is metadata only.
+            sample['selected'][0]['source_sha256'] = 'a' * 64
+            for invalid in [None, '', 'z'*64, 42, '0'*63]:
+                sample['selected'][1]['source_sha256'] = invalid
+                project.put('sample', 'current', sample)
+                rows = training_coverage(project)['rows']
+                assert [r['state'] for r in rows] == ['MISSING_FROZEN_REFERENCE']*3 + ['TRAIN_SOURCE_SHA_INVALID']*3
+            sample['selected'][1]['source_sha256'] = 'b' * 64
+            project.put('sample', 'current', sample)
+            assert 'TRAIN_SOURCE_SHA_INVALID' not in training_coverage(project)['training_blockers']
+            page.set_project(project)
+            assert all('SHA-256' not in page.coverage.item(i, 2).text() for i in range(6))
+            with pytest.raises(RouteError) as exc:
+                train_sources(project)
+            assert exc.value.code == 'CHECK_SOURCE_SHA_INVALID'
+            for i, row in enumerate(sample['selected'][2:]):
+                row['source_sha256'] = str(i)*64
+            project.put('sample', 'current', sample)
+            with pytest.raises(RouteError) as exc:
+                train_sources(project)
+            assert exc.value.code == 'SAMPLE_METADATA_INCOMPLETE'
+            sample['selected'][-1]['source_sha256'] = 'A'*64
+            project.put('sample', 'current', sample)
+            with pytest.raises(RouteError) as exc:
+                train_sources(project)
+            assert exc.value.code == 'CHECK_TRAINING_FORBIDDEN'
+    finally:
+        window.close()
+        window.deleteLater()
+        app.sendPostedEvents(None, QEvent.DeferredDelete)

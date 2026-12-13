@@ -3208,18 +3208,22 @@ class RouteWindow(QMainWindow):
         if sample and sample.get("imported_owner_selection"):
             from .real_data_adoption import sample_for_display
             sample=sample_for_display(self.project,sample)
+        from .datasets import sample_core, sample_source_digest
         selected = sample.get("selected", []) if sample else []
+        incomplete = any(sample_source_digest(row) is None or sample_core(row) is None for row in selected)
         self.sample_table.setRowCount(len(selected))
         for i, row in enumerate(selected):
-            core = row["core_source_z"]
+            core = sample_core(row)
             values = [row.get("slot",i+1), row["role"], scene_names.get(row["scene_key"],row["scene_key"][:16]),
-                      f"{core[0]+1}–{core[-1]+1}", row.get("quantile_target","—"),
+                      f"{core[0]+1}–{core[-1]+1}" if core else "—", row.get("quantile_target","—"),
                       *(row.get("H",{}).get(t,"—") for t in TARGETS)]
             for j, value in enumerate(values):
                 self.sample_table.setItem(i, j, QTableWidgetItem(f"{value:.5g}" if isinstance(value, float) else str(value)))
-        if preview and sample["state"] != "SELECTION_PLAN_READY":
+        if incomplete or (sample and sample.get("frozen") and not sample.get("freeze_id")):
+            self.sample_info.setPlainText(ui("Неполные метаданные выборки. Проверьте SHA-256 исходных CZI, границы Z и редакцию выборки."))
+        elif preview and sample.get("state") != "SELECTION_PLAN_READY":
             self.sample_info.setPlainText(ui('Нужно четыре новых CZI для CHECK. Доступно: {0}.\nДействующая выборка сохранена. Проверьте актуальность оценок пригодности и прежний состав.', (sample.get('source_groups', 0))))
-        elif sample and sample["state"] not in ("SELECTION_PLAN_READY","OWNER_IMPORTED_SELECTION"):
+        elif sample and sample.get("state") not in ("SELECTION_PLAN_READY","OWNER_IMPORTED_SELECTION"):
             self.sample_info.setPlainText(ui('Выборка не готова. Допустимых сцен: {0}.\nДля фиксации нужны допустимые оценки трёх каналов и шесть разных CZI.\n', (sample.get('candidate_count', 0)))
                 + (ui("Финальный режим требует научно квалифицированных профилей. Предварительная партия их не заменяет.")
                    if sample.get("policy",{}).get("mode") == "FINAL" else

@@ -219,7 +219,8 @@ class TrainingPage(QWidget):
             return
         coverage = training_coverage(project)
         scenes = {s["id"]: s["file_name"] + " · " + s["name"] for s in project.list("scene")}
-        states = {"MISSING_FROZEN_REFERENCE": ui("Нужна законченная GT"),
+        states = {"TRAIN_SOURCE_SHA_INVALID": ui("Неполные метаданные") + " · CZI SHA-256",
+                  "MISSING_FROZEN_REFERENCE": ui("Нужна законченная GT"),
                   "ENGINEERING_REFERENCE_ONLY": ui("Инженерная проверка, не научная GT"),
                   "FROZEN_REFERENCE_AVAILABLE": ui("Есть сохранённая GT")}
         self.coverage.setRowCount(len(coverage["rows"]))
@@ -366,6 +367,12 @@ class TrainingPage(QWidget):
         if self.project is None:
             return
         value = training_coverage(self.project)
+        invalid = [r for r in value["rows"] if r["state"] == "TRAIN_SOURCE_SHA_INVALID"]
+        if invalid:
+            scenes = list(dict.fromkeys(r["scene_key"] for r in invalid))
+            self.detail.setPlainText(ui("Проверьте SHA-256 исходного CZI для TRAIN и привязку выборки.") +
+                                     "\n" + "\n".join(scenes))
+            return
         if not value['frozen_sample'] or value['expected_train_sources'] != 2:
             self.detail.setPlainText(ui("Сначала зафиксируйте выборку: два источника TRAIN и четыре CHECK.\n"
                                      "Затем закончите разметку TRAIN по трём целевым каналам.\n"

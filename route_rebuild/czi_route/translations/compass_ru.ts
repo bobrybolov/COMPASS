@@ -57973,5 +57973,21 @@ Native RAW и маски отдельной сцены в XY/XZ/YZ. Исходн
         <source>Подтверждённые модели: {0}/{1}</source>
         <translation>Подтверждённые модели: {0}/{1}</translation>
     </message>
+    <message>
+        <source>Проверьте SHA-256 исходного CZI для TRAIN и привязку выборки.</source>
+        <translation>Проверьте SHA-256 исходного CZI для TRAIN и привязку выборки.</translation>
+    </message>
+    <message>
+        <source>Неполные метаданные выборки. Проверьте SHA-256 исходных CZI, границы Z и редакцию выборки.</source>
+        <translation>Неполные метаданные выборки. Проверьте SHA-256 исходных CZI, границы Z и редакцию выборки.</translation>
+    </message>
+    <message>
+        <source>Проверьте SHA-256 исходного CZI для CHECK, чтобы подтвердить разделение TRAIN и CHECK.</source>
+        <translation>Проверьте SHA-256 исходного CZI для CHECK, чтобы подтвердить разделение TRAIN и CHECK.</translation>
+    </message>
+    <message>
+        <source>Проверьте редакцию выборки и границы Z для TRAIN.</source>
+        <translation>Проверьте редакцию выборки и границы Z для TRAIN.</translation>
+    </message>
 </context>
 </TS>
